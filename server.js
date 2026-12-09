@@ -40,7 +40,17 @@ try {
 // ============================================================
 //  SUPABASE REST ADAPTER (ZERO-DEPENDENCY, AUTO-FALLBACK)
 // ============================================================
+let supabaseAuthBroken = false;
+
+process.on('unhandledRejection', (err) => {
+  console.error('[Sunucu] Yakalanan Promise hatasi (sunucu calismaya devam ediyor):', (err && err.message) || err);
+});
+process.on('uncaughtException', (err) => {
+  console.error('[Sunucu] Yakalanan hata (sunucu calismaya devam ediyor):', (err && err.message) || err);
+});
+
 function getSupabaseConfig() {
+  if (supabaseAuthBroken) return { enabled: false, url: '', key: '' };
   const url = String(process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
   const key = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
   return { enabled: !!(url && key && url.startsWith('http')), url, key };
@@ -50,11 +60,14 @@ async function sbRequest(table, method = 'GET', query = '', body = null, prefer 
   const cfg = getSupabaseConfig();
   if (!cfg.enabled) return null;
   const endpoint = `${cfg.url}/rest/v1/${table}${query ? (query.startsWith('?') ? query : '?' + query) : ''}`;
+  const isNewSecretKey = String(cfg.key || '').startsWith('sb_secret_') || String(cfg.key || '').startsWith('sb_publishable_');
   const headers = {
     'apikey': cfg.key,
-    'Authorization': `Bearer ${cfg.key}`,
     'Content-Type': 'application/json'
   };
+  if (!isNewSecretKey) {
+    headers['Authorization'] = `Bearer ${cfg.key}`;
+  }
   if (prefer) headers['Prefer'] = prefer;
   const resp = await fetch(endpoint, {
     method,
@@ -62,17 +75,32 @@ async function sbRequest(table, method = 'GET', query = '', body = null, prefer 
     body: body ? JSON.stringify(body) : undefined
   });
   const text = await resp.text();
-  if (!resp.ok) throw new Error(`Supabase ${resp.status}: ${text.slice(0, 180)}`);
+  if (!resp.ok) {
+    if (resp.status === 401 || resp.status === 403) {
+      if (!supabaseAuthBroken) {
+        supabaseAuthBroken = true;
+        console.warn('[Supabase] API anahtari gecersiz/yetkisiz (401/403) — otomatik olarak yerel veritabanina (data/users.json) gecildi.');
+      }
+    }
+    throw new Error(`Supabase ${resp.status}: ${text.slice(0, 180)}`);
+  }
   try { return text ? JSON.parse(text) : null; } catch { return null; }
 }
 
 async function storeGetUserByEmail(email) {
   const cfg = getSupabaseConfig();
   if (cfg.enabled) {
-    const rows = await sbRequest('zyvora_users', 'GET', `email=eq.${encodeURIComponent(email)}&select=*&limit=1`);
-    if (!Array.isArray(rows) || !rows[0]) return null;
-    const r = rows[0];
-    return { email: r.email, passwordHash: r.password_hash, token: r.token, profile: r.profile || {} };
+    try {
+      const rows = await sbRequest('zyvora_users', 'GET', `email=eq.${encodeURIComponent(email)}&select=*&limit=1`);
+      if (Array.isArray(rows) && rows[0]) {
+        const r = rows[0];
+        return { email: r.email, passwordHash: r.password_hash, token: r.token, profile: r.profile || {} };
+      }
+      const localDb = loadUsersDb();
+      return localDb[email] || null;
+    } catch (e) {
+      console.warn('[Store] Supabase okuma hatasi, yerel DB kullaniliyor:', e.message);
+    }
   }
   const db = loadUsersDb();
   return db[email] || null;
@@ -81,38 +109,50 @@ async function storeGetUserByEmail(email) {
 async function storeGetUserByToken(token) {
   const cfg = getSupabaseConfig();
   if (cfg.enabled) {
-    const rows = await sbRequest('zyvora_users', 'GET', `token=eq.${encodeURIComponent(token)}&select=*&limit=1`);
-    if (!Array.isArray(rows) || !rows[0]) return null;
-    const r = rows[0];
-    return { email: r.email, passwordHash: r.password_hash, token: r.token, profile: r.profile || {} };
+    try {
+      const rows = await sbRequest('zyvora_users', 'GET', `token=eq.${encodeURIComponent(token)}&select=*&limit=1`);
+      if (Array.isArray(rows) && rows[0]) {
+        const r = rows[0];
+        return { email: r.email, passwordHash: r.password_hash, token: r.token, profile: r.profile || {} };
+      }
+      const localDb = loadUsersDb();
+      return Object.values(localDb).find(u => u && u.token === token) || null;
+    } catch (e) {
+      console.warn('[Store] Supabase token okuma hatasi, yerel DB kullaniliyor:', e.message);
+    }
   }
   const db = loadUsersDb();
   return Object.values(db).find(u => u && u.token === token) || null;
 }
 
 async function storeUpsertUser(rec) {
-  const cfg = getSupabaseConfig();
-  if (cfg.enabled) {
-    const p = rec.profile || {};
-    await sbRequest('zyvora_users', 'POST', '', {
-      email: rec.email,
-      password_hash: rec.passwordHash,
-      token: rec.token || '',
-      player_id: p.id || '',
-      player_name: p.name || 'Oyuncu',
-      gold: Number(p.gold || 0),
-      diamonds: Number(p.diamonds || 0),
-      xp: Number(p.xp || 0),
-      vip_level: Number(p.vipLevel || 0),
-      profile: p,
-      last_login_at: new Date(rec.lastLoginAt || Date.now()).toISOString(),
-      updated_at: new Date().toISOString()
-    }, 'resolution=merge-duplicates,return=minimal');
-    return;
-  }
+  // Always persist to local DB as reliable fallback
   const db = loadUsersDb();
   db[rec.email] = rec;
   saveUsersDb(db);
+
+  const cfg = getSupabaseConfig();
+  if (cfg.enabled) {
+    try {
+      const p = rec.profile || {};
+      await sbRequest('zyvora_users', 'POST', '', {
+        email: rec.email,
+        password_hash: rec.passwordHash,
+        token: rec.token || '',
+        player_id: p.id || '',
+        player_name: p.name || 'Oyuncu',
+        gold: Number(p.gold || 0),
+        diamonds: Number(p.diamonds || 0),
+        xp: Number(p.xp || 0),
+        vip_level: Number(p.vipLevel || 0),
+        profile: p,
+        last_login_at: new Date(rec.lastLoginAt || Date.now()).toISOString(),
+        updated_at: new Date().toISOString()
+      }, 'resolution=merge-duplicates,return=minimal');
+    } catch (e) {
+      console.warn('[Store] Supabase yazma hatasi, yerel DB kaydedildi:', e.message);
+    }
+  }
 }
 
 async function storeAppendLoginLog(action, email, profile) {
@@ -271,6 +311,9 @@ function upsertPersistentRoom(rawCode, payload) {
   if (prevMeta.isPrivateVip && incomingMeta.isPrivateVip === undefined) {
     mergedMeta.isPrivateVip = true;
   }
+  if (mergedMeta.isPrivateVip || (mergedMeta.ownerId && !mergedMeta.isPrivateGameRoom)) {
+    mergedMeta.permanent = true;
+  }
   if (action === 'reset_room_stats') {
     mergedMeta.xp = 0;
     mergedMeta.giftHistory = [];
@@ -301,6 +344,382 @@ function deletePersistentRoom(rawCode) {
 }
 
 let globalSocketIoRef = null;
+
+// =========================================================
+// V87: Staff Live Activity Tracker & Permanent Account Deletion
+// =========================================================
+const STAFF_PANEL_SECRET_CODE = 'Leo-Wolf2235-FM';
+const STAFF_ACTIVATIONS_FILE = path.join(DATA_DIR, 'staff_activations.json');
+const DELETED_ACCOUNTS_FILE = path.join(DATA_DIR, 'deleted_accounts.json');
+const activeStaffLive = new Map(); // key: normPlayerId -> { playerId, playerName, avatar, date, time, ts, socketId }
+
+function loadStaffActivationLogs() {
+  try {
+    if (fs.existsSync(STAFF_ACTIVATIONS_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(STAFF_ACTIVATIONS_FILE, 'utf8'));
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {}
+  return [];
+}
+
+function saveStaffActivationLogs(list) {
+  try {
+    ensureDataDir();
+    const tmp = STAFF_ACTIVATIONS_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify((list || []).slice(0, 150), null, 2), 'utf8');
+    fs.renameSync(tmp, STAFF_ACTIVATIONS_FILE);
+  } catch (e) {
+    console.error('[StaffLogs] Save error:', e.message);
+  }
+}
+
+let staffActivationLogs = loadStaffActivationLogs();
+
+function loadDeletedAccountsDb() {
+  try {
+    if (fs.existsSync(DELETED_ACCOUNTS_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(DELETED_ACCOUNTS_FILE, 'utf8'));
+      if (parsed && typeof parsed === 'object') {
+        return {
+          ids: Array.isArray(parsed.ids) ? parsed.ids : [],
+          emails: Array.isArray(parsed.emails) ? parsed.emails : []
+        };
+      }
+    }
+  } catch {}
+  return { ids: [], emails: [] };
+}
+
+function saveDeletedAccountsDb(db) {
+  try {
+    ensureDataDir();
+    const tmp = DELETED_ACCOUNTS_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(db || { ids: [], emails: [] }, null, 2), 'utf8');
+    fs.renameSync(tmp, DELETED_ACCOUNTS_FILE);
+  } catch (e) {
+    console.error('[DeletedAccounts] Save error:', e.message);
+  }
+}
+
+let deletedAccountsDb = loadDeletedAccountsDb();
+
+function isAccountPermanentlyDeleted(email = '', playerId = '') {
+  const em = String(email || '').trim().toLowerCase();
+  const pid = playerId ? formatAzPlayerId(playerId) : '';
+  if (em && (deletedAccountsDb.emails || []).includes(em)) return true;
+  if (pid && (deletedAccountsDb.ids || []).includes(pid)) return true;
+  return false;
+}
+
+function getStaffActivityPayload() {
+  const liveStaff = Array.from(activeStaffLive.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  return {
+    liveStaff,
+    logs: staffActivationLogs.slice(0, 80),
+    latest: staffActivationLogs[0] || null
+  };
+}
+
+function recordStaffActivation(info = {}, socketId = '', liveOnly = false) {
+  const playerId = formatAzPlayerId(info.playerId || info.id || '');
+  if (!playerId) return getStaffActivityPayload();
+  const playerName = String(info.playerName || info.name || 'Yetkili').trim().slice(0, 30) || 'Yetkili';
+  const avatar = String(info.avatar || '🛡️').slice(0, 8);
+  const now = Date.now();
+  const dt = formatDateParts(now);
+  const entry = {
+    playerId,
+    playerName,
+    avatar,
+    date: dt.date,
+    time: dt.time,
+    ts: now,
+    socketId: socketId || ''
+  };
+  const prev = activeStaffLive.get(playerId);
+  activeStaffLive.set(playerId, {
+    ...entry,
+    socketId: socketId || (prev && prev.socketId) || ''
+  });
+  if (!liveOnly) {
+    staffActivationLogs.unshift({
+      playerId,
+      playerName,
+      avatar,
+      date: dt.date,
+      time: dt.time,
+      ts: now
+    });
+    if (staffActivationLogs.length > 150) staffActivationLogs = staffActivationLogs.slice(0, 150);
+    saveStaffActivationLogs(staffActivationLogs);
+  }
+  const payload = getStaffActivityPayload();
+  if (globalSocketIoRef) globalSocketIoRef.emit('staff-activity-update', payload);
+  return payload;
+}
+
+function recordStaffDeactivation(playerIdRaw = '', socketId = '') {
+  const pid = playerIdRaw ? formatAzPlayerId(playerIdRaw) : '';
+  let changed = false;
+  if (pid && activeStaffLive.has(pid)) {
+    activeStaffLive.delete(pid);
+    changed = true;
+  }
+  if (socketId) {
+    for (const [k, v] of activeStaffLive.entries()) {
+      if (v && v.socketId === socketId) {
+        activeStaffLive.delete(k);
+        changed = true;
+      }
+    }
+  }
+  if (changed && globalSocketIoRef) {
+    globalSocketIoRef.emit('staff-activity-update', getStaffActivityPayload());
+  }
+}
+
+async function permanentlyDeletePlayerAccountById(rawTargetId) {
+  const targetId = formatAzPlayerId(rawTargetId);
+  if (!targetId) return { ok: false, error: 'Geçerli bir Oyuncu ID girin (Örn: AZ-10005).' };
+  let deletedEmail = '';
+  let deletedName = '';
+  let foundInDb = false;
+
+  // 1. Delete from local users.json
+  const db = loadUsersDb();
+  for (const [emailKey, rec] of Object.entries(db)) {
+    const recId = formatAzPlayerId((rec && rec.profile && rec.profile.id) || '');
+    if (recId && recId === targetId) {
+      deletedEmail = String(emailKey || (rec && rec.email) || '').trim().toLowerCase();
+      deletedName = (rec && rec.profile && rec.profile.name) || deletedName;
+      delete db[emailKey];
+      foundInDb = true;
+    }
+  }
+  if (foundInDb) saveUsersDb(db);
+
+  // 2. Delete from Supabase zyvora_users if enabled
+  const cfg = getSupabaseConfig();
+  if (cfg.enabled) {
+    try {
+      const rows = await sbRequest('zyvora_users', 'GET', `player_id=eq.${encodeURIComponent(targetId)}&select=email,player_name,player_id`);
+      if (Array.isArray(rows) && rows.length > 0) {
+        foundInDb = true;
+        if (!deletedEmail && rows[0].email) deletedEmail = String(rows[0].email).trim().toLowerCase();
+        if (!deletedName && rows[0].player_name) deletedName = String(rows[0].player_name);
+        await sbRequest('zyvora_users', 'DELETE', `player_id=eq.${encodeURIComponent(targetId)}`);
+      }
+    } catch (e) {
+      console.error('[Supabase] Delete account error:', e.message);
+    }
+  }
+
+  // 3. Add to permanent blocklist so login/session is NEVER allowed again
+  if (!Array.isArray(deletedAccountsDb.ids)) deletedAccountsDb.ids = [];
+  if (!Array.isArray(deletedAccountsDb.emails)) deletedAccountsDb.emails = [];
+  if (!deletedAccountsDb.ids.includes(targetId)) deletedAccountsDb.ids.push(targetId);
+  if (deletedEmail && !deletedAccountsDb.emails.includes(deletedEmail)) deletedAccountsDb.emails.push(deletedEmail);
+  saveDeletedAccountsDb(deletedAccountsDb);
+
+  // 4. Kick online user immediately
+  if (globalSocketIoRef) {
+    globalSocketIoRef.emit('staff-action', {
+      action: 'account_deleted',
+      targetId,
+      ts: Date.now()
+    });
+  }
+  return { ok: true, targetId, deletedName: deletedName || targetId, deletedEmail, foundInDb };
+}
+
+async function handleStaffToolsApi(req, res, pathname) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') { res.statusCode = 204; res.end(); return; }
+
+  const cleanPath = String(pathname || '').replace(/\/+$/, '');
+  if (req.method === 'GET' && cleanPath === '/api/staff/activity') {
+    let parsed;
+    try { parsed = new URL(req.url, `http://localhost:${PORT}`); } catch { parsed = null; }
+    const code = parsed ? String(parsed.searchParams.get('code') || '').trim() : '';
+    if (code !== STAFF_PANEL_SECRET_CODE) {
+      return sendJson(res, 403, { ok: false, error: 'Sadece yetkililer erişebilir.' });
+    }
+    return sendJson(res, 200, { ok: true, ...getStaffActivityPayload() });
+  }
+
+  if (req.method !== 'POST') return sendJson(res, 405, { ok: false, error: 'Sadece POST desteklenir.' });
+  let body;
+  try { body = await readJsonBody(req, 128 * 1024); } catch { return sendJson(res, 400, { ok: false, error: 'Geçersiz istek.' }); }
+
+  if (cleanPath === '/api/staff/activate') {
+    if (String(body.staffCode || '').trim() !== STAFF_PANEL_SECRET_CODE) {
+      return sendJson(res, 403, { ok: false, error: 'Yetkisiz istek.' });
+    }
+    const payload = recordStaffActivation(body, '', Boolean(body.liveOnly));
+    return sendJson(res, 200, { ok: true, ...payload });
+  }
+  if (cleanPath === '/api/staff/deactivate') {
+    recordStaffDeactivation(body.playerId || '', '');
+    return sendJson(res, 200, { ok: true });
+  }
+  if (cleanPath === '/api/staff/delete-account') {
+    if (String(body.staffCode || '').trim() !== STAFF_PANEL_SECRET_CODE) {
+      return sendJson(res, 403, { ok: false, error: 'Hesap silme yetkisi yalnızca yetkililere aittir.' });
+    }
+    const result = await permanentlyDeletePlayerAccountById(body.targetId);
+    return sendJson(res, result.ok ? 200 : 400, result);
+  }
+  return sendJson(res, 404, { ok: false, error: 'Bulunamadı.' });
+}
+
+
+
+// =========================================================
+// GOOGLE PLAY BILLING 8.3+ URUN KATALOGU & SATIN ALMA DOGRULAMA
+// =========================================================
+const PLAY_PURCHASES_FILE = path.join(DATA_DIR, 'play_purchases.json');
+const GOOGLE_PLAY_CATALOG = {
+  starter_vip3_pack: {
+    id: 'starter_vip3_pack',
+    title: 'Yeni Oyuncuya Özel Avantajlı Paket',
+    diamonds: 3000,
+    bonusGold: 9000,
+    grantVipLevel: 3,
+    oneTimeOnly: true,
+    priceLabel: '14.99 AZN'
+  },
+  dia_500:   { id: 'dia_500',   title: '500 Elmas Paketi',    diamonds: 500,   bonusGold: 1000,  grantVipLevel: 0, oneTimeOnly: false, priceLabel: '2.99 AZN'  },
+  dia_1200:  { id: 'dia_1200',  title: '1.200 Elmas Paketi',  diamonds: 1200,  bonusGold: 2600,  grantVipLevel: 0, oneTimeOnly: false, priceLabel: '6.49 AZN'  },
+  dia_2500:  { id: 'dia_2500',  title: '2.500 Elmas Paketi',  diamonds: 2500,  bonusGold: 6000,  grantVipLevel: 0, oneTimeOnly: false, priceLabel: '12.99 AZN' },
+  dia_5000:  { id: 'dia_5000',  title: '5.000 Elmas Paketi',  diamonds: 5000,  bonusGold: 13500, grantVipLevel: 0, oneTimeOnly: false, priceLabel: '24.99 AZN' },
+  dia_10000: { id: 'dia_10000', title: '10.000 Elmas Paketi', diamonds: 10000, bonusGold: 30000, grantVipLevel: 0, oneTimeOnly: false, priceLabel: '44.99 AZN' },
+  dia_25000: { id: 'dia_25000', title: '25.000 Elmas Paketi', diamonds: 25000, bonusGold: 85000, grantVipLevel: 0, oneTimeOnly: false, priceLabel: '99.99 AZN' }
+};
+
+function loadPlayPurchasesDb() {
+  try {
+    if (fs.existsSync(PLAY_PURCHASES_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(PLAY_PURCHASES_FILE, 'utf8'));
+      if (parsed && typeof parsed === 'object') {
+        if (!parsed.tokens || typeof parsed.tokens !== 'object') parsed.tokens = {};
+        if (!Array.isArray(parsed.history)) parsed.history = [];
+        return parsed;
+      }
+    }
+  } catch {}
+  return { tokens: {}, history: [] };
+}
+
+function savePlayPurchasesDb(db) {
+  try {
+    ensureDataDir();
+    fs.writeFileSync(PLAY_PURCHASES_FILE, JSON.stringify(db, null, 2), 'utf8');
+  } catch {}
+}
+
+let playPurchasesDb = loadPlayPurchasesDb();
+
+async function handleGooglePlayBillingApi(req, res, pathname) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  if (req.method === 'OPTIONS') { res.statusCode = 204; res.end(); return; }
+
+  const cleanPath = String(pathname || '').replace(/\/+$/, '');
+  if (req.method === 'GET' && cleanPath === '/api/billing/google-play/catalog') {
+    return sendJson(res, 200, { ok: true, products: Object.values(GOOGLE_PLAY_CATALOG) });
+  }
+
+  if (req.method === 'POST' && cleanPath === '/api/billing/google-play/complete') {
+    let body;
+    try { body = await readJsonBody(req, 256 * 1024); } catch { return sendJson(res, 400, { ok: false, error: 'Geçersiz istek.' }); }
+
+    const productId = String(body.productId || '').trim();
+    const purchaseToken = String(body.purchaseToken || '').trim();
+    const orderId = String(body.orderId || '').trim();
+    const authHeader = String(req.headers.authorization || '');
+    const token = String(body.token || (authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '')).trim();
+
+    const item = GOOGLE_PLAY_CATALOG[productId];
+    if (!item) {
+      return sendJson(res, 400, { ok: false, error: 'Tanımsız Google Play ürün kimliği: ' + productId });
+    }
+    if (!purchaseToken || purchaseToken.length < 10) {
+      return sendJson(res, 400, { ok: false, error: 'Geçerli Google Play satın alma jetonu (purchaseToken) gerekli.' });
+    }
+    if (playPurchasesDb.tokens[purchaseToken]) {
+      return sendJson(res, 409, { ok: false, error: 'Bu satın alma işlemi zaten hesabına tanımlanmış.' });
+    }
+
+    const userRec = token ? await storeGetUserByToken(token) : null;
+    if (!userRec || !userRec.profile) {
+      return sendJson(res, 401, { ok: false, error: 'Satın alma teslimi için aktif oturum bulunamadı.' });
+    }
+
+    const p = userRec.profile;
+    enforceServerVipExpiration(p);
+
+    if (item.oneTimeOnly && p.starterPackClaimed) {
+      return sendJson(res, 400, { ok: false, error: 'Bu tek seferlik paket hesabına daha önce tanımlanmış.' });
+    }
+
+    p.diamonds = Math.max(0, Number(p.diamonds || 0)) + item.diamonds;
+    p.gold = Math.max(0, Number(p.gold || 0)) + item.bonusGold;
+    if (item.oneTimeOnly) {
+      p.starterPackClaimed = true;
+    }
+    if (item.grantVipLevel > 0) {
+      if (Number(p.vipLevel || 0) < item.grantVipLevel) {
+        p.vipLevel = item.grantVipLevel;
+        p.isVip = true;
+        p.vipExpiresAt = Date.now() + VIP_DURATION_MS;
+      } else {
+        p.isVip = true;
+        p.vipExpiresAt = Math.max(Number(p.vipExpiresAt || 0), Date.now()) + VIP_DURATION_MS;
+      }
+    }
+
+    playPurchasesDb.tokens[purchaseToken] = {
+      productId,
+      orderId,
+      playerId: p.id || '',
+      email: userRec.email || '',
+      at: Date.now()
+    };
+    playPurchasesDb.history.unshift({
+      productId,
+      title: item.title,
+      orderId,
+      playerId: p.id || '',
+      playerName: p.name || 'Oyuncu',
+      diamonds: item.diamonds,
+      bonusGold: item.bonusGold,
+      grantVipLevel: item.grantVipLevel,
+      at: Date.now()
+    });
+    if (playPurchasesDb.history.length > 500) playPurchasesDb.history.length = 500;
+    savePlayPurchasesDb(playPurchasesDb);
+
+    await storeUpsertUser(userRec);
+    return sendJson(res, 200, {
+      ok: true,
+      granted: {
+        productId: item.id,
+        title: item.title,
+        diamonds: item.diamonds,
+        bonusGold: item.bonusGold,
+        grantVipLevel: item.grantVipLevel
+      },
+      profile: p
+    });
+  }
+
+  return sendJson(res, 404, { ok: false, error: 'Bulunamadı.' });
+}
+
 
 async function handleRoomsApi(req, res, pathname) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -333,6 +752,13 @@ async function handleRoomsApi(req, res, pathname) {
     try { body = await readJsonBody(req, 256 * 1024); } catch { return sendJson(res, 400, { ok: false, error: 'Geçersiz istek.' }); }
     const rc = String(body.room || '').trim().toUpperCase();
     if (!rc) return sendJson(res, 400, { ok: false, error: 'Oda kodu gerekli.' });
+    // 50K player-created VIP voice rooms are permanent and CANNOT be closed or deleted by non-staff!
+    const existingEntry = serverRoomsDb.rooms[rc];
+    const isTempGame = /^(MAF|PMAF|NRD|PNRD|D101|P101|D365|P365|PRV)-/.test(rc) ||
+      Boolean(existingEntry && existingEntry.meta && existingEntry.meta.isPrivateGameRoom);
+    if (!isTempGame && existingEntry && existingEntry.meta && (existingEntry.meta.isPrivateVip || existingEntry.meta.ownerId)) {
+      return sendJson(res, 403, { ok: false, error: '50K sesli sohbet odaları kalıcıdır ve yalnızca yetkili tarafından silinebilir.' });
+    }
     delete serverRoomsDb.rooms[rc];
     saveRoomsDb(serverRoomsDb);
     if (globalSocketIoRef) {
@@ -345,9 +771,12 @@ async function handleRoomsApi(req, res, pathname) {
     try { body = await readJsonBody(req, 256 * 1024); } catch { return sendJson(res, 400, { ok: false, error: 'Geçersiz istek.' }); }
     const rc = String(body.room || '').trim().toUpperCase();
     if (!rc) return sendJson(res, 400, { ok: false, error: 'Oda kodu gerekli.' });
+    if (body.isStaff !== true) {
+      return sendJson(res, 403, { ok: false, error: 'Oda silme yetkisi yalnızca yetkililere aittir.' });
+    }
     deletePersistentRoom(rc);
     if (globalSocketIoRef) {
-      globalSocketIoRef.emit('staff-action', { action: 'delete_room', room: rc, ts: Date.now() });
+      globalSocketIoRef.emit('staff-action', { action: 'delete_room', room: rc, isStaff: true, ts: Date.now() });
     }
     return sendJson(res, 200, { ok: true, deleted: rc });
   }
@@ -937,6 +1366,36 @@ function sendJson(res, statusCode, payload) {
   res.end(JSON.stringify(payload));
 }
 
+const VIP_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
+const NEW_PLAYER_STARTING_GOLD = 1000;
+
+function enforceServerVipExpiration(p) {
+  if (!p || typeof p !== 'object') return false;
+  const lv = Math.max(0, Math.min(15, Math.floor(Number(p.vipLevel) || 0)));
+  if (lv <= 0) {
+    p.vipLevel = 0;
+    p.isVip = false;
+    p.vipExpiresAt = 0;
+    return false;
+  }
+  let exp = Math.max(0, Math.floor(Number(p.vipExpiresAt) || 0));
+  if (!exp) {
+    exp = Date.now() + VIP_DURATION_MS;
+    p.vipExpiresAt = exp;
+    return false;
+  }
+  if (Date.now() >= exp) {
+    p.vipLevel = 0;
+    p.isVip = false;
+    p.vipExpiresAt = 0;
+    p.equippedVipFrame = 0;
+    p.coverPhoto = '';
+    p.nameColor = '';
+    return true;
+  }
+  return false;
+}
+
 function sanitizeIncomingProfile(p, fallbackName, fallbackAvatar, fallbackBio, existingId, email) {
   const base = (p && typeof p === 'object') ? p : {};
   const id = formatAzPlayerId(existingId || base.id || ('AZ-' + Math.floor(10000 + Math.random() * 89999))).slice(0, 20);
@@ -948,7 +1407,7 @@ function sanitizeIncomingProfile(p, fallbackName, fallbackAvatar, fallbackBio, e
   const gender = (genderRaw === 'Erkek' || genderRaw === 'Kadın') ? genderRaw : '';
   const favGame = String(base.favGame || 'Uzun Nərd').trim().slice(0, 30);
   const vipLevel = Math.max(0, Math.min(15, Math.floor(Number(base.vipLevel) || 0)));
-  return {
+  const sanitized = {
     id,
     email: String(email || base.email || '').trim().toLowerCase(),
     name,
@@ -964,6 +1423,9 @@ function sanitizeIncomingProfile(p, fallbackName, fallbackAvatar, fallbackBio, e
     diamonds: Math.max(0, Math.floor(Number(base.diamonds) || 0)),
     vipLevel,
     isVip: vipLevel > 0,
+    vipExpiresAt: vipLevel > 0 ? Math.max(0, Math.floor(Number(base.vipExpiresAt) || (Date.now() + VIP_DURATION_MS))) : 0,
+    starterPackClaimed: Boolean(base.starterPackClaimed),
+    equippedVipFrame: vipLevel > 0 ? Math.max(0, Math.min(vipLevel, Math.floor(Number(base.equippedVipFrame) || 0))) : 0,
     receivedGifts: (base.receivedGifts && typeof base.receivedGifts === 'object') ? base.receivedGifts : {},
     giftLastSenders: (base.giftLastSenders && typeof base.giftLastSenders === 'object') ? base.giftLastSenders : {},
     giftSenders: (base.giftSenders && typeof base.giftSenders === 'object') ? base.giftSenders : {},
@@ -973,6 +1435,8 @@ function sanitizeIncomingProfile(p, fallbackName, fallbackAvatar, fallbackBio, e
     coverPhoto: typeof base.coverPhoto === 'string' ? base.coverPhoto.slice(0, 3500000) : '',
     nameColor: typeof base.nameColor === 'string' ? base.nameColor.slice(0, 20) : ''
   };
+  enforceServerVipExpiration(sanitized);
+  return sanitized;
 }
 
 async function handleAuthApi(pathname, req, res) {
@@ -1012,6 +1476,9 @@ async function handleAuthApi(pathname, req, res) {
     if (pass.length < 6) {
       return sendJson(res, 400, { ok: false, error: 'Özel şifreniz en az 6 karakter olmalı.' });
     }
+    if (isAccountPermanentlyDeleted(rawEmail, '')) {
+      return sendJson(res, 403, { ok: false, error: '🚫 Bu Gmail adresiyle ilişkili hesap yetkili tarafından kalıcı olarak silinmiştir.' });
+    }
     if (await storeGetUserByEmail(rawEmail)) {
       return sendJson(res, 409, { ok: false, error: 'Bu Gmail adresi ile zaten bir hesap kayıtlı! Giriş Yap sekmesinden giriş yapın.' });
     }
@@ -1023,7 +1490,7 @@ async function handleAuthApi(pathname, req, res) {
 
     const code = String(crypto.randomInt(100000, 999999));
     const draftProfile = sanitizeIncomingProfile(
-      { name: displayName, avatar, avatarPhoto, bio, city, favGame },
+      { name: displayName, avatar, avatarPhoto, bio, city, favGame, gold: NEW_PLAYER_STARTING_GOLD, starterPackClaimed: false, vipExpiresAt: 0 },
       displayName, avatar, bio, '', rawEmail
     );
     pendingRegistrations.set(rawEmail, {
@@ -1098,10 +1565,14 @@ async function handleAuthApi(pathname, req, res) {
     if (!isValidGmail(rawEmail) || !pass) {
       return sendJson(res, 401, { ok: false, error: 'Gmail adresi veya şifre hatalı!' });
     }
+    if (isAccountPermanentlyDeleted(rawEmail, '')) {
+      return sendJson(res, 403, { ok: false, error: '🚫 Bu hesap yetkili tarafından kalıcı olarak silinmiştir. Bu hesaba hiçbir şekilde giriş yapılamaz.' });
+    }
     const rec = await storeGetUserByEmail(rawEmail);
     if (!rec || !verifyPassword(pass, rec.passwordHash)) {
       return sendJson(res, 401, { ok: false, error: 'Gmail adresi veya şifre hatalı! Giriş yapılamadı.' });
     }
+    enforceServerVipExpiration(rec.profile);
     rec.token = generateSessionToken();
     rec.lastLoginAt = Date.now();
     await storeUpsertUser(rec);
@@ -1114,6 +1585,13 @@ async function handleAuthApi(pathname, req, res) {
     if (!token) return sendJson(res, 401, { ok: false, error: 'Oturum bulunamadı.' });
     const entry = await storeGetUserByToken(token);
     if (!entry) return sendJson(res, 401, { ok: false, error: 'Oturum süresi dolmuş, tekrar giriş yapın.' });
+    if (isAccountPermanentlyDeleted(entry.email, entry.profile && entry.profile.id)) {
+      return sendJson(res, 403, { ok: false, error: '🚫 Bu hesap yetkili tarafından kalıcı olarak silinmiştir.' });
+    }
+    if (enforceServerVipExpiration(entry.profile)) {
+      entry.updatedAt = Date.now();
+      await storeUpsertUser(entry);
+    }
     return sendJson(res, 200, { ok: true, email: entry.email, profile: entry.profile });
   }
 
@@ -1122,7 +1600,13 @@ async function handleAuthApi(pathname, req, res) {
     if (!token) return sendJson(res, 401, { ok: false, error: 'Oturum bulunamadı.' });
     const rec = await storeGetUserByToken(token);
     if (!rec) return sendJson(res, 401, { ok: false, error: 'Geçersiz oturum.' });
+    if (isAccountPermanentlyDeleted(rec.email, rec.profile && rec.profile.id)) {
+      return sendJson(res, 403, { ok: false, error: '🚫 Bu hesap kalıcı olarak silinmiştir.' });
+    }
+    const prevStarterClaimed = Boolean(rec.profile && rec.profile.starterPackClaimed);
     rec.profile = sanitizeIncomingProfile(body.profile, rec.profile.name, rec.profile.avatar, rec.profile.bio, rec.profile.id, rec.email);
+    if (prevStarterClaimed) rec.profile.starterPackClaimed = true;
+    enforceServerVipExpiration(rec.profile);
     rec.updatedAt = Date.now();
     await storeUpsertUser(rec);
     return sendJson(res, 200, { ok: true });
@@ -1579,6 +2063,10 @@ if (express && SocketIOServer) {
   app.use('/api/staff/moderation', (req, res) => {
     handleStaffModerationApi(req, res);
   });
+  app.use('/api/staff', (req, res) => {
+    const p = req.originalUrl.split('?')[0];
+    handleStaffToolsApi(req, res, p).catch(() => sendJson(res, 500, { ok: false, error: 'Sunucu hatası.' }));
+  });
 
   app.use('/api/announcements', (req, res) => {
     const p = req.originalUrl.split('?')[0];
@@ -1600,65 +2088,16 @@ if (express && SocketIOServer) {
 
   app.use('/api/auth', (req, res) => {
     const fullPath = '/api/auth' + (req.path || '');
-    handleAuthApi(fullPath, req, res);
+    handleAuthApi(fullPath, req, res).catch((e) => { console.error('[Auth]', e.message); sendJson(res, 500, { ok: false, error: 'Giris sirasinda sunucu hatasi olustu.' }); });
   });
-  // Google Play & RevenueCat Ürün Kataloğu
-const PRODUCT_CATALOG = {
-    'zyvora_elmas_100': { diamonds: 100, vipDays: 0 },
-    'zyvora_elmas_500': { diamonds: 500, vipDays: 0 },
-    'zyvora_elmas_2500': { diamonds: 2500, vipDays: 0 },
-    'zyvora_vip_aylik': { diamonds: 0, vipDays: 30 }
-};
 
-app.post('/api/webhooks/revenuecat', async (req, res) => {
-    try {
-        // 1. Yetki Kontrolü
-        const authHeader = req.headers['authorization'];
-        if (!authHeader || authHeader !== `Bearer ${process.env.REVENUECAT_WEBHOOK_SECRET}`) {
-            return res.status(401).json({ error: 'Yetkisiz istek' });
-        }
-
-        const { event } = req.body;
-        if (!event) return res.status(400).json({ error: 'Geçersiz gövde' });
-
-        // Sadece geçerli satın alma ve abonelik yenileme olaylarını işle
-        const validEvents = ['INITIAL_PURCHASE', 'NON_RENEWING_PURCHASE', 'RENEWAL'];
-        if (!validEvents.includes(event.type)) {
-            return res.status(200).json({ status: 'ignored' });
-        }
-
-        const item = PRODUCT_CATALOG[event.product_id];
-        if (!item) {
-            console.warn('Katalogda olmayan ürün:', event.product_id);
-            return res.status(200).json({ status: 'unknown_product' });
-        }
-
-        // 2. Supabase Atomik Fonksiyonunu Çağır
-        const { data: result, error } = await supabase.rpc('apply_revenuecat_purchase', {
-            p_transaction_id: event.id,
-            p_user_id: String(event.app_user_id),
-            p_product_id: event.product_id,
-            p_event_type: event.type,
-            p_diamonds: item.diamonds,
-            p_vip_days: item.vipDays
-        });
-
-        if (error) throw error;
-
-        console.log(`✅ RevenueCat [${result}]: Kullanıcı=${event.app_user_id}, Ürün=${event.product_id}`);
-        return res.status(200).json({ status: result });
-
-    } catch (err) {
-        console.error('❌ RevenueCat Webhook Hatası:', err);
-        return res.status(500).json({ error: 'Sunucu hatası' });
-    }
-});
   const onlineUsers = new Map();
   const bannedUsers = new Map();
   const unbannedUsers = new Map();
   const mutedUsers = new Map();
   globalSocketIoRef = io;
   const roomMetas = new Map();
+const supportTicketStates = new Map();
   Object.entries(serverRoomsDb.rooms || {}).forEach(([rc, entry]) => {
     if (entry && entry.meta) roomMetas.set(rc, entry);
   });
@@ -1789,9 +2228,46 @@ app.post('/api/webhooks/revenuecat', async (req, res) => {
     socket.on('vip_room_entry', (d) => { if (d && d.room) socket.to(d.room).emit('vip-room-entry', d); });
     socket.on('global_vip_upgrade', (d) => { if (d) io.emit('global-vip-upgrade', d); });
     socket.on('global_luxury_gift', (d) => { if (d) io.emit('global-luxury-gift', d); });
-    socket.on('support_msg', (d) => io.emit('support-msg', d));
-    socket.on('support_reply', (d) => io.emit('support-reply', d));
-    socket.on('support_close', (d) => io.emit('support-close', d));
+    socket.on('support_msg', (d) => {
+      if (!d || !d.ticket || !d.ticket.id) return;
+      const tk = d.ticket;
+      const fromKey = normId(tk.fromId || '');
+      if (!tk.staffOnly && fromKey) {
+        const hasOpen = Array.from(supportTicketStates.values()).some(s => s && s.status !== 'closed' && s.fromKey === fromKey);
+        if (hasOpen) return;
+      }
+      supportTicketStates.set(tk.id, {
+        id: tk.id,
+        fromKey,
+        status: 'open',
+        lastRole: tk.staffOnly ? 'staff' : 'player'
+      });
+      if (supportTicketStates.size > 300) {
+        const firstKey = supportTicketStates.keys().next().value;
+        if (firstKey) supportTicketStates.delete(firstKey);
+      }
+      io.emit('support-msg', d);
+    });
+    socket.on('support_reply', (d) => {
+      if (!d || !d.ticketId || !d.reply) return;
+      const st = supportTicketStates.get(d.ticketId);
+      const role = d.reply.byRole === 'staff' ? 'staff' : 'player';
+      if (st) {
+        if (st.status === 'closed') return;
+        if (role === 'player' && st.lastRole === 'player') return;
+        st.lastRole = role;
+      } else {
+        supportTicketStates.set(d.ticketId, { id: d.ticketId, fromKey: normId(d.toId || ''), status: 'open', lastRole: role });
+      }
+      io.emit('support-reply', d);
+    });
+    socket.on('support_close', (d) => {
+      if (!d || !d.ticketId) return;
+      if (d.closedRole !== 'Yetkili') return;
+      const st = supportTicketStates.get(d.ticketId);
+      if (st) st.status = 'closed';
+      io.emit('support-close', d);
+    });
     socket.on('staff_action', (d) => {
       if (d && d.action === 'global_wipe_all') {
         onlineUsers.clear(); bannedUsers.clear(); unbannedUsers.clear(); mutedUsers.clear(); roomMetas.clear(); roomYoutubes.clear();
@@ -1842,7 +2318,15 @@ app.post('/api/webhooks/revenuecat', async (req, res) => {
     socket.on('webrtc-offer', ({ to, offer }) => io.to(to).emit('webrtc-offer', { from: socket.id, offer }));
     socket.on('webrtc-answer', ({ to, answer }) => io.to(to).emit('webrtc-answer', { from: socket.id, answer }));
     socket.on('webrtc-ice', ({ to, candidate }) => io.to(to).emit('webrtc-ice', { from: socket.id, candidate }));
+    socket.on('staff_activate', (d) => {
+      if (!d || d.staffCode !== STAFF_PANEL_SECRET_CODE) return;
+      recordStaffActivation(d, socket.id, Boolean(d.liveOnly));
+    });
+    socket.on('staff_deactivate', (d) => {
+      recordStaffDeactivation(d && d.playerId ? d.playerId : '', socket.id);
+    });
     socket.on('disconnect', () => {
+      recordStaffDeactivation('', socket.id);
       const prevUser = onlineUsers.get(socket.id);
       onlineUsers.delete(socket.id);
       if (prevUser && prevUser.room) {
@@ -1914,6 +2398,14 @@ app.post('/api/webhooks/revenuecat', async (req, res) => {
       handleStaffModerationApi(req, res);
       return;
     }
+    if (parsedUrl.pathname.startsWith('/api/billing/google-play')) {
+      handleGooglePlayBillingApi(req, res, parsedUrl.pathname).catch((e) => { console.error('[PlayBilling]', e.message); sendJson(res, 500, { ok: false, error: 'Satın alma doğrulama hatası.' }); });
+      return;
+    }
+    if (parsedUrl.pathname.startsWith('/api/staff/')) {
+      handleStaffToolsApi(req, res, parsedUrl.pathname).catch(() => sendJson(res, 500, { ok: false, error: 'Sunucu hatası.' }));
+      return;
+    }
 
     if (parsedUrl.pathname === '/api/announcements' || parsedUrl.pathname.startsWith('/api/announcements/')) {
       handleAnnouncementsApi(req, res, parsedUrl.pathname).catch(() => sendJson(res, 500, { ok: false, error: 'Sunucu hatası.' }));
@@ -1937,7 +2429,7 @@ app.post('/api/webhooks/revenuecat', async (req, res) => {
     }
 
     if (parsedUrl.pathname.startsWith('/api/auth/')) {
-      handleAuthApi(parsedUrl.pathname, req, res);
+      handleAuthApi(parsedUrl.pathname, req, res).catch((e) => { console.error('[Auth]', e.message); sendJson(res, 500, { ok: false, error: 'Giris sirasinda sunucu hatasi olustu.' }); });
       return;
     }
 
