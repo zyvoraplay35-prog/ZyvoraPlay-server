@@ -1,0 +1,33 @@
+======================================================================
+  ZYVORA PLAY — SUPABASE + LIVEKIT YAYINLAMA REHBERI (SIFIR HATA)
+======================================================================
+
+1) SUPABASE KURULUMU (Kalici Hesaplar & Giris Kayitlari)
+   a. https://supabase.com adresinde ucretsiz yeni proje olustur.
+   b. Sol menuden "SQL Editor" -> "New query" ac.
+   c. Bu klasordeki "supabase_schema.sql" icerigini yapistirip "Run" tusuna bas.
+   d. "Project Settings" -> "API" bolumunden su iki degeri kopyala:
+      - SUPABASE_URL
+      - SUPABASE_SERVICE_ROLE_KEY (anon degil, service_role!)
+
+2) LIVEKIT KURULUMU (Mobil & PC HD Sesli Odalar)
+   a. https://cloud.livekit.io adresinde ucretsiz proje olustur.
+   b. "Settings" -> "Keys" bolumunden su uc degeri kopyala:
+      - LIVEKIT_URL (wss://... ile baslar)
+      - LIVEKIT_API_KEY
+      - LIVEKIT_API_SECRET
+
+3) YAYINLAMA (RENDER.COM veya RAILWAY)
+   a. Klasoru GitHub'a yukle (.gitignore sayesinde gizli anahtarlar yuklenmez).
+   b. Render.com'da "New Web Service" -> GitHub deponu sec (render.yaml otomatik taninir).
+   c. Environment Variables bolumune su 7 degiskeni ekle:
+      SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY,
+      LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET,
+      GMAIL_USER, GMAIL_APP_PASSWORD
+   d. Deploy tamamlaninca tarayicida https://SENIN-SITEN.onrender.com/api/ping adresini ac:
+      {"ok":true,"server":"Zyvora Play","supabase":true,"livekit":true,"gmailSmtp":true}
+      goruyorsan her sey %100 sorunsuz aktif demektir!
+
+NOT: Lokal bilgisayarinda BASLAT.bat ile test ederken .env olusturmasan bile
+     uygulama otomatik yerel modda hatasiz calismaya devam eder.
+======================================================================

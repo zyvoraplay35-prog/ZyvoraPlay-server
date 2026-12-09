@@ -1,0 +1,1968 @@
+const os = require('os');
+const fs = require('fs');
+const http = require('http');
+const https = require('https');
+const path = require('path');
+const crypto = require('crypto');
+const tls = require('tls');
+
+const PUBLIC_DIR = path.join(__dirname, 'public');
+const DATA_DIR = path.join(__dirname, 'data');
+const USERS_FILE = path.join(DATA_DIR, 'users.json');
+const LOGIN_LOGS_JSON = path.join(DATA_DIR, 'login_logs.json');
+const GMAIL_LOGS_TXT = path.join(DATA_DIR, 'gmail_giris_kayitlari.txt');
+const LAST_CODES_TXT = path.join(DATA_DIR, 'son_dogrulama_kodlari.txt');
+const WIPE_MARKER_FILE = path.join(DATA_DIR, '.wipe_epoch');
+const GMAIL_CONFIG_FILE = path.join(__dirname, 'gmail_config.json');
+const SERVER_WIPE_EPOCH = 'v41_gmail_auth_20261207_1';
+const PORT = process.env.PORT || 3000;
+
+// Zero-dependency .env file loader (works locally & on Render/Railway)
+try {
+  const envFile = path.join(__dirname, '.env');
+  if (fs.existsSync(envFile)) {
+    const envLines = fs.readFileSync(envFile, 'utf8').split(/\r?\n/);
+    for (const line of envLines) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      const eq = trimmed.indexOf('=');
+      if (eq === -1) continue;
+      const k = trimmed.slice(0, eq).trim();
+      let v = trimmed.slice(eq + 1).trim();
+      if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
+        v = v.slice(1, -1);
+      }
+      if (k && !process.env[k]) process.env[k] = v;
+    }
+  }
+} catch {}
+
+// ============================================================
+//  SUPABASE REST ADAPTER (ZERO-DEPENDENCY, AUTO-FALLBACK)
+// ============================================================
+function getSupabaseConfig() {
+  const url = String(process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
+  const key = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  return { enabled: !!(url && key && url.startsWith('http')), url, key };
+}
+
+async function sbRequest(table, method = 'GET', query = '', body = null, prefer = '') {
+  const cfg = getSupabaseConfig();
+  if (!cfg.enabled) return null;
+  const endpoint = `${cfg.url}/rest/v1/${table}${query ? (query.startsWith('?') ? query : '?' + query) : ''}`;
+  const headers = {
+    'apikey': cfg.key,
+    'Authorization': `Bearer ${cfg.key}`,
+    'Content-Type': 'application/json'
+  };
+  if (prefer) headers['Prefer'] = prefer;
+  const resp = await fetch(endpoint, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const text = await resp.text();
+  if (!resp.ok) throw new Error(`Supabase ${resp.status}: ${text.slice(0, 180)}`);
+  try { return text ? JSON.parse(text) : null; } catch { return null; }
+}
+
+async function storeGetUserByEmail(email) {
+  const cfg = getSupabaseConfig();
+  if (cfg.enabled) {
+    const rows = await sbRequest('zyvora_users', 'GET', `email=eq.${encodeURIComponent(email)}&select=*&limit=1`);
+    if (!Array.isArray(rows) || !rows[0]) return null;
+    const r = rows[0];
+    return { email: r.email, passwordHash: r.password_hash, token: r.token, profile: r.profile || {} };
+  }
+  const db = loadUsersDb();
+  return db[email] || null;
+}
+
+async function storeGetUserByToken(token) {
+  const cfg = getSupabaseConfig();
+  if (cfg.enabled) {
+    const rows = await sbRequest('zyvora_users', 'GET', `token=eq.${encodeURIComponent(token)}&select=*&limit=1`);
+    if (!Array.isArray(rows) || !rows[0]) return null;
+    const r = rows[0];
+    return { email: r.email, passwordHash: r.password_hash, token: r.token, profile: r.profile || {} };
+  }
+  const db = loadUsersDb();
+  return Object.values(db).find(u => u && u.token === token) || null;
+}
+
+async function storeUpsertUser(rec) {
+  const cfg = getSupabaseConfig();
+  if (cfg.enabled) {
+    const p = rec.profile || {};
+    await sbRequest('zyvora_users', 'POST', '', {
+      email: rec.email,
+      password_hash: rec.passwordHash,
+      token: rec.token || '',
+      player_id: p.id || '',
+      player_name: p.name || 'Oyuncu',
+      gold: Number(p.gold || 0),
+      diamonds: Number(p.diamonds || 0),
+      xp: Number(p.xp || 0),
+      vip_level: Number(p.vipLevel || 0),
+      profile: p,
+      last_login_at: new Date(rec.lastLoginAt || Date.now()).toISOString(),
+      updated_at: new Date().toISOString()
+    }, 'resolution=merge-duplicates,return=minimal');
+    return;
+  }
+  const db = loadUsersDb();
+  db[rec.email] = rec;
+  saveUsersDb(db);
+}
+
+async function storeAppendLoginLog(action, email, profile) {
+  appendGmailLoginLog(action, email, profile);
+  const cfg = getSupabaseConfig();
+  if (cfg.enabled) {
+    try {
+      const dt = formatDateParts(Date.now());
+      await sbRequest('zyvora_login_logs', 'POST', '', {
+        action,
+        email,
+        player_name: (profile && profile.name) || 'Oyuncu',
+        player_id: (profile && profile.id) || '',
+        date_text: dt.date,
+        time_text: dt.time
+      }, 'return=minimal');
+    } catch (e) {
+      console.error('[Supabase] Login log write error:', e.message);
+    }
+  }
+}
+
+async function storeGetLoginLogs() {
+  const cfg = getSupabaseConfig();
+  if (cfg.enabled) {
+    try {
+      const rows = await sbRequest('zyvora_login_logs', 'GET', 'select=*&order=created_at.desc&limit=500');
+      if (Array.isArray(rows)) {
+        return rows.map(r => ({
+          date: r.date_text || '',
+          time: r.time_text || '',
+          iso: r.created_at || '',
+          action: r.action || '',
+          email: r.email || '',
+          playerName: r.player_name || 'Oyuncu',
+          playerId: r.player_id || ''
+        }));
+      }
+    } catch (e) {
+      console.error('[Supabase] Logs read error:', e.message);
+    }
+  }
+  return loadLoginLogs();
+}
+
+// ============================================================
+//  LIVEKIT HD VOICE TOKEN GENERATOR (HS256 JWT - ZERO DEPS)
+// ============================================================
+const MODERATION_FILE = path.join(DATA_DIR, 'moderation.json');
+const ANNOUNCEMENTS_FILE = path.join(DATA_DIR, 'announcements.json');
+const ROOMS_FILE = path.join(DATA_DIR, 'rooms.json');
+const STAFF_DELETED_ROOMS_FILE = path.join(DATA_DIR, 'staff_deleted_rooms.json');
+
+function loadPermanentDeletedRooms() {
+  try {
+    if (fs.existsSync(STAFF_DELETED_ROOMS_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(STAFF_DELETED_ROOMS_FILE, 'utf8'));
+      if (Array.isArray(parsed)) {
+        return Array.from(new Set(parsed.map(x => String(x || '').trim().toUpperCase()).filter(Boolean)));
+      }
+    }
+  } catch {}
+  return [];
+}
+
+function savePermanentDeletedRooms(list) {
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    const clean = Array.from(new Set((Array.isArray(list) ? list : []).map(x => String(x || '').trim().toUpperCase()).filter(Boolean)));
+    const tmp = STAFF_DELETED_ROOMS_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(clean, null, 2), 'utf8');
+    fs.renameSync(tmp, STAFF_DELETED_ROOMS_FILE);
+  } catch (e) {
+    console.error('[Rooms] Permanent deleted save error:', e.message);
+  }
+}
+
+function loadRoomsDb() {
+  const permDeleted = loadPermanentDeletedRooms();
+  try {
+    if (fs.existsSync(ROOMS_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(ROOMS_FILE, 'utf8'));
+      if (parsed && typeof parsed === 'object') {
+        const mergedDeleted = Array.from(new Set([
+          ...permDeleted,
+          ...(Array.isArray(parsed.deleted) ? parsed.deleted.map(x => String(x || '').trim().toUpperCase()).filter(Boolean) : [])
+        ]));
+        const rooms = (parsed.rooms && typeof parsed.rooms === 'object') ? parsed.rooms : {};
+        mergedDeleted.forEach(rc => { delete rooms[rc]; });
+        return { rooms, deleted: mergedDeleted };
+      }
+    }
+  } catch (e) {
+    console.error('[Rooms] Load error:', e.message);
+  }
+  return { rooms: {}, deleted: permDeleted };
+}
+
+function saveRoomsDb(db) {
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    const mergedDeleted = Array.from(new Set([
+      ...loadPermanentDeletedRooms(),
+      ...(Array.isArray(db && db.deleted) ? db.deleted.map(x => String(x || '').trim().toUpperCase()).filter(Boolean) : [])
+    ]));
+    savePermanentDeletedRooms(mergedDeleted);
+    const tmp = ROOMS_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify({
+      rooms: (db && db.rooms && typeof db.rooms === 'object') ? db.rooms : {},
+      deleted: mergedDeleted
+    }, null, 2), 'utf8');
+    fs.renameSync(tmp, ROOMS_FILE);
+  } catch (e) {
+    console.error('[Rooms] Save error:', e.message);
+  }
+}
+
+let serverRoomsDb = loadRoomsDb();
+function isTemporaryGameRoomServer(rc, meta) {
+  const code = String(rc || '').trim().toUpperCase();
+  if (/^(MAF|PMAF|NRD|PNRD|D101|P101|D365|P365|PRV)-/.test(code)) return true;
+  if (meta && (meta.isPrivateGameRoom || ['mafia', 'nard', 'domino'].includes(String(meta.gameType || '').toLowerCase()))) return true;
+  return false;
+}
+// Purge stale temporary game rooms on server start so closed/old tables never linger
+(function purgeStaleGameRoomsOnStart() {
+  if (!serverRoomsDb || !serverRoomsDb.rooms) return;
+  let changed = false;
+  Object.keys(serverRoomsDb.rooms).forEach(rc => {
+    const entry = serverRoomsDb.rooms[rc];
+    if (isTemporaryGameRoomServer(rc, entry && entry.meta)) {
+      delete serverRoomsDb.rooms[rc];
+      changed = true;
+    }
+  });
+  if (changed) saveRoomsDb(serverRoomsDb);
+})();
+
+function upsertPersistentRoom(rawCode, payload) {
+  const rc = String(rawCode || '').trim().toUpperCase();
+  if (!rc) return null;
+  const incomingMeta = (payload && payload.meta && typeof payload.meta === 'object') ? payload.meta : (payload && typeof payload === 'object' ? payload : {});
+  const prevEntry = serverRoomsDb.rooms[rc];
+  const prevMeta = (prevEntry && prevEntry.meta) ? prevEntry.meta : {};
+  const action = String((payload && payload.action) || '');
+  const mergedMeta = {
+    ...prevMeta,
+    ...incomingMeta,
+    code: rc,
+    updatedAt: Math.max(Number(prevMeta.updatedAt) || 0, Number(incomingMeta.updatedAt) || Date.now())
+  };
+  if (prevMeta.ownerId && !incomingMeta.ownerId) {
+    mergedMeta.ownerId = prevMeta.ownerId;
+    if (prevMeta.ownerName) mergedMeta.ownerName = prevMeta.ownerName;
+  }
+  if (prevMeta.isPrivateVip && incomingMeta.isPrivateVip === undefined) {
+    mergedMeta.isPrivateVip = true;
+  }
+  if (action === 'reset_room_stats') {
+    mergedMeta.xp = 0;
+    mergedMeta.giftHistory = [];
+    mergedMeta.statsResetAt = Date.now();
+  }
+  const entry = { type: 'room_meta', room: rc, meta: mergedMeta, action: action || 'sync' };
+  const isStaffDeleted = (serverRoomsDb.deleted || []).includes(rc);
+  if (isStaffDeleted && action !== 'create_room') {
+    return null;
+  }
+  serverRoomsDb.rooms[rc] = entry;
+  if (action === 'create_room') {
+    serverRoomsDb.deleted = (serverRoomsDb.deleted || []).filter(d => String(d).trim().toUpperCase() !== rc);
+    savePermanentDeletedRooms(serverRoomsDb.deleted);
+  }
+  saveRoomsDb(serverRoomsDb);
+  return entry;
+}
+
+function deletePersistentRoom(rawCode) {
+  const rc = String(rawCode || '').trim().toUpperCase();
+  if (!rc) return;
+  delete serverRoomsDb.rooms[rc];
+  if (!Array.isArray(serverRoomsDb.deleted)) serverRoomsDb.deleted = [];
+  if (!serverRoomsDb.deleted.includes(rc)) serverRoomsDb.deleted.push(rc);
+  savePermanentDeletedRooms(serverRoomsDb.deleted);
+  saveRoomsDb(serverRoomsDb);
+}
+
+let globalSocketIoRef = null;
+
+async function handleRoomsApi(req, res, pathname) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') { res.statusCode = 204; res.end(); return; }
+
+  const cleanPath = String(pathname || '').replace(/\/+$/, '') || '/api/rooms';
+
+  if (req.method === 'GET' && cleanPath === '/api/rooms') {
+    return sendJson(res, 200, {
+      ok: true,
+      rooms: Object.values(serverRoomsDb.rooms || {}),
+      deleted: serverRoomsDb.deleted || []
+    });
+  }
+  if (req.method === 'POST' && cleanPath === '/api/rooms') {
+    let body;
+    try { body = await readJsonBody(req, 6 * 1024 * 1024); } catch { return sendJson(res, 400, { ok: false, error: 'Geçersiz istek.' }); }
+    const rc = String(body.room || (body.meta && body.meta.code) || '').trim().toUpperCase();
+    if (!rc) return sendJson(res, 400, { ok: false, error: 'Oda kodu gerekli.' });
+    const entry = upsertPersistentRoom(rc, body);
+    if (globalSocketIoRef && entry) {
+      globalSocketIoRef.emit('room-meta', entry);
+    }
+    return sendJson(res, 200, { ok: true, entry });
+  }
+  if (req.method === 'POST' && cleanPath === '/api/rooms/close-private') {
+    let body;
+    try { body = await readJsonBody(req, 256 * 1024); } catch { return sendJson(res, 400, { ok: false, error: 'Geçersiz istek.' }); }
+    const rc = String(body.room || '').trim().toUpperCase();
+    if (!rc) return sendJson(res, 400, { ok: false, error: 'Oda kodu gerekli.' });
+    delete serverRoomsDb.rooms[rc];
+    saveRoomsDb(serverRoomsDb);
+    if (globalSocketIoRef) {
+      globalSocketIoRef.emit('private-room-closed', { room: rc, ts: Date.now() });
+    }
+    return sendJson(res, 200, { ok: true, closed: rc });
+  }
+  if (req.method === 'POST' && cleanPath === '/api/rooms/delete') {
+    let body;
+    try { body = await readJsonBody(req, 256 * 1024); } catch { return sendJson(res, 400, { ok: false, error: 'Geçersiz istek.' }); }
+    const rc = String(body.room || '').trim().toUpperCase();
+    if (!rc) return sendJson(res, 400, { ok: false, error: 'Oda kodu gerekli.' });
+    deletePersistentRoom(rc);
+    if (globalSocketIoRef) {
+      globalSocketIoRef.emit('staff-action', { action: 'delete_room', room: rc, ts: Date.now() });
+    }
+    return sendJson(res, 200, { ok: true, deleted: rc });
+  }
+  return sendJson(res, 404, { ok: false, error: 'Bulunamadı.' });
+}
+
+function loadAnnouncementsDb() {
+  try {
+    if (fs.existsSync(ANNOUNCEMENTS_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(ANNOUNCEMENTS_FILE, 'utf8'));
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {}
+  return [];
+}
+
+function saveAnnouncementsDb(list) {
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.writeFileSync(ANNOUNCEMENTS_FILE, JSON.stringify(list.slice(0, 100), null, 2), 'utf8');
+  } catch (e) {
+    console.error('[Announcements] Save error:', e.message);
+  }
+}
+
+async function handleAnnouncementsApi(req, res, pathname) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') { res.statusCode = 204; res.end(); return; }
+
+  const cleanPath = String(pathname || '').replace(/\/+$/, '') || '/api/announcements';
+
+  if (req.method === 'GET' && cleanPath === '/api/announcements') {
+    const items = loadAnnouncementsDb().sort((a, b) => {
+      const pinDiff = Number(!!b.pinned) - Number(!!a.pinned);
+      if (pinDiff !== 0) return pinDiff;
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+    return sendJson(res, 200, { ok: true, items });
+  }
+  if (req.method === 'POST' && cleanPath === '/api/announcements') {
+    let body;
+    try { body = await readJsonBody(req, 12 * 1024 * 1024); } catch { return sendJson(res, 400, { ok: false, error: 'Geçersiz veya çok büyük istek.' }); }
+    const title = String(body.title || '').trim().slice(0, 140);
+    const text = String(body.body || '').trim().slice(0, 2000);
+    const category = ['Yenilikler', 'Etkinlikler', 'Teklifler'].includes(body.category) ? body.category : 'Yenilikler';
+    const image = typeof body.image === 'string' ? body.image.slice(0, 3500000) : '';
+    const imageFit = body.imageFit === 'contain' ? 'contain' : 'cover';
+    const pinned = !!body.pinned;
+    if (!title && !text && !image) return sendJson(res, 400, { ok: false, error: 'Başlık, metin veya görsel gerekli.' });
+    let poll = null;
+    if (body.poll && body.poll.question && Array.isArray(body.poll.options) && body.poll.options.length >= 2) {
+      const cleanOpts = body.poll.options
+        .map((o, idx) => ({ id: 'opt_' + (idx + 1), text: String(typeof o === 'string' ? o : (o && o.text) || '').trim().slice(0, 80), votes: [] }))
+        .filter(o => o.text);
+      if (cleanOpts.length >= 2) {
+        poll = { question: String(body.poll.question).trim().slice(0, 140), options: cleanOpts.slice(0, 5) };
+      }
+    }
+    const item = {
+      id: (body.id && String(body.id).startsWith('ann_')) ? String(body.id).slice(0, 48) : ('ann_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6)),
+      category,
+      title,
+      body: text,
+      image,
+      imageFit,
+      pinned,
+      poll,
+      author: String(body.author || 'Zyvora Play').slice(0, 40),
+      createdAt: Number(body.createdAt) || Date.now()
+    };
+    const list = loadAnnouncementsDb().filter(x => x.id !== item.id);
+    list.unshift(item);
+    saveAnnouncementsDb(list);
+    return sendJson(res, 200, { ok: true, item });
+  }
+  if (req.method === 'POST' && cleanPath === '/api/announcements/vote') {
+    let body;
+    try { body = await readJsonBody(req); } catch { return sendJson(res, 400, { ok: false, error: 'Geçersiz istek.' }); }
+    const annId = String(body.announcementId || '').trim();
+    const optId = String(body.optionId || '').trim();
+    const voterId = String(body.voterId || '').trim().slice(0, 80);
+    if (!annId || !optId || !voterId) return sendJson(res, 400, { ok: false, error: 'Eksik oy bilgisi.' });
+    const list = loadAnnouncementsDb();
+    const item = list.find(x => x.id === annId);
+    if (!item || !item.poll || !Array.isArray(item.poll.options)) return sendJson(res, 404, { ok: false, error: 'Anket bulunamadı.' });
+    item.poll.options.forEach(o => {
+      if (!Array.isArray(o.votes)) o.votes = [];
+      o.votes = o.votes.filter(v => v !== voterId);
+      if (o.id === optId) o.votes.push(voterId);
+    });
+    saveAnnouncementsDb(list);
+    return sendJson(res, 200, { ok: true, item });
+  }
+  if (req.method === 'POST' && cleanPath === '/api/announcements/pin') {
+    let body;
+    try { body = await readJsonBody(req); } catch { return sendJson(res, 400, { ok: false, error: 'Geçersiz istek.' }); }
+    const annId = String(body.id || '').trim();
+    const list = loadAnnouncementsDb();
+    const item = list.find(x => x.id === annId);
+    if (!item) return sendJson(res, 404, { ok: false, error: 'Duyuru bulunamadı.' });
+    item.pinned = !item.pinned;
+    saveAnnouncementsDb(list);
+    return sendJson(res, 200, { ok: true, item });
+  }
+  if (req.method === 'POST' && cleanPath === '/api/announcements/delete') {
+    let body;
+    try { body = await readJsonBody(req); } catch { return sendJson(res, 400, { ok: false, error: 'Geçersiz istek.' }); }
+    const annId = String(body.id || '').trim();
+    const list = loadAnnouncementsDb().filter(x => x.id !== annId);
+    saveAnnouncementsDb(list);
+    return sendJson(res, 200, { ok: true });
+  }
+  return sendJson(res, 405, { ok: false, error: 'Method not allowed' });
+}
+
+function formatAzPlayerId(raw) {
+  const s = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
+  if (!s) return '';
+  if (/^AZ-\d{1,10}$/.test(s)) return s;
+  if (/^AZ\d{1,10}$/.test(s)) return 'AZ-' + s.slice(2);
+  if (/^\d{1,10}$/.test(s)) return 'AZ-' + s;
+  return s.startsWith('AZ-') ? s : ('AZ-' + s);
+}
+
+function extractNumericPlayerId(raw) {
+  const s = String(raw || '').trim().toUpperCase().replace(/^AZ-?/i, '');
+  return /^\d{1,10}$/.test(s) ? parseInt(s, 10) : NaN;
+}
+
+const RESERVED_CUSTOM_IDS = new Set();
+async function storeGetNextSequentialId() {
+  let maxId = 0; // Fresh reset: first registered player starts at AZ-1, then AZ-2, AZ-3...
+  // Check local users.json
+  try {
+    const db = loadUsersDb();
+    Object.values(db).forEach(u => {
+      const n = extractNumericPlayerId(u && u.profile && u.profile.id);
+      if (!Number.isNaN(n) && !RESERVED_CUSTOM_IDS.has(n) && n > maxId) maxId = n;
+    });
+  } catch {}
+  // Check Supabase zyvora_users if enabled
+  const cfg = getSupabaseConfig();
+  if (cfg.enabled) {
+    try {
+      const rows = await sbRequest('zyvora_users', 'GET', 'select=player_id');
+      if (Array.isArray(rows)) {
+        rows.forEach(r => {
+          const n = extractNumericPlayerId(r && r.player_id);
+          if (!Number.isNaN(n) && !RESERVED_CUSTOM_IDS.has(n) && n > maxId) maxId = n;
+        });
+      }
+    } catch (e) {
+      console.error('[Auth] Sequential ID Supabase read error:', e.message);
+    }
+  }
+  let nextId = maxId + 1;
+  while (RESERVED_CUSTOM_IDS.has(nextId)) nextId++;
+  return 'AZ-' + String(nextId);
+}
+
+function loadModerationDb() {
+  try {
+    if (!fs.existsSync(MODERATION_FILE)) return { banned: {}, muted: {} };
+    const parsed = JSON.parse(fs.readFileSync(MODERATION_FILE, 'utf8'));
+    return {
+      banned: (parsed && parsed.banned && typeof parsed.banned === 'object') ? parsed.banned : {},
+      muted: (parsed && parsed.muted && typeof parsed.muted === 'object') ? parsed.muted : {}
+    };
+  } catch {
+    return { banned: {}, muted: {} };
+  }
+}
+
+function saveModerationDb(mdb) {
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.writeFileSync(MODERATION_FILE, JSON.stringify(mdb, null, 2), 'utf8');
+  } catch (e) {
+    console.error('[Moderation] Save error:', e.message);
+  }
+}
+
+function pruneAndFormatModeration(mdb) {
+  const now = Date.now();
+  let changed = false;
+  const outBanned = [];
+  const outMuted = [];
+  Object.keys(mdb.banned).forEach(k => {
+    const rec = mdb.banned[k];
+    if (!rec || (rec.expiresAt && now >= rec.expiresAt)) {
+      delete mdb.banned[k];
+      changed = true;
+    } else {
+      outBanned.push({ ...rec, remainingMs: rec.expiresAt ? Math.max(0, rec.expiresAt - now) : null });
+    }
+  });
+  Object.keys(mdb.muted).forEach(k => {
+    const rec = mdb.muted[k];
+    if (!rec || (rec.expiresAt && now >= rec.expiresAt)) {
+      delete mdb.muted[k];
+      changed = true;
+    } else {
+      outMuted.push({ ...rec, remainingMs: rec.expiresAt ? Math.max(0, rec.expiresAt - now) : null });
+    }
+  });
+  if (changed) saveModerationDb(mdb);
+  outBanned.sort((a, b) => (b.at || 0) - (a.at || 0));
+  outMuted.sort((a, b) => (b.at || 0) - (a.at || 0));
+  return { banned: outBanned, muted: outMuted };
+}
+
+async function handleStaffModerationApi(req, res) {
+  if (req.method === 'OPTIONS') return sendJson(res, 200, { ok: true });
+  const mdb = loadModerationDb();
+  if (req.method === 'GET') {
+    const data = pruneAndFormatModeration(mdb);
+    return sendJson(res, 200, { ok: true, ...data });
+  }
+  if (req.method !== 'POST') return sendJson(res, 405, { ok: false, error: 'Desteklenmeyen metod.' });
+  let body;
+  try { body = await readJsonBody(req); }
+  catch { return sendJson(res, 400, { ok: false, error: 'Geçersiz istek.' }); }
+
+  const action = String(body.action || '').trim();
+  const targetId = String(body.targetId || '').trim().toUpperCase();
+  const targetName = String(body.targetName || ('Oyuncu #' + targetId)).trim().slice(0, 30);
+  const byName = String(body.byName || 'Yetkili').trim().slice(0, 30);
+  const reason = String(body.reason || '').trim().slice(0, 120);
+  const expiresAt = body.expiresAt ? Number(body.expiresAt) : null;
+
+  if (!targetId) return sendJson(res, 400, { ok: false, error: 'Hedef ID gerekli.' });
+
+  if (action === 'ban') {
+    mdb.banned[targetId] = { targetId, targetName, reason, expiresAt, byName, at: Date.now() };
+    saveModerationDb(mdb);
+  } else if (action === 'unban') {
+    delete mdb.banned[targetId];
+    saveModerationDb(mdb);
+  } else if (action === 'mute') {
+    mdb.muted[targetId] = { targetId, targetName, reason, expiresAt, byName, at: Date.now() };
+    saveModerationDb(mdb);
+  } else if (action === 'unmute') {
+    delete mdb.muted[targetId];
+    saveModerationDb(mdb);
+  }
+  const data = pruneAndFormatModeration(mdb);
+  return sendJson(res, 200, { ok: true, ...data });
+}
+
+function getLiveKitConfig() {
+  const url = String(process.env.LIVEKIT_URL || '').trim();
+  const apiKey = String(process.env.LIVEKIT_API_KEY || '').trim();
+  const apiSecret = String(process.env.LIVEKIT_API_SECRET || '').trim();
+  return { enabled: !!(url && apiKey && apiSecret), url, apiKey, apiSecret };
+}
+
+function base64UrlEncode(input) {
+  const buf = Buffer.isBuffer(input) ? input : Buffer.from(String(input), 'utf8');
+  return buf.toString('base64').replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+}
+
+function createLiveKitJwt(apiKey, apiSecret, identity, name, roomName, canPublish = true) {
+  const now = Math.floor(Date.now() / 1000);
+  const header = { alg: 'HS256', typ: 'JWT' };
+  const payload = {
+    iss: apiKey,
+    sub: String(identity || 'user_' + now),
+    name: String(name || 'Oyuncu'),
+    nbf: now - 10,
+    exp: now + 6 * 3600,
+    jti: crypto.randomBytes(12).toString('hex'),
+    video: {
+      roomJoin: true,
+      room: String(roomName || 'AZER-101'),
+      canPublish: !!canPublish,
+      canSubscribe: true,
+      canPublishData: true
+    }
+  };
+  const headB64 = base64UrlEncode(JSON.stringify(header));
+  const bodyB64 = base64UrlEncode(JSON.stringify(payload));
+  const sig = crypto.createHmac('sha256', apiSecret).update(`${headB64}.${bodyB64}`).digest();
+  return `${headB64}.${bodyB64}.${base64UrlEncode(sig)}`;
+}
+
+async function handleLiveKitTokenApi(req, res) {
+  if (req.method === 'OPTIONS') return sendJson(res, 200, { ok: true });
+  if (req.method !== 'POST') return sendJson(res, 405, { ok: false, error: 'Sadece POST desteklenir.' });
+  const lk = getLiveKitConfig();
+  if (!lk.enabled) {
+    return sendJson(res, 200, { ok: true, enabled: false });
+  }
+  let body;
+  try { body = await readJsonBody(req); }
+  catch { return sendJson(res, 400, { ok: false, error: 'Geçersiz istek.' }); }
+
+  const roomName = String(body.room || 'AZER-101').trim().toUpperCase().slice(0, 40);
+  const sessionToken = String(body.token || '').trim();
+  const canPublish = body.canPublish !== false;
+  let identity = String(body.playerId || '').trim();
+  let displayName = String(body.playerName || 'Oyuncu').trim().slice(0, 30);
+
+  if (sessionToken) {
+    try {
+      const user = await storeGetUserByToken(sessionToken);
+      if (user && user.profile) {
+        const emailTag = user.email ? crypto.createHash('sha1').update(String(user.email).toLowerCase()).digest('hex').slice(0, 6) : '';
+        identity = (user.profile.id || identity) + (emailTag ? ('_' + emailTag) : '');
+        displayName = user.profile.name || displayName;
+      }
+    } catch {}
+  }
+  if (!identity) identity = 'AZ-' + Math.floor(10000 + Math.random() * 89999);
+  const jwt = createLiveKitJwt(lk.apiKey, lk.apiSecret, identity, displayName, roomName, canPublish);
+  return sendJson(res, 200, { ok: true, enabled: true, url: lk.url, token: jwt, room: roomName });
+}
+
+const GMAIL_LOG_HEADER =
+  '====================================================================================\n' +
+  '  ZYVORA PLAY — GMAIL KAYIT VE GIRIS KAYITLARI (TARIH | SAAT | ISLEM | GMAIL | OYUNCU)\n' +
+  '====================================================================================\n';
+
+// One-time clean reset of ALL previously saved accounts for v41 Gmail-only start
+try {
+  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+  const curMarker = fs.existsSync(WIPE_MARKER_FILE) ? fs.readFileSync(WIPE_MARKER_FILE, 'utf8').trim() : '';
+  if (curMarker !== SERVER_WIPE_EPOCH) {
+    fs.writeFileSync(USERS_FILE, '{}', 'utf8');
+    fs.writeFileSync(LOGIN_LOGS_JSON, '[]', 'utf8');
+    fs.writeFileSync(GMAIL_LOGS_TXT, GMAIL_LOG_HEADER, 'utf8');
+    fs.writeFileSync(WIPE_MARKER_FILE, SERVER_WIPE_EPOCH, 'utf8');
+  } else if (!fs.existsSync(GMAIL_LOGS_TXT)) {
+    fs.writeFileSync(GMAIL_LOGS_TXT, GMAIL_LOG_HEADER, 'utf8');
+  }
+} catch (e) {
+  console.error('[Auth] Clean wipe check error:', e.message);
+}
+
+// ============================================================
+//  GMAIL ACCOUNT AUTH + 6-DIGIT CODE VERIFICATION + LOGIN LOGS
+// ============================================================
+const pendingRegistrations = new Map(); // emailLower -> { email, passwordHash, profile, code, expiresAt, attempts, sentAt }
+
+function loadUsersDb() {
+  try {
+    if (!fs.existsSync(USERS_FILE)) return {};
+    const parsed = JSON.parse(fs.readFileSync(USERS_FILE, 'utf8'));
+    return (parsed && typeof parsed === 'object') ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveUsersDb(db) {
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    const tmp = USERS_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(db, null, 2), 'utf8');
+    fs.renameSync(tmp, USERS_FILE);
+  } catch (e) {
+    console.error('[Auth] Save error:', e.message);
+  }
+}
+
+function loadLoginLogs() {
+  try {
+    if (!fs.existsSync(LOGIN_LOGS_JSON)) return [];
+    const parsed = JSON.parse(fs.readFileSync(LOGIN_LOGS_JSON, 'utf8'));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function formatDateParts(ts = Date.now()) {
+  const d = new Date(ts);
+  const pad = (n) => String(n).padStart(2, '0');
+  const date = `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
+  const time = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  return { date, time, iso: d.toISOString() };
+}
+
+function appendGmailLoginLog(action, email, profile) {
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    const dt = formatDateParts(Date.now());
+    const entry = {
+      date: dt.date,
+      time: dt.time,
+      iso: dt.iso,
+      action,
+      email,
+      playerName: (profile && profile.name) || 'Oyuncu',
+      playerId: (profile && profile.id) || ''
+    };
+    const logs = loadLoginLogs();
+    logs.unshift(entry);
+    fs.writeFileSync(LOGIN_LOGS_JSON, JSON.stringify(logs.slice(0, 2000), null, 2), 'utf8');
+    if (!fs.existsSync(GMAIL_LOGS_TXT)) {
+      fs.writeFileSync(GMAIL_LOGS_TXT, GMAIL_LOG_HEADER, 'utf8');
+    }
+    const line = `[${dt.date} | ${dt.time}] ${action.padEnd(7, ' ')} | ${email} | ${entry.playerName} (${entry.playerId})\n`;
+    fs.appendFileSync(GMAIL_LOGS_TXT, line, 'utf8');
+  } catch (e) {
+    console.error('[Auth] Log write error:', e.message);
+  }
+}
+
+function getGmailSmtpCredentials() {
+  let user = String(process.env.GMAIL_USER || '').trim();
+  let pass = String(process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
+  if (!user || !pass) {
+    try {
+      if (fs.existsSync(GMAIL_CONFIG_FILE)) {
+        const cfg = JSON.parse(fs.readFileSync(GMAIL_CONFIG_FILE, 'utf8'));
+        if (!user && cfg.gmailUser) user = String(cfg.gmailUser).trim();
+        if (!pass && cfg.gmailAppPassword) pass = String(cfg.gmailAppPassword).replace(/\s+/g, '');
+      }
+    } catch {}
+  }
+  return { user, pass };
+}
+
+// Zero-dependency native TLS SMTP sender for smtp.gmail.com:465
+function sendGmailSmtpRaw(fromUser, appPass, toEmail, subject, htmlBody) {
+  return new Promise((resolve, reject) => {
+    const sock = tls.connect({ host: 'smtp.gmail.com', port: 465, servername: 'smtp.gmail.com', timeout: 12000 });
+    let buf = '';
+    let step = 0;
+    let done = false;
+    const finish = (err) => {
+      if (done) return;
+      done = true;
+      try { sock.end(); } catch {}
+      if (err) reject(err); else resolve(true);
+    };
+    sock.setEncoding('utf8');
+    sock.on('timeout', () => finish(new Error('SMTP_TIMEOUT')));
+    sock.on('error', (err) => finish(err));
+
+    const b64Subject = '=?UTF-8?B?' + Buffer.from(subject, 'utf8').toString('base64') + '?=';
+    const rawMsg =
+      `From: "Zyvora Play" <${fromUser}>\r\n` +
+      `To: <${toEmail}>\r\n` +
+      `Subject: ${b64Subject}\r\n` +
+      `MIME-Version: 1.0\r\n` +
+      `Content-Type: text/html; charset=UTF-8\r\n` +
+      `Content-Transfer-Encoding: base64\r\n\r\n` +
+      Buffer.from(htmlBody, 'utf8').toString('base64') + '\r\n.\r\n';
+
+    const commands = [
+      () => `EHLO zyvoraplay.local\r\n`,
+      () => `AUTH LOGIN\r\n`,
+      () => Buffer.from(fromUser, 'utf8').toString('base64') + '\r\n',
+      () => Buffer.from(appPass, 'utf8').toString('base64') + '\r\n',
+      () => `MAIL FROM:<${fromUser}>\r\n`,
+      () => `RCPT TO:<${toEmail}>\r\n`,
+      () => `DATA\r\n`,
+      () => rawMsg,
+      () => `QUIT\r\n`
+    ];
+
+    sock.on('data', (chunk) => {
+      buf += chunk;
+      const lines = buf.split(/\r?\n/);
+      buf = lines.pop() || '';
+      for (const line of lines) {
+        if (!line || /^\d{3}-/.test(line)) continue; // Wait for final line of multi-line SMTP reply
+        const code = parseInt(line.slice(0, 3), 10);
+        if (Number.isNaN(code) || code >= 400) {
+          return finish(new Error(`SMTP_ERROR_${code}: ${line}`));
+        }
+        if (step < commands.length) {
+          const cmd = commands[step++]();
+          sock.write(cmd);
+        } else {
+          return finish(null);
+        }
+      }
+    });
+  });
+}
+
+async function deliverVerificationCode(toEmail, code, playerName) {
+  const { user, pass } = getGmailSmtpCredentials();
+  if (!user || !pass) {
+    return {
+      ok: false,
+      error: 'Gmail gönderici ayarı henüz yapılmamış! Klasördeki GMAIL_AYARLA.bat dosyasına çift tıklayıp gönderici Gmail adresini ve 16 haneli Google Uygulama Şifresini 1 kez kaydet; ardından kod doğrudan Gmail gelen kutuna gidecektir.'
+    };
+  }
+  try {
+    const htmlBody = `
+      <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:500px;margin:0 auto;background:linear-gradient(160deg,#12092b 0%,#080416 100%);color:#ffffff;padding:28px;border-radius:20px;border:2px solid #a855f7;box-shadow:0 12px 40px rgba(0,0,0,0.6);">
+        <div style="text-align:center;margin-bottom:18px;">
+          <div style="display:inline-block;width:54px;height:54px;line-height:54px;border-radius:16px;background:linear-gradient(135deg,#a855f7 0%,#ec4899 55%,#f59e0b 100%);color:#ffffff;font-size:28px;font-weight:900;text-align:center;letter-spacing:1px;">Z</div>
+          <h1 style="margin:10px 0 2px;font-size:24px;font-weight:900;letter-spacing:0.5px;color:#ffffff;">Zyvora <span style="color:#fbbf24;">Play</span></h1>
+          <p style="margin:0;font-size:12px;color:#c4b5fd;font-weight:600;">Resmi Gmail Hesap Doğrulama</p>
+        </div>
+        <p style="margin:0 0 16px;color:#e2e8f0;font-size:14px;line-height:1.5;">Merhaba <strong>${String(playerName || 'Oyuncu').replace(/</g, '&lt;')}</strong>,<br/><strong>Zyvora Play</strong> hesabını güvenle açmak için 6 haneli doğrulama kodun aşağıdadır:</p>
+        <div style="background:#1b0f3e;border:2px solid #fbbf24;border-radius:14px;padding:18px;text-align:center;font-size:36px;font-weight:900;letter-spacing:10px;color:#fde047;">${code}</div>
+        <p style="margin:18px 0 0;color:#94a3b8;font-size:12px;text-align:center;">Bu kod <strong>5 dakika</strong> boyunca geçerlidir. Bu işlemi sen yapmadıysan bu e-postayı yok sayabilirsin.</p>
+        <div style="margin-top:20px;padding-top:12px;border-top:1px solid rgba(168,85,247,0.3);text-align:center;font-size:11px;color:#a78bfa;font-weight:700;">✦ Zyvora Play • Online Uzun Nərd, Domino &amp; Sesli Odalar ✦</div>
+      </div>`;
+    await sendGmailSmtpRaw(user, pass, toEmail, `Zyvora Play Doğrulama Kodu: ${code}`, htmlBody);
+    console.log(`[Auth] 6 haneli dogrulama kodu gercek Gmail ile gonderildi -> ${toEmail}`);
+    return {
+      ok: true,
+      delivery: 'gmail',
+      message: `✅ 6 haneli doğrulama kodu ${toEmail} Gmail gelen kutuna gönderildi! (Görmezsen Spam/Gereksiz klasörünü de kontrol et.)`
+    };
+  } catch (e) {
+    console.error('[Auth] Gmail SMTP gonderim hatasi:', e.message);
+    const isAuthErr = /535|534|AUTH/i.test(String(e.message || ''));
+    return {
+      ok: false,
+      error: isAuthErr
+        ? 'Gmail Uygulama Şifresi kabul edilmedi! Normal Gmail şifresi yerine Google Hesabı > Güvenlik > Uygulama Şifreleri bölümünden aldığın 16 haneli şifreyi GMAIL_AYARLA.bat ile kaydet.'
+        : `Gmail e-postası gönderilemedi (${e.message}). İnternet bağlantını ve GMAIL_AYARLA.bat ayarlarını kontrol et.`
+    };
+  }
+}
+
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(String(password), salt, 64).toString('hex');
+  return `${salt}:${hash}`;
+}
+
+function verifyPassword(password, stored) {
+  try {
+    const [salt, origHex] = String(stored || '').split(':');
+    if (!salt || !origHex) return false;
+    const derived = crypto.scryptSync(String(password), salt, 64);
+    const orig = Buffer.from(origHex, 'hex');
+    if (derived.length !== orig.length) return false;
+    return crypto.timingSafeEqual(derived, orig);
+  } catch {
+    return false;
+  }
+}
+
+function generateSessionToken() {
+  return crypto.randomBytes(32).toString('hex');
+}
+
+function isValidGmail(email) {
+  return /^[a-zA-Z0-9._%+\-]+@gmail\.com$/i.test(String(email || '').trim());
+}
+
+function readJsonBody(req, maxBytes = 12 * 1024 * 1024) {
+  if (req && req.body && typeof req.body === 'object' && Object.keys(req.body).length > 0) {
+    return Promise.resolve(req.body);
+  }
+  return new Promise((resolve, reject) => {
+    let total = 0;
+    const chunks = [];
+    req.on('data', (chunk) => {
+      total += chunk.length;
+      if (total > maxBytes) {
+        reject(new Error('BODY_TOO_LARGE'));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => {
+      try {
+        const raw = Buffer.concat(chunks).toString('utf8').trim();
+        resolve(raw ? JSON.parse(raw) : {});
+      } catch {
+        reject(new Error('INVALID_JSON'));
+      }
+    });
+    req.on('error', reject);
+  });
+}
+
+function sendJson(res, statusCode, payload) {
+  res.statusCode = statusCode;
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.end(JSON.stringify(payload));
+}
+
+function sanitizeIncomingProfile(p, fallbackName, fallbackAvatar, fallbackBio, existingId, email) {
+  const base = (p && typeof p === 'object') ? p : {};
+  const id = formatAzPlayerId(existingId || base.id || ('AZ-' + Math.floor(10000 + Math.random() * 89999))).slice(0, 20);
+  const name = String(base.name || fallbackName || 'Oyuncu').trim().slice(0, 20) || 'Oyuncu';
+  const avatar = String(base.avatar || fallbackAvatar || '🦁').slice(0, 8);
+  const bio = String(base.bio !== undefined ? base.bio : (fallbackBio || 'Uzun Nərd & Domino oynuyorum')).trim().slice(0, 60);
+  const city = String(base.city || '').trim().slice(0, 30);
+  const genderRaw = String(base.gender || '').trim();
+  const gender = (genderRaw === 'Erkek' || genderRaw === 'Kadın') ? genderRaw : '';
+  const favGame = String(base.favGame || 'Uzun Nərd').trim().slice(0, 30);
+  const vipLevel = Math.max(0, Math.min(15, Math.floor(Number(base.vipLevel) || 0)));
+  return {
+    id,
+    email: String(email || base.email || '').trim().toLowerCase(),
+    name,
+    avatar,
+    bio,
+    city,
+    gender,
+    favGame,
+    wins: Math.max(0, Math.floor(Number(base.wins) || 0)),
+    losses: Math.max(0, Math.floor(Number(base.losses) || 0)),
+    xp: Math.max(0, Math.floor(Number(base.xp) || 0)),
+    gold: Math.max(0, Math.floor(Number(base.gold) || 0)),
+    diamonds: Math.max(0, Math.floor(Number(base.diamonds) || 0)),
+    vipLevel,
+    isVip: vipLevel > 0,
+    receivedGifts: (base.receivedGifts && typeof base.receivedGifts === 'object') ? base.receivedGifts : {},
+    giftLastSenders: (base.giftLastSenders && typeof base.giftLastSenders === 'object') ? base.giftLastSenders : {},
+    giftSenders: (base.giftSenders && typeof base.giftSenders === 'object') ? base.giftSenders : {},
+    ownedEntrances: Array.isArray(base.ownedEntrances) ? base.ownedEntrances.slice(0, 30) : [],
+    activeEntrance: typeof base.activeEntrance === 'string' ? base.activeEntrance.slice(0, 40) : '',
+    avatarPhoto: typeof base.avatarPhoto === 'string' ? base.avatarPhoto.slice(0, 2500000) : '',
+    coverPhoto: typeof base.coverPhoto === 'string' ? base.coverPhoto.slice(0, 3500000) : '',
+    nameColor: typeof base.nameColor === 'string' ? base.nameColor.slice(0, 20) : ''
+  };
+}
+
+async function handleAuthApi(pathname, req, res) {
+  if (req.method === 'OPTIONS') {
+    return sendJson(res, 200, { ok: true });
+  }
+  if (req.method === 'GET' && pathname === '/api/auth/logs') {
+    const logs = await storeGetLoginLogs();
+    return sendJson(res, 200, { ok: true, logs, storage: getSupabaseConfig().enabled ? 'supabase' : 'local', logFile: 'data/gmail_giris_kayitlari.txt' });
+  }
+  if (req.method !== 'POST') {
+    return sendJson(res, 405, { ok: false, error: 'Sadece POST desteklenir.' });
+  }
+  let body;
+  try {
+    body = await readJsonBody(req);
+  } catch (e) {
+    return sendJson(res, 400, { ok: false, error: e.message === 'BODY_TOO_LARGE' ? 'Veri boyutu çok büyük.' : 'Geçersiz istek.' });
+  }
+
+  if (pathname === '/api/auth/request-code') {
+    const rawEmail = String(body.email || '').trim().toLowerCase();
+    const pass = String(body.password || '');
+    const displayName = String(body.name || '').trim().slice(0, 20);
+    const avatar = String(body.avatar || '🦁').slice(0, 8);
+    const avatarPhoto = typeof body.avatarPhoto === 'string' ? body.avatarPhoto.slice(0, 2500000) : '';
+    const bio = String(body.bio || 'Uzun Nərd & Domino oynuyorum').trim().slice(0, 60);
+    const city = String(body.city || 'Bakü').trim().slice(0, 30);
+    const favGame = String(body.favGame || 'Uzun Nərd').trim().slice(0, 30);
+
+    if (!isValidGmail(rawEmail)) {
+      return sendJson(res, 400, { ok: false, error: 'Lütfen geçerli bir @gmail.com adresi girin! (Örn: adiniz@gmail.com)' });
+    }
+    if (displayName.length < 2) {
+      return sendJson(res, 400, { ok: false, error: 'Oyuncu adı en az 2 karakter olmalı.' });
+    }
+    if (pass.length < 6) {
+      return sendJson(res, 400, { ok: false, error: 'Özel şifreniz en az 6 karakter olmalı.' });
+    }
+    if (await storeGetUserByEmail(rawEmail)) {
+      return sendJson(res, 409, { ok: false, error: 'Bu Gmail adresi ile zaten bir hesap kayıtlı! Giriş Yap sekmesinden giriş yapın.' });
+    }
+
+    const existingPending = pendingRegistrations.get(rawEmail);
+    if (existingPending && (Date.now() - existingPending.sentAt) < 15000) {
+      return sendJson(res, 429, { ok: false, error: 'Yeni kod istemek için lütfen birkaç saniye bekleyin.' });
+    }
+
+    const code = String(crypto.randomInt(100000, 999999));
+    const draftProfile = sanitizeIncomingProfile(
+      { name: displayName, avatar, avatarPhoto, bio, city, favGame },
+      displayName, avatar, bio, '', rawEmail
+    );
+    pendingRegistrations.set(rawEmail, {
+      email: rawEmail,
+      passwordHash: hashPassword(pass),
+      profile: draftProfile,
+      code,
+      expiresAt: Date.now() + 5 * 60 * 1000,
+      attempts: 0,
+      sentAt: Date.now()
+    });
+
+    const delivered = await deliverVerificationCode(rawEmail, code, displayName);
+    if (!delivered || !delivered.ok) {
+      pendingRegistrations.delete(rawEmail);
+      return sendJson(res, 503, {
+        ok: false,
+        error: (delivered && delivered.error) || 'Doğrulama kodu Gmail adresine gönderilemedi.'
+      });
+    }
+    return sendJson(res, 200, {
+      ok: true,
+      email: rawEmail,
+      delivery: 'gmail',
+      message: delivered.message
+    });
+  }
+
+  if (pathname === '/api/auth/verify-register') {
+    const rawEmail = String(body.email || '').trim().toLowerCase();
+    const code = String(body.code || '').trim();
+    const pending = pendingRegistrations.get(rawEmail);
+    if (!pending) {
+      return sendJson(res, 400, { ok: false, error: 'Bekleyen doğrulama bulunamadı. Lütfen tekrar kod isteyin.' });
+    }
+    if (Date.now() > pending.expiresAt) {
+      pendingRegistrations.delete(rawEmail);
+      return sendJson(res, 400, { ok: false, error: 'Doğrulama kodunun süresi doldu. Lütfen yeni kod isteyin.' });
+    }
+    if (pending.attempts >= 5) {
+      pendingRegistrations.delete(rawEmail);
+      return sendJson(res, 429, { ok: false, error: 'Çok fazla hatalı deneme! Lütfen yeni doğrulama kodu isteyin.' });
+    }
+    if (code !== pending.code) {
+      pending.attempts += 1;
+      return sendJson(res, 400, { ok: false, error: `Doğrulama kodu hatalı! (Kalan deneme: ${Math.max(0, 5 - pending.attempts)})` });
+    }
+    if (await storeGetUserByEmail(rawEmail)) {
+      pendingRegistrations.delete(rawEmail);
+      return sendJson(res, 409, { ok: false, error: 'Bu Gmail zaten kayıtlı.' });
+    }
+
+    const seqId = await storeGetNextSequentialId();
+    pending.profile.id = seqId;
+    const token = generateSessionToken();
+    await storeUpsertUser({
+      email: rawEmail,
+      passwordHash: pending.passwordHash,
+      token,
+      createdAt: Date.now(),
+      lastLoginAt: Date.now(),
+      profile: pending.profile
+    });
+    pendingRegistrations.delete(rawEmail);
+    await storeAppendLoginLog('KAYIT', rawEmail, pending.profile);
+    return sendJson(res, 200, { ok: true, token, email: rawEmail, profile: pending.profile });
+  }
+
+  if (pathname === '/api/auth/login') {
+    const rawEmail = String(body.email || '').trim().toLowerCase();
+    const pass = String(body.password || '');
+    if (!isValidGmail(rawEmail) || !pass) {
+      return sendJson(res, 401, { ok: false, error: 'Gmail adresi veya şifre hatalı!' });
+    }
+    const rec = await storeGetUserByEmail(rawEmail);
+    if (!rec || !verifyPassword(pass, rec.passwordHash)) {
+      return sendJson(res, 401, { ok: false, error: 'Gmail adresi veya şifre hatalı! Giriş yapılamadı.' });
+    }
+    rec.token = generateSessionToken();
+    rec.lastLoginAt = Date.now();
+    await storeUpsertUser(rec);
+    await storeAppendLoginLog('GIRIS', rec.email, rec.profile);
+    return sendJson(res, 200, { ok: true, token: rec.token, email: rec.email, profile: rec.profile });
+  }
+
+  if (pathname === '/api/auth/session') {
+    const token = String(body.token || '').trim();
+    if (!token) return sendJson(res, 401, { ok: false, error: 'Oturum bulunamadı.' });
+    const entry = await storeGetUserByToken(token);
+    if (!entry) return sendJson(res, 401, { ok: false, error: 'Oturum süresi dolmuş, tekrar giriş yapın.' });
+    return sendJson(res, 200, { ok: true, email: entry.email, profile: entry.profile });
+  }
+
+  if (pathname === '/api/auth/sync') {
+    const token = String(body.token || '').trim();
+    if (!token) return sendJson(res, 401, { ok: false, error: 'Oturum bulunamadı.' });
+    const rec = await storeGetUserByToken(token);
+    if (!rec) return sendJson(res, 401, { ok: false, error: 'Geçersiz oturum.' });
+    rec.profile = sanitizeIncomingProfile(body.profile, rec.profile.name, rec.profile.avatar, rec.profile.bio, rec.profile.id, rec.email);
+    rec.updatedAt = Date.now();
+    await storeUpsertUser(rec);
+    return sendJson(res, 200, { ok: true });
+  }
+
+  return sendJson(res, 404, { ok: false, error: 'Bilinmeyen auth uç noktası.' });
+}
+
+// =========================================================
+// V37 Ultra-Pro Live Server-Side YouTube Search & Stream Engine
+// Uses Node.js native fetch() (auto gzip/brotli/redirects) +
+// 3-Tier Live Search (youtubei JSON -> YouTube HTML -> DuckDuckGo YT)
+// =========================================================
+async function safeFetch(urlStr, opts = {}, timeoutMs = 7000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    return await fetch(urlStr, { ...opts, signal: ctrl.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function extractVideosFromYtJson(json) {
+  const out = [];
+  const seen = new Set();
+  const walk = (node) => {
+    if (!node || typeof node !== 'object' || out.length >= 24) return;
+    if (node.videoRenderer && node.videoRenderer.videoId) {
+      const vr = node.videoRenderer;
+      const vid = String(vr.videoId).trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(vid) && !seen.has(vid)) {
+        seen.add(vid);
+        const title = (vr.title && (vr.title.simpleText || (vr.title.runs && vr.title.runs.map(r => r.text).join('')))) || 'YouTube Videosu';
+        const author = (vr.ownerText && vr.ownerText.runs && vr.ownerText.runs[0] && vr.ownerText.runs[0].text) ||
+                       (vr.longBylineText && vr.longBylineText.runs && vr.longBylineText.runs[0] && vr.longBylineText.runs[0].text) || 'YouTube';
+        const duration = (vr.lengthText && vr.lengthText.simpleText) || 'CANLI';
+        const views = (vr.shortViewCountText && (vr.shortViewCountText.simpleText || (vr.shortViewCountText.runs && vr.shortViewCountText.runs.map(r => r.text).join('')))) || '';
+        out.push({
+          videoId: vid,
+          title,
+          author,
+          duration,
+          views,
+          thumbnail: `https://i.ytimg.com/vi/${vid}/mqdefault.jpg`
+        });
+      }
+      return;
+    }
+    if (Array.isArray(node)) { for (const x of node) walk(x); }
+    else { for (const k of Object.keys(node)) walk(node[k]); }
+  };
+  walk(json);
+  return out;
+}
+
+function extractJsonObjectAfter(text, marker) {
+  const idx = text.indexOf(marker);
+  if (idx === -1) return null;
+  const start = text.indexOf('{', idx + marker.length);
+  if (start === -1) return null;
+  let depth = 0, inStr = false, esc = false;
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (inStr) {
+      if (esc) { esc = false; }
+      else if (ch === '\\') { esc = true; }
+      else if (ch === '"') { inStr = false; }
+    } else {
+      if (ch === '"') { inStr = true; }
+      else if (ch === '{') { depth++; }
+      else if (ch === '}') {
+        depth--;
+        if (depth === 0) {
+          try { return JSON.parse(text.slice(start, i + 1)); } catch { return null; }
+        }
+      }
+    }
+  }
+  return null;
+}
+
+
+// ============================================================
+//  REAL-LIFE GIFT AUDIO PROXY & CACHE (/api/sfx-proxy)
+// ============================================================
+const sfxMemoryCache = new Map();
+const SFX_SOURCE_MAP = {
+  'lone_wolf_howl.mp3': 'https://archive.org/download/SSE_Library_ANIMALS/ANMLWdog_Wolf%20howls%20with%20reverb_CS_USC.mp3',
+  'fierce_lion_roar_1.mp3': 'https://archive.org/download/SSE_Library_ANIMALS/ANMLWcat_Lion%20roars%20%26%20snarls%201_CS_USC.mp3',
+  'fierce_lion_roar_2.mp3': 'https://archive.org/download/SSE_Library_ANIMALS/ANMLWcat_Lion%20snarls%20%26%20roars%202_CS_USC.mp3',
+  'Wolf_howls.ogg': 'https://commons.wikimedia.org/wiki/Special:FilePath/Wolf_howls.ogg',
+  'Rallying.ogg': 'https://commons.wikimedia.org/wiki/Special:FilePath/Rallying.ogg',
+  'Lion_raring-sound1TamilNadu178.ogg': 'https://commons.wikimedia.org/wiki/Special:FilePath/Lion_raring-sound1TamilNadu178.ogg',
+  'Golden_eagle.ogg': 'https://commons.wikimedia.org/wiki/Special:FilePath/Golden_eagle.ogg',
+  'Buteo_jamaicensis_-_Red-tailed_Hawk_-_XC71575.ogg': 'https://commons.wikimedia.org/wiki/Special:FilePath/Buteo_jamaicensis_-_Red-tailed_Hawk_-_XC71575.ogg',
+  'Lamborghini_Aventador_SV_-_engine_and_exhaust_sound_(YouTube_rhVwG9PpGgQ).opus': 'https://commons.wikimedia.org/wiki/Special:FilePath/Lamborghini_Aventador_SV_-_engine_and_exhaust_sound_(YouTube_rhVwG9PpGgQ).opus',
+  'Lamborghini_Huracan_Performante_-_engine_and_exhaust_sound_(YouTube_mgrAYKhz5gM).opus': 'https://commons.wikimedia.org/wiki/Special:FilePath/Lamborghini_Huracan_Performante_-_engine_and_exhaust_sound_(YouTube_mgrAYKhz5gM).opus',
+  'Bugatti_Chiron_-_engine_and_exhaust_sound_(YouTube_BtBU0O3j_ZE).opus': 'https://commons.wikimedia.org/wiki/Special:FilePath/Bugatti_Chiron_-_engine_and_exhaust_sound_(YouTube_BtBU0O3j_ZE).opus',
+  'WWS_MotorcycleTOMOSColibrispecialD-3.ogg': 'https://commons.wikimedia.org/wiki/Special:FilePath/WWS_MotorcycleTOMOSColibrispecialD-3.ogg',
+  'Cruise_ship_Albatros_ship_horn.ogg': 'https://commons.wikimedia.org/wiki/Special:FilePath/Cruise_ship_Albatros_ship_horn.ogg',
+  'Fireworks.ogg': 'https://commons.wikimedia.org/wiki/Special:FilePath/Fireworks.ogg',
+  'Apollo_8_liftoff.ogg': 'https://commons.wikimedia.org/wiki/Special:FilePath/Apollo_8_liftoff.ogg',
+  'Thunder.ogg': 'https://commons.wikimedia.org/wiki/Special:FilePath/Thunder.ogg',
+  'Campfire_sound_ambience.ogg': 'https://commons.wikimedia.org/wiki/Special:FilePath/Campfire_sound_ambience.ogg',
+  '02._B3-flat-trumpet.ogg': 'https://commons.wikimedia.org/wiki/Special:FilePath/02._B3-flat-trumpet.ogg'
+};
+
+async function handleSfxProxyApi(filename, res) {
+  const sendErr = (code, msg) => {
+    res.writeHead(code, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' });
+    res.end(msg);
+  };
+  const upstreamUrl = SFX_SOURCE_MAP[filename];
+  if (!filename || !upstreamUrl) {
+    return sendErr(400, 'Invalid audio file');
+  }
+  const mime = filename.endsWith('.opus') ? 'audio/ogg; codecs=opus' : filename.endsWith('.mp3') ? 'audio/mpeg' : 'audio/ogg';
+  const cached = sfxMemoryCache.get(filename);
+  if (cached) {
+    res.writeHead(200, {
+      'Content-Type': mime,
+      'Content-Length': cached.length,
+      'Accept-Ranges': 'bytes',
+      'Cache-Control': 'public, max-age=86400',
+      'Access-Control-Allow-Origin': '*'
+    });
+    res.end(cached);
+    return;
+  }
+  try {
+    const resp = await fetch(upstreamUrl, {
+      redirect: 'follow',
+      headers: {
+        'User-Agent': 'ZyvoraPlayGameRoom/1.0 (https://localhost:3000; audio-cache)'
+      }
+    });
+    if (!resp.ok) return sendErr(502, 'Upstream audio error ' + resp.status);
+    const ab = await resp.arrayBuffer();
+    const buf = Buffer.from(ab);
+    if (buf.length > 0 && buf.length < 12 * 1024 * 1024) {
+      sfxMemoryCache.set(filename, buf);
+    }
+    res.writeHead(200, {
+      'Content-Type': mime,
+      'Content-Length': buf.length,
+      'Accept-Ranges': 'bytes',
+      'Cache-Control': 'public, max-age=86400',
+      'Access-Control-Allow-Origin': '*'
+    });
+    res.end(buf);
+  } catch (e) {
+    sendErr(502, 'Audio fetch failed');
+  }
+}
+
+// Warm up all real gift audio files into RAM on startup so client gets <1ms instant playback!
+async function warmupSfxCache() {
+  const files = Object.keys(SFX_SOURCE_MAP);
+  for (let i = 0; i < files.length; i += 3) {
+    const batch = files.slice(i, i + 3);
+    await Promise.all(batch.map(async (fn) => {
+      if (sfxMemoryCache.has(fn)) return;
+      try {
+        const url = SFX_SOURCE_MAP[fn];
+        const resp = await fetch(url, {
+          redirect: 'follow',
+          headers: { 'User-Agent': 'ZyvoraPlayGameRoom/1.0 (https://localhost:3000; audio-warmup)' }
+        });
+        if (!resp.ok) return;
+        const buf = Buffer.from(await resp.arrayBuffer());
+        if (buf.length > 0 && buf.length < 12 * 1024 * 1024) {
+          sfxMemoryCache.set(fn, buf);
+        }
+      } catch {}
+    }));
+  }
+}
+setTimeout(() => { warmupSfxCache().catch(() => {}); }, 800);
+
+
+async function handleYtSearchApi(q, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  if (!q) { res.end(JSON.stringify({ items: [] })); return; }
+
+  const commonHeaders = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
+    'Accept-Language': 'tr-TR,tr;q=0.9,az;q=0.8,en;q=0.7'
+  };
+
+  // Tier 1: Official YouTube Innertube JSON Search API (Zero GDPR consent wall, 250ms!)
+  try {
+    const r = await safeFetch('https://www.youtube.com/youtubei/v1/search?prettyPrint=false', {
+      method: 'POST',
+      headers: {
+        ...commonHeaders,
+        'Content-Type': 'application/json',
+        'Origin': 'https://www.youtube.com',
+        'Referer': 'https://www.youtube.com/',
+        'X-YouTube-Client-Name': '1',
+        'X-YouTube-Client-Version': '2.20250101.00.00'
+      },
+      body: JSON.stringify({
+        context: {
+          client: {
+            clientName: 'WEB',
+            clientVersion: '2.20250101.00.00',
+            hl: 'tr',
+            gl: 'TR'
+          }
+        },
+        query: q,
+        params: 'EgIQAQ%3D%3D'
+      })
+    }, 6500);
+    if (r.ok) {
+      const data = await r.json();
+      const items = extractVideosFromYtJson(data);
+      if (items.length > 0) {
+        console.log(`[YT-SEARCH] "${q}" -> ${items.length} video (youtubei)`);
+        res.end(JSON.stringify({ items, source: 'youtubei' }));
+        return;
+      }
+    }
+  } catch (e) {
+    console.log('[YT-SEARCH] youtubei err:', e && e.message);
+  }
+
+  // Tier 2: YouTube Web Search HTML with SOCS/CONSENT cookies
+  try {
+    const r = await safeFetch(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}&sp=EgIQAQ%253D%253D`, {
+      headers: {
+        ...commonHeaders,
+        'Cookie': 'CONSENT=YES+cb.20230531-04-p0.tr+FX+908; SOCS=CAESEwgDEgk0ODE3Nzk3MjQaAmVuIAEaBgiA_LyaBg'
+      }
+    }, 6500);
+    if (r.ok) {
+      const htmlText = await r.text();
+      const json = extractJsonObjectAfter(htmlText, 'var ytInitialData =') ||
+                   extractJsonObjectAfter(htmlText, 'window["ytInitialData"] =') ||
+                   extractJsonObjectAfter(htmlText, 'ytInitialData =');
+      const items = json ? extractVideosFromYtJson(json) : [];
+      if (items.length > 0) {
+        console.log(`[YT-SEARCH] "${q}" -> ${items.length} video (html)`);
+        res.end(JSON.stringify({ items, source: 'html' }));
+        return;
+      }
+    }
+  } catch (e) {
+    console.log('[YT-SEARCH] html err:', e && e.message);
+  }
+
+  // Tier 3: DuckDuckGo HTML fallback for YouTube videos
+  try {
+    const r = await safeFetch(`https://html.duckduckgo.com/html/?q=${encodeURIComponent('site:youtube.com/watch ' + q)}`, {
+      headers: commonHeaders
+    }, 6500);
+    if (r.ok) {
+      const txt = await r.text();
+      const items = [];
+      const seen = new Set();
+      const linkRe = /<a[^>]+class="result__a"[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
+      let m;
+      while ((m = linkRe.exec(txt)) !== null && items.length < 18) {
+        let href = m[1];
+        try {
+          const ud = new URL(href.startsWith('//') ? 'https:' + href : href);
+          if (ud.searchParams.get('uddg')) href = decodeURIComponent(ud.searchParams.get('uddg'));
+        } catch {}
+        const vm = href.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        if (vm && !seen.has(vm[1])) {
+          seen.add(vm[1]);
+          const title = m[2].replace(/<[^>]+>/g, '').replace(/\s*-\s*YouTube\s*$/i, '').trim() || 'YouTube Videosu';
+          items.push({
+            videoId: vm[1],
+            title,
+            author: 'YouTube',
+            duration: '',
+            thumbnail: `https://i.ytimg.com/vi/${vm[1]}/mqdefault.jpg`
+          });
+        }
+      }
+      if (items.length > 0) {
+        console.log(`[YT-SEARCH] "${q}" -> ${items.length} video (ddg)`);
+        res.end(JSON.stringify({ items, source: 'ddg' }));
+        return;
+      }
+    }
+  } catch {}
+
+  res.statusCode = 502;
+  res.end(JSON.stringify({ items: [], error: 'search_failed' }));
+}
+
+async function handleYtStreamApi(vid, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  if (!/^[a-zA-Z0-9_-]{11}$/.test(vid)) {
+    res.statusCode = 400;
+    res.end(JSON.stringify({ error: 'bad_id' }));
+    return;
+  }
+
+  const clients = [
+    {
+      clientName: 'ANDROID',
+      clientVersion: '19.44.38',
+      androidSdkVersion: 34,
+      hl: 'tr',
+      gl: 'TR',
+      xName: '3',
+      ua: 'com.google.android.youtube/19.44.38 (Linux; U; Android 14) gzip'
+    },
+    {
+      clientName: 'IOS',
+      clientVersion: '19.45.4',
+      deviceModel: 'iPhone16,2',
+      hl: 'tr',
+      gl: 'TR',
+      xName: '5',
+      ua: 'com.google.ios.youtube/19.45.4 (iPhone16,2; U; CPU iOS 17_5_1 like Mac OS X;)'
+    }
+  ];
+
+  for (const c of clients) {
+    try {
+      const r = await safeFetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'User-Agent': c.ua,
+          'X-YouTube-Client-Name': c.xName,
+          'X-YouTube-Client-Version': c.clientVersion
+        },
+        body: JSON.stringify({
+          videoId: vid,
+          context: { client: { clientName: c.clientName, clientVersion: c.clientVersion, hl: c.hl, gl: c.gl, androidSdkVersion: c.androidSdkVersion, deviceModel: c.deviceModel } },
+          contentCheckOk: true,
+          racyCheckOk: true
+        })
+      }, 6500);
+      if (!r.ok) continue;
+      const data = await r.json();
+      const sd = data && data.streamingData;
+      const formats = (sd && Array.isArray(sd.formats)) ? sd.formats : [];
+      const best = formats.find(f => f && f.url && String(f.mimeType || '').includes('video/mp4')) || formats.find(f => f && f.url);
+      if (best && best.url) {
+        const title = (data.videoDetails && data.videoDetails.title) || '';
+        const author = (data.videoDetails && data.videoDetails.author) || '';
+        res.end(JSON.stringify({ url: best.url, title, author, source: c.clientName }));
+        return;
+      }
+      if (sd && sd.hlsManifestUrl) {
+        res.end(JSON.stringify({ url: sd.hlsManifestUrl, source: c.clientName + '_hls' }));
+        return;
+      }
+    } catch {}
+  }
+
+  res.statusCode = 404;
+  res.end(JSON.stringify({ error: 'no_direct_stream' }));
+}
+
+async function runOneTimeAccountResetV60() {
+  const marker = path.join(DATA_DIR, '.reset_v60_done');
+  if (fs.existsSync(marker)) return;
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.writeFileSync(USERS_FILE, '{}', 'utf8');
+    fs.writeFileSync(LOGIN_LOGS_JSON, '[]', 'utf8');
+    fs.writeFileSync(GMAIL_LOGS_TXT, '', 'utf8');
+    const cfg = getSupabaseConfig();
+    if (cfg.enabled) {
+      try {
+        await sbRequest('zyvora_users', 'DELETE', 'email=neq.__none__');
+        console.log('  [SIFIRLAMA] Supabase zyvora_users tablosundaki tum hesaplar temizlendi.');
+      } catch (e) {
+        console.warn('  [SIFIRLAMA] Supabase kullanici silme uyarisi:', e.message);
+      }
+      try {
+        await sbRequest('zyvora_login_logs', 'DELETE', 'id=gt.0');
+      } catch {}
+    }
+    fs.writeFileSync(marker, String(Date.now()), 'utf8');
+    console.log('  [SIFIRLAMA] Tum hesaplar ve ID sayaci sifirlandi. Yeni kayitlar AZ-1 ile baslayacak.');
+  } catch (e) {
+    console.error('  [SIFIRLAMA] Hata:', e.message);
+  }
+}
+
+function printStartupBanner(modeLabel) {
+  runOneTimeAccountResetV60().catch(() => {});
+  (function runOneTimeRoomsResetV63() {
+    const marker = path.join(DATA_DIR, '.rooms_reset_v63_done');
+    if (fs.existsSync(marker)) return;
+    try {
+      const preservedDeleted = Array.from(new Set([...(serverRoomsDb.deleted || []), ...loadPermanentDeletedRooms()]));
+      serverRoomsDb = { rooms: {}, deleted: preservedDeleted };
+      saveRoomsDb(serverRoomsDb);
+      fs.writeFileSync(marker, String(Date.now()), 'utf8');
+      console.log('  [ODALAR] Yalnizca 5 sistem odasi aktif — yetkili tarafindan silinen odalar kalici olarak korunuyor.');
+    } catch {}
+  })();
+  console.log('========================================================');
+  console.log(`Zyvora Play sunucu hazir (${modeLabel}): http://localhost:${PORT}`);
+  const nets = os.networkInterfaces();
+  for (const name of Object.keys(nets)) {
+    for (const net of nets[name] || []) {
+      if (net.family === 'IPv4' && !net.internal) {
+        console.log(`Telefon (ayni Wi-Fi) girisi: http://${net.address}:${PORT}`);
+      }
+    }
+  }
+  console.log('========================================================');
+}
+
+// Try full Express + Socket.IO mode if node_modules exist; otherwise run instant Zero-Dependency Native HTTP Server!
+let express = null;
+let SocketIOServer = null;
+try {
+  express = require('express');
+  SocketIOServer = require('socket.io').Server;
+} catch {}
+
+if (express && SocketIOServer) {
+  const app = express();
+  const server = http.createServer(app);
+  const io = new SocketIOServer(server, { cors: { origin: '*' } });
+
+  app.use((req, res, next) => {
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    next();
+  });
+  app.use(express.static(PUBLIC_DIR));
+
+  app.get('/api/ping', (req, res) => {
+    const gm = getGmailSmtpCredentials();
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.json({
+      ok: true,
+      server: 'Zyvora Play',
+      mode: 'socketio',
+      supabase: getSupabaseConfig().enabled,
+      livekit: getLiveKitConfig().enabled,
+      gmailSmtp: !!(gm.user && gm.pass)
+    });
+  });
+
+  app.use('/api/livekit/token', (req, res) => {
+    handleLiveKitTokenApi(req, res);
+  });
+
+  app.use('/api/staff/moderation', (req, res) => {
+    handleStaffModerationApi(req, res);
+  });
+
+  app.use('/api/announcements', (req, res) => {
+    const p = req.originalUrl.split('?')[0];
+    handleAnnouncementsApi(req, res, p).catch(() => sendJson(res, 500, { ok: false, error: 'Sunucu hatası.' }));
+  });
+
+  app.use('/api/rooms', (req, res) => {
+    const p = req.originalUrl.split('?')[0];
+    handleRoomsApi(req, res, p).catch(() => sendJson(res, 500, { ok: false, error: 'Sunucu hatası.' }));
+  });
+
+  app.get('/api/yt-search', (req, res) => {
+    handleYtSearchApi(String(req.query.q || '').trim(), res);
+  });
+
+  app.get('/api/sfx-proxy', (req, res) => {
+    handleSfxProxyApi(String(req.query.file || '').trim(), res);
+  });
+
+  app.use('/api/auth', (req, res) => {
+    const fullPath = '/api/auth' + (req.path || '');
+    handleAuthApi(fullPath, req, res);
+  });
+  // Google Play & RevenueCat Ürün Kataloğu
+const PRODUCT_CATALOG = {
+    'zyvora_elmas_100': { diamonds: 100, vipDays: 0 },
+    'zyvora_elmas_500': { diamonds: 500, vipDays: 0 },
+    'zyvora_elmas_2500': { diamonds: 2500, vipDays: 0 },
+    'zyvora_vip_aylik': { diamonds: 0, vipDays: 30 }
+};
+
+app.post('/api/webhooks/revenuecat', async (req, res) => {
+    try {
+        // 1. Yetki Kontrolü
+        const authHeader = req.headers['authorization'];
+        if (!authHeader || authHeader !== `Bearer ${process.env.REVENUECAT_WEBHOOK_SECRET}`) {
+            return res.status(401).json({ error: 'Yetkisiz istek' });
+        }
+
+        const { event } = req.body;
+        if (!event) return res.status(400).json({ error: 'Geçersiz gövde' });
+
+        // Sadece geçerli satın alma ve abonelik yenileme olaylarını işle
+        const validEvents = ['INITIAL_PURCHASE', 'NON_RENEWING_PURCHASE', 'RENEWAL'];
+        if (!validEvents.includes(event.type)) {
+            return res.status(200).json({ status: 'ignored' });
+        }
+
+        const item = PRODUCT_CATALOG[event.product_id];
+        if (!item) {
+            console.warn('Katalogda olmayan ürün:', event.product_id);
+            return res.status(200).json({ status: 'unknown_product' });
+        }
+
+        // 2. Supabase Atomik Fonksiyonunu Çağır
+        const { data: result, error } = await supabase.rpc('apply_revenuecat_purchase', {
+            p_transaction_id: event.id,
+            p_user_id: String(event.app_user_id),
+            p_product_id: event.product_id,
+            p_event_type: event.type,
+            p_diamonds: item.diamonds,
+            p_vip_days: item.vipDays
+        });
+
+        if (error) throw error;
+
+        console.log(`✅ RevenueCat [${result}]: Kullanıcı=${event.app_user_id}, Ürün=${event.product_id}`);
+        return res.status(200).json({ status: result });
+
+    } catch (err) {
+        console.error('❌ RevenueCat Webhook Hatası:', err);
+        return res.status(500).json({ error: 'Sunucu hatası' });
+    }
+});
+  const onlineUsers = new Map();
+  const bannedUsers = new Map();
+  const unbannedUsers = new Map();
+  const mutedUsers = new Map();
+  globalSocketIoRef = io;
+  const roomMetas = new Map();
+  Object.entries(serverRoomsDb.rooms || {}).forEach(([rc, entry]) => {
+    if (entry && entry.meta) roomMetas.set(rc, entry);
+  });
+  const roomYoutubes = new Map();
+  const normId = (id) => String(id || '').trim().toUpperCase();
+
+  function findSocketsByUserId(userId, excludeSocketId = null, targetNetId = null) {
+    const out = [];
+    for (const [sid, u] of onlineUsers.entries()) {
+      if (excludeSocketId && sid === excludeSocketId) continue;
+      if (targetNetId && u.netId && u.netId === targetNetId) return [sid];
+      if (u.id === userId) out.push(sid);
+    }
+    return out;
+  }
+
+  io.on('connection', (socket) => {
+    socket.on('register-user', (user) => {
+      const prev = onlineUsers.get(socket.id);
+      const prevTargetRoom = prev ? (prev.listenRoom || prev.room) : '';
+      const nextTargetRoom = user ? (user.listenRoom || user.room) : '';
+      if (prevTargetRoom && prevTargetRoom !== nextTargetRoom) {
+        socket.leave(prevTargetRoom);
+        const prevRc = normId(prevTargetRoom);
+        const prevEntry = roomMetas.get(prevRc);
+        if (isTemporaryGameRoomServer(prevRc, prevEntry && prevEntry.meta)) {
+          const othersLeft = Array.from(onlineUsers.entries()).some(([sid, u]) => sid !== socket.id && u && normId(u.room) === prevRc);
+          if (!othersLeft) {
+            roomMetas.delete(prevRc);
+            roomYoutubes.delete(prevRc);
+            delete serverRoomsDb.rooms[prevRc];
+            saveRoomsDb(serverRoomsDb);
+            io.emit('private-room-closed', { room: prevRc, ts: Date.now() });
+          }
+        }
+      }
+      if (nextTargetRoom) socket.join(nextTargetRoom);
+      if (user && user.id) {
+        const cleanUid = formatAzPlayerId(user.id);
+        user = { ...user, id: cleanUid, lastSeen: Date.now() };
+        for (const [sid, existing] of onlineUsers.entries()) {
+          if (sid !== socket.id && existing && existing.id && formatAzPlayerId(existing.id) === cleanUid) {
+            onlineUsers.delete(sid);
+          }
+        }
+      }
+      onlineUsers.set(socket.id, user);
+      if (user && user.id) {
+        const uid = normId(user.id);
+        const b = bannedUsers.get(uid);
+        if (b) {
+          if (b.expiresAt && Date.now() >= b.expiresAt) {
+            bannedUsers.delete(uid);
+            socket.emit('staff-action', { action: 'unban', targetId: uid, ts: Date.now() });
+          } else socket.emit('staff-action', b);
+        } else if (unbannedUsers.has(uid)) {
+          socket.emit('staff-action', unbannedUsers.get(uid));
+        }
+        const m = mutedUsers.get(uid);
+        if (m) {
+          if (m.expiresAt && Date.now() >= m.expiresAt) mutedUsers.delete(uid);
+          else socket.emit('staff-action', m);
+        }
+      }
+      roomMetas.forEach((rm) => socket.emit('room-meta', rm));
+      if (nextTargetRoom) {
+        const activeYt = roomYoutubes.get(normId(nextTargetRoom));
+        if (activeYt && activeYt.active) socket.emit('youtube-state', activeYt);
+      }
+      const _dedupDir = Array.from(new Map(Array.from(onlineUsers.values()).filter(u => u && !u.invisible).map(u => [formatAzPlayerId(u.id || u.netId || ''), u])).values());
+      io.emit('online-directory', _dedupDir);
+    });
+
+    socket.on('friend_request', ({ toId, toNetId, from, _senderSid }) => { findSocketsByUserId(toId, socket.id, toNetId).forEach(sid => io.to(sid).emit('friend-request', { fromProfile: from, _senderSid })); });
+    socket.on('friend_accept', ({ toId, toNetId, by, _senderSid }) => { findSocketsByUserId(toId, socket.id, toNetId).forEach(sid => io.to(sid).emit('friend-accepted', { byProfile: by, _senderSid })); });
+    socket.on('private_dm', ({ toId, toNetId, from, text, gift, ts, _senderSid }) => { findSocketsByUserId(toId, socket.id, toNetId).forEach(sid => io.to(sid).emit('private-dm', { from, text, gift, ts, _senderSid })); });
+    socket.on('room_invite', ({ toId, toNetId, room, game, from, _senderSid }) => { findSocketsByUserId(toId, socket.id, toNetId).forEach(sid => io.to(sid).emit('room-invite', { room, game, from, _senderSid })); });
+    socket.on('nard_sync', ({ room, state }) => socket.to(room).emit('game-sync', { game: 'nard', state }));
+    socket.on('mafia_join', (d) => { if (d && d.room) socket.to(d.room).emit('mafia-join', d); });
+    socket.on('mafia_sync', (d) => { if (d && d.room) socket.to(d.room).emit('mafia-sync', d); });
+    socket.on('mafia_night_action', (d) => { if (d && d.room) socket.to(d.room).emit('mafia-night-action', d); });
+    socket.on('mafia_vote', (d) => { if (d && d.room) socket.to(d.room).emit('mafia-vote', d); });
+    socket.on('mafia_hunter_shot', (d) => { if (d && d.room) socket.to(d.room).emit('mafia-hunter-shot', d); });
+    socket.on('mafia_chat', (d) => { if (d && d.room) socket.to(d.room).emit('mafia-chat', d); });
+    function purgeClosedGameRoomEverywhere(rc) {
+      if (!rc) return;
+      roomMetas.delete(rc);
+      roomYoutubes.delete(rc);
+      delete serverRoomsDb.rooms[rc];
+      saveRoomsDb(serverRoomsDb);
+      // Also clear any onlineUsers still pointing to this closed game room so it vanishes immediately!
+      for (const [sid, u] of onlineUsers.entries()) {
+        if (u && (normId(u.room) === rc || normId(u.listenRoom) === rc)) {
+          onlineUsers.set(sid, { ...u, room: '', listenRoom: '' });
+          const sObj = io.sockets.sockets.get(sid);
+          if (sObj) try { sObj.leave(rc); } catch {}
+        }
+      }
+      const _dedupDir = Array.from(new Map(Array.from(onlineUsers.values()).filter(u => u && !u.invisible).map(u => [formatAzPlayerId(u.id || u.netId || ''), u])).values());
+      io.emit('private-room-closed', { room: rc, ts: Date.now() });
+      io.emit('online-directory', _dedupDir);
+    }
+    socket.on('close_private_game_room', (d) => {
+      const rc = normId(d && d.room);
+      if (!rc) return;
+      purgeClosedGameRoomEverywhere(rc);
+    });
+    socket.on('domino_sync', ({ room, state }) => socket.to(room).emit('game-sync', { game: 'domino', state }));
+    socket.on('chat', ({ room, sender, senderId, text, vipLevel, nameColor, _senderSid }) => socket.to(room).emit('chat-message', { room, sender, senderId, text, vipLevel: vipLevel || 0, nameColor: nameColor || '', _senderSid }));
+    socket.on('voice_chunk', (d) => { if (d && d.room) socket.to(d.room).emit('voice-chunk', d); });
+    socket.on('music_chunk', (d) => { if (d && d.room) socket.to(d.room).emit('music-chunk', d); });
+    socket.on('music_state', (d) => { if (d && d.room) socket.to(d.room).emit('music-state', d); });
+    socket.on('youtube_state', (d) => {
+      if (d && d.room) {
+        const rc = normId(d.room);
+        if (d.active && (d.videoId || d.cinemaOpen)) roomYoutubes.set(rc, { ...d, room: rc });
+        else roomYoutubes.delete(rc);
+        socket.to(d.room).emit('youtube-state', d);
+      }
+    });
+    socket.on('nard_roll', (d) => { if (d && d.room) socket.to(d.room).emit('nard-roll', d); });
+    socket.on('domino_hand_ready', (d) => { if (d && d.room) socket.to(d.room).emit('domino-hand-ready', d); });
+    socket.on('game_invite', (d) => { if (d && d.room) socket.to(d.room).emit('game-invite', d); });
+    socket.on('game_forfeit', (d) => { if (d && d.room) socket.to(d.room).emit('game-forfeit', d); });
+    socket.on('room_meta', (d) => { if (d && d.room) { const rc = normId(d.room); const saved = upsertPersistentRoom(rc, d); if (saved) { roomMetas.set(rc, saved); io.emit('room-meta', saved); } } });
+    socket.on('room_gift', (d) => { if (d && d.room) socket.to(d.room).emit('room-gift', d); });
+    socket.on('room_entrance', (d) => { if (d && d.room) socket.to(d.room).emit('room-entrance', d); });
+    socket.on('vip_room_entry', (d) => { if (d && d.room) socket.to(d.room).emit('vip-room-entry', d); });
+    socket.on('global_vip_upgrade', (d) => { if (d) io.emit('global-vip-upgrade', d); });
+    socket.on('global_luxury_gift', (d) => { if (d) io.emit('global-luxury-gift', d); });
+    socket.on('support_msg', (d) => io.emit('support-msg', d));
+    socket.on('support_reply', (d) => io.emit('support-reply', d));
+    socket.on('support_close', (d) => io.emit('support-close', d));
+    socket.on('staff_action', (d) => {
+      if (d && d.action === 'global_wipe_all') {
+        onlineUsers.clear(); bannedUsers.clear(); unbannedUsers.clear(); mutedUsers.clear(); roomMetas.clear(); roomYoutubes.clear();
+        serverRoomsDb = { rooms: {}, deleted: [] }; saveRoomsDb(serverRoomsDb);
+        io.emit('online-directory', []); io.emit('staff-action', d); return;
+      }
+      if (d && d.action === 'reset_room_stats' && d.room) {
+        const rc = normId(d.room);
+        const existing = roomMetas.get(rc);
+        if (existing && existing.meta) {
+          existing.meta.xp = 0;
+          existing.meta.giftHistory = [];
+          existing.meta.statsResetAt = d.ts || Date.now();
+          existing.meta.updatedAt = d.ts || Date.now();
+          roomMetas.set(rc, existing);
+          upsertPersistentRoom(rc, existing);
+        }
+      }
+      if (d && d.action === 'delete_room' && d.room) {
+        const rc = normId(d.room);
+        roomMetas.delete(rc);
+        roomYoutubes.delete(rc);
+        deletePersistentRoom(rc);
+      }
+      if (d && d.action === 'reset_all_rooms_stats') {
+        const resetTs = d.ts || Date.now();
+        roomMetas.forEach((rm, rc) => {
+          if (rm && rm.meta) {
+            rm.meta.xp = 0;
+            rm.meta.giftHistory = [];
+            rm.meta.statsResetAt = resetTs;
+            rm.meta.updatedAt = resetTs;
+            roomMetas.set(rc, rm);
+            upsertPersistentRoom(rc, rm);
+          }
+        });
+      }
+      if (d && d.targetId) {
+        const tid = normId(d.targetId);
+        if (d.action === 'ban') { unbannedUsers.delete(tid); bannedUsers.set(tid, { ...d, targetId: tid }); }
+        else if (d.action === 'unban') { bannedUsers.delete(tid); unbannedUsers.set(tid, { ...d, action: 'unban', targetId: tid, ts: Date.now() }); }
+        else if (d.action === 'mute') { mutedUsers.set(tid, { ...d, targetId: tid }); }
+        else if (d.action === 'unmute') { mutedUsers.delete(tid); }
+      }
+      io.emit('staff-action', d);
+    });
+    socket.on('room_mod', (d) => { if (d && d.room) socket.to(d.room).emit('room-mod', d); if (d && d.targetId) { findSocketsByUserId(d.targetId, socket.id, d.targetNetId).forEach(sid => io.to(sid).emit('room-mod', d)); } });
+    socket.on('webrtc-offer', ({ to, offer }) => io.to(to).emit('webrtc-offer', { from: socket.id, offer }));
+    socket.on('webrtc-answer', ({ to, answer }) => io.to(to).emit('webrtc-answer', { from: socket.id, answer }));
+    socket.on('webrtc-ice', ({ to, candidate }) => io.to(to).emit('webrtc-ice', { from: socket.id, candidate }));
+    socket.on('disconnect', () => {
+      const prevUser = onlineUsers.get(socket.id);
+      onlineUsers.delete(socket.id);
+      if (prevUser && prevUser.room) {
+        const rc = normId(prevUser.room);
+        const rmEntry = roomMetas.get(rc);
+        const isPrivGame = isTemporaryGameRoomServer(rc, rmEntry && rmEntry.meta);
+        if (isPrivGame) {
+          const stillInside = Array.from(onlineUsers.values()).some(u => u && normId(u.room) === rc);
+          if (!stillInside) {
+            roomMetas.delete(rc);
+            roomYoutubes.delete(rc);
+            delete serverRoomsDb.rooms[rc];
+            saveRoomsDb(serverRoomsDb);
+            io.emit('private-room-closed', { room: rc, ts: Date.now() });
+          }
+        }
+      }
+      const _dedupDir = Array.from(new Map(Array.from(onlineUsers.values()).filter(u => u && !u.invisible).map(u => [formatAzPlayerId(u.id || u.netId || ''), u])).values());
+      io.emit('online-directory', _dedupDir);
+    });
+  });
+
+  server.listen(PORT, '0.0.0.0', () => printStartupBanner('Tam Sunucu'));
+} else {
+  // ZERO-DEPENDENCY NATIVE NODE.JS SERVER (Requires ZERO npm install!)
+  const MIME = {
+    '.html': 'text/html; charset=utf-8',
+    '.js': 'application/javascript; charset=utf-8',
+    '.css': 'text/css; charset=utf-8',
+    '.json': 'application/json; charset=utf-8',
+    '.png': 'image/png',
+    '.webp': 'image/webp',
+    '.webmanifest': 'application/manifest+json; charset=utf-8',
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.svg': 'image/svg+xml',
+    '.ico': 'image/x-icon',
+    '.mp3': 'audio/mpeg',
+    '.wav': 'audio/wav'
+  };
+
+  const server = http.createServer((req, res) => {
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    let parsedUrl;
+    try { parsedUrl = new URL(req.url, `http://localhost:${PORT}`); }
+    catch { res.statusCode = 400; res.end('Bad Request'); return; }
+
+    if (parsedUrl.pathname === '/api/ping') {
+      const gm = getGmailSmtpCredentials();
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.end(JSON.stringify({
+        ok: true,
+        server: 'Zyvora Play',
+        mode: 'native',
+        supabase: getSupabaseConfig().enabled,
+        livekit: getLiveKitConfig().enabled,
+        gmailSmtp: !!(gm.user && gm.pass)
+      }));
+      return;
+    }
+
+    if (parsedUrl.pathname === '/api/livekit/token') {
+      handleLiveKitTokenApi(req, res);
+      return;
+    }
+
+    if (parsedUrl.pathname === '/api/staff/moderation') {
+      handleStaffModerationApi(req, res);
+      return;
+    }
+
+    if (parsedUrl.pathname === '/api/announcements' || parsedUrl.pathname.startsWith('/api/announcements/')) {
+      handleAnnouncementsApi(req, res, parsedUrl.pathname).catch(() => sendJson(res, 500, { ok: false, error: 'Sunucu hatası.' }));
+      return;
+    }
+    if (parsedUrl.pathname === '/api/rooms' || parsedUrl.pathname.startsWith('/api/rooms/')) {
+      handleRoomsApi(req, res, parsedUrl.pathname).catch(() => sendJson(res, 500, { ok: false, error: 'Sunucu hatası.' }));
+      return;
+    }
+
+    if (parsedUrl.pathname === '/api/yt-search') {
+      const q = String(parsedUrl.searchParams.get('q') || '').trim();
+      handleYtSearchApi(q, res);
+      return;
+    }
+
+    if (parsedUrl.pathname === '/api/sfx-proxy') {
+      const file = String(parsedUrl.searchParams.get('file') || '').trim();
+      handleSfxProxyApi(file, res);
+      return;
+    }
+
+    if (parsedUrl.pathname.startsWith('/api/auth/')) {
+      handleAuthApi(parsedUrl.pathname, req, res);
+      return;
+    }
+
+    let relPath = decodeURIComponent(parsedUrl.pathname);
+    if (relPath === '/' || relPath === '') relPath = '/index.html';
+    const fullPath = path.normalize(path.join(PUBLIC_DIR, relPath));
+    if (!fullPath.startsWith(PUBLIC_DIR)) {
+      res.statusCode = 403; res.end('Forbidden'); return;
+    }
+
+    fs.readFile(fullPath, (err, data) => {
+      if (err) {
+        // Fallback to index.html for SPA routes
+        fs.readFile(path.join(PUBLIC_DIR, 'index.html'), (err2, idxData) => {
+          if (err2) { res.statusCode = 404; res.end('Not Found'); return; }
+          res.setHeader('Content-Type', 'text/html; charset=utf-8');
+          res.end(idxData);
+        });
+        return;
+      }
+      const ext = path.extname(fullPath).toLowerCase();
+      res.setHeader('Content-Type', MIME[ext] || 'application/octet-stream');
+      res.end(data);
+    });
+  });
+
+  server.listen(PORT, '0.0.0.0', () => printStartupBanner('Hizli Mod - npm install gerekmez'));
+}
