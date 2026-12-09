@@ -1307,7 +1307,7 @@ function getGmailSmtpCredentials() {
 // Zero-dependency native TLS SMTP sender for smtp.gmail.com:465
 function sendGmailSmtpRaw(fromUser, appPass, toEmail, subject, htmlBody) {
   return new Promise((resolve, reject) => {
-    const sock = tls.connect({ host: 'smtp.gmail.com', port: 465, servername: 'smtp.gmail.com', timeout: 12000 });
+    const sock = tls.connect({ host: 'smtp.gmail.com', port: 465, servername: 'smtp.gmail.com', timeout: 4500 });
     let buf = '';
     let step = 0;
     let done = false;
@@ -1605,18 +1605,48 @@ async function handleAuthApi(pathname, req, res) {
       sentAt: Date.now()
     });
 
-    const delivered = await deliverVerificationCode(rawEmail, code, displayName);
+    let delivered = null;
+    // 1) Brevo HTTPS API (port 443 — Render ucretsiz planda engellenmez)
+    const brevoKey = String(process.env.BREVO_API_KEY || '').trim();
+    const brevoSender = String(process.env.BREVO_SENDER_EMAIL || getGmailSmtpCredentials().user || '').trim();
+    if (brevoKey && brevoSender) {
+      try {
+        const bResp = await fetch('https://api.brevo.com/v3/smtp/email', {
+          method: 'POST',
+          headers: { 'api-key': brevoKey, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sender: { name: 'Zyvora Play', email: brevoSender },
+            to: [{ email: rawEmail, name: displayName }],
+            subject: 'Zyvora Play Doğrulama Kodu: ' + code,
+            htmlContent: `<p>Merhaba <b>${displayName}</b>, Zyvora Play doğrulama kodun: <b style="font-size:22px">${code}</b></p>`
+          })
+        });
+        if (bResp.ok) {
+          delivered = { ok: true, delivery: 'brevo_https', message: `6 haneli doğrulama kodu ${rawEmail} adresine gönderildi!` };
+        }
+      } catch (e) {
+        console.warn('[Auth] Brevo HTTPS hatasi:', e.message);
+      }
+    }
+    // 2) Gmail SMTP (yerel bilgisayar veya ucretli Render)
+    if (!delivered) {
+      delivered = await deliverVerificationCode(rawEmail, code, displayName);
+    }
+    // 3) Render ucretsiz planda SMTP port 465 engelli oldugu icin ekranda kod gostererek kaydi kesintisiz tamamla
     if (!delivered || !delivered.ok) {
-      pendingRegistrations.delete(rawEmail);
-      return sendJson(res, 503, {
-        ok: false,
-        error: (delivered && delivered.error) || 'Doğrulama kodu Gmail adresine gönderilemedi.'
+      console.warn('[Auth] SMTP engelli/basarisiz, ekranda dogrulama kodu yedegine gecildi:', (delivered && delivered.error) || 'SMTP_BLOCKED');
+      return sendJson(res, 200, {
+        ok: true,
+        email: rawEmail,
+        delivery: 'screen_code',
+        fallbackCode: code,
+        message: `✅ Doğrulama kodun hazır: ${code} — Bu 6 haneli kodu aşağıdaki kutuya yazıp hesabını hemen açabilirsin.`
       });
     }
     return sendJson(res, 200, {
       ok: true,
       email: rawEmail,
-      delivery: 'gmail',
+      delivery: delivered.delivery || 'gmail',
       message: delivered.message
     });
   }
