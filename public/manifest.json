@@ -1,0 +1,23 @@
+{
+  "name": "Zyvora Play — Sesli Sohbet & Oyun Dünyası",
+  "short_name": "Zyvora Play",
+  "description": "Online Uzun Nərd, Domino ve Sesli Sohbet Odaları",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070514",
+  "theme_color": "#0b071e",
+  "icons": [
+    {
+      "src": "/zyvora-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/zyvora-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
