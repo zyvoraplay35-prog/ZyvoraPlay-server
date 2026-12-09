@@ -38,9 +38,19 @@ try {
 } catch {}
 
 // ============================================================
-//  SUPABASE REST ADAPTER (ZERO-DEPENDENCY, AUTO-FALLBACK)
+//  SUPABASE REST ADAPTER (ZERO-DEPENDENCY, DIAGNOSTIC + AUTO-RETRY)
 // ============================================================
 let supabaseAuthBroken = false;
+const supabaseDiag = {
+  keyType: 'none',
+  lastReadOk: null,
+  lastWriteOk: null,
+  lastWriteAt: null,
+  lastError: null,
+  lastErrorStatus: null,
+  writeCount: 0,
+  logWriteCount: 0
+};
 
 process.on('unhandledRejection', (err) => {
   console.error('[Sunucu] Yakalanan Promise hatasi (sunucu calismaya devam ediyor):', (err && err.message) || err);
@@ -49,23 +59,40 @@ process.on('uncaughtException', (err) => {
   console.error('[Sunucu] Yakalanan hata (sunucu calismaya devam ediyor):', (err && err.message) || err);
 });
 
+function detectSupabaseKeyType(key) {
+  const k = String(key || '').trim();
+  if (!k) return 'none';
+  if (k.startsWith('sb_secret_')) return 'sb_secret';
+  if (k.startsWith('sb_publishable_')) return 'sb_publishable_WRONG_KEY';
+  if (k.split('.').length === 3) {
+    try {
+      const payload = JSON.parse(Buffer.from(k.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'));
+      if (payload && payload.role === 'service_role') return 'legacy_service_role';
+      if (payload && payload.role === 'anon') return 'legacy_anon_WRONG_KEY';
+      return 'jwt_' + String((payload && payload.role) || 'unknown');
+    } catch {}
+  }
+  return 'unknown';
+}
+
 function getSupabaseConfig() {
-  if (supabaseAuthBroken) return { enabled: false, url: '', key: '' };
   const url = String(process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
   const key = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
-  return { enabled: !!(url && key && url.startsWith('http')), url, key };
+  supabaseDiag.keyType = detectSupabaseKeyType(key);
+  const enabled = !!(url && key && url.startsWith('http'));
+  return { enabled, url, key, keyType: supabaseDiag.keyType };
 }
 
 async function sbRequest(table, method = 'GET', query = '', body = null, prefer = '') {
   const cfg = getSupabaseConfig();
   if (!cfg.enabled) return null;
   const endpoint = `${cfg.url}/rest/v1/${table}${query ? (query.startsWith('?') ? query : '?' + query) : ''}`;
-  const isNewSecretKey = String(cfg.key || '').startsWith('sb_secret_') || String(cfg.key || '').startsWith('sb_publishable_');
+  const isNewKey = cfg.key.startsWith('sb_secret_') || cfg.key.startsWith('sb_publishable_');
   const headers = {
     'apikey': cfg.key,
     'Content-Type': 'application/json'
   };
-  if (!isNewSecretKey) {
+  if (!isNewKey) {
     headers['Authorization'] = `Bearer ${cfg.key}`;
   }
   if (prefer) headers['Prefer'] = prefer;
@@ -76,15 +103,63 @@ async function sbRequest(table, method = 'GET', query = '', body = null, prefer 
   });
   const text = await resp.text();
   if (!resp.ok) {
+    supabaseDiag.lastError = `Supabase ${resp.status} (${method} ${table}): ${text.slice(0, 260)}`;
+    supabaseDiag.lastErrorStatus = resp.status;
+    if (method !== 'GET') supabaseDiag.lastWriteOk = false;
+    else supabaseDiag.lastReadOk = false;
     if (resp.status === 401 || resp.status === 403) {
-      if (!supabaseAuthBroken) {
-        supabaseAuthBroken = true;
-        console.warn('[Supabase] API anahtari gecersiz/yetkisiz (401/403) — otomatik olarak yerel veritabanina (data/users.json) gecildi.');
-      }
+      supabaseAuthBroken = true;
+      console.error('[Supabase] YETKI HATASI:', supabaseDiag.lastError);
+    } else {
+      console.error('[Supabase] ISTEK HATASI:', supabaseDiag.lastError);
     }
-    throw new Error(`Supabase ${resp.status}: ${text.slice(0, 180)}`);
+    const err = new Error(supabaseDiag.lastError);
+    err.status = resp.status;
+    err.rawBody = text;
+    throw err;
+  }
+  supabaseAuthBroken = false;
+  if (method !== 'GET') {
+    supabaseDiag.lastWriteOk = true;
+    supabaseDiag.lastWriteAt = new Date().toISOString();
+  } else {
+    supabaseDiag.lastReadOk = true;
   }
   try { return text ? JSON.parse(text) : null; } catch { return null; }
+}
+
+async function runSupabaseSelfTest() {
+  const cfg = getSupabaseConfig();
+  const out = {
+    ok: false,
+    enabled: cfg.enabled,
+    url: cfg.url || '(ayarlanmamis)',
+    keyType: cfg.keyType,
+    warning: null,
+    usersCount: null,
+    logsCount: null,
+    diag: { ...supabaseDiag }
+  };
+  if (!cfg.enabled) {
+    out.warning = 'SUPABASE_URL veya SUPABASE_SERVICE_ROLE_KEY eksik.';
+    return out;
+  }
+  if (cfg.keyType === 'sb_publishable_WRONG_KEY' || cfg.keyType === 'legacy_anon_WRONG_KEY') {
+    out.warning = 'YANLIS ANAHTAR: Publishable/Anon anahtari yerine sb_secret_... veya service_role anahtarini girmelisin! RLS nedeniyle yazma islemleri engellenir.';
+  }
+  try {
+    const users = await sbRequest('zyvora_users', 'GET', 'select=email,player_id,player_name&limit=50');
+    const logs = await sbRequest('zyvora_login_logs', 'GET', 'select=id,action,email,player_id,created_at&order=created_at.desc&limit=20');
+    out.usersCount = Array.isArray(users) ? users.length : 0;
+    out.logsCount = Array.isArray(logs) ? logs.length : 0;
+    out.recentUsers = Array.isArray(users) ? users.slice(0, 10) : [];
+    out.ok = !out.warning;
+    out.diag = { ...supabaseDiag };
+  } catch (e) {
+    out.error = e.message;
+    out.diag = { ...supabaseDiag };
+  }
+  return out;
 }
 
 async function storeGetUserByEmail(email) {
@@ -96,10 +171,8 @@ async function storeGetUserByEmail(email) {
         const r = rows[0];
         return { email: r.email, passwordHash: r.password_hash, token: r.token, profile: r.profile || {} };
       }
-      const localDb = loadUsersDb();
-      return localDb[email] || null;
     } catch (e) {
-      console.warn('[Store] Supabase okuma hatasi, yerel DB kullaniliyor:', e.message);
+      console.warn('[Store] Supabase okuma hatasi, yerel DB kontrol ediliyor:', e.message);
     }
   }
   const db = loadUsersDb();
@@ -115,10 +188,8 @@ async function storeGetUserByToken(token) {
         const r = rows[0];
         return { email: r.email, passwordHash: r.password_hash, token: r.token, profile: r.profile || {} };
       }
-      const localDb = loadUsersDb();
-      return Object.values(localDb).find(u => u && u.token === token) || null;
     } catch (e) {
-      console.warn('[Store] Supabase token okuma hatasi, yerel DB kullaniliyor:', e.message);
+      console.warn('[Store] Supabase token okuma hatasi, yerel DB kontrol ediliyor:', e.message);
     }
   }
   const db = loadUsersDb();
@@ -133,24 +204,59 @@ async function storeUpsertUser(rec) {
 
   const cfg = getSupabaseConfig();
   if (cfg.enabled) {
+    const p = rec.profile || {};
+    const fullRow = {
+      email: rec.email,
+      password_hash: rec.passwordHash,
+      token: rec.token || '',
+      player_id: p.id || '',
+      player_name: p.name || 'Oyuncu',
+      gold: Number(p.gold || 0),
+      diamonds: Number(p.diamonds || 0),
+      xp: Number(p.xp || 0),
+      vip_level: Number(p.vipLevel || 0),
+      profile: p,
+      last_login_at: new Date(rec.lastLoginAt || Date.now()).toISOString(),
+      updated_at: new Date().toISOString()
+    };
     try {
-      const p = rec.profile || {};
-      await sbRequest('zyvora_users', 'POST', '', {
-        email: rec.email,
-        password_hash: rec.passwordHash,
-        token: rec.token || '',
-        player_id: p.id || '',
-        player_name: p.name || 'Oyuncu',
-        gold: Number(p.gold || 0),
-        diamonds: Number(p.diamonds || 0),
-        xp: Number(p.xp || 0),
-        vip_level: Number(p.vipLevel || 0),
-        profile: p,
-        last_login_at: new Date(rec.lastLoginAt || Date.now()).toISOString(),
-        updated_at: new Date().toISOString()
-      }, 'resolution=merge-duplicates,return=minimal');
+      await sbRequest('zyvora_users', 'POST', 'on_conflict=email', fullRow, 'resolution=merge-duplicates,return=minimal');
+      supabaseDiag.writeCount += 1;
+      return;
     } catch (e) {
-      console.warn('[Store] Supabase yazma hatasi, yerel DB kaydedildi:', e.message);
+      console.warn('[Store] Supabase tam upsert hatasi, fallback deneniyor:', e.message);
+      // Fallback 1: If schema lacks newer columns (diamonds / vip_level), retry with core columns
+      if (e.status === 400) {
+        try {
+          const coreRow = {
+            email: rec.email,
+            password_hash: rec.passwordHash,
+            token: rec.token || '',
+            player_id: p.id || '',
+            player_name: p.name || 'Oyuncu',
+            gold: Number(p.gold || 0),
+            xp: Number(p.xp || 0),
+            profile: p,
+            last_login_at: new Date(rec.lastLoginAt || Date.now()).toISOString(),
+            updated_at: new Date().toISOString()
+          };
+          await sbRequest('zyvora_users', 'POST', 'on_conflict=email', coreRow, 'resolution=merge-duplicates,return=minimal');
+          supabaseDiag.writeCount += 1;
+          return;
+        } catch (e2) {
+          console.error('[Store] Supabase core upsert de basarisiz:', e2.message);
+        }
+      }
+      // Fallback 2: If 409 conflict, PATCH existing row directly
+      if (e.status === 409) {
+        try {
+          await sbRequest('zyvora_users', 'PATCH', `email=eq.${encodeURIComponent(rec.email)}`, fullRow, 'return=minimal');
+          supabaseDiag.writeCount += 1;
+          return;
+        } catch (e3) {
+          console.error('[Store] Supabase PATCH de basarisiz:', e3.message);
+        }
+      }
     }
   }
 }
@@ -169,6 +275,7 @@ async function storeAppendLoginLog(action, email, profile) {
         date_text: dt.date,
         time_text: dt.time
       }, 'return=minimal');
+      supabaseDiag.logWriteCount += 1;
     } catch (e) {
       console.error('[Supabase] Login log write error:', e.message);
     }
@@ -1104,15 +1211,10 @@ const GMAIL_LOG_HEADER =
 // One-time clean reset of ALL previously saved accounts for v41 Gmail-only start
 try {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-  const curMarker = fs.existsSync(WIPE_MARKER_FILE) ? fs.readFileSync(WIPE_MARKER_FILE, 'utf8').trim() : '';
-  if (curMarker !== SERVER_WIPE_EPOCH) {
-    fs.writeFileSync(USERS_FILE, '{}', 'utf8');
-    fs.writeFileSync(LOGIN_LOGS_JSON, '[]', 'utf8');
-    fs.writeFileSync(GMAIL_LOGS_TXT, GMAIL_LOG_HEADER, 'utf8');
-    fs.writeFileSync(WIPE_MARKER_FILE, SERVER_WIPE_EPOCH, 'utf8');
-  } else if (!fs.existsSync(GMAIL_LOGS_TXT)) {
-    fs.writeFileSync(GMAIL_LOGS_TXT, GMAIL_LOG_HEADER, 'utf8');
-  }
+  if (!fs.existsSync(USERS_FILE)) fs.writeFileSync(USERS_FILE, '{}', 'utf8');
+  if (!fs.existsSync(LOGIN_LOGS_JSON)) fs.writeFileSync(LOGIN_LOGS_JSON, '[]', 'utf8');
+  if (!fs.existsSync(GMAIL_LOGS_TXT)) fs.writeFileSync(GMAIL_LOGS_TXT, GMAIL_LOG_HEADER, 'utf8');
+  if (!fs.existsSync(WIPE_MARKER_FILE)) fs.writeFileSync(WIPE_MARKER_FILE, SERVER_WIPE_EPOCH, 'utf8');
 } catch (e) {
   console.error('[Auth] Clean wipe check error:', e.message);
 }
@@ -1972,45 +2074,12 @@ async function handleYtStreamApi(vid, res) {
 }
 
 async function runOneTimeAccountResetV60() {
-  const marker = path.join(DATA_DIR, '.reset_v60_done');
-  if (fs.existsSync(marker)) return;
-  try {
-    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-    fs.writeFileSync(USERS_FILE, '{}', 'utf8');
-    fs.writeFileSync(LOGIN_LOGS_JSON, '[]', 'utf8');
-    fs.writeFileSync(GMAIL_LOGS_TXT, '', 'utf8');
-    const cfg = getSupabaseConfig();
-    if (cfg.enabled) {
-      try {
-        await sbRequest('zyvora_users', 'DELETE', 'email=neq.__none__');
-        console.log('  [SIFIRLAMA] Supabase zyvora_users tablosundaki tum hesaplar temizlendi.');
-      } catch (e) {
-        console.warn('  [SIFIRLAMA] Supabase kullanici silme uyarisi:', e.message);
-      }
-      try {
-        await sbRequest('zyvora_login_logs', 'DELETE', 'id=gt.0');
-      } catch {}
-    }
-    fs.writeFileSync(marker, String(Date.now()), 'utf8');
-    console.log('  [SIFIRLAMA] Tum hesaplar ve ID sayaci sifirlandi. Yeni kayitlar AZ-1 ile baslayacak.');
-  } catch (e) {
-    console.error('  [SIFIRLAMA] Hata:', e.message);
-  }
+  // Devre disi: Render her yeniden basladiginda Supabase zyvora_users ve zyvora_login_logs tablolarini silmemesi icin kaldirildi.
+  return;
 }
 
 function printStartupBanner(modeLabel) {
   runOneTimeAccountResetV60().catch(() => {});
-  (function runOneTimeRoomsResetV63() {
-    const marker = path.join(DATA_DIR, '.rooms_reset_v63_done');
-    if (fs.existsSync(marker)) return;
-    try {
-      const preservedDeleted = Array.from(new Set([...(serverRoomsDb.deleted || []), ...loadPermanentDeletedRooms()]));
-      serverRoomsDb = { rooms: {}, deleted: preservedDeleted };
-      saveRoomsDb(serverRoomsDb);
-      fs.writeFileSync(marker, String(Date.now()), 'utf8');
-      console.log('  [ODALAR] Yalnizca 5 sistem odasi aktif — yetkili tarafindan silinen odalar kalici olarak korunuyor.');
-    } catch {}
-  })();
   console.log('========================================================');
   console.log(`Zyvora Play sunucu hazir (${modeLabel}): http://localhost:${PORT}`);
   const nets = os.networkInterfaces();
@@ -2051,9 +2120,22 @@ if (express && SocketIOServer) {
       server: 'Zyvora Play',
       mode: 'socketio',
       supabase: getSupabaseConfig().enabled,
+      supabaseKeyType: supabaseDiag.keyType,
+      supabaseLastError: supabaseDiag.lastError,
       livekit: getLiveKitConfig().enabled,
       gmailSmtp: !!(gm.user && gm.pass)
     });
+  });
+
+  app.get('/api/supabase/test', async (req, res) => {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    const report = await runSupabaseSelfTest();
+    res.json(report);
+  });
+
+  app.use('/api/billing/google-play', (req, res) => {
+    const p = req.originalUrl.split('?')[0];
+    handleGooglePlayBillingApi(req, res, p).catch((e) => { console.error('[PlayBilling]', e.message); sendJson(res, 500, { ok: false, error: 'Satın alma doğrulama hatası.' }); });
   });
 
   app.use('/api/livekit/token', (req, res) => {
@@ -2396,6 +2478,10 @@ const supportTicketStates = new Map();
 
     if (parsedUrl.pathname === '/api/staff/moderation') {
       handleStaffModerationApi(req, res);
+      return;
+    }
+    if (parsedUrl.pathname === '/api/supabase/test') {
+      runSupabaseSelfTest().then((report) => sendJson(res, 200, report)).catch((e) => sendJson(res, 500, { ok: false, error: e.message }));
       return;
     }
     if (parsedUrl.pathname.startsWith('/api/billing/google-play')) {
