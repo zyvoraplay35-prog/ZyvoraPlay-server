@@ -439,19 +439,29 @@ function saveRoomsDb(db) {
 }
 
 let serverRoomsDb = loadRoomsDb();
+const SYSTEM_ROOM_CODES_SERVER = new Set(['VIP-999', 'SOZ-777', 'DOST-305', 'NARD-101', 'DOM-365']);
 function isTemporaryGameRoomServer(rc, meta) {
   const code = String(rc || '').trim().toUpperCase();
-  if (/^(MAF|PMAF|NRD|PNRD|NARD|P-NARD|DOM|P-DOM|D101|P101|D365|P365|UNO|PUNO|P-UNO|DAMA|PDAMA|P-DAMA|PRV|GAME)-/.test(code)) return true;
-  if (meta && (meta.isPrivateGameRoom || ['mafia', 'nard', 'domino', 'uno', 'dama'].includes(String(meta.gameType || '').toLowerCase()))) return true;
+  if (/^(GLB|MAF|PMAF|NRD|PNRD|NARD|P-NARD|DOM|P-DOM|D101|P101|D365|P365|UNO|PUNO|P-UNO|DAMA|PDAMA|P-DAMA|PRV|GAME)-/.test(code)) return true;
+  if (meta && (meta.isPrivateGameRoom || meta.noQuickMatch || ['mafia', 'nard', 'domino', 'uno', 'dama'].includes(String(meta.gameType || '').toLowerCase()))) return true;
   return false;
 }
-// Purge stale temporary game rooms on server start so closed/old tables never linger
+function isAllowedPersistentVoiceRoomServer(rc, meta) {
+  const code = String(rc || '').trim().toUpperCase();
+  if (!code) return false;
+  if (isTemporaryGameRoomServer(code, meta)) return false;
+  if (SYSTEM_ROOM_CODES_SERVER.has(code)) return true;
+  if (meta && meta.isSystemRoom === true) return true;
+  if (meta && meta.isPrivateVip === true && meta.ownerId) return true;
+  return false;
+}
+// Permanently purge all non-system / non-50K / game rooms on server start
 (function purgeStaleGameRoomsOnStart() {
   if (!serverRoomsDb || !serverRoomsDb.rooms) return;
   let changed = false;
   Object.keys(serverRoomsDb.rooms).forEach(rc => {
     const entry = serverRoomsDb.rooms[rc];
-    if (isTemporaryGameRoomServer(rc, entry && entry.meta)) {
+    if (!isAllowedPersistentVoiceRoomServer(rc, entry && entry.meta)) {
       delete serverRoomsDb.rooms[rc];
       changed = true;
     }
@@ -487,7 +497,7 @@ function upsertPersistentRoom(rawCode, payload) {
     mergedMeta.giftHistory = [];
     mergedMeta.statsResetAt = Date.now();
   }
-  if (isTemporaryGameRoomServer(rc, mergedMeta)) {
+  if (!isAllowedPersistentVoiceRoomServer(rc, mergedMeta)) {
     if (serverRoomsDb.rooms && serverRoomsDb.rooms[rc]) {
       delete serverRoomsDb.rooms[rc];
       saveRoomsDb(serverRoomsDb);
@@ -2594,6 +2604,8 @@ const supportTicketStates = new Map();
   }
 
   const openGameTables = new Map();
+const activeUnoStates = new Map();
+const activeDamaStates = new Map();
   // Authoritative Server-Side Quick Match Queue (uno, dama, nard, domino)
   const quickMatchQueue = []; // [{ socketId, game, ruleMode, stake, player: {id, name, avatar}, ts }]
   function removeFromQuickMatchQueue(sockId) {
@@ -2817,9 +2829,73 @@ const supportTicketStates = new Map();
       purgeClosedGameRoomEverywhere(rc);
     });
     socket.on('domino_sync', ({ room, state }) => { if (room) { socket.join(room); socket.to(room).emit('game-sync', { game: 'domino', state }); } });
-    socket.on('uno_sync', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('uno-sync', d); } });
-    socket.on('uno_action', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('uno-action', d); } });
-    socket.on('dama_sync', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('dama-sync', d); } });
+    const relaySyncedGamePacket = (emitEvt, d, cacheMap) => {
+      if (!d || !d.room) return;
+      const room = String(d.room).trim().toUpperCase();
+      const rc = normId(room);
+      const packet = { ...d, room, _serverTs: Date.now() };
+      socket.join(room);
+      if (cacheMap && packet.type === 'state' && packet.state) {
+        cacheMap.set(rc, packet);
+        if (cacheMap.size > 200) {
+          const oldestKey = cacheMap.keys().next().value;
+          if (oldestKey) cacheMap.delete(oldestKey);
+        }
+      }
+      const delivered = new Set([socket.id]);
+      const roomSet = io.sockets.adapter.rooms.get(room);
+      if (roomSet) {
+        for (const sid of roomSet) {
+          if (sid === socket.id) continue;
+          const targetSock = io.sockets.sockets.get(sid);
+          if (targetSock) {
+            targetSock.emit(emitEvt, packet);
+            delivered.add(sid);
+          }
+        }
+      }
+      // Direct fallback delivery to every player listed in state.players / lobby.seats or in the same room
+      const targetPlayerIds = new Set();
+      if (packet.state && Array.isArray(packet.state.players)) {
+        packet.state.players.forEach(p => { if (p && p.id && !p.isBot) targetPlayerIds.add(normId(p.id)); });
+      } else if (packet.state && packet.state.players && typeof packet.state.players === 'object') {
+        Object.values(packet.state.players).forEach(p => { if (p && p.id && !p.isBot) targetPlayerIds.add(normId(p.id)); });
+      }
+      if (packet.lobby && Array.isArray(packet.lobby.seats)) {
+        packet.lobby.seats.forEach(s => { if (s && s.id && !s.isBot) targetPlayerIds.add(normId(s.id)); });
+      }
+      for (const [sid, u] of onlineUsers.entries()) {
+        if (delivered.has(sid) || !u) continue;
+        const uRoom = normId(u.room || '');
+        const uListen = normId(u.listenRoom || '');
+        const uId = normId(u.id || '');
+        if (uRoom === rc || uListen === rc || (uId && targetPlayerIds.has(uId))) {
+          const targetSock = io.sockets.sockets.get(sid);
+          if (targetSock) {
+            targetSock.join(room);
+            targetSock.emit(emitEvt, packet);
+            delivered.add(sid);
+          }
+        }
+      }
+    };
+    socket.on('uno_sync', (d) => relaySyncedGamePacket('uno-sync', d, activeUnoStates));
+    socket.on('uno_action', (d) => relaySyncedGamePacket('uno-action', d, null));
+    socket.on('dama_sync', (d) => relaySyncedGamePacket('dama-sync', d, activeDamaStates));
+    socket.on('uno_state_request', (d) => {
+      if (!d || !d.room) return;
+      const room = String(d.room).trim().toUpperCase();
+      socket.join(room);
+      const cached = activeUnoStates.get(normId(room));
+      if (cached) socket.emit('uno-sync', cached);
+    });
+    socket.on('dama_state_request', (d) => {
+      if (!d || !d.room) return;
+      const room = String(d.room).trim().toUpperCase();
+      socket.join(room);
+      const cached = activeDamaStates.get(normId(room));
+      if (cached) socket.emit('dama-sync', cached);
+    });
     socket.on('game_lobby_upsert', (d) => {
       if (!d || !d.room || !d.game || !d.player || !d.player.id) return;
       const rc = normId(d.room);
