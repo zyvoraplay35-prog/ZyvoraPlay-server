@@ -19569,20 +19569,38 @@
       const allRooms = Array.from(allMap.values()).filter(m => !deletedRooms.includes(normRoom(m.code)));
       // Strictly ONLY built-in System Rooms & 50K Altin Paid Private Rooms in Keşfet & Hediye Sıralaması
       const voiceOnlyRooms = allRooms.filter(m => !isGameRoomEntry(m) && isAllowedDiscoverableVoiceRoom(m));
-      const gameOnlyRooms = allRooms.filter(m => {
-        if (!isGameRoomEntry(m)) return false;
-        if (isPrivateOneTimeGameRoom(m)) return false;
-        const c = normRoom(m.code);
-        if (window._closedGameRoomsSet && window._closedGameRoomsSet.has(c)) return false;
-        const live = liveCounts[c] || 0;
-        const isMyActiveMafia = (typeof mafiaRoomCode !== 'undefined' && normRoom(mafiaRoomCode) === c && typeof mafiaState !== 'undefined' && !!mafiaState);
-        return live > 0 || isMyActiveMafia;
-      }).sort((a, b) => {
-        const ca = liveCounts[normRoom(a.code)] || 0;
-        const cb = liveCounts[normRoom(b.code)] || 0;
-        if (cb !== ca) return cb - ca;
-        return (b.updatedAt || 0) - (a.updatedAt || 0);
-      });
+      const gameOnlyRooms = (typeof openGameTablesCache !== 'undefined' && Array.isArray(openGameTablesCache) ? openGameTablesCache : [])
+        .filter(t => t && t.room && Array.isArray(t.seats) && t.seats.length > 0)
+        .map(t => {
+          const host = t.seats[0] || {};
+          const g = String(t.game || '').toLowerCase();
+          const gName = g === 'mafia' ? 'Mafia' : (g === 'uno' ? 'UNO' : (g === 'dama' ? 'Dama' : (g === 'nard' ? 'Uzun Nərd' : `Domino ${t.ruleMode || '101'}`)));
+          const gPhoto = g === 'mafia' ? '/lobby/mafia.webp' : (g === 'uno' ? '/lobby/uno.webp' : (g === 'dama' ? '/lobby/dama.webp' : (g === 'nard' ? '/lobby/nard.webp' : '/lobby/domino365.webp')));
+          return {
+            code: normRoom(t.room),
+            name: `${gName} Masası`,
+            photo: gPhoto,
+            gameType: g,
+            ruleMode: t.ruleMode || '101',
+            variant: t.variant || 'classic',
+            stake: Number(t.stake || 0),
+            maxPlayers: Number(t.maxPlayers || (g === 'mafia' ? 15 : 2)),
+            seats: t.seats,
+            started: !!t.started,
+            isFull: !!t.isFull || t.seats.length >= Number(t.maxPlayers || (g === 'mafia' ? 15 : 2)),
+            hasPassword: !!t.hasPassword,
+            ownerId: host.id || '',
+            ownerName: host.name || 'Oyuncu',
+            ownerAvatar: host.avatar || '🎮',
+            updatedAt: t.updatedAt || Date.now(),
+            _isLiveGameTable: true
+          };
+        })
+        .sort((a, b) => {
+          if (a.isFull !== b.isFull) return a.isFull ? 1 : -1;
+          if (a.started !== b.started) return a.started ? 1 : -1;
+          return (b.updatedAt || 0) - (a.updatedAt || 0);
+        });
 
       const joinedList = voiceOnlyRooms.filter(m => isRoomMember(m.code) || isRoomOwner(m.code, profile.id));
       const discoverList = voiceOnlyRooms.slice().sort((a, b) => {
@@ -19635,7 +19653,81 @@
       if (list.length === 0) {
         grid.innerHTML = voiceHubTab === 'joined'
           ? '<div class="sm:col-span-2 xl:col-span-3 p-8 rounded-2xl bg-[#0e0a24] border border-violet-500/25 text-center space-y-2"><div class="text-3xl">🎙️</div><p class="text-sm font-black text-white">Henüz üye olduğun bir oda yok</p><p class="text-xs text-slate-400"><b>Keşfet Odaları</b> sekmesinden odaları inceleyebilir veya kendi sesli odanı kurabilirsin.</p></div>'
-          : '<div class="sm:col-span-2 xl:col-span-3 p-8 rounded-2xl bg-[#0e0a24] border border-violet-500/25 text-center text-xs text-slate-400">Aramana uygun sesli oda bulunamadı.</div>';
+          : (voiceHubTab === 'games'
+            ? '<div class="sm:col-span-2 xl:col-span-3 p-8 rounded-2xl bg-[#0e0a24] border border-emerald-500/25 text-center space-y-2"><div class="text-3xl">🎮</div><p class="text-sm font-black text-white">Şu anda bekleyen oyun odası yok</p><p class="text-xs text-slate-400">Herhangi bir oyunda <b>Hızlı Eşleşme</b> veya oda başlattığında burada canlı görünür.</p></div>'
+            : '<div class="sm:col-span-2 xl:col-span-3 p-8 rounded-2xl bg-[#0e0a24] border border-violet-500/25 text-center text-xs text-slate-400">Aramana uygun sesli oda bulunamadı.</div>');
+        return;
+      }
+
+      if (voiceHubTab === 'games') {
+        const joinLiveGameTable = (t, enteredPw = '') => {
+          const g = t.gameType;
+          if (g === 'mafia') {
+            enterMafiaRoom(t.code, { name: '🕵️ Mafia Masası', isPrivate: t.hasPassword, password: enteredPw });
+          } else if (g === 'uno') {
+            openUnoScreen(t.code, t.seats, false);
+          } else if (g === 'dama') {
+            openDamaScreen(t.code, t.seats, false);
+          } else if (g === 'nard') {
+            enterMatchedGame(t.code, 'nard', 'classic', { id: t.ownerId, name: t.ownerName, avatar: t.ownerAvatar }, t.stake || 100);
+          } else {
+            enterMatchedGame(t.code, 'domino', t.ruleMode || '101', { id: t.ownerId, name: t.ownerName, avatar: t.ownerAvatar }, t.stake || 100);
+          }
+        };
+        list.forEach((t) => {
+          const hostIdFmt = t.ownerId ? formatAzPlayerId(t.ownerId) : '';
+          const seatCount = Array.isArray(t.seats) ? t.seats.length : 1;
+          const statusBadge = t.started
+            ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[10px] font-black">🎮 Oyunda (${seatCount}/${t.maxPlayers})</span>`
+            : (t.isFull
+              ? `<span class="px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 text-[10px] font-black">✅ Dolu (${seatCount}/${t.maxPlayers})</span>`
+              : `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[10px] font-black animate-pulse">🔍 Rakip Aranıyor (${seatCount}/${t.maxPlayers})</span>`);
+          const lockBadge = t.hasPassword ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-500/25 border border-rose-400/40 text-rose-200 text-[10px] font-black">🔒 Şifreli</span>` : '';
+          const card = document.createElement('div');
+          card.className = 'p-3.5 rounded-2xl bg-[#110c2a] border border-emerald-400/30 hover:border-cyan-300/60 transition cursor-pointer flex flex-col gap-2.5 shadow-lg';
+          card.innerHTML = `
+            <div class="flex items-center gap-3">
+              <img src="${escapeHtml(t.photo)}" alt="${escapeHtml(t.name)}" class="w-12 h-12 rounded-2xl object-cover border border-white/15 shrink-0" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <p class="text-sm font-black text-white truncate">${escapeHtml(t.name)}</p>
+                  ${lockBadge}
+                </div>
+                <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md bg-white/10 text-cyan-200 font-mono text-[10px] font-black">${escapeHtml(t.code)}</span>
+                  <span class="text-[10.5px] text-amber-200 font-bold truncate">👤 ${escapeHtml(t.ownerName)}${hostIdFmt ? ' • ' + escapeHtml(hostIdFmt) : ''}</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${statusBadge}
+                ${t.stake ? `<span class="text-[10px] font-black text-amber-300">🪙 ${t.stake.toLocaleString('tr-TR')}</span>` : ''}
+              </div>
+              <button type="button" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-400 hover:brightness-110 text-slate-950 font-black text-[11px] shrink-0 transition">${t.hasPassword ? '🔒 Şifreyle Gir' : (t.started ? '👁️ Katıl' : '⚡ Katıl')}</button>
+            </div>
+          `;
+          card.addEventListener('click', () => {
+            if (t.hasPassword) {
+              const pw = window.prompt(`🔒 ${t.name} (${t.code}) şifreli bir odadır. Oda şifresini girin:`);
+              if (pw === null) return;
+              if (typeof socket !== 'undefined' && socket && socket.connected) {
+                socket.emit('game_table_verify_pw', { room: t.code, password: pw }, (res) => {
+                  if (res && res.ok) {
+                    joinLiveGameTable(t, pw);
+                  } else {
+                    showToast(`🔒 ${(res && res.error) || 'Yanlış oda şifresi!'}`, 'warn');
+                  }
+                });
+              } else {
+                joinLiveGameTable(t, pw);
+              }
+            } else {
+              joinLiveGameTable(t, '');
+            }
+          });
+          grid.appendChild(card);
+        });
         return;
       }
 
@@ -26912,6 +27004,9 @@
         if (oppK) onlinePlayers.set(oppK, { ...opts.matchedOpponent, room: rc, lastSeen: Date.now() });
       }
       document.getElementById('modal-mafia-setup')?.classList.add('hidden');
+      if (typeof socket !== 'undefined' && socket && socket.connected) {
+        socket.emit('game_lobby_upsert', { room: rc, game: 'mafia', ruleMode: 'classic', stake: 100, maxPlayers: 15, password: String(opts.password || '').trim(), isQuickMatch: !opts.isPrivate, player: { id: profile.id, name: profile.name || 'Oyuncu', avatar: profile.avatar || '🕵️' } });
+      }
 
       const myId = formatAzPlayerId(profile.id);
       if (!mafiaState || mafiaState.room !== rc || opts.forceNew) {
@@ -28147,6 +28242,7 @@
     let activeMinimizedGame = null; // { type: 'mafia'|'nard'|'domino', room: string, title: string, img: string }
 
     function updateFloatingGameBubble() {
+      initFloatingGameBubbleEvents();
       const el = document.getElementById('floating-game-bubble');
       if (!el) return;
       if (!activeMinimizedGame) { el.classList.add('hidden'); return; }
@@ -28198,10 +28294,11 @@
       showToast(`🎮 ${cfg.title} küçültüldü — ekrandaki logoya basarak geri dönebilirsin!`, 'info');
     }
 
-    (function initFloatingGameBubbleEvents() {
+    function initFloatingGameBubbleEvents() {
       const el = document.getElementById('floating-game-bubble');
       const closeBtn = document.getElementById('fgb-close-btn');
-      if (!el) return;
+      if (!el || el._fgbBound) return;
+      el._fgbBound = true;
       let dragging = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0;
       const onDown = (e) => {
         if (e.target === closeBtn) return;
@@ -28216,7 +28313,7 @@
         if (!dragging) return;
         const pt = e.touches ? e.touches[0] : e;
         const dx = pt.clientX - sx, dy = pt.clientY - sy;
-        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+        if (Math.abs(dx) > 12 || Math.abs(dy) > 12) moved = true;
         if (!moved) return;
         const nx = Math.max(8, Math.min(window.innerWidth - 84, ox + dx));
         const ny = Math.max(8, Math.min(window.innerHeight - 104, oy + dy));
@@ -28256,7 +28353,8 @@
           showToast('🚪 Oyun odası kapatıldı ve silindi.', 'info');
         }
       });
-    })();
+    }
+    document.addEventListener('DOMContentLoaded', initFloatingGameBubbleEvents);
 
     document.getElementById('btn-mafia-minimize')?.addEventListener('click', () => minimizeActiveGameToBubble('mafia'));
     document.getElementById('btn-domino-minimize')?.addEventListener('click', () => minimizeActiveGameToBubble('domino'));
@@ -28992,6 +29090,7 @@
       }
       st.log = st.winnerInfo.title;
       unoPlaySfx('win');
+      if (typeof socket !== 'undefined' && socket && socket.connected && st && st.room) socket.emit('game_lobby_ended', { room: st.room });
       unoBroadcastState();
       renderUnoTable();
     }
@@ -29162,6 +29261,11 @@
         socket.on('open-game-tables', (list) => {
           openGameTablesCache = Array.isArray(list) ? list : [];
           renderOpenGameTablesBars();
+          try {
+            const gc = document.getElementById('vhub-games-count');
+            if (gc) gc.textContent = openGameTablesCache.length;
+            if (currentScreen === 'rooms') renderVoiceRoomsHub();
+          } catch {}
         });
         socket.on('quick-match-found', (d) => {
           if (!d || !d.room || !d.game) return;
@@ -29529,6 +29633,7 @@
       }
       st.log = st.winnerInfo.title;
       unoPlaySfx('win');
+      if (typeof socket !== 'undefined' && socket && socket.connected && st && st.room) socket.emit('game_lobby_ended', { room: st.room });
       unoBroadcastState();
       renderUnoTable();
     }
@@ -30955,6 +31060,7 @@
         ? '🤝 Beraberlik!'
         : `🏆 ${damaState.players[winnerColor].name} Kazandı!`;
       damaPlaySfx('win');
+      if (typeof socket !== 'undefined' && socket && socket.connected && damaState && damaState.room) socket.emit('game_lobby_ended', { room: damaState.room });
       damaBroadcastState();
       renderDamaBoard();
     }
