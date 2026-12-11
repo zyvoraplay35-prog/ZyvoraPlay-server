@@ -14742,7 +14742,7 @@
     }
 
     function playIncomingVoiceChunk(b64, mime, senderId = 'global') {
-      if (deafened || !b64) return;
+      if (deafened || !b64 || lkConnected) return;
       if (senderId && senderId !== 'global') {
         const sp = onlinePlayers.get(senderId);
         if (sp && typeof sp.voiceSeat === 'number' && sp.voiceSeat >= 0 && isSeatMuted(sp.voiceSeat, currentRoom)) {
@@ -14860,6 +14860,7 @@
     }
 
     function attachRemoteAudioStream(peerId, stream) {
+      if (lkConnected) return;
       const box = document.getElementById('remote-audio-container');
       if (!box) return;
       let audio = document.getElementById('audio-' + peerId);
@@ -14878,7 +14879,7 @@
     }
 
     function callRemotePeerVoice(remotePeerId) {
-      if (!p2pPeer || !micStream || p2pCalls.has(remotePeerId)) return;
+      if (lkConnected || !p2pPeer || !micStream || p2pCalls.has(remotePeerId)) return;
       const call = p2pPeer.call(remotePeerId, micStream);
       if (!call) return;
       p2pCalls.set(remotePeerId, call);
@@ -14926,6 +14927,7 @@
           attachP2PDataConn(conn);
         });
         guestPeer.on('call', (call) => {
+          if (lkConnected) { try { call.close(); } catch {} return; }
           call.answer(micActive && micStream ? micStream : undefined);
           call.on('stream', (remoteStream) => attachRemoteAudioStream(call.peer, remoteStream));
         });
@@ -14951,6 +14953,7 @@
         attachP2PDataConn(conn);
       });
       hostPeer.on('call', (call) => {
+        if (lkConnected) { try { call.close(); } catch {} return; }
         call.answer(micActive && micStream ? micStream : undefined);
         call.on('stream', (remoteStream) => attachRemoteAudioStream(call.peer, remoteStream));
       });
@@ -16548,11 +16551,41 @@
       if (el) el.classList.toggle('hidden', !lkConnected);
     }
 
+    const VOICE_AEC_CONSTRAINTS = {
+      echoCancellation: true,
+      noiseSuppression: true,
+      autoGainControl: true,
+      channelCount: 1,
+      sampleRate: 48000,
+      googEchoCancellation: true,
+      googAutoGainControl: true,
+      googNoiseSuppression: true,
+      googHighpassFilter: true,
+      googTypingNoiseDetection: true
+    };
+    let micAnalyserCtx = null;
+
+    function updateAllRemoteAudioLevels() {
+      const targetVol = micActive ? 0.65 : 0.85;
+      lkAudioEls.forEach((el) => {
+        if (!el) return;
+        const pid = el.dataset ? (el.dataset.lkParticipant || '') : '';
+        const peerMuted = pid && typeof isPeerDeafenedByMe === 'function' ? isPeerDeafenedByMe(pid) : false;
+        el.volume = targetVol;
+        el.muted = Boolean(deafened || peerMuted);
+      });
+      document.querySelectorAll('#remote-audio-container audio').forEach((el) => {
+        el.volume = targetVol;
+        if (deafened) el.muted = true;
+      });
+    }
+
     async function disconnectLiveKitRoom() {
       lkConnected = false;
       lkRoomName = '';
-      lkAudioEls.forEach(el => { try { el.remove(); } catch {} });
+      lkAudioEls.forEach(el => { try { el.pause(); el.srcObject = null; el.remove(); } catch {} });
       lkAudioEls.clear();
+      document.querySelectorAll('audio[data-lk-participant]').forEach(el => { try { el.pause(); el.srcObject = null; el.remove(); } catch {} });
       if (lkRoom) {
         try { await lkRoom.disconnect(); } catch {}
         lkRoom = null;
@@ -16586,42 +16619,51 @@
         const room = new LK.Room({
           adaptiveStream: false,
           dynacast: false,
-          stopLocalTrackOnUnpublish: false,
-          audioCaptureDefaults: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true,
-            channelCount: 1,
-            sampleRate: 48000
-          },
+          stopLocalTrackOnUnpublish: true,
+          audioCaptureDefaults: VOICE_AEC_CONSTRAINTS,
           publishDefaults: {
-            dtx: false,
+            dtx: true,
             red: true,
             audioPreset: { maxBitrate: 48000 }
           }
         });
         room.on(LK.RoomEvent.TrackSubscribed, (track, pub, participant) => {
           if (track.kind === LK.Track.Kind.Audio) {
+            if (participant && (participant.isLocal || participant.identity === room.localParticipant?.identity)) return;
+            const pIdent = String((participant && participant.identity) || pub.trackSid || '');
+            Array.from(lkAudioEls.entries()).forEach(([k, prevEl]) => {
+              if (k === (pub.trackSid || pIdent) || (prevEl && prevEl.dataset && prevEl.dataset.lkParticipant === pIdent)) {
+                try { prevEl.pause(); prevEl.srcObject = null; prevEl.remove(); } catch {}
+                lkAudioEls.delete(k);
+              }
+            });
+            document.querySelectorAll(`audio[data-lk-participant="${CSS.escape ? CSS.escape(pIdent) : pIdent}"]`).forEach(n => {
+              try { n.pause(); n.srcObject = null; n.remove(); } catch {}
+            });
             const el = track.attach();
             el.autoplay = true;
             el.playsInline = true;
-            el.volume = 0.82;
+            el.dataset.lkParticipant = pIdent;
+            el.volume = micActive ? 0.65 : 0.85;
+            el.muted = Boolean(deafened || (pIdent && typeof isPeerDeafenedByMe === 'function' && isPeerDeafenedByMe(pIdent)));
             el.setAttribute('playsinline', '');
             el.style.display = 'none';
             document.body.appendChild(el);
             el.play().catch(() => {});
-            lkAudioEls.set(pub.trackSid || participant.identity, el);
+            lkAudioEls.set(pub.trackSid || pIdent, el);
           }
         });
         room.on(LK.RoomEvent.TrackUnsubscribed, (track, pub, participant) => {
-          const key = pub.trackSid || participant.identity;
+          const key = pub.trackSid || (participant && participant.identity) || '';
           const el = lkAudioEls.get(key);
-          if (el) { try { el.remove(); } catch {} lkAudioEls.delete(key); }
-          try { track.detach().forEach(n => n.remove()); } catch {}
+          if (el) { try { el.pause(); el.srcObject = null; el.remove(); } catch {} lkAudioEls.delete(key); }
+          try { track.detach().forEach(n => { try { n.pause(); n.srcObject = null; n.remove(); } catch {} }); } catch {}
         });
         room.on(LK.RoomEvent.Disconnected, () => {
           lkConnected = false;
           lkRoomName = '';
+          lkAudioEls.forEach(el => { try { el.pause(); el.srcObject = null; el.remove(); } catch {} });
+          lkAudioEls.clear();
           updateLiveKitBadge();
         });
         await room.connect(data.url, data.token);
@@ -16629,9 +16671,14 @@
         lkRoom = room;
         lkConnected = true;
         lkRoomName = targetRoom;
+        stopVoiceRelay();
+        p2pCalls.forEach(c => { try { c.close(); } catch {} });
+        p2pCalls.clear();
+        const remBox = document.getElementById('remote-audio-container');
+        if (remBox) remBox.innerHTML = '';
         updateLiveKitBadge();
         if (micActive) {
-          try { await lkRoom.localParticipant.setMicrophoneEnabled(true); } catch {}
+          try { await lkRoom.localParticipant.setMicrophoneEnabled(true, VOICE_AEC_CONSTRAINTS); } catch {}
         }
         return true;
       } catch (e) {
@@ -16644,7 +16691,11 @@
     async function syncLiveKitMicState(enabled) {
       if (lkConnected && lkRoom && lkRoom.localParticipant) {
         try {
-          await lkRoom.localParticipant.setMicrophoneEnabled(!!enabled);
+          if (enabled) {
+            await lkRoom.localParticipant.setMicrophoneEnabled(true, VOICE_AEC_CONSTRAINTS);
+          } else {
+            await lkRoom.localParticipant.setMicrophoneEnabled(false);
+          }
           return true;
         } catch (e) {
           console.warn('[LiveKit] Mic sync error:', e.message || e);
@@ -16695,13 +16746,22 @@
           }
           if (!micStream) {
             micStream = await navigator.mediaDevices.getUserMedia({
-              audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, sampleRate: 48000 }
+              audio: VOICE_AEC_CONSTRAINTS
             });
           }
-          const C = window.AudioContext || window.webkitAudioContext;
-          const actx = new C(), src = actx.createMediaStreamSource(micStream);
-          analyser = actx.createAnalyser(); analyser.fftSize = 64; src.connect(analyser);
+          try {
+            const C = window.AudioContext || window.webkitAudioContext;
+            if (C) {
+              if (!micAnalyserCtx || micAnalyserCtx.state === 'closed') micAnalyserCtx = new C();
+              if (micAnalyserCtx.state === 'suspended') micAnalyserCtx.resume().catch(() => {});
+              const src = micAnalyserCtx.createMediaStreamSource(micStream);
+              analyser = micAnalyserCtx.createAnalyser();
+              analyser.fftSize = 64;
+              src.connect(analyser);
+            }
+          } catch {}
           micActive = true;
+          updateAllRemoteAudioLevels();
           lastVoiceSpeechAt = Date.now();
           showToast('Mikrofon açıldı — sesin odaya iletiliyor!', 'success');
           updateMicLoop();
@@ -16715,6 +16775,7 @@
         }
       } else {
         micActive = false;
+        updateAllRemoteAudioLevels();
         syncLiveKitMicState(false);
         stopVoiceRelay();
         p2pCalls.forEach(c => { try { c.close(); } catch {} });
@@ -23656,6 +23717,7 @@
       });
       document.getElementById('btn-deafen-toggle').addEventListener('click', (e) => {
         deafened = !deafened;
+        if (typeof updateAllRemoteAudioLevels === 'function') updateAllRemoteAudioLevels();
         e.currentTarget.innerHTML = deafened ? '<i data-lucide="volume-x" class="w-4 h-4 text-rose-400"></i><span>Sağır</span>' : '<i data-lucide="headphones" class="w-4 h-4 text-emerald-400"></i><span>Ses Açık</span>';
         if (window.lucide) try { lucide.createIcons(); } catch {}
       });
