@@ -1595,9 +1595,9 @@
         width: 44px;
         height: 44px;
       }
-      #floating-voice-bubble {
-        right: 10px !important;
-        bottom: calc(172px + env(safe-area-inset-bottom, 0px)) !important;
+      #floating-voice-bubble:not(.fvb-custom-pos) {
+        right: 10px;
+        bottom: calc(172px + env(safe-area-inset-bottom, 0px));
       }
       #modal-mafia-setup > div,
       #modal-mafia-rules > div,
@@ -4742,6 +4742,8 @@
             <div class="flex items-center gap-1.5 shrink-0">
               <button id="btn-voice-join-live-game" type="button" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 text-slate-950 text-[11px] font-black shadow flex items-center gap-1"><span>🎮</span><span>Katıl</span></button>
               <button id="btn-voice-watch-live-game" type="button" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 text-[11px] font-black shadow flex items-center gap-1"><span>👁️</span><span>İzle</span></button>
+            
+              <button id="btn-voice-close-live-game" type="button" title="Oyunu Kapat" class="px-2 py-1.5 rounded-xl bg-rose-500/25 hover:bg-rose-500/45 border border-rose-400/50 text-rose-100 text-[11px] font-black transition">✕ Kapat</button>
             </div>
           </div>
 
@@ -6168,7 +6170,7 @@
   </div>
 
   <!-- V77: Global Luxury Center-Screen Banner Stage (ONLY Rooms & Lobby, NEVER Game Rooms!) -->
-  <div id="global-luxury-banner-stage" class="fixed inset-0 z-[220] pointer-events-none overflow-hidden"></div>
+  <div id="global-luxury-banner-stage" class="fixed inset-0 z-[99999] pointer-events-none overflow-hidden"></div>
 
   <!-- MODAL: Full Public Player Profile Viewer (Geniş & Ferah) -->
   <div id="modal-user-profile" class="fixed inset-0 z-[79] hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
@@ -8012,7 +8014,7 @@
       const vipLv = Math.max(0, Math.min(15, Number(cfg.vipLevel) || 0));
       const frameLv = vipLv >= 10 ? vipLv : 0;
       const card = document.createElement('div');
-      card.className = `luxury-banner-card fixed left-1/2 ${isUserInActiveGameView() ? 'top-12' : 'top-[13%] sm:top-[14%]'} z-[221] w-[94vw] max-w-[460px] pointer-events-none`;
+      card.className = `luxury-banner-card fixed left-1/2 ${isUserInActiveGameView() ? 'top-12' : 'top-[13%] sm:top-[14%]'} z-[99999] w-[94vw] max-w-[460px] pointer-events-none`;
 
       if (cfg.kind === 'gift') {
         const giftObj = (typeof getGiftById === 'function' && cfg.giftId)
@@ -8244,8 +8246,16 @@
         </div>
         ${vipBannerUnlocked ? '<button type="button" id="btn-bag-preview-vip-entry" class="px-2.5 py-1 rounded-xl bg-amber-400 text-slate-950 text-[10px] font-black shrink-0">👁️ Önizle</button>' : '<span class="text-[10px] text-slate-400 font-black">🔒 VIP 1+</span>'}`;
       eGrid.appendChild(vipCard);
-      vipCard.querySelector('#btn-bag-preview-vip-entry')?.addEventListener('click', () => {
-        enqueueLuxuryGlobalBanner({ kind: 'vip_entry', name: profile.name, avatar: profile.avatar, avatarPhoto: profile.avatarPhoto || '', vipLevel: myVipLv, equippedVipFrame: profile.equippedVipFrame, playerLevel: getPlayerLevelInfo(profile.xp || 0).level, vipIcon: getEffectiveVipIcon(myVipLv, profile.equippedVipIcon) });
+      vipCard.querySelector('#btn-bag-preview-vip-entry')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        try {
+          luxuryBannerQueue.length = 0;
+          luxuryBannerBusy = false;
+          const stg = document.getElementById('global-luxury-banner-stage');
+          if (stg) stg.innerHTML = '';
+        } catch {}
+        try { if (typeof SoundFX !== 'undefined' && SoundFX.win) SoundFX.win(); } catch {}
+        enqueueLuxuryGlobalBanner({ kind: 'vip_entry', isPreview: true, name: profile.name || 'Oyuncu', avatar: profile.avatar || '👑', avatarPhoto: profile.avatarPhoto || '', vipLevel: myVipLv, equippedVipFrame: profile.equippedVipFrame, playerLevel: getPlayerLevelInfo(profile.xp || 0).level, vipIcon: getEffectiveVipIcon(myVipLv, profile.equippedVipIcon) });
       });
 
       const ownedEffects = (typeof ENTRANCE_EFFECTS !== 'undefined') ? ENTRANCE_EFFECTS.filter(e => ownedIds.includes(e.id)) : [];
@@ -11952,7 +11962,9 @@
       const prevLv = getPlayerLevelInfo(profile.xp).level;
       const myVipTier = getVipTier(profile.vipLevel || 0);
       const xpGain = myVipTier ? Math.round(baseXp * (1 + myVipTier.xpPct / 100)) : baseXp;
-      const goldGain = (bonusGold > 0 && myVipTier) ? Math.round(bonusGold * (1 + myVipTier.goldPct / 100)) : bonusGold;
+      const totalGiftValue = Math.max(0, Number(gift.price || 0) * qty);
+      const vipExactGold = (myVipTier && myVipTier.goldPct > 0) ? Math.round(totalGiftValue * (myVipTier.goldPct / 100)) : 0;
+      const goldGain = vipExactGold > 0 ? Math.max(vipExactGold, Number(bonusGold || 0)) : Math.max(0, Number(bonusGold || 0));
       profile.xp = (profile.xp || 0) + xpGain;
       profile.receivedGifts[gift.id] = (profile.receivedGifts[gift.id] || 0) + qty;
       recordGiftSenderStats(profile, gift, fromId || fromName, fromName, fromAvatar, qty);
@@ -11964,7 +11976,8 @@
       broadcastPresence(true);
       SoundFX.ping();
       const newLv = getPlayerLevelInfo(profile.xp).level;
-      const bonusMsg = bonusGold > 0 ? ` ve 🪙 +${bonusGold.toLocaleString('tr-TR')} Altın${isMaxBonus ? ' (MAX BONUS!)' : ''}` : '';
+      const vipPctTag = (myVipTier && myVipTier.goldPct > 0) ? ` (VIP ${myVipTier.level} • %${myVipTier.goldPct})` : (isMaxBonus ? ' (MAX BONUS!)' : '');
+      const bonusMsg = goldGain > 0 ? ` ve 🪙 +${goldGain.toLocaleString('tr-TR')} Altın${vipPctTag}` : '';
       if (newLv > prevLv) {
         showToast(`🎉 Tebrikler! ${gift.icon} ${gift.name}${qtyTag} ile Level ${newLv} oldun!${bonusMsg}`, 'success');
       } else {
@@ -12178,8 +12191,10 @@
         list.forEach(g => {
           const isSel = selectedGiftId === g.id;
           const isAnim = g.price >= 1000;
-          const bonusMin = g.price >= 100 ? Math.max(5, Math.round(g.price * 0.02)) : 0;
-          const bonusMax = g.price >= 100 ? Math.round(g.price * 0.30) : 0;
+          const _shopVip = getVipTier(profile.vipLevel || 0);
+          const _shopVipGold = (_shopVip && _shopVip.goldPct > 0) ? Math.round(g.price * (_shopVip.goldPct / 100)) : 0;
+          const bonusMin = _shopVipGold > 0 ? _shopVipGold : (g.price >= 100 ? Math.max(5, Math.round(g.price * 0.02)) : 0);
+          const bonusMax = _shopVipGold > 0 ? Math.max(_shopVipGold, Math.round(g.price * 0.30)) : (g.price >= 100 ? Math.round(g.price * 0.30) : 0);
           const disc = getVipDiscountedPrice(g.price);
           const card = document.createElement('button');
           card.type = 'button';
@@ -12207,7 +12222,11 @@
       document.getElementById('modal-room-gift').classList.remove('hidden');
       if (window.lucide) try { lucide.createIcons(); } catch {}
     }
+    let _lastRoomGiftSentAt = 0;
     function sendRoomGift() {
+      const _nowGiftMs = Date.now();
+      if (_nowGiftMs - _lastRoomGiftSentAt < 650) return;
+      _lastRoomGiftSentAt = _nowGiftMs;
       const ctx = getGiftTargetContext();
       const { isAll, targets, gift, qty, totalPrice } = ctx;
       if (!gift) return;
@@ -14026,6 +14045,7 @@
       try {
         const saved = JSON.parse(localStorage.getItem('zyvora_float_pos_v1') || 'null');
         if (saved && typeof saved.x === 'number' && typeof saved.y === 'number') {
+          bubble.classList.add('fvb-custom-pos');
           bubble.style.left = Math.max(8, Math.min(saved.x, window.innerWidth - 104)) + 'px';
           bubble.style.top = Math.max(8, Math.min(saved.y, window.innerHeight - 112)) + 'px';
           bubble.style.right = 'auto';
@@ -14068,6 +14088,7 @@
         origLeft = rect.left;
         origTop = rect.top;
         dragged = false;
+        bubble.classList.add('fvb-custom-pos');
         bubble.style.left = origLeft + 'px';
         bubble.style.top = origTop + 'px';
         bubble.style.right = 'auto';
@@ -14534,18 +14555,21 @@
         p2pConns.set(conn.peer, conn);
         setNetStatusUI('connected', mqttConnected ? '🌍 Global Online' : (p2pIsHost ? '🟢 Oda Canlı (Host)' : '🟢 Odaya Bağlandı'));
         // Immediately exchange presence so both friends see each other in <1s!
-        const payload = { id: profile.id, name: profile.name, avatar: profile.avatar, bio: profile.bio, room: currentRoom, mic: micActive, voiceSeat: myVoiceSeat, lastSeen: Date.now() };
-        try { conn.send({ type: 'presence', user: payload, room: currentRoom }); } catch {}
-        // If host already knows other peers in this room, introduce them
+        const _isStealth = (typeof isStaffMode !== 'undefined' && isStaffMode && typeof isStaffInvisible !== 'undefined' && isStaffInvisible);
+        if (!_isStealth) {
+          const payload = { id: profile.id, name: profile.name, avatar: profile.avatar, bio: profile.bio, room: currentRoom, mic: micActive, voiceSeat: myVoiceSeat, invisible: false, lastSeen: Date.now() };
+          try { conn.send({ type: 'presence', user: payload, room: currentRoom }); } catch {}
+        }
+        // If host already knows other peers in this room, introduce them (skip invisible staff!)
         if (p2pIsHost) {
           onlinePlayers.forEach(u => {
-            if (u.room === currentRoom) {
+            if (u && !u.invisible && u.room === currentRoom) {
               try { conn.send({ type: 'presence', user: u, room: currentRoom }); } catch {}
             }
           });
         }
-        // If our mic is already on, call the newly connected peer for live voice
-        if (micActive && micStream && p2pPeer) {
+        // Only use P2P fallback voice if NOT stealth and LiveKit is NOT connected (prevents dual-WebRTC stutter!)
+        if (!_isStealth && !lkConnected && micActive && micStream && p2pPeer) {
           try { callRemotePeerVoice(conn.peer); } catch {}
         }
       });
@@ -14868,7 +14892,7 @@
     function sendNet(type, data) {
       const pkt = { type, ...data, _senderId: profile.id, _senderSid: MY_SESSION_ID, _mid: makeMsgId() };
       if (bc) bc.postMessage(pkt);
-      if (socket && socket.connected) socket.emit(type, { ...data, _senderSid: MY_SESSION_ID });
+      if (socket && socket.connected) socket.emit(type, { ...data, _senderId: profile.id, _senderSid: MY_SESSION_ID, _mid: pkt._mid });
       sendP2PPacket(pkt);
       const isGlobalDirect = (type === 'friend_request' || type === 'friend_accept' || type === 'room_invite' || type === 'presence_leave' || type === 'presence_ping' || type === 'private_dm' || type === 'support_msg' || type === 'support_reply' || type === 'support_close' || type === 'staff_action' || type === 'room_meta' || type === 'global_vip_upgrade' || type === 'global_luxury_gift');
       if (type === 'room_mod') {
@@ -15158,6 +15182,9 @@
         }
         try { renderVoiceRoomsHub(); renderOwnedRoomsUI(); updateOnlineUI(); } catch {}
         return;
+      } else if (msg.type === 'room_live_game_close' && msg.room) {
+        if (typeof clearRoomLiveGameLocally === 'function') clearRoomLiveGameLocally(msg.room);
+        return;
       } else if (msg.type === 'uno_sync' && msg.state && msg.room && !isPacketFromMe(msg)) {
         if (typeof window._applyIncomingUnoSync === 'function') window._applyIncomingUnoSync({ room: msg.room, type: msg.syncType || 'state', state: msg.state, senderId: msg.senderId });
         return;
@@ -15178,6 +15205,16 @@
           const vipPeer = findOnlinePeerByIdOrKey(msg._senderSid || msg.senderId);
           if (!isUserBlocked(msg.senderId)) appendVipChatEntry(msg.name || 'Oyuncu', msg.avatar || '👑', Number(msg.vipLevel), msg.avatarPhoto || (vipPeer ? vipPeer.avatarPhoto : '') || '', msg.senderId || '');
         } else if (msg.type === 'room_gift' && msg.giftId && !isPacketFromMe(msg) && (msg._senderSid ? true : msg.fromId !== profile.id)) {
+          if (!window._seenGiftKeys) window._seenGiftKeys = new Set();
+          const _gKey = String(msg.id || msg._mid || `${msg.fromId || ''}:${msg.toId || ''}:${msg.giftId || ''}:${msg.ts || ''}`);
+          if (_gKey && window._seenGiftKeys.has(_gKey)) return;
+          if (_gKey) {
+            window._seenGiftKeys.add(_gKey);
+            if (window._seenGiftKeys.size > 400) {
+              const firstKey = window._seenGiftKeys.values().next().value;
+              if (firstKey) window._seenGiftKeys.delete(firstKey);
+            }
+          }
           if (isUserBlocked(msg.fromId)) return;
           const gift = getGiftById(msg.giftId);
           const qty = Math.max(1, Number(msg.quantity) || 1);
@@ -15457,6 +15494,11 @@
           if (d && d.room && d.game && typeof recordRoomLiveGame === 'function') {
             (d.players || []).forEach(p => recordRoomLiveGame(d.room, d.game, d.ruleMode || '101', p.id, p.name));
             if (!d.players || d.players.length === 0) recordRoomLiveGame(d.room, d.game, d.ruleMode || '101', '', '');
+          }
+        });
+        socket.on('room-live-game-closed', (d) => {
+          if (d && d.room && typeof clearRoomLiveGameLocally === 'function') {
+            clearRoomLiveGameLocally(d.room);
           }
         });
         socket.on('mafia-sync', (d) => handleIncomingNet({ type: 'mafia_sync', ...d }));
@@ -16436,8 +16478,9 @@
         }
         const LK = window.LivekitClient;
         const room = new LK.Room({
-          adaptiveStream: true,
-          dynacast: true,
+          adaptiveStream: false,
+          dynacast: false,
+          stopLocalTrackOnUnpublish: false,
           audioCaptureDefaults: {
             echoCancellation: true,
             noiseSuppression: true,
@@ -16448,7 +16491,7 @@
           publishDefaults: {
             dtx: false,
             red: true,
-            audioPreset: (LK.AudioPresets && LK.AudioPresets.speech) ? LK.AudioPresets.speech : undefined
+            audioPreset: { maxBitrate: 48000 }
           }
         });
         room.on(LK.RoomEvent.TrackSubscribed, (track, pub, participant) => {
@@ -26463,6 +26506,62 @@
       } catch {}
     }
 
+    function clearRoomLiveGameLocally(roomCode) {
+      const rc = normRoom(roomCode || activeVoiceRoomCode || currentRoom);
+      if (rc && roomLiveGames[rc]) delete roomLiveGames[rc];
+      if (typeof activeMinimizedGame !== 'undefined' && activeMinimizedGame && normRoom(activeMinimizedGame.room) === rc) {
+        activeMinimizedGame = null;
+        if (typeof updateFloatingGameBubble === 'function') updateFloatingGameBubble();
+      }
+      renderVoiceLiveGameBanner();
+    }
+    function updateVoiceGameExitBar() {
+      const bar = document.getElementById('voice-game-exit-bar');
+      if (!bar) return;
+      const inGame = ['nard', 'domino', 'uno', 'dama', 'mafia'].includes(currentScreen);
+      const fromVoice = !!activeVoiceRoomCode;
+      bar.classList.toggle('hidden', !(inGame && fromVoice));
+    }
+    function closeVoiceRoomLiveGame(returnToVoice = true) {
+      const rc = normRoom(activeVoiceRoomCode || currentRoom);
+      if (rc) {
+        clearRoomLiveGameLocally(rc);
+        if (typeof socket !== 'undefined' && socket && socket.connected) {
+          socket.emit('room_live_game_close', { room: rc });
+          socket.emit('game_lobby_ended', { room: rc });
+        }
+        try { sendNet('room_live_game_close', { room: rc }); } catch {}
+      }
+      try {
+        if (typeof unoState !== 'undefined' && unoState && normRoom(unoState.room) === rc) unoState = null;
+        if (typeof damaState !== 'undefined' && damaState && normRoom(damaState.room) === rc) damaState = null;
+        if (typeof mafiaState !== 'undefined' && mafiaState && normRoom(mafiaRoomCode) === rc) mafiaState = null;
+      } catch {}
+      if (returnToVoice && activeVoiceRoomCode) {
+        setRoomCode(activeVoiceRoomCode, { bypassPassword: true, keepVoiceAlive: true });
+        showScreen('voice');
+      }
+      showToast('🛑 Odadaki oyun kapatıldı.', 'info');
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('btn-voice-close-live-game')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeVoiceRoomLiveGame(false);
+      });
+      document.getElementById('btn-vgeb-leave')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (activeVoiceRoomCode) {
+          setRoomCode(activeVoiceRoomCode, { bypassPassword: true, keepVoiceAlive: true });
+          showScreen('voice');
+          showToast('🎙️ Sesli odaya dönüldü.', 'info');
+        }
+      });
+      document.getElementById('btn-vgeb-close')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeVoiceRoomLiveGame(true);
+      });
+      setInterval(updateVoiceGameExitBar, 500);
+    });
     function recordRoomLiveGame(roomCode, gameType, ruleMode, playerId, playerName) {
       const rc = normRoom(roomCode);
       if (!rc) return;
@@ -31542,5 +31641,12 @@
             <button id="btn-dom-next-round" class="w-full py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm transition">Sonraki El</button>
           </div>
         </div>
+
+  <!-- Voice-Room Active Game Controls (Oyundan Çık & Oyunu Kapat) -->
+  <div id="voice-game-exit-bar" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-[115] flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-slate-950/90 border border-violet-400/50 backdrop-blur-md shadow-2xl">
+    <button id="btn-vgeb-leave" type="button" class="px-3 py-1.5 rounded-xl bg-violet-500/30 hover:bg-violet-500/50 border border-violet-300/50 text-violet-100 text-[11px] font-black transition">🚪 Oyundan Çık</button>
+    <button id="btn-vgeb-close" type="button" class="px-3 py-1.5 rounded-xl bg-rose-500/30 hover:bg-rose-500/50 border border-rose-400/55 text-rose-100 text-[11px] font-black transition">✕ Oyunu Kapat</button>
+  </div>
+
 </body>
 </html>
