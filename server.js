@@ -2600,7 +2600,29 @@ const supportTicketStates = new Map();
     for (let i = quickMatchQueue.length - 1; i >= 0; i--) {
       if (quickMatchQueue[i].socketId === sockId) quickMatchQueue.splice(i, 1);
     }
-  } // roomCode -> { room, game, mode, variant, ruleMode, stake, maxPlayers, seats: [{id,name,avatar,socketId}], started, updatedAt }
+  }
+  // Authoritative Mafia Room Roster (so players in the same Mafia room ALWAYS see each other on seats!)
+  const mafiaRoomPlayers = new Map(); // normRoom -> Map<normUserId, { id, name, avatar, avatarPhoto, socketId }>
+  function broadcastMafiaRoster(room) {
+    const rc = normId(room);
+    const m = mafiaRoomPlayers.get(rc);
+    const players = m ? Array.from(m.values()).map(p => ({ id: p.id, name: p.name, avatar: p.avatar || '🕵️', avatarPhoto: p.avatarPhoto || '' })) : [];
+    io.to(room).emit('mafia-roster', { room, players });
+  }
+  function removeSocketFromMafiaRooms(sockId) {
+    for (const [rc, m] of mafiaRoomPlayers.entries()) {
+      let changed = false;
+      for (const [uid, p] of m.entries()) {
+        if (p.socketId === sockId) { m.delete(uid); changed = true; }
+      }
+      if (changed) {
+        if (m.size === 0) mafiaRoomPlayers.delete(rc);
+        else broadcastMafiaRoster(rc);
+      }
+    }
+  }
+  // Authoritative Voice-Room Active Game Tracker (so late joiners immediately see Join/Watch banner!)
+  const roomLiveGamesServer = new Map(); // normRoom -> { room, game, ruleMode, players: [{id,name}], updatedAt } // roomCode -> { room, game, mode, variant, ruleMode, stake, maxPlayers, seats: [{id,name,avatar,socketId}], started, updatedAt }
   function getOpenGameTablesList() {
     const now = Date.now();
     const list = [];
@@ -2704,6 +2726,12 @@ const supportTicketStates = new Map();
       const _dedupDir = Array.from(new Map(Array.from(onlineUsers.values()).filter(u => u && !u.invisible).map(u => [formatAzPlayerId(u.id || u.netId || ''), u])).values());
       io.emit('online-directory', _dedupDir);
       socket.emit('open-game-tables', getOpenGameTablesList());
+      if (user && user.room) {
+        const lg = roomLiveGamesServer.get(normId(user.room));
+        if (lg && (Date.now() - (lg.updatedAt || 0) < 180000)) {
+          socket.emit('room-live-game', lg);
+        }
+      }
     });
 
     socket.on('friend_request', ({ toId, toNetId, from, _senderSid }) => { findSocketsByUserId(toId, socket.id, toNetId).forEach(sid => io.to(sid).emit('friend-request', { fromProfile: from, _senderSid })); });
@@ -2711,7 +2739,55 @@ const supportTicketStates = new Map();
     socket.on('private_dm', ({ toId, toNetId, from, text, gift, ts, _senderSid }) => { findSocketsByUserId(toId, socket.id, toNetId).forEach(sid => io.to(sid).emit('private-dm', { from, text, gift, ts, _senderSid })); });
     socket.on('room_invite', ({ toId, toNetId, room, game, from, _senderSid }) => { findSocketsByUserId(toId, socket.id, toNetId).forEach(sid => io.to(sid).emit('room-invite', { room, game, from, _senderSid })); });
     socket.on('nard_sync', ({ room, state }) => { if (room) { socket.join(room); socket.to(room).emit('game-sync', { game: 'nard', state }); } });
-    socket.on('mafia_join', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('mafia-join', d); } });
+    socket.on('mafia_join', (d) => {
+      if (!d || !d.room) return;
+      socket.join(d.room);
+      const rc = normId(d.room);
+      if (d.player && d.player.id) {
+        if (!mafiaRoomPlayers.has(rc)) mafiaRoomPlayers.set(rc, new Map());
+        const uid = formatAzPlayerId(d.player.id);
+        mafiaRoomPlayers.get(rc).set(uid, {
+          id: uid,
+          name: String(d.player.name || 'Oyuncu').slice(0, 32),
+          avatar: d.player.avatar || '🕵️',
+          avatarPhoto: d.player.avatarPhoto || '',
+          socketId: socket.id
+        });
+        broadcastMafiaRoster(d.room);
+      }
+      socket.to(d.room).emit('mafia-join', d);
+    });
+    socket.on('mafia_leave', (d) => {
+      if (d && d.room) {
+        const rc = normId(d.room);
+        const m = mafiaRoomPlayers.get(rc);
+        if (m) {
+          for (const [uid, p] of m.entries()) {
+            if (p.socketId === socket.id) m.delete(uid);
+          }
+          if (m.size === 0) mafiaRoomPlayers.delete(rc);
+          else broadcastMafiaRoster(d.room);
+        }
+      } else {
+        removeSocketFromMafiaRooms(socket.id);
+      }
+    });
+    socket.on('room_game_update', (d) => {
+      if (!d || !d.room || !d.game) return;
+      const rc = normId(d.room);
+      let entry = roomLiveGamesServer.get(rc);
+      if (!entry || entry.game !== d.game || (Date.now() - (entry.updatedAt || 0) > 180000)) {
+        entry = { room: d.room, game: d.game, ruleMode: d.ruleMode || '101', players: [], updatedAt: Date.now() };
+      }
+      entry.ruleMode = d.ruleMode || entry.ruleMode || '101';
+      entry.updatedAt = Date.now();
+      if (d.playerName) {
+        const pid = formatAzPlayerId(d.playerId || d.playerName);
+        if (!entry.players.some(p => p.id === pid)) entry.players.push({ id: pid, name: d.playerName });
+      }
+      roomLiveGamesServer.set(rc, entry);
+      io.to(d.room).emit('room-live-game', entry);
+    });
     socket.on('mafia_sync', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('mafia-sync', d); } });
     socket.on('mafia_night_action', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('mafia-night-action', d); } });
     socket.on('mafia_vote', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('mafia-vote', d); } });
@@ -2807,6 +2883,7 @@ const supportTicketStates = new Map();
       const myNormId = normId(d.player.id);
       const myPlayer = { id: d.player.id, name: String(d.player.name || 'Oyuncu').slice(0, 32), avatar: d.player.avatar || '🦁' };
       removeFromQuickMatchQueue(socket.id);
+      removeSocketFromGameTables(socket.id);
 
       // 1. Check if another player is already waiting in quickMatchQueue for the same game
       let matchIdx = quickMatchQueue.findIndex(q => {
@@ -2858,8 +2935,12 @@ const supportTicketStates = new Map();
         const payloadForOpp = { room, game, ruleMode, stake: agreedStake, opponent: myPlayer, seats: seatsSorted };
         socket.emit('quick-match-found', payloadForMe);
         if (oppSock) oppSock.emit('quick-match-found', payloadForOpp);
-        if (game === 'uno') io.to(room).emit('uno-sync', { room, type: 'lobby', lobby: { room, mode: 'solo', maxPlayers: 2, stake: agreedStake, seats: seatsSorted } });
-        if (game === 'dama') io.to(room).emit('dama-sync', { room, type: 'lobby', lobby: { room, variant: d.variant || 'classic', stake: agreedStake, seats: seatsSorted } });
+        const emitLobbySync = () => {
+          if (game === 'uno') io.to(room).emit('uno-sync', { room, type: 'lobby', lobby: { room, mode: 'solo', maxPlayers: 2, stake: agreedStake, seats: seatsSorted } });
+          if (game === 'dama') io.to(room).emit('dama-sync', { room, type: 'lobby', lobby: { room, variant: d.variant || 'classic', stake: agreedStake, seats: seatsSorted } });
+        };
+        emitLobbySync();
+        setTimeout(emitLobbySync, 700);
         return;
       }
 
@@ -3045,6 +3126,7 @@ const supportTicketStates = new Map();
     socket.on('disconnect', () => {
       removeSocketFromGameTables(socket.id);
       removeFromQuickMatchQueue(socket.id);
+      removeSocketFromMafiaRooms(socket.id);
       recordStaffDeactivation('', socket.id);
       const prevUser = onlineUsers.get(socket.id);
       onlineUsers.delete(socket.id);
