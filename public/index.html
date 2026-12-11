@@ -97,13 +97,13 @@
     #nard-rotator {
       display: flex;
       flex-direction: column;
-      width: 100vw;
-      height: 100vh;
+      width: 100dvw;
+      height: 100dvh;
       transform-origin: center center;
     }
     #nard-rotator.portrait-rotated {
-      width: 100vh;
-      height: 100vw;
+      width: 100dvh;
+      height: 100dvw;
       transform: rotate(90deg);
     }
 
@@ -3190,11 +3190,15 @@
           </button>
         </div>
 
-        <!-- Center Match Status, Scoreboard & Qoşa Counter -->
+        <!-- Center Match Status, Scoreboard, Primary Dice Roll & Qoşa Counter -->
         <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-nard-roll" class="px-3 py-1 rounded-lg bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-400 hover:from-amber-400 hover:to-yellow-300 disabled:opacity-45 text-stone-950 text-[11px] font-black shadow-[0_0_14px_rgba(245,158,11,0.55)] transition flex items-center gap-1 shrink-0">
+            <span>🎲</span><span>Zar At</span>
+          </button>
+          <span id="nard-hud-turn" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-extrabold text-[11px]">Sıra: Beyaz</span>
+          <span id="nard-turn-timer" class="px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/55 text-amber-200 font-mono text-[11px] font-black shrink-0">⏱ 30s</span>
           <span id="nard-hud-p1" class="px-2 py-0.5 rounded-full bg-amber-100/15 border border-amber-200/20 text-amber-100 font-bold text-[10px] hidden lg:inline">⚪ 0/15</span>
           <span id="nard-hud-score" class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-black text-[10px]">0 - 0</span>
-          <span id="nard-hud-turn" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-extrabold text-[11px]">Sıra: Beyaz</span>
           <span id="nard-hud-dice" class="hidden px-2 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/50 text-amber-200 font-black text-[11px]">🎲 -</span>
           <span id="nard-hud-qosa" class="hidden px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-[10px] shadow">QOŞA • Kalan: 4</span>
           <span id="nard-hud-p2" class="px-2 py-0.5 rounded-full bg-stone-800/90 border border-stone-600/40 text-stone-300 font-bold text-[10px] hidden lg:inline">⚫ 0/15</span>
@@ -3208,10 +3212,6 @@
             <i data-lucide="user-plus" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Davet</span>
           </button>
           <button id="btn-nard-undo" disabled class="px-2 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 disabled:opacity-35 text-amber-100 text-[11px] font-bold transition">Geri</button>
-          <span id="nard-turn-timer" class="px-2 py-1 rounded-lg bg-amber-500/20 border border-amber-400/55 text-amber-200 font-mono text-[11px] font-black shrink-0">⏱ 30s</span>
-          <button id="btn-nard-roll" class="px-3 py-1 rounded-lg bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-stone-950 text-[11px] font-black shadow transition flex items-center gap-1">
-            <span>🎲</span> Zar At
-          </button>
           <button id="btn-nard-new" title="Yeni El" class="hidden p-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-300 transition">
             <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
           </button>
@@ -3230,9 +3230,9 @@
           <span id="nard-dice-banner-d1" class="w-6 h-6 rounded-lg bg-white text-slate-950 flex items-center justify-center font-black text-sm shadow">6</span>
           <span id="nard-dice-banner-d2" class="w-6 h-6 rounded-lg bg-white text-slate-950 flex items-center justify-center font-black text-sm shadow">4</span>
         </div>
-        <!-- Prominent On-Board Dice Roll Button -->
-        <button id="btn-nard-board-roll" type="button" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-10 px-6 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:from-amber-400 hover:to-yellow-300 text-stone-950 font-black text-sm sm:text-base shadow-[0_10px_28px_rgba(245,158,11,0.55)] border-2 border-amber-100/90 flex items-center gap-2 active:scale-95 transition">
-          <span class="text-lg">🎲</span><span>ZAR AT</span>
+        <!-- Prominent On-Board Dice Roll Button (Always visible when rolling is due) -->
+        <button id="btn-nard-board-roll" type="button" class="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 px-7 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:from-amber-400 hover:to-yellow-300 text-stone-950 font-black text-sm sm:text-base shadow-[0_10px_30px_rgba(245,158,11,0.65)] border-2 border-amber-100/95 flex items-center gap-2 active:scale-95 transition">
+          <span class="text-xl">🎲</span><span id="btn-nard-board-roll-lbl">ZAR AT</span>
         </button>
         <!-- Victory Overlay -->
         <div id="nard-victory-overlay" class="hidden absolute inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-20">
@@ -4208,7 +4208,8 @@
               <p class="text-[11px] font-black text-amber-200">🪑 Masadaki Oyuncular (1v1)</p>
               <span id="dama-lobby-count" class="text-[11px] font-bold text-emerald-300">1 / 2 Hazır</span>
             </div>
-            <div id="dama-lobby-seats" class="grid grid-cols-2 gap-2"></div>
+            <div id="dama-open-tables-bar" class="hidden rounded-2xl p-2.5 bg-emerald-950/55 border border-emerald-400/45 space-y-1.5"></div>
+          <div id="dama-lobby-seats" class="grid grid-cols-2 gap-2"></div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -4384,7 +4385,8 @@
             <p class="text-[11px] font-black text-violet-200">🪑 Masadaki Oyuncular</p>
             <span id="uno-lobby-count" class="text-[11px] font-bold text-amber-300">1 / 4 Hazır</span>
           </div>
-          <div id="uno-lobby-seats" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          <div id="uno-open-tables-bar" class="hidden rounded-2xl p-2.5 bg-emerald-950/55 border border-emerald-400/45 space-y-1.5"></div>
+        <div id="uno-lobby-seats" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -6705,7 +6707,7 @@
         <div class="rounded-2xl p-3.5 bg-[#110b28] border border-fuchsia-400/30 space-y-2">
           <h4 class="text-xs font-black text-fuchsia-300">🎬 VIP Giriş Efekti Ver</h4>
           <div class="flex gap-1.5">
-            <select id="staff-entrance-select" class="flex-1 bg-[#191138] border border-fuchsia-400/35 rounded-xl px-2 py-1.5 text-xs text-white">
+            <select id="staff-fx-select" class="flex-1 bg-[#191138] border border-fuchsia-400/35 rounded-xl px-2 py-1.5 text-xs text-white">
               <option value="phoenix">🔥 Altın Anka Kuşu</option>
               <option value="hypercar">🏎️ Altın Hiper Spor Araba</option>
               <option value="wolf">🐺 Alfa Bozkurt</option>
@@ -15249,7 +15251,7 @@
     function getRoomPeers() {
       const seen = new Map();
       Array.from(onlinePlayers.values()).forEach(u => {
-        if (!u || u.room !== currentRoom || isSelfUser(u)) return;
+        if (!u || normRoom(u.room) !== normRoom(currentRoom) || isSelfUser(u)) return;
         const k = getPlayerNetKey(u);
         if (!k) return;
         const prev = seen.get(k);
@@ -15271,6 +15273,7 @@
       document.getElementById('online-count-label').textContent = `${totalOnline} Çevrimiçi`;
       document.getElementById('lobby-online-pill').textContent = `${onlinePlayers.size} Rakip`;
       if (typeof currentScreen !== 'undefined' && currentScreen === 'domino' && typeof dominoState !== 'undefined' && dominoState && dominoState.phase === 'picking') { try { renderDomino(); } catch {} }
+      if (typeof currentScreen !== 'undefined' && currentScreen === 'nard' && typeof updateNardHud === 'function' && typeof nardState !== 'undefined' && nardState) { try { updateNardHud(); } catch {} }
       document.getElementById('online-peers-count-badge').textContent = `● ${onlinePlayers.size} Çevrimiçi`;
       const sideCnt = document.getElementById('side-online-count');
       if (sideCnt) sideCnt.textContent = `${totalOnline} Aktif Kullanıcı`;
@@ -17324,17 +17327,46 @@
           document.getElementById('nard-dice-banner-d2').textContent = nardState.dice[1];
         }
       }
-      const canRoll = nardState.movesLeft.length === 0 && nardState.winner === 0 && isMyNardTurn();
-      document.getElementById('btn-nard-undo').disabled = nardState.history.length === 0 || !isMyNardTurn();
-      document.getElementById('btn-nard-roll').disabled = !canRoll;
+      const mySeat = getMySeatNumber();
+      const myColorLabel = mySeat === 1 ? '⚪ Beyaz' : '⚫ Siyah';
+      const myTurnNow = isMyNardTurn();
+      const canRoll = nardState.movesLeft.length === 0 && nardState.winner === 0 && myTurnNow;
+      document.getElementById('btn-nard-undo').disabled = nardState.history.length === 0 || !myTurnNow;
+      const topRollBtn = document.getElementById('btn-nard-roll');
+      if (topRollBtn) topRollBtn.disabled = !canRoll;
       const boardRollBtn = document.getElementById('btn-nard-board-roll');
-      if (boardRollBtn) boardRollBtn.classList.toggle('hidden', !canRoll);
+      const boardRollLbl = document.getElementById('btn-nard-board-roll-lbl');
+      if (boardRollBtn) {
+        if (nardState.winner > 0) {
+          boardRollBtn.classList.add('hidden');
+        } else if (canRoll) {
+          boardRollBtn.classList.remove('hidden', 'opacity-80', 'bg-slate-900/90', 'text-amber-200', 'border-amber-400/50');
+          boardRollBtn.classList.add('bg-gradient-to-r', 'from-amber-500', 'via-yellow-400', 'to-amber-500', 'text-stone-950', 'border-amber-100/95', 'animate-bounce');
+          boardRollBtn.disabled = false;
+          if (boardRollLbl) boardRollLbl.textContent = 'ZAR AT (' + myColorLabel + ')';
+        } else if (!myTurnNow && nardState.movesLeft.length === 0) {
+          boardRollBtn.classList.remove('hidden', 'bg-gradient-to-r', 'from-amber-500', 'via-yellow-400', 'to-amber-500', 'text-stone-950', 'border-amber-100/95', 'animate-bounce');
+          boardRollBtn.classList.add('opacity-80', 'bg-slate-900/90', 'text-amber-200', 'border-amber-400/50');
+          boardRollBtn.disabled = true;
+          if (boardRollLbl) boardRollLbl.textContent = '⏳ Rakip Zar Atıyor... (Sen: ' + myColorLabel + ')';
+        } else {
+          boardRollBtn.classList.add('hidden');
+          boardRollBtn.classList.remove('animate-bounce');
+        }
+      }
     }
 
     function resizeNardLandscape() {
       const rotator = document.getElementById('nard-rotator');
       const isPortrait = window.innerHeight > window.innerWidth;
       rotator.classList.toggle('portrait-rotated', isPortrait);
+      if (isPortrait) {
+        rotator.style.width = window.innerHeight + 'px';
+        rotator.style.height = window.innerWidth + 'px';
+      } else {
+        rotator.style.width = window.innerWidth + 'px';
+        rotator.style.height = window.innerHeight + 'px';
+      }
 
       const wrap = document.getElementById('nard-canvas-wrap');
       // Compute logical landscape dimensions inside the wrap
@@ -17403,6 +17435,9 @@
     }
 
     function exitNardFullscreen(targetScreen = 'home') {
+      try {
+        if (typeof socket !== 'undefined' && socket && socket.connected) socket.emit('game_lobby_leave', { room: currentRoom });
+      } catch {}
       if (nardLoopId) { cancelAnimationFrame(nardLoopId); nardLoopId = null; }
       document.body.classList.remove('nard-landscape-active');
       document.getElementById('nard-landscape-stage').classList.remove('active');
@@ -18997,8 +19032,14 @@
       const isMafia = (gType === 'mafia') || /^(MAF|PMAF)-/.test(c);
       const isNard = (gType === 'nard') || /^(NRD|PNRD)-/.test(c);
       const isDomino = (gType === 'domino') || /^(D101|P101|D365|P365)-/.test(c);
+      const isUno = (gType === 'uno') || /^UNO-/.test(c);
+      const isDama = (gType === 'dama') || /^DAMA-/.test(c);
       const doJoin = (pwd = '') => {
-        if (isMafia) {
+        if (isUno && typeof openUnoScreen === 'function') {
+          openUnoScreen(c);
+        } else if (isDama && typeof openDamaScreen === 'function') {
+          openDamaScreen(c);
+        } else if (isMafia) {
           enterMafiaRoom(c, { isCreator: false, password: pwd });
         } else if (isNard) {
           setRoomCode(c, { bypassPassword: true, keepVoiceAlive: !!activeVoiceRoomCode });
@@ -21413,10 +21454,20 @@
       gtsSelectedGame = (game === 'domino') ? 'domino' : 'nard';
       gtsSelectedRule = (rule === '365') ? '365' : '101';
       gtsActiveTab = ['quick', 'private', 'join'].includes(tab) ? tab : 'quick';
-      const defaultRand = (gtsSelectedGame === 'nard' ? 'NRD-' : 'DOM-') + Math.floor(1000 + Math.random() * 8999);
+      const waitingTbl = (typeof findWaitingTableForGame === 'function')
+        ? findWaitingTableForGame(gtsSelectedGame, gtsSelectedGame === 'domino' ? gtsSelectedRule : '')
+        : null;
+      const defaultRand = (gtsSelectedGame === 'nard' ? 'NRD-' : (gtsSelectedRule === '365' ? 'D365-' : 'D101-')) + Math.floor(1000 + Math.random() * 8999);
       const qId = document.getElementById('gts-quick-room-id');
       const pId = document.getElementById('gts-priv-room-id');
-      if (qId) qId.value = currentRoom || defaultRand;
+      const _curNorm = normRoom(currentRoom || '');
+      const _curMatchesGame = gtsSelectedGame === 'nard'
+        ? _curNorm.startsWith('NRD-')
+        : (gtsSelectedRule === '365' ? _curNorm.startsWith('D365-') : _curNorm.startsWith('D101-'));
+      if (qId) qId.value = (waitingTbl && waitingTbl.room) ? waitingTbl.room : (_curMatchesGame ? _curNorm : defaultRand);
+      if (waitingTbl && waitingTbl.room) {
+        showToast(`🟢 Bekleyen rakip bulundu (${waitingTbl.room})! "Masaya Katıl" diyerek doğrudan aynı masada başlayabilirsin.`, 'success');
+      }
       if (pId) pId.value = 'PRV-' + Math.floor(1000 + Math.random() * 8999);
       syncGtsModalUI();
       document.getElementById('modal-game-table-setup')?.classList.remove('hidden');
@@ -21458,6 +21509,17 @@
       stopGlobalMatch();
       setRoomCode(cleanCode, { bypassPassword: true, keepVoiceAlive: !!activeVoiceRoomCode });
       document.getElementById('modal-game-table-setup')?.classList.add('hidden');
+      if (!isPrivateRoom && typeof socket !== 'undefined' && socket && socket.connected) {
+        socket.emit('game_lobby_upsert', {
+          room: cleanCode,
+          game: gtsSelectedGame,
+          ruleMode: gtsSelectedRule,
+          maxPlayers: 2,
+          stake,
+          isHostUpdate: false,
+          player: { id: profile.id, name: profile.name || 'Oyuncu', avatar: profile.avatar || '🦁' }
+        });
+      }
       if (gtsSelectedGame === 'nard') {
         nardState = createNardState();
         showScreen('nard');
@@ -21575,6 +21637,27 @@
 
     function showScreen(name) {
       if (isUserBannedNow()) { enforceBanScreen(); return; }
+      try {
+        if (name !== 'uno' && typeof unoLobbyConfig !== 'undefined' && unoLobbyConfig.room && (!unoState || unoState.ended)) {
+          if (typeof socket !== 'undefined' && socket && socket.connected) {
+            socket.emit('game_lobby_leave', { room: unoLobbyConfig.room });
+          }
+          unoLobbyConfig.room = '';
+          unoLobbyConfig.seats = [];
+        }
+        if (name !== 'dama' && typeof damaLobbyConfig !== 'undefined' && damaLobbyConfig.room && (!damaState || damaState.ended)) {
+          if (typeof socket !== 'undefined' && socket && socket.connected) {
+            socket.emit('game_lobby_leave', { room: damaLobbyConfig.room });
+          }
+          damaLobbyConfig.room = '';
+          damaLobbyConfig.seats = [];
+        }
+        if (name !== 'domino' && typeof currentScreen !== 'undefined' && currentScreen === 'domino') {
+          if (typeof socket !== 'undefined' && socket && socket.connected) {
+            socket.emit('game_lobby_leave', { room: currentRoom });
+          }
+        }
+      } catch {}
       if (name === 'voice' && isUserMutedNow()) {
         showToast(`🔇 Susturma cezan devam ediyor! Kalan süre: ${formatRemainingDuration(profile.muteInfo.expiresAt)}`, 'warn');
         return;
@@ -22430,7 +22513,7 @@
       document.getElementById('btn-staff-set-level')?.addEventListener('click', () => dispatchStaffAction('set_level', { level: Number(document.getElementById('staff-level-target')?.value || 1) }));
       document.getElementById('btn-staff-give-xp')?.addEventListener('click', () => dispatchStaffAction('give_xp', { amount: Number(document.getElementById('staff-xp-amount')?.value || 1000) }));
       document.getElementById('btn-staff-take-xp')?.addEventListener('click', () => dispatchStaffAction('take_xp', { amount: Number(document.getElementById('staff-xp-amount')?.value || 1000) }));
-      document.getElementById('btn-staff-give-fx')?.addEventListener('click', () => dispatchStaffAction('give_fx', { fxId: document.getElementById('staff-entrance-select')?.value || 'wolf' }));
+      document.getElementById('btn-staff-give-fx')?.addEventListener('click', () => dispatchStaffAction('give_fx', { fxId: document.getElementById('staff-fx-select')?.value || 'wolf' }));
       document.getElementById('btn-staff-mute')?.addEventListener('click', () => {
         const amt = Math.max(1, parseInt(document.getElementById('staff-mute-amount')?.value || '1', 10) || 1);
         const unit = document.getElementById('staff-mute-unit')?.value === 'days' ? 'days' : 'hours';
@@ -28708,18 +28791,102 @@
       }
     }
 
+    let openGameTablesCache = [];
+    function ensureOpenGameTablesHook() {
+      if (typeof socket !== 'undefined' && socket && !socket._openTablesHooked) {
+        socket._openTablesHooked = true;
+        socket.on('open-game-tables', (list) => {
+          openGameTablesCache = Array.isArray(list) ? list : [];
+          renderOpenGameTablesBars();
+        });
+      }
+    }
+    setInterval(ensureOpenGameTablesHook, 1500);
+
+    function findWaitingTableForGame(game, ruleMode = '') {
+      const myId = normRoom(profile.id || '');
+      return openGameTablesCache.find(t => {
+        if (!t || t.game !== game) return false;
+        if (ruleMode && t.ruleMode && t.ruleMode !== ruleMode) return false;
+        const seats = Array.isArray(t.seats) ? t.seats : [];
+        if (seats.length === 0 || seats.length >= (t.maxPlayers || 2)) return false;
+        return !seats.some(s => normRoom(s.id) === myId);
+      }) || null;
+    }
+
+    function renderOpenGameTablesBars() {
+      const myId = normRoom(profile.id || '');
+      // UNO open tables
+      const uBar = document.getElementById('uno-open-tables-bar');
+      if (uBar) {
+        const uList = openGameTablesCache.filter(t => t && t.game === 'uno' && normRoom(t.room) !== normRoom(unoLobbyConfig.room) && Array.isArray(t.seats) && t.seats.length > 0 && t.seats.length < (t.maxPlayers || 4));
+        if (uList.length === 0) {
+          uBar.classList.add('hidden');
+        } else {
+          uBar.classList.remove('hidden');
+          uBar.innerHTML = `<p class="text-[10px] font-black text-emerald-300">🟢 Online Bekleyen UNO Masaları (${uList.length}) — Tek Tıkla Katıl</p>` + uList.map(t => {
+            const host = t.seats[0] || {};
+            return `<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-black/50 border border-emerald-400/35">
+              <div class="min-w-0">
+                <p class="text-[11px] font-black text-white truncate">${escapeHtml(host.avatar || '🦁')} ${escapeHtml(host.name || 'Oyuncu')} • <span class="text-amber-300 font-mono">${escapeHtml(t.room)}</span></p>
+                <p class="text-[9.5px] text-emerald-200/85">${t.seats.length}/${t.maxPlayers} Hazır • 🪙 ${(Number(t.stake || 0)).toLocaleString('tr-TR')} Altın</p>
+              </div>
+              <button type="button" onclick="openUnoScreen('${escapeHtml(t.room)}')" class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[10px] font-black shrink-0">Katıl</button>
+            </div>`;
+          }).join('');
+        }
+      }
+      // DAMA open tables
+      const dBar = document.getElementById('dama-open-tables-bar');
+      if (dBar) {
+        const dList = openGameTablesCache.filter(t => t && t.game === 'dama' && normRoom(t.room) !== normRoom(damaLobbyConfig.room) && Array.isArray(t.seats) && t.seats.length > 0 && t.seats.length < 2);
+        if (dList.length === 0) {
+          dBar.classList.add('hidden');
+        } else {
+          dBar.classList.remove('hidden');
+          dBar.innerHTML = `<p class="text-[10px] font-black text-emerald-300">🟢 Online Bekleyen Dama Masaları (${dList.length}) — Tek Tıkla Katıl</p>` + dList.map(t => {
+            const host = t.seats[0] || {};
+            return `<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-black/50 border border-emerald-400/35">
+              <div class="min-w-0">
+                <p class="text-[11px] font-black text-white truncate">${escapeHtml(host.avatar || '🦁')} ${escapeHtml(host.name || 'Oyuncu')} • <span class="text-amber-300 font-mono">${escapeHtml(t.room)}</span></p>
+                <p class="text-[9.5px] text-emerald-200/85">1/2 Hazır • 🪙 ${(Number(t.stake || 0)).toLocaleString('tr-TR')} Altın</p>
+              </div>
+              <button type="button" onclick="openDamaScreen('${escapeHtml(t.room)}')" class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[10px] font-black shrink-0">Katıl</button>
+            </div>`;
+          }).join('');
+        }
+      }
+    }
+
     function openUnoScreen(customRoom) {
-      if (customRoom) unoLobbyConfig.room = normRoom(customRoom) || 'UNO-101';
-      else if (!unoLobbyConfig.room) unoLobbyConfig.room = 'UNO-' + Math.floor(100 + Math.random() * 899);
+      ensureOpenGameTablesHook();
+      let autoMatched = null;
+      if (customRoom) {
+        const targetRc = normRoom(customRoom) || 'UNO-101';
+        if (normRoom(unoLobbyConfig.room) !== targetRc) unoLobbyConfig.seats = [];
+        unoLobbyConfig.room = targetRc;
+      } else {
+        autoMatched = findWaitingTableForGame('uno');
+        if (autoMatched) {
+          unoLobbyConfig.room = autoMatched.room;
+          unoLobbyConfig.mode = autoMatched.mode || unoLobbyConfig.mode;
+          unoLobbyConfig.maxPlayers = autoMatched.maxPlayers || unoLobbyConfig.maxPlayers;
+          if (autoMatched.stake) unoLobbyConfig.stake = cleanUnoStake(autoMatched.stake);
+          unoLobbyConfig.seats = [...autoMatched.seats];
+        } else if (!unoLobbyConfig.room) {
+          unoLobbyConfig.room = 'UNO-' + Math.floor(100 + Math.random() * 899);
+        }
+      }
       const mySeat = { id: profile.id, name: profile.name || 'Oyuncu', avatar: (profile.avatar && !String(profile.avatar).startsWith('data:')) ? profile.avatar : '🦁', isBot: false };
       if (!unoLobbyConfig.seats.some(s => normRoom(s.id) === normRoom(profile.id))) {
-        unoLobbyConfig.seats = [mySeat, ...unoLobbyConfig.seats.filter(s => !s.isBot)].slice(0, 4);
+        unoLobbyConfig.seats = [...unoLobbyConfig.seats.filter(s => !s.isBot), mySeat].slice(0, 4);
       }
       if (typeof setRoomCode === 'function') {
         try { setRoomCode(unoLobbyConfig.room, { silent: true, bypassPassword: true }); } catch {}
       }
       showScreen('uno');
       renderUnoLobby();
+      renderOpenGameTablesBars();
       if (unoState && !unoState.ended) {
         document.getElementById('uno-lobby-panel')?.classList.add('hidden');
         document.getElementById('uno-table-stage')?.classList.remove('hidden');
@@ -28728,12 +28895,25 @@
         document.getElementById('uno-lobby-panel')?.classList.remove('hidden');
         document.getElementById('uno-table-stage')?.classList.add('hidden');
       }
-      unoBroadcastLobby();
+      unoBroadcastLobby(!autoMatched);
+      setTimeout(() => unoBroadcastLobby(false), 400);
+      if (autoMatched) {
+        showToast(`⚡ Açık UNO masasına (${autoMatched.room}) otomatik katıldın! Oyunu başlatabilirsin.`, 'success');
+      }
     }
 
-    function unoBroadcastLobby() {
+    function unoBroadcastLobby(isHostUpdate = false, isReply = false) {
       if (typeof socket !== 'undefined' && socket && socket.connected && unoLobbyConfig.room) {
-        socket.emit('uno_sync', { room: unoLobbyConfig.room, type: 'lobby', lobby: unoLobbyConfig, senderId: profile.id });
+        socket.emit('game_lobby_upsert', {
+          room: unoLobbyConfig.room,
+          game: 'uno',
+          mode: unoLobbyConfig.mode,
+          maxPlayers: unoLobbyConfig.maxPlayers,
+          stake: unoLobbyConfig.stake,
+          isHostUpdate: !!isHostUpdate,
+          player: { id: profile.id, name: profile.name || 'Oyuncu', avatar: (profile.avatar && !String(profile.avatar).startsWith('data:')) ? profile.avatar : '🦁' }
+        });
+        socket.emit('uno_sync', { room: unoLobbyConfig.room, type: 'lobby', isReply: !!isReply, lobby: unoLobbyConfig, senderId: profile.id });
       }
     }
 
@@ -28928,6 +29108,7 @@
       document.getElementById('uno-lobby-panel')?.classList.add('hidden');
       document.getElementById('uno-table-stage')?.classList.remove('hidden');
       unoStartTimers();
+      if (typeof socket !== 'undefined' && socket && socket.connected && unoLobbyConfig.room) socket.emit('game_lobby_started', { room: unoLobbyConfig.room });
       unoBroadcastState();
       renderUnoTable();
       scheduleUnoBotIfNeeded();
@@ -29613,16 +29794,24 @@
           socket.on('uno-sync', (d) => {
             if (!d || normRoom(d.room) !== normRoom(unoLobbyConfig.room)) return;
             if (d.type === 'lobby' && d.lobby) {
+              const prevLen = unoLobbyConfig.seats.length;
               const incoming = Array.isArray(d.lobby.seats) ? d.lobby.seats : [];
-              const merged = [...unoLobbyConfig.seats];
-              incoming.forEach(s => {
-                if (s && !s.isBot && !merged.some(x => normRoom(x.id) === normRoom(s.id))) merged.push(s);
-              });
-              unoLobbyConfig.seats = merged.slice(0, 4);
+              if (d.isServerAuth) {
+                unoLobbyConfig.seats = incoming.filter(s => s && !s.isBot).slice(0, 4);
+              } else {
+                const merged = [...unoLobbyConfig.seats];
+                incoming.forEach(s => {
+                  if (s && !s.isBot && !merged.some(x => normRoom(x.id) === normRoom(s.id))) merged.push(s);
+                });
+                unoLobbyConfig.seats = merged.slice(0, 4);
+              }
               unoLobbyConfig.mode = d.lobby.mode || unoLobbyConfig.mode;
               unoLobbyConfig.maxPlayers = d.lobby.maxPlayers || unoLobbyConfig.maxPlayers;
               if (d.lobby.stake) unoLobbyConfig.stake = cleanUnoStake(d.lobby.stake);
               if (currentScreen === 'uno' && !unoState) renderUnoLobby();
+              if (!d.isServerAuth && !d.isReply && unoLobbyConfig.seats.length > prevLen) {
+                unoBroadcastLobby(false, true);
+              }
             } else if (d.type === 'state' && d.state) {
               unoAutoPlayingLock = false;
               unoState = d.state;
@@ -30187,9 +30376,18 @@
       return { mustCapture: false, moves: allNorms };
     }
 
-    function damaBroadcastLobby() {
+    function damaBroadcastLobby(isHostUpdate = false, isReply = false) {
       if (typeof socket !== 'undefined' && socket && socket.connected && damaLobbyConfig.room) {
-        socket.emit('dama_sync', { room: damaLobbyConfig.room, type: 'lobby', lobby: damaLobbyConfig, senderId: profile.id });
+        socket.emit('game_lobby_upsert', {
+          room: damaLobbyConfig.room,
+          game: 'dama',
+          variant: damaLobbyConfig.variant,
+          maxPlayers: 2,
+          stake: damaLobbyConfig.stake,
+          isHostUpdate: !!isHostUpdate,
+          player: { id: profile.id, name: profile.name || 'Oyuncu', avatar: (profile.avatar && !String(profile.avatar).startsWith('data:')) ? profile.avatar : '🦁' }
+        });
+        socket.emit('dama_sync', { room: damaLobbyConfig.room, type: 'lobby', isReply: !!isReply, lobby: damaLobbyConfig, senderId: profile.id });
       }
     }
 
@@ -30200,11 +30398,26 @@
     }
 
     function openDamaScreen(customRoom) {
-      if (customRoom) damaLobbyConfig.room = normRoom(customRoom) || 'DAMA-101';
-      else if (!damaLobbyConfig.room) damaLobbyConfig.room = 'DAMA-' + Math.floor(100 + Math.random() * 899);
+      ensureOpenGameTablesHook();
+      let autoMatched = null;
+      if (customRoom) {
+        const targetRc = normRoom(customRoom) || 'DAMA-101';
+        if (normRoom(damaLobbyConfig.room) !== targetRc) damaLobbyConfig.seats = [];
+        damaLobbyConfig.room = targetRc;
+      } else {
+        autoMatched = findWaitingTableForGame('dama');
+        if (autoMatched) {
+          damaLobbyConfig.room = autoMatched.room;
+          damaLobbyConfig.variant = autoMatched.variant || damaLobbyConfig.variant;
+          if (autoMatched.stake) damaLobbyConfig.stake = cleanDamaStake(autoMatched.stake);
+          damaLobbyConfig.seats = [...autoMatched.seats];
+        } else if (!damaLobbyConfig.room) {
+          damaLobbyConfig.room = 'DAMA-' + Math.floor(100 + Math.random() * 899);
+        }
+      }
       const mySeat = { id: profile.id, name: profile.name || 'Oyuncu', avatar: profile.avatar || '🦁', isBot: false };
       if (!damaLobbyConfig.seats.some(s => normRoom(s.id) === normRoom(profile.id))) {
-        damaLobbyConfig.seats = [mySeat, ...damaLobbyConfig.seats.filter(s => !s.isBot)].slice(0, 2);
+        damaLobbyConfig.seats = [...damaLobbyConfig.seats.filter(s => !s.isBot), mySeat].slice(0, 2);
       }
       try { setRoomCode(damaLobbyConfig.room, { silent: true, bypassPassword: true }); } catch {}
       showScreen('dama');
@@ -30212,7 +30425,12 @@
         document.getElementById('dama-lobby-panel')?.classList.remove('hidden');
         document.getElementById('dama-table-stage')?.classList.add('hidden');
         renderDamaLobby();
-        damaBroadcastLobby();
+        renderOpenGameTablesBars();
+        damaBroadcastLobby(!autoMatched);
+        setTimeout(() => damaBroadcastLobby(false), 400);
+        if (autoMatched) {
+          showToast(`⚡ Açık Dama masasına (${autoMatched.room}) otomatik katıldın! 2/2 Hazır — Oyunu başlatabilirsin.`, 'success');
+        }
       } else {
         document.getElementById('dama-lobby-panel')?.classList.add('hidden');
         document.getElementById('dama-table-stage')?.classList.remove('hidden');
@@ -30307,6 +30525,7 @@
       document.getElementById('dama-lobby-panel')?.classList.add('hidden');
       document.getElementById('dama-table-stage')?.classList.remove('hidden');
       damaPlaySfx('move');
+      if (typeof socket !== 'undefined' && socket && socket.connected && damaLobbyConfig.room) socket.emit('game_lobby_started', { room: damaLobbyConfig.room });
       damaBroadcastState();
       renderDamaBoard();
       scheduleDamaBotIfNeeded();
@@ -30724,15 +30943,23 @@
           socket.on('dama-sync', (d) => {
             if (!d || normRoom(d.room) !== normRoom(damaLobbyConfig.room)) return;
             if (d.type === 'lobby' && d.lobby) {
+              const prevLen = damaLobbyConfig.seats.length;
               const incoming = Array.isArray(d.lobby.seats) ? d.lobby.seats : [];
-              const merged = [...damaLobbyConfig.seats];
-              incoming.forEach(s => {
-                if (s && !s.isBot && !merged.some(x => normRoom(x.id) === normRoom(s.id))) merged.push(s);
-              });
-              damaLobbyConfig.seats = merged.slice(0, 2);
+              if (d.isServerAuth) {
+                damaLobbyConfig.seats = incoming.filter(s => s && !s.isBot).slice(0, 2);
+              } else {
+                const merged = [...damaLobbyConfig.seats];
+                incoming.forEach(s => {
+                  if (s && !s.isBot && !merged.some(x => normRoom(x.id) === normRoom(s.id))) merged.push(s);
+                });
+                damaLobbyConfig.seats = merged.slice(0, 2);
+              }
               damaLobbyConfig.variant = d.lobby.variant || damaLobbyConfig.variant;
               if (d.lobby.stake) damaLobbyConfig.stake = cleanDamaStake(d.lobby.stake);
               if (currentScreen === 'dama' && !damaState) renderDamaLobby();
+              if (!d.isServerAuth && !d.isReply && damaLobbyConfig.seats.length > prevLen) {
+                damaBroadcastLobby(false, true);
+              }
             } else if (d.type === 'state' && d.state) {
               damaState = d.state;
               if (damaState.stake) {
