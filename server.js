@@ -2593,6 +2593,61 @@ const supportTicketStates = new Map();
     return out;
   }
 
+  const openGameTables = new Map();
+  // Authoritative Server-Side Quick Match Queue (uno, dama, nard, domino)
+  const quickMatchQueue = []; // [{ socketId, game, ruleMode, stake, player: {id, name, avatar}, ts }]
+  function removeFromQuickMatchQueue(sockId) {
+    for (let i = quickMatchQueue.length - 1; i >= 0; i--) {
+      if (quickMatchQueue[i].socketId === sockId) quickMatchQueue.splice(i, 1);
+    }
+  } // roomCode -> { room, game, mode, variant, ruleMode, stake, maxPlayers, seats: [{id,name,avatar,socketId}], started, updatedAt }
+  function getOpenGameTablesList() {
+    const now = Date.now();
+    const list = [];
+    for (const [rc, tbl] of openGameTables.entries()) {
+      if (!tbl || tbl.started || !Array.isArray(tbl.seats) || tbl.seats.length === 0 || (now - (tbl.updatedAt || 0) > 20 * 60 * 1000)) {
+        openGameTables.delete(rc);
+        continue;
+      }
+      if (tbl.seats.length < (tbl.maxPlayers || 2)) {
+        list.push({
+          room: tbl.room,
+          game: tbl.game,
+          mode: tbl.mode || 'solo',
+          variant: tbl.variant || 'classic',
+          ruleMode: tbl.ruleMode || '101',
+          stake: Number(tbl.stake || 0),
+          maxPlayers: Number(tbl.maxPlayers || 2),
+          seats: tbl.seats.map(s => ({ id: s.id, name: s.name, avatar: s.avatar || '🦁', isBot: false })),
+          updatedAt: tbl.updatedAt
+        });
+      }
+    }
+    return list;
+  }
+  function broadcastOpenGameTables() {
+    io.emit('open-game-tables', getOpenGameTablesList());
+  }
+  function removeSocketFromGameTables(sockId) {
+    let changed = false;
+    for (const [rc, tbl] of openGameTables.entries()) {
+      const before = tbl.seats.length;
+      tbl.seats = tbl.seats.filter(s => s.socketId !== sockId);
+      if (tbl.seats.length !== before) {
+        changed = true;
+        if (tbl.seats.length === 0) {
+          openGameTables.delete(rc);
+        } else {
+          tbl.updatedAt = Date.now();
+          const cleanSeats = tbl.seats.map(s => ({ id: s.id, name: s.name, avatar: s.avatar || '🦁', isBot: false }));
+          if (tbl.game === 'uno') io.to(tbl.room).emit('uno-sync', { room: tbl.room, type: 'lobby', lobby: { room: tbl.room, mode: tbl.mode, maxPlayers: tbl.maxPlayers, stake: tbl.stake, seats: cleanSeats } });
+          if (tbl.game === 'dama') io.to(tbl.room).emit('dama-sync', { room: tbl.room, type: 'lobby', lobby: { room: tbl.room, variant: tbl.variant, stake: tbl.stake, seats: cleanSeats } });
+        }
+      }
+    }
+    if (changed) broadcastOpenGameTables();
+  }
+
   io.on('connection', (socket) => {
     socket.on('register-user', (user) => {
       const prev = onlineUsers.get(socket.id);
@@ -2648,19 +2703,20 @@ const supportTicketStates = new Map();
       }
       const _dedupDir = Array.from(new Map(Array.from(onlineUsers.values()).filter(u => u && !u.invisible).map(u => [formatAzPlayerId(u.id || u.netId || ''), u])).values());
       io.emit('online-directory', _dedupDir);
+      socket.emit('open-game-tables', getOpenGameTablesList());
     });
 
     socket.on('friend_request', ({ toId, toNetId, from, _senderSid }) => { findSocketsByUserId(toId, socket.id, toNetId).forEach(sid => io.to(sid).emit('friend-request', { fromProfile: from, _senderSid })); });
     socket.on('friend_accept', ({ toId, toNetId, by, _senderSid }) => { findSocketsByUserId(toId, socket.id, toNetId).forEach(sid => io.to(sid).emit('friend-accepted', { byProfile: by, _senderSid })); });
     socket.on('private_dm', ({ toId, toNetId, from, text, gift, ts, _senderSid }) => { findSocketsByUserId(toId, socket.id, toNetId).forEach(sid => io.to(sid).emit('private-dm', { from, text, gift, ts, _senderSid })); });
     socket.on('room_invite', ({ toId, toNetId, room, game, from, _senderSid }) => { findSocketsByUserId(toId, socket.id, toNetId).forEach(sid => io.to(sid).emit('room-invite', { room, game, from, _senderSid })); });
-    socket.on('nard_sync', ({ room, state }) => socket.to(room).emit('game-sync', { game: 'nard', state }));
-    socket.on('mafia_join', (d) => { if (d && d.room) socket.to(d.room).emit('mafia-join', d); });
-    socket.on('mafia_sync', (d) => { if (d && d.room) socket.to(d.room).emit('mafia-sync', d); });
-    socket.on('mafia_night_action', (d) => { if (d && d.room) socket.to(d.room).emit('mafia-night-action', d); });
-    socket.on('mafia_vote', (d) => { if (d && d.room) socket.to(d.room).emit('mafia-vote', d); });
-    socket.on('mafia_hunter_shot', (d) => { if (d && d.room) socket.to(d.room).emit('mafia-hunter-shot', d); });
-    socket.on('mafia_chat', (d) => { if (d && d.room) socket.to(d.room).emit('mafia-chat', d); });
+    socket.on('nard_sync', ({ room, state }) => { if (room) { socket.join(room); socket.to(room).emit('game-sync', { game: 'nard', state }); } });
+    socket.on('mafia_join', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('mafia-join', d); } });
+    socket.on('mafia_sync', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('mafia-sync', d); } });
+    socket.on('mafia_night_action', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('mafia-night-action', d); } });
+    socket.on('mafia_vote', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('mafia-vote', d); } });
+    socket.on('mafia_hunter_shot', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('mafia-hunter-shot', d); } });
+    socket.on('mafia_chat', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('mafia-chat', d); } });
     function purgeClosedGameRoomEverywhere(rc) {
       if (!rc) return;
       roomMetas.delete(rc);
@@ -2684,10 +2740,165 @@ const supportTicketStates = new Map();
       if (!rc) return;
       purgeClosedGameRoomEverywhere(rc);
     });
-    socket.on('domino_sync', ({ room, state }) => socket.to(room).emit('game-sync', { game: 'domino', state }));
-    socket.on('uno_sync', (d) => { if (d && d.room) socket.to(d.room).emit('uno-sync', d); });
-    socket.on('uno_action', (d) => { if (d && d.room) socket.to(d.room).emit('uno-action', d); });
-    socket.on('dama_sync', (d) => { if (d && d.room) socket.to(d.room).emit('dama-sync', d); });
+    socket.on('domino_sync', ({ room, state }) => { if (room) { socket.join(room); socket.to(room).emit('game-sync', { game: 'domino', state }); } });
+    socket.on('uno_sync', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('uno-sync', d); } });
+    socket.on('uno_action', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('uno-action', d); } });
+    socket.on('dama_sync', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('dama-sync', d); } });
+    socket.on('game_lobby_upsert', (d) => {
+      if (!d || !d.room || !d.game || !d.player || !d.player.id) return;
+      const rc = normId(d.room);
+      const room = String(d.room).trim().toUpperCase();
+      const game = String(d.game).toLowerCase();
+      const maxP = Math.max(2, Math.min(4, Number(d.maxPlayers) || (game === 'uno' ? 4 : 2)));
+      // Leave any other waiting lobby this socket was in
+      for (const [otherRc, otherTbl] of openGameTables.entries()) {
+        if (otherRc !== rc) {
+          const bLen = otherTbl.seats.length;
+          otherTbl.seats = otherTbl.seats.filter(s => s.socketId !== socket.id && normId(s.id) !== normId(d.player.id));
+          if (otherTbl.seats.length !== bLen && otherTbl.seats.length === 0) openGameTables.delete(otherRc);
+        }
+      }
+      socket.join(room);
+      let tbl = openGameTables.get(rc);
+      if (!tbl || tbl.started) {
+        tbl = { room, game, mode: d.mode || 'solo', variant: d.variant || 'classic', ruleMode: d.ruleMode || '101', stake: Number(d.stake || 0), maxPlayers: maxP, seats: [], started: false, updatedAt: Date.now() };
+        openGameTables.set(rc, tbl);
+      } else {
+        if (d.isHostUpdate) {
+          if (d.mode) tbl.mode = d.mode;
+          if (d.variant) tbl.variant = d.variant;
+          if (d.ruleMode) tbl.ruleMode = d.ruleMode;
+          if (d.stake !== undefined) tbl.stake = Number(d.stake || 0);
+          if (d.maxPlayers) tbl.maxPlayers = maxP;
+        }
+        tbl.updatedAt = Date.now();
+      }
+      const pid = formatAzPlayerId(d.player.id);
+      const existingIdx = tbl.seats.findIndex(s => normId(s.id) === normId(pid));
+      const seatObj = { id: pid, name: String(d.player.name || 'Oyuncu').slice(0, 24), avatar: String(d.player.avatar || '🦁').slice(0, 8), socketId: socket.id };
+      if (existingIdx >= 0) tbl.seats[existingIdx] = seatObj;
+      else if (tbl.seats.length < tbl.maxPlayers) tbl.seats.push(seatObj);
+      const cleanSeats = tbl.seats.map(s => ({ id: s.id, name: s.name, avatar: s.avatar, isBot: false }));
+      // Broadcast authoritative seat list to EVERY player in the room (including the joiner!)
+      if (game === 'uno') {
+        io.to(room).emit('uno-sync', { room, type: 'lobby', isServerAuth: true, lobby: { room, mode: tbl.mode, maxPlayers: tbl.maxPlayers, stake: tbl.stake, seats: cleanSeats } });
+      } else if (game === 'dama') {
+        io.to(room).emit('dama-sync', { room, type: 'lobby', isServerAuth: true, lobby: { room, variant: tbl.variant, stake: tbl.stake, seats: cleanSeats } });
+      }
+      broadcastOpenGameTables();
+    });
+    socket.on('game_lobby_started', (d) => {
+      if (!d || !d.room) return;
+      const rc = normId(d.room);
+      const tbl = openGameTables.get(rc);
+      if (tbl) { tbl.started = true; openGameTables.delete(rc); broadcastOpenGameTables(); }
+    });
+    socket.on('game_lobby_leave', () => {
+      removeSocketFromGameTables(socket.id);
+    });
+    socket.on('quick_match_cancel', () => {
+      removeFromQuickMatchQueue(socket.id);
+    });
+    socket.on('quick_match_join', (d) => {
+      if (!d || !d.game || !d.player || !d.player.id) return;
+      const game = String(d.game).toLowerCase();
+      const ruleMode = String(d.ruleMode || '101');
+      const stake = Number(d.stake) || 100;
+      const myNormId = normId(d.player.id);
+      const myPlayer = { id: d.player.id, name: String(d.player.name || 'Oyuncu').slice(0, 32), avatar: d.player.avatar || '🦁' };
+      removeFromQuickMatchQueue(socket.id);
+
+      // 1. Check if another player is already waiting in quickMatchQueue for the same game
+      let matchIdx = quickMatchQueue.findIndex(q => {
+        if (q.socketId === socket.id) return false;
+        if (normId(q.player.id) === myNormId) return false;
+        if (q.game !== game) return false;
+        if (game === 'domino' && q.ruleMode !== ruleMode) return false;
+        if (q.stake !== stake && !d.anyStake) return false;
+        return io.sockets.sockets.has(q.socketId);
+      });
+      // Fallback: if no exact-stake match for UNO/Dama, match any waiting player in same game using their stake
+      if (matchIdx === -1 && (game === 'uno' || game === 'dama')) {
+        matchIdx = quickMatchQueue.findIndex(q =>
+          q.socketId !== socket.id && normId(q.player.id) !== myNormId && q.game === game && io.sockets.sockets.has(q.socketId)
+        );
+      }
+
+      if (matchIdx !== -1) {
+        const opp = quickMatchQueue.splice(matchIdx, 1)[0];
+        const oppSock = io.sockets.sockets.get(opp.socketId);
+        const pfx = game === 'uno' ? 'UNO-' : game === 'dama' ? 'DAMA-' : game === 'nard' ? 'NRD-' : (ruleMode === '365' ? 'D365-' : 'D101-');
+        const room = pfx + Math.floor(100 + Math.random() * 899);
+        const agreedStake = opp.stake || stake;
+        const seatsSorted = [opp.player, myPlayer].sort((a, b) => formatAzPlayerId(a.id).localeCompare(formatAzPlayerId(b.id)))
+          .map(p => ({ id: p.id, name: p.name, avatar: p.avatar, isBot: false }));
+
+        socket.join(room);
+        if (oppSock) oppSock.join(room);
+
+        // Register paired table in openGameTables so UNO/Dama lobby immediately shows 2/2 Hazir
+        const rc = normId(room);
+        openGameTables.set(rc, {
+          room,
+          game,
+          mode: 'solo',
+          variant: d.variant || 'classic',
+          ruleMode,
+          maxPlayers: 2,
+          stake: agreedStake,
+          seats: [
+            { id: opp.player.id, name: opp.player.name, avatar: opp.player.avatar, socketId: opp.socketId },
+            { id: myPlayer.id, name: myPlayer.name, avatar: myPlayer.avatar, socketId: socket.id }
+          ],
+          updatedAt: Date.now()
+        });
+        broadcastOpenGameTables();
+
+        const payloadForMe = { room, game, ruleMode, stake: agreedStake, opponent: opp.player, seats: seatsSorted };
+        const payloadForOpp = { room, game, ruleMode, stake: agreedStake, opponent: myPlayer, seats: seatsSorted };
+        socket.emit('quick-match-found', payloadForMe);
+        if (oppSock) oppSock.emit('quick-match-found', payloadForOpp);
+        if (game === 'uno') io.to(room).emit('uno-sync', { room, type: 'lobby', lobby: { room, mode: 'solo', maxPlayers: 2, stake: agreedStake, seats: seatsSorted } });
+        if (game === 'dama') io.to(room).emit('dama-sync', { room, type: 'lobby', lobby: { room, variant: d.variant || 'classic', stake: agreedStake, seats: seatsSorted } });
+        return;
+      }
+
+      // 2. Also check if there is already an open waiting table for this game in openGameTables!
+      for (const [rc, tbl] of openGameTables.entries()) {
+        if (!tbl || tbl.game !== game) continue;
+        if (game === 'domino' && tbl.ruleMode && tbl.ruleMode !== ruleMode) continue;
+        if (!Array.isArray(tbl.seats) || tbl.seats.length === 0 || tbl.seats.length >= (tbl.maxPlayers || 2)) continue;
+        if (tbl.seats.some(s => normId(s.id) === myNormId)) continue;
+        const hostSeat = tbl.seats[0];
+        const hostSock = hostSeat && hostSeat.socketId ? io.sockets.sockets.get(hostSeat.socketId) : null;
+        if (!hostSock) continue;
+
+        tbl.seats.push({ id: myPlayer.id, name: myPlayer.name, avatar: myPlayer.avatar, socketId: socket.id });
+        tbl.updatedAt = Date.now();
+        socket.join(tbl.room);
+        const seatsSorted = tbl.seats.map(s => ({ id: s.id, name: s.name, avatar: s.avatar || '🦁', isBot: false }))
+          .sort((a, b) => formatAzPlayerId(a.id).localeCompare(formatAzPlayerId(b.id)));
+        broadcastOpenGameTables();
+
+        socket.emit('quick-match-found', {
+          room: tbl.room, game, ruleMode: tbl.ruleMode || ruleMode, stake: tbl.stake || stake,
+          opponent: { id: hostSeat.id, name: hostSeat.name, avatar: hostSeat.avatar || '🦁' },
+          seats: seatsSorted
+        });
+        hostSock.emit('quick-match-found', {
+          room: tbl.room, game, ruleMode: tbl.ruleMode || ruleMode, stake: tbl.stake || stake,
+          opponent: myPlayer,
+          seats: seatsSorted
+        });
+        if (game === 'uno') io.to(tbl.room).emit('uno-sync', { room: tbl.room, type: 'lobby', lobby: { room: tbl.room, mode: tbl.mode || 'solo', maxPlayers: tbl.maxPlayers || 2, stake: tbl.stake || stake, seats: seatsSorted } });
+        if (game === 'dama') io.to(tbl.room).emit('dama-sync', { room: tbl.room, type: 'lobby', lobby: { room: tbl.room, variant: tbl.variant || 'classic', stake: tbl.stake || stake, seats: seatsSorted } });
+        return;
+      }
+
+      // 3. No opponent yet -> enqueue player and notify waiting
+      quickMatchQueue.push({ socketId: socket.id, game, ruleMode, stake, player: myPlayer, ts: Date.now() });
+      socket.emit('quick-match-waiting', { game, ruleMode, stake, queueSize: quickMatchQueue.filter(q => q.game === game).length });
+    });
     socket.on('chat', ({ room, sender, senderId, senderAvatar, text, vipLevel, nameColor, chatBubble, vipIcon, _senderSid }) => socket.to(room).emit('chat-message', { room, sender, senderId, senderAvatar: senderAvatar || '', text, vipLevel: vipLevel || 0, nameColor: nameColor || '', chatBubble: chatBubble !== undefined ? chatBubble : undefined, vipIcon: vipIcon || '', _senderSid }));
     socket.on('voice_chunk', (d) => { if (d && d.room) socket.to(d.room).emit('voice-chunk', d); });
     socket.on('music_chunk', (d) => { if (d && d.room) socket.to(d.room).emit('music-chunk', d); });
@@ -2700,8 +2911,8 @@ const supportTicketStates = new Map();
         socket.to(d.room).emit('youtube-state', d);
       }
     });
-    socket.on('nard_roll', (d) => { if (d && d.room) socket.to(d.room).emit('nard-roll', d); });
-    socket.on('domino_hand_ready', (d) => { if (d && d.room) socket.to(d.room).emit('domino-hand-ready', d); });
+    socket.on('nard_roll', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('nard-roll', d); } });
+    socket.on('domino_hand_ready', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('domino-hand-ready', d); } });
     socket.on('game_invite', (d) => { if (d && d.room) socket.to(d.room).emit('game-invite', d); });
     socket.on('game_forfeit', (d) => { if (d && d.room) socket.to(d.room).emit('game-forfeit', d); });
     socket.on('room_meta', (d) => {
@@ -2832,6 +3043,8 @@ const supportTicketStates = new Map();
       recordStaffDeactivation(d && d.playerId ? d.playerId : '', socket.id);
     });
     socket.on('disconnect', () => {
+      removeSocketFromGameTables(socket.id);
+      removeFromQuickMatchQueue(socket.id);
       recordStaffDeactivation('', socket.id);
       const prevUser = onlineUsers.get(socket.id);
       onlineUsers.delete(socket.id);
