@@ -1628,7 +1628,9 @@
     /* V75: Wide-Angle Fullscreen Immersive Mobile Mafia Layout */
     @media (max-width: 1023px) {
       body.mafia-mobile-immersive #app-header,
-      body.mafia-mobile-immersive #app-bottom-nav {
+      body.mafia-mobile-immersive #app-bottom-nav,
+      body.mafia-mobile-immersive #staff-stealth-banner,
+      body.mafia-mobile-immersive #staff-visibility-banner {
         display: none !important;
       }
       body.mafia-mobile-immersive #app-shell {
@@ -3231,7 +3233,7 @@
           <span id="nard-dice-banner-d2" class="w-6 h-6 rounded-lg bg-white text-slate-950 flex items-center justify-center font-black text-sm shadow">4</span>
         </div>
         <!-- Prominent On-Board Dice Roll Button (Always visible when rolling is due) -->
-        <button id="btn-nard-board-roll" type="button" class="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 px-7 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:from-amber-400 hover:to-yellow-300 text-stone-950 font-black text-sm sm:text-base shadow-[0_10px_30px_rgba(245,158,11,0.65)] border-2 border-amber-100/95 flex items-center gap-2 active:scale-95 transition">
+        <button id="btn-nard-board-roll" type="button" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-30 px-5 py-2 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:from-amber-400 hover:to-yellow-300 text-stone-950 font-black text-xs sm:text-sm whitespace-nowrap shadow-[0_10px_30px_rgba(245,158,11,0.65)] border-2 border-amber-100/95 flex items-center gap-1.5 active:scale-95 transition">
           <span class="text-xl">🎲</span><span id="btn-nard-board-roll-lbl">ZAR AT</span>
         </button>
         <!-- Victory Overlay -->
@@ -3957,7 +3959,7 @@
       </div>
     </section>
 
-    <section id="screen-domino" class="hidden space-y-2.5">
+    <section id="screen-domino" class="hidden space-y-2.5 pt-1.5">
       <!-- Top Control Bar: Back, 101 / 365 Mode Toggle, Online/Local, New Round -->
       <div class="glass-card rounded-2xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
@@ -4212,6 +4214,7 @@
           <div id="dama-lobby-seats" class="grid grid-cols-2 gap-2"></div>
           </div>
 
+          <button id="btn-dama-quick-match" type="button" onclick="toggleLobbyQuickMatch('dama')" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 hover:brightness-110 text-white text-xs sm:text-sm font-black shadow-[0_0_24px_rgba(192,38,211,0.5)] border border-fuchsia-300/60 transition">⚡ Hızlı Eşleşme (Canlı Rakip Bul)</button>
           <div class="flex flex-wrap items-center gap-2">
             <button id="btn-dama-start-online" type="button" class="flex-1 py-2.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 text-slate-950 text-xs sm:text-sm font-black shadow-lg transition">▶️ Online Başlat (2 Oyuncu)</button>
             <button id="btn-dama-start-bot" type="button" class="flex-1 py-2.5 px-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 hover:brightness-110 text-slate-950 text-xs sm:text-sm font-black shadow-lg transition">🤖 Akıllı Botla Başlat</button>
@@ -4389,6 +4392,7 @@
         <div id="uno-lobby-seats" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
         </div>
 
+        <button id="btn-uno-quick-match" type="button" onclick="toggleLobbyQuickMatch('uno')" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 hover:brightness-110 text-white text-xs sm:text-sm font-black shadow-[0_0_24px_rgba(192,38,211,0.5)] border border-fuchsia-300/60 transition">⚡ Hızlı Eşleşme (Canlı Rakip Bul)</button>
         <div class="flex flex-wrap items-center gap-2">
           <button id="btn-uno-start-online" type="button" class="flex-1 py-2.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 text-slate-950 text-xs sm:text-sm font-black shadow transition">▶️ Online Başlat (En Az 2 Oyuncu)</button>
           <button id="btn-uno-start-bots" type="button" class="flex-1 py-2.5 px-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 hover:brightness-110 text-slate-950 text-xs sm:text-sm font-black shadow transition">🤖 Eksikleri Botla Doldur &amp; Başlat</button>
@@ -14205,8 +14209,20 @@
       if (msEl) msEl.textContent = `🪙 ${cleanStake.toLocaleString('tr-TR')} Altın bahisli eşleşme bekleniyor...`;
       showToast(`⚡ ${label} (🪙 ${cleanStake.toLocaleString('tr-TR')} Altın) hızlı eşleşme başlatıldı!`, 'info');
 
+      if (typeof socket !== 'undefined' && socket && socket.connected) {
+        socket.emit('quick_match_join', {
+          game, ruleMode, stake: cleanStake,
+          player: { id: profile.id, name: profile.name || 'Oyuncu', avatar: (profile.avatar && !String(profile.avatar).startsWith('data:')) ? profile.avatar : '🦁' }
+        });
+      }
       const pingQueue = () => {
         if (!globalMatchQueue) return;
+        if (typeof socket !== 'undefined' && socket && socket.connected) {
+          socket.emit('quick_match_join', {
+            game, ruleMode, stake: cleanStake,
+            player: { id: profile.id, name: profile.name || 'Oyuncu', avatar: (profile.avatar && !String(profile.avatar).startsWith('data:')) ? profile.avatar : '🦁' }
+          });
+        }
         const pkt = { type: 'mm_seek', game, ruleMode, stake: cleanStake, from: { id: profile.id, netId: MY_SESSION_ID, name: profile.name, avatar: profile.avatar }, ts: Date.now(), _senderId: profile.id, _senderSid: MY_SESSION_ID, _mid: makeMsgId() };
         publishMqtt(GLOBAL_TOPIC_MATCH, pkt);
         sendHttpsRelay(ntfyGlobalTopic, pkt);
@@ -14220,9 +14236,14 @@
     function stopGlobalMatch() {
       globalMatchQueue = null;
       clearInterval(globalMatchTimer);
-      document.getElementById('global-mm-buttons').classList.remove('hidden');
-      document.getElementById('global-mm-searching').classList.add('hidden');
-      document.getElementById('global-mm-status').textContent = 'Dünyadan gerçek rakip bul';
+      if (typeof socket !== 'undefined' && socket && socket.connected) {
+        socket.emit('quick_match_cancel');
+      }
+      document.getElementById('global-mm-buttons')?.classList.remove('hidden');
+      document.getElementById('global-mm-searching')?.classList.add('hidden');
+      const stEl = document.getElementById('global-mm-status');
+      if (stEl) stEl.textContent = 'Dünyadan gerçek rakip bul';
+      updateUnoDamaQuickMatchButtons();
     }
 
     function handleGlobalMatchMsg(msg) {
@@ -14262,28 +14283,50 @@
       }
     }
 
-    function enterMatchedGame(room, game, ruleMode, opponent, stake = 100) {
+    function enterMatchedGame(room, game, ruleMode, opponent, stake = 100, presetSeats = null) {
       stopGlobalMatch();
       const cleanStake = [100, 250, 500, 1000, 2500, 5000].includes(Number(stake)) ? Number(stake) : 100;
+      const oppObj = opponent || { id: '', name: 'Rakip', avatar: '🎮' };
+      // Immediately seed matched opponent into onlinePlayers so getMySeatNumber() is 100% synced from frame 1!
+      if (oppObj && oppObj.id && !isSelfUser(oppObj)) {
+        const oppKey = getPlayerNetKey(oppObj);
+        if (oppKey) {
+          onlinePlayers.set(oppKey, { ...oppObj, room: normRoom(room), lastSeen: Date.now() });
+        }
+      }
       if (game === 'uno') {
         SoundFX.win();
         unoLobbyConfig.stake = cleanStake;
         unoLobbyConfig.mode = 'solo';
         unoLobbyConfig.maxPlayers = 2;
-        showToast(`🌍 UNO eşleşmesi bulundu! ${opponent.avatar || '🃏'} ${opponent.name} ile 🪙 ${cleanStake.toLocaleString('tr-TR')} Altın bahisli odaya giriliyor!`, 'success');
+        if (Array.isArray(presetSeats) && presetSeats.length >= 2) {
+          unoLobbyConfig.seats = presetSeats.slice(0, 4);
+        } else if (oppObj.id) {
+          const myS = { id: profile.id, name: profile.name || 'Oyuncu', avatar: (profile.avatar && !String(profile.avatar).startsWith('data:')) ? profile.avatar : '🦁', isBot: false };
+          const opS = { id: oppObj.id, name: oppObj.name || 'Rakip', avatar: oppObj.avatar || '🃏', isBot: false };
+          unoLobbyConfig.seats = [myS, opS].sort((a, b) => formatAzPlayerId(a.id).localeCompare(formatAzPlayerId(b.id)));
+        }
+        showToast(`⚡ UNO eşleşmesi bulundu! ${oppObj.avatar || '🃏'} ${oppObj.name} ile aynı masadasın (2/2 Hazır)!`, 'success');
         openUnoScreen(room);
         return;
       }
       if (game === 'mafia') {
         SoundFX.win();
-        showToast(`🌍 Mafia eşleşmesi bulundu! ${opponent.avatar || '🕵️'} ${opponent.name} ile odaya giriliyor!`, 'success');
+        showToast(`⚡ Mafia eşleşmesi bulundu! ${oppObj.avatar || '🕵️'} ${oppObj.name} ile odaya giriliyor!`, 'success');
         enterMafiaRoom(room, { name: '🌍 Global Mafia Masası', isPrivate: false });
         return;
       }
       if (game === 'dama') {
         SoundFX.win();
         damaLobbyConfig.stake = cleanStake;
-        showToast(`🌍 Dama eşleşmesi bulundu! ${opponent.avatar || '♟️'} ${opponent.name} ile 🪙 ${cleanStake.toLocaleString('tr-TR')} Altın bahisli odaya giriliyor!`, 'success');
+        if (Array.isArray(presetSeats) && presetSeats.length >= 2) {
+          damaLobbyConfig.seats = presetSeats.slice(0, 2);
+        } else if (oppObj.id) {
+          const myS = { id: profile.id, name: profile.name || 'Oyuncu', avatar: (profile.avatar && !String(profile.avatar).startsWith('data:')) ? profile.avatar : '🦁', isBot: false };
+          const opS = { id: oppObj.id, name: oppObj.name || 'Rakip', avatar: oppObj.avatar || '♟️', isBot: false };
+          damaLobbyConfig.seats = [myS, opS].sort((a, b) => formatAzPlayerId(a.id).localeCompare(formatAzPlayerId(b.id)));
+        }
+        showToast(`⚡ Dama eşleşmesi bulundu! ${oppObj.avatar || '♟️'} ${oppObj.name} ile aynı masadasın (2/2 Hazır)!`, 'success');
         openDamaScreen(room);
         return;
       }
@@ -14294,16 +14337,19 @@
       if (ns) ns.value = 'online';
       if (ds) ds.value = 'online';
       setRoomCode(room, { bypassPassword: true });
+      try { updateOnlineUI(); broadcastPresence(); } catch {}
       SoundFX.win();
-      showToast(`🌍 Eşleşme bulundu! ${opponent.avatar} ${opponent.name} ile 🪙 ${cleanStake.toLocaleString('tr-TR')} Altın bahisli maça giriliyor!`, 'success');
+      showToast(`⚡ Eşleşme bulundu! ${oppObj.avatar || '🎮'} ${oppObj.name} ile 🪙 ${cleanStake.toLocaleString('tr-TR')} Altın bahisli maça giriliyor!`, 'success');
       if (game === 'nard') {
         nardState = createNardState();
         showScreen('nard');
+        setTimeout(() => { try { updateNardHud(); } catch {} }, 250);
       } else {
         domRuleMode = ruleMode || '101';
         dominoState = createDominoState({ 1: 0, 2: 0 }, domRuleMode);
         domHasShownIntroShuffle = false;
         showScreen('domino');
+        setTimeout(() => { try { renderDomino(); } catch {} }, 250);
       }
     }
 
@@ -15165,10 +15211,12 @@
           }
           if (!dominoState) dominoState = createDominoState({ 1: 0, 2: 0 }, msg.ruleMode || domRuleMode);
           if (dominoState.phase === 'picking') {
+            const mySeat = getMySeatNumber();
+            const oppSeat = mySeat === 1 ? 2 : 1;
             const fakeIncoming = {
               hands: {
-                1: msg.seat === 1 ? msg.hand : dominoState.hands[1],
-                2: msg.seat === 2 ? msg.hand : dominoState.hands[2]
+                1: oppSeat === 1 ? msg.hand : dominoState.hands[1],
+                2: oppSeat === 2 ? msg.hand : dominoState.hands[2]
               },
               ruleMode: msg.ruleMode || dominoState.ruleMode
             };
@@ -15262,8 +15310,9 @@
     function getMySeatNumber() {
       const peers = getRoomPeers();
       if (peers.length === 0) return 1;
-      const allKeys = [MY_SESSION_ID, ...peers.map(p => getPlayerNetKey(p))].sort();
-      return allKeys.indexOf(MY_SESSION_ID) === 0 ? 1 : 2;
+      const myKey = getPlayerNetKey(profile) || MY_SESSION_ID;
+      const allKeys = Array.from(new Set([myKey, ...peers.map(p => getPlayerNetKey(p)).filter(Boolean)])).sort();
+      return allKeys.indexOf(myKey) === 0 ? 1 : 2;
     }
 
     function updateOnlineUI() {
@@ -15272,7 +15321,15 @@
       const totalOnline = onlinePlayers.size + 1;
       document.getElementById('online-count-label').textContent = `${totalOnline} Çevrimiçi`;
       document.getElementById('lobby-online-pill').textContent = `${onlinePlayers.size} Rakip`;
-      if (typeof currentScreen !== 'undefined' && currentScreen === 'domino' && typeof dominoState !== 'undefined' && dominoState && dominoState.phase === 'picking') { try { renderDomino(); } catch {} }
+      if (typeof currentScreen !== 'undefined' && currentScreen === 'domino' && typeof dominoState !== 'undefined' && dominoState && dominoState.phase === 'picking') {
+        try {
+          const _ms = getMySeatNumber();
+          if (gameMode === 'online' && dominoState.hands[_ms] && dominoState.hands[_ms].length === 7 && getRoomPeers().length > 0) {
+            sendNet('domino_hand_ready', { room: currentRoom, seat: _ms, hand: dominoState.hands[_ms], ruleMode: dominoState.ruleMode });
+          }
+          renderDomino();
+        } catch {}
+      }
       if (typeof currentScreen !== 'undefined' && currentScreen === 'nard' && typeof updateNardHud === 'function' && typeof nardState !== 'undefined' && nardState) { try { updateNardHud(); } catch {} }
       document.getElementById('online-peers-count-badge').textContent = `● ${onlinePlayers.size} Çevrimiçi`;
       const sideCnt = document.getElementById('side-online-count');
@@ -28792,12 +28849,42 @@
     }
 
     let openGameTablesCache = [];
+    function updateUnoDamaQuickMatchButtons() {
+      const uBtn = document.getElementById('btn-uno-quick-match');
+      if (uBtn) {
+        const searchingUno = !!(globalMatchQueue && globalMatchQueue.game === 'uno');
+        uBtn.innerHTML = searchingUno ? '🔍 Rakip Aranıyor... (İptal Et)' : '⚡ Hızlı Eşleşme (Canlı Rakip Bul)';
+        uBtn.classList.toggle('animate-pulse', searchingUno);
+      }
+      const dBtn = document.getElementById('btn-dama-quick-match');
+      if (dBtn) {
+        const searchingDama = !!(globalMatchQueue && globalMatchQueue.game === 'dama');
+        dBtn.innerHTML = searchingDama ? '🔍 Rakip Aranıyor... (İptal Et)' : '⚡ Hızlı Eşleşme (Canlı Rakip Bul)';
+        dBtn.classList.toggle('animate-pulse', searchingDama);
+      }
+    }
+
+    function toggleLobbyQuickMatch(game) {
+      if (globalMatchQueue && globalMatchQueue.game === game) {
+        stopGlobalMatch();
+        showToast('Hızlı eşleşme iptal edildi.', 'info');
+        return;
+      }
+      const stake = game === 'uno' ? (unoLobbyConfig.stake || 100) : (damaLobbyConfig.stake || 100);
+      startGlobalMatch(game, '101', stake);
+      updateUnoDamaQuickMatchButtons();
+    }
+
     function ensureOpenGameTablesHook() {
       if (typeof socket !== 'undefined' && socket && !socket._openTablesHooked) {
         socket._openTablesHooked = true;
         socket.on('open-game-tables', (list) => {
           openGameTablesCache = Array.isArray(list) ? list : [];
           renderOpenGameTablesBars();
+        });
+        socket.on('quick-match-found', (d) => {
+          if (!d || !d.room || !d.game) return;
+          enterMatchedGame(d.room, d.game, d.ruleMode || '101', d.opponent || {}, d.stake || 100, d.seats || null);
         });
       }
     }
