@@ -16563,24 +16563,60 @@
     };
     let micAnalyserCtx = null;
 
+    let _audioResumeTimers = [];
+    function scheduleAudioResumeBurst() {
+      _audioResumeTimers.forEach(t => clearTimeout(t));
+      _audioResumeTimers = [];
+      resumeLiveKitPlayback();
+      _audioResumeTimers.push(setTimeout(() => resumeLiveKitPlayback(), 180));
+      _audioResumeTimers.push(setTimeout(() => resumeLiveKitPlayback(), 550));
+    }
+
     function resumeLiveKitPlayback() {
-      if (lkRoom && typeof lkRoom.startAudio === 'function') {
-        try { lkRoom.startAudio().catch(() => {}); } catch {}
+      if (voicePlayCtx && voicePlayCtx.state === 'suspended') {
+        try { voicePlayCtx.resume().catch(() => {}); } catch {}
       }
+      if (lkRoom) {
+        if (typeof lkRoom.startAudio === 'function') {
+          try { lkRoom.startAudio().catch(() => {}); } catch {}
+        }
+        // Ensure every active remote audio track has a live <audio> element in DOM
+        try {
+          if (lkRoom.remoteParticipants) {
+            lkRoom.remoteParticipants.forEach((rp) => {
+              if (!rp || !rp.audioTrackPublications) return;
+              rp.audioTrackPublications.forEach((pub) => {
+                if (pub && pub.track && pub.isSubscribed) {
+                  const k = pub.trackSid || rp.identity || '';
+                  const existing = lkAudioEls.get(k);
+                  if (!existing || !document.body.contains(existing)) {
+                    attachLiveKitRemoteAudio(pub.track, pub, rp, lkRoom);
+                  }
+                }
+              });
+            });
+          }
+        } catch {}
+      }
+      const targetVol = micActive ? 0.68 : 0.85;
       lkAudioEls.forEach((el) => {
         if (!el) return;
         const pid = el.dataset ? (el.dataset.lkParticipant || '') : '';
         const peerMuted = pid && typeof isPeerDeafenedByMe === 'function' ? isPeerDeafenedByMe(pid) : false;
-        el.volume = micActive ? 0.68 : 0.85;
+        el.volume = targetVol;
         el.muted = Boolean(deafened || peerMuted);
-        if (!el.muted && el.paused) {
+        if (!el.muted) {
           try { el.play().catch(() => {}); } catch {}
         }
       });
       document.querySelectorAll('#remote-audio-container audio').forEach((el) => {
-        el.volume = micActive ? 0.68 : 0.85;
-        if (deafened) el.muted = true;
-        else if (el.paused) { try { el.play().catch(() => {}); } catch {} }
+        const peerId = String(el.id || '').replace(/^audio-/, '');
+        const isPeerLocallyMuted = Array.from(locallyDeafenedPeers).some(mk => peerId.toUpperCase().includes(mk.replace(/[^A-Z0-9]/g, '')));
+        el.volume = targetVol;
+        el.muted = Boolean(deafened || isPeerLocallyMuted);
+        if (!el.muted) {
+          try { el.play().catch(() => {}); } catch {}
+        }
       });
     }
 
@@ -16589,6 +16625,9 @@
       document.addEventListener('pointerdown', () => {
         if (lkConnected && lkRoom) resumeLiveKitPlayback();
       }, { passive: true });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && (lkConnected || !deafened)) scheduleAudioResumeBurst();
+      });
     }
 
     function attachLiveKitRemoteAudio(track, pub, participant, room) {
@@ -16671,6 +16710,11 @@
           if (el) { try { el.pause(); el.srcObject = null; el.remove(); } catch {} lkAudioEls.delete(key); }
           try { track.detach().forEach(n => { try { n.pause(); n.srcObject = null; n.remove(); } catch {} }); } catch {}
         });
+        if (LK.RoomEvent.AudioPlaybackStatusChanged) {
+          room.on(LK.RoomEvent.AudioPlaybackStatusChanged, () => {
+            if (!deafened) scheduleAudioResumeBurst();
+          });
+        }
         room.on(LK.RoomEvent.Disconnected, () => {
           lkConnected = false;
           lkRoomName = '';
@@ -16779,7 +16823,7 @@
             }
           } catch {}
           micActive = true;
-          resumeLiveKitPlayback();
+          scheduleAudioResumeBurst();
           lastVoiceSpeechAt = Date.now();
           showToast('Mikrofon açıldı — sesin odaya iletiliyor!', 'success');
           updateMicLoop();
@@ -16793,15 +16837,17 @@
         }
       } else {
         micActive = false;
-        resumeLiveKitPlayback();
-        syncLiveKitMicState(false);
+        await syncLiveKitMicState(false);
         stopVoiceRelay();
-        p2pCalls.forEach(c => { try { c.close(); } catch {} });
-        p2pCalls.clear();
+        if (lkConnected) {
+          p2pCalls.forEach(c => { try { c.close(); } catch {} });
+          p2pCalls.clear();
+        }
         if (micStream) {
-          if (!micStream._fromLiveKit) micStream.getTracks().forEach(t => t.stop());
+          if (!micStream._fromLiveKit) micStream.getTracks().forEach(t => { try { t.enabled = false; t.stop(); } catch {} });
           micStream = null;
         }
+        scheduleAudioResumeBurst();
         if (micAnimId) cancelAnimationFrame(micAnimId);
         const bar = document.getElementById('mic-level-bar');
         if (bar) bar.style.width = '0%';
@@ -23738,7 +23784,8 @@
       });
       document.getElementById('btn-deafen-toggle').addEventListener('click', (e) => {
         deafened = !deafened;
-        if (typeof resumeLiveKitPlayback === 'function') resumeLiveKitPlayback();
+        if (!deafened && typeof scheduleAudioResumeBurst === 'function') scheduleAudioResumeBurst();
+        else if (typeof resumeLiveKitPlayback === 'function') resumeLiveKitPlayback();
         e.currentTarget.innerHTML = deafened ? '<i data-lucide="volume-x" class="w-4 h-4 text-rose-400"></i><span>Sağır</span>' : '<i data-lucide="headphones" class="w-4 h-4 text-emerald-400"></i><span>Ses Açık</span>';
         if (window.lucide) try { lucide.createIcons(); } catch {}
       });
