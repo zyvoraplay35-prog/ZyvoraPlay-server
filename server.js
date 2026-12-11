@@ -453,6 +453,7 @@ function isAllowedPersistentVoiceRoomServer(rc, meta) {
   if (SYSTEM_ROOM_CODES_SERVER.has(code)) return true;
   if (meta && meta.isSystemRoom === true) return true;
   if (meta && meta.isPrivateVip === true && meta.ownerId) return true;
+  if (meta && meta.ownerId && !meta.isPrivateGameRoom) return true;
   return false;
 }
 // Permanently purge all non-system / non-50K / game rooms on server start
@@ -486,7 +487,7 @@ function upsertPersistentRoom(rawCode, payload) {
     mergedMeta.ownerId = prevMeta.ownerId;
     if (prevMeta.ownerName) mergedMeta.ownerName = prevMeta.ownerName;
   }
-  if (prevMeta.isPrivateVip && incomingMeta.isPrivateVip === undefined) {
+  if (prevMeta.isPrivateVip) {
     mergedMeta.isPrivateVip = true;
   }
   if (mergedMeta.isPrivateVip || (mergedMeta.ownerId && !mergedMeta.isPrivateGameRoom)) {
@@ -2512,7 +2513,8 @@ try {
 if (express && SocketIOServer) {
   const app = express();
   const server = http.createServer(app);
-  const io = new SocketIOServer(server, { cors: { origin: '*' } });
+  const io = new SocketIOServer(server, {
+      maxHttpBufferSize: 8 * 1024 * 1024, cors: { origin: '*' } });
 
   app.use((req, res, next) => {
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -3190,6 +3192,43 @@ const activeDamaStates = new Map();
         const saved = upsertPersistentRoom(rc, d);
         if (saved) { roomMetas.set(rc, saved); io.emit('room-meta', saved); }
       }
+    });
+    socket.on('room_xp', (d) => {
+      if (!d || !d.room) return;
+      const rc = normId(d.room);
+      if (!rc || isTemporaryGameRoomServer(rc, d)) return;
+      const amt = Math.max(0, Math.floor(Number(d.amount) || 0));
+      const clientTotal = Math.max(0, Math.floor(Number(d.totalXp) || 0));
+      const existing = roomMetas.get(rc) || (serverRoomsDb.rooms && serverRoomsDb.rooms[rc]);
+      const prevXp = Number(existing && existing.meta && existing.meta.xp) || 0;
+      const nextXp = Math.max(prevXp + amt, clientTotal);
+      if (existing && existing.meta) {
+        existing.meta.xp = nextXp;
+        existing.meta.updatedAt = Date.now();
+        roomMetas.set(rc, existing);
+        if (serverRoomsDb.rooms && serverRoomsDb.rooms[rc]) {
+          serverRoomsDb.rooms[rc].meta.xp = nextXp;
+          serverRoomsDb.rooms[rc].meta.updatedAt = existing.meta.updatedAt;
+          saveRoomsDb(serverRoomsDb);
+        }
+      } else {
+        const saved = upsertPersistentRoom(rc, {
+          room: rc,
+          action: 'xp_sync',
+          meta: { code: rc, name: d.roomName || `Oda ${rc}`, xp: nextXp, isPrivateVip: Boolean(d.isPrivateVip), ownerId: d.ownerId || '', isSystemRoom: Boolean(d.isSystemRoom), updatedAt: Date.now() }
+        });
+        if (saved) roomMetas.set(rc, saved);
+      }
+      io.emit('room-xp', {
+        type: 'room_xp',
+        room: rc,
+        amount: amt,
+        totalXp: nextXp,
+        giftEventId: d.giftEventId || '',
+        _senderSid: d._senderSid || '',
+        _senderId: d._senderId || '',
+        ts: Date.now()
+      });
     });
     socket.on('close_private_game_room', (d) => {
       const rc = normId(d && d.room);
