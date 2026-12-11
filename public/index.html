@@ -4663,7 +4663,7 @@
             </div>
             <div id="voice-yt-iframe-wrap" class="relative w-full aspect-video bg-black overflow-hidden">
               <div id="voice-yt-player-mount" class="w-full h-full"></div>
-              <video id="voice-yt-native-video" class="hidden w-full h-full object-contain bg-black" playsinline autoplay controls controlsList="nodownload"></video>
+              <video id="voice-yt-native-video" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="hidden w-full h-full object-contain bg-black" playsinline autoplay controls controlsList="nodownload"></video>
               <div id="voice-yt-empty-overlay" class="hidden absolute inset-0 bg-gradient-to-br from-[#120726] via-[#0b0418] to-[#1a0616] flex flex-col items-center justify-center p-5 text-center gap-3">
                 <div class="w-14 h-14 rounded-2xl bg-red-600/25 border border-red-400/50 flex items-center justify-center text-3xl">📺</div>
                 <p class="text-sm font-black text-white">YouTube Oda Sineması Hazır</p>
@@ -6314,7 +6314,7 @@
   <div id="entrance-fx-overlay" class="fixed inset-0 z-[96] hidden pointer-events-none overflow-hidden">
     <canvas id="entrance-fx-canvas" class="absolute inset-0 w-full h-full"></canvas>
     <div id="entrance-fx-video-stage" class="hidden absolute inset-0 w-full h-full bg-black/95 pointer-events-none">
-      <video id="entrance-fx-video" playsinline webkit-playsinline="true" preload="auto" class="w-full h-full object-contain sm:object-cover pointer-events-none"></video>
+      <video id="entrance-fx-video" playsinline webkit-playsinline="true" preload="auto" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="w-full h-full object-contain sm:object-cover pointer-events-none" style="background:transparent;"></video>
     </div>
     <button id="entrance-fx-unmute" type="button" class="hidden pointer-events-auto absolute top-5 right-5 z-20 px-3.5 py-1.5 rounded-full bg-black/80 border border-amber-400/75 text-amber-200 text-xs font-black shadow-lg backdrop-blur-md">🔊 Sesi Aç</button>
     <div class="absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] sm:bottom-10 inset-x-0 z-20 flex justify-center px-3 pointer-events-none">
@@ -6460,7 +6460,7 @@
   <!-- FULL-SCREEN 60 FPS CINEMATIC GIFT ANIMATION OVERLAY (>= 1,000 Altın — Altın Arttıkça Görkemli Gösteri!) -->
   <div id="gift-cinema-overlay" class="fixed inset-0 z-[130] hidden pointer-events-none overflow-hidden flex flex-col items-center justify-center">
     <canvas id="gift-cinema-canvas" class="absolute inset-0 w-full h-full"></canvas>
-    <video id="gift-cinema-video" playsinline webkit-playsinline="true" preload="auto" class="hidden absolute inset-0 w-full h-full object-contain sm:object-cover bg-black/95 pointer-events-none"></video>
+    <video id="gift-cinema-video" playsinline webkit-playsinline="true" preload="auto" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="hidden absolute inset-0 w-full h-full object-contain sm:object-cover bg-black/95 pointer-events-none"></video>
     <button id="gift-cinema-unmute" type="button" class="hidden pointer-events-auto absolute top-5 right-5 z-20 px-3.5 py-1.5 rounded-full bg-black/75 border border-amber-400/70 text-amber-200 text-xs font-black shadow-lg backdrop-blur-md">🔊 Sesi Aç</button>
     <div id="gift-cinema-backdrop" class="absolute inset-0 bg-radial from-transparent via-black/35 to-black/70"></div>
     <div id="gift-cinema-stage" class="relative z-10 w-full h-full flex flex-col items-center justify-end pb-8 sm:pb-12 px-4 text-center">
@@ -9257,6 +9257,19 @@
     }
 
     // LOCKED 60FPS Transparent Full-Screen Ultra-Realistic Multi-Stage VIP Room Entrance Animator
+        let _preloadedEntranceUrl = '';
+    function preloadEquippedEntranceVideo() {
+      try {
+        const eqId = profile && profile.equippedEntrance;
+        if (!eqId || typeof ENTRANCE_EFFECTS === 'undefined') return;
+        const fx = ENTRANCE_EFFECTS.find(e => e.id === eqId);
+        if (!fx || !fx.videoUrl || _preloadedEntranceUrl === fx.videoUrl) return;
+        _preloadedEntranceUrl = fx.videoUrl;
+        fetch(fx.videoUrl, { cache: 'force-cache' }).catch(() => {});
+      } catch {}
+    }
+    setTimeout(preloadEquippedEntranceVideo, 3500);
+
     function playRoomEntranceFX(effectId, playerInfo = null) {
       const fx = getEntranceById(effectId);
       if (!fx) return;
@@ -9319,18 +9332,30 @@
       if (vidStage) vidStage.classList.add('hidden');
       if (unmuteBtn) unmuteBtn.classList.add('hidden');
 
-      if (banner) {
+      const triggerEntBannerAnim = () => {
+        if (!banner) return;
         banner.classList.remove('ent-banner-anim');
         void banner.offsetWidth;
         banner.classList.add('ent-banner-anim');
-      }
-      overlay.classList.remove('hidden');
+      };
 
       if (fx.videoUrl && vid && vidStage) {
         canvas.classList.add('hidden');
+        vidStage.style.opacity = '0';
+        vidStage.style.transition = 'opacity 140ms ease-out';
         vidStage.classList.remove('hidden');
+        // Keep overlay hidden until frame 1 actually plays so Android WebView NEVER shows a grey play icon or blank screen!
+        overlay.classList.add('hidden');
         let finished = false;
+        let revealed = false;
         let loadGuard = null;
+        const revealEntVideo = () => {
+          if (revealed || finished) return;
+          revealed = true;
+          overlay.classList.remove('hidden');
+          requestAnimationFrame(() => { vidStage.style.opacity = '1'; });
+          triggerEntBannerAnim();
+        };
         const finishEntVideo = () => {
           if (finished) return;
           finished = true;
@@ -9338,19 +9363,26 @@
           if (entranceFxTimer) { clearTimeout(entranceFxTimer); entranceFxTimer = null; }
           try { vid.pause(); } catch {}
           vid.onplaying = null;
+          vid.onloadeddata = null;
           vid.onended = null;
           vid.onerror = null;
+          vidStage.style.opacity = '0';
           vidStage.classList.add('hidden');
           canvas.classList.remove('hidden');
           if (unmuteBtn) unmuteBtn.classList.add('hidden');
           overlay.classList.add('hidden');
         };
+        vid.poster = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
         vid.loop = false;
         vid.src = fx.videoUrl;
         vid.currentTime = 0;
         vid.muted = false;
         vid.volume = 1.0;
+        vid.onloadeddata = () => {
+          if (!vid.paused) revealEntVideo();
+        };
         vid.onplaying = () => {
+          revealEntVideo();
           if (loadGuard) { clearTimeout(loadGuard); loadGuard = null; }
           if (entranceFxTimer) { clearTimeout(entranceFxTimer); entranceFxTimer = null; }
           const realMs = (vid.duration && isFinite(vid.duration) && vid.duration > 1) ? vid.duration * 1000 : (fx.durationMs || 12000);
@@ -9377,6 +9409,8 @@
         }
         return;
       }
+      overlay.classList.remove('hidden');
+      triggerEntBannerAnim();
 
       canvas.classList.remove('hidden');
       try {
