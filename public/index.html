@@ -7467,12 +7467,21 @@
       try {
         localStorage.setItem(k, payload);
       } catch (err) {
-        if (k === 'nerd_real_profile') {
+        if (k === 'nerd_real_profile' || k === 'nerd_room_directory') {
           try {
             ['zyvora_announcements_cache', 'nerd_announcements_v1', 'nerd_voice_chat_cache', 'nerd_recent_rooms_cache'].forEach(ck => {
               try { localStorage.removeItem(ck); } catch {}
             });
-            localStorage.setItem(k, payload);
+            if (k === 'nerd_room_directory' && v && typeof v === 'object') {
+              Object.values(v).forEach(rm => {
+                if (rm && Array.isArray(rm.giftHistory) && rm.giftHistory.length > 60) {
+                  rm.giftHistory = rm.giftHistory.slice(0, 60);
+                }
+              });
+              localStorage.setItem(k, JSON.stringify(v));
+            } else {
+              localStorage.setItem(k, payload);
+            }
           } catch {}
         }
       }
@@ -12241,7 +12250,7 @@
     let _lastRoomGiftSentAt = 0;
     function sendRoomGift() {
       const _nowGiftMs = Date.now();
-      if (_nowGiftMs - _lastRoomGiftSentAt < 650) return;
+      if (_nowGiftMs - _lastRoomGiftSentAt < 250) return;
       _lastRoomGiftSentAt = _nowGiftMs;
       const ctx = getGiftTargetContext();
       const { isAll, targets, gift, qty, totalPrice } = ctx;
@@ -12277,6 +12286,9 @@
         totalBonusAll = bulkPerPlayerBonus * targets.length;
       }
 
+      const batchGiftXpId = `rxp_${nowTs}_${Math.random().toString(36).slice(2, 7)}`;
+      const totalXpAllPre = (gift.xp || 0) * qty * targets.length;
+      const roomXpGainPre = Math.max(1, Math.round(totalXpAllPre * 0.5));
       targets.forEach((tp, idx) => {
         const rolled = isAll
           ? { bonus: bulkPerPlayerBonus, isMax: anyMaxBonus }
@@ -12320,6 +12332,8 @@
         if (typeof trackDailyQuest === 'function') trackDailyQuest('send_gift', 1); sendNet('room_gift', {
           room: currentRoom,
           ...histEntry,
+          roomXpGain: idx === 0 ? roomXpGainPre : 0,
+          batchGiftXpId: idx === 0 ? batchGiftXpId : '',
           silentBanner: isAll && idx > 0,
           displayToName: isAll ? displayToName : (tp.name || tp.id)
         });
@@ -12357,7 +12371,7 @@
       } else {
         appendChat('🎁 Hediye', `${profile.name}, ${displayToName}'a ${gift.icon} ${gift.name}${qtyTag} (${totalListPrice.toLocaleString('tr-TR')} Altın • +${totalXpAll.toLocaleString('tr-TR')} XP • Oda +${roomXpGain.toLocaleString('tr-TR')} XP) gönderdi!${bonusChat}`, true);
       }
-      addRoomXp(currentRoom, roomXpGain, true);
+      addRoomXp(currentRoom, roomXpGain, true, batchGiftXpId);
       SoundFX.ping();
       selectedGiftQty = 1;
       document.getElementById('modal-room-gift').classList.add('hidden');
@@ -12437,12 +12451,53 @@
       const pct = Math.min(100, Math.round((rem / nextXp) * 100));
       return { level, inLevel: rem, nextXp, remainingXp: Math.max(0, nextXp - rem), pct, totalXp: Math.max(0, Math.floor(Number(xp) || 0)) };
     }
-    function addRoomXp(code, amount = 5, broadcast = true) {
+    if (!window._seenRoomXpKeys) window._seenRoomXpKeys = new Set();
+    function applyIncomingRoomXp(code, amount, totalXp = 0, giftEventId = '') {
       const c = normRoom(code || currentRoom);
-      if (!c || amount <= 0) return;
+      if (!c) return;
+      const m = ensureRoomMeta(c);
+      const curXp = Number(m.xp) || 0;
+      let addAmt = Math.max(0, Math.round(Number(amount) || 0));
+      if (giftEventId) {
+        if (window._seenRoomXpKeys.has(giftEventId)) {
+          addAmt = 0;
+        } else {
+          window._seenRoomXpKeys.add(giftEventId);
+          if (window._seenRoomXpKeys.size > 400) {
+            const fk = window._seenRoomXpKeys.values().next().value;
+            if (fk) window._seenRoomXpKeys.delete(fk);
+          }
+        }
+      }
+      const prevLv = getRoomLevelInfo(curXp).level;
+      const nextXp = Math.max(curXp, Math.max(curXp + addAmt, Math.floor(Number(totalXp) || 0)));
+      if (nextXp <= (Number(m.xp) || 0)) return;
+      m.xp = nextXp;
+      m.updatedAt = Date.now();
+      safeSave('nerd_room_directory', roomDirectory);
+      const newLv = getRoomLevelInfo(m.xp).level;
+      if (newLv > prevLv) {
+        SoundFX.ping();
+        showToast(`🎉 ${m.name} odası Level ${newLv} oldu!`, 'success');
+      }
+      if (normRoom(currentRoom) === c) {
+        updateRoomMembershipUI();
+        if (!document.getElementById('modal-room-profile')?.classList.contains('hidden') && typeof renderRoomProfileModal === 'function') {
+          try { renderRoomProfileModal(c); } catch {}
+        }
+      }
+    }
+    function addRoomXp(code, amount = 5, broadcast = true, giftEventId = '') {
+      const c = normRoom(code || currentRoom);
+      const amt = Math.max(0, Math.round(Number(amount) || 0));
+      if (!c || amt <= 0) return;
+      if (giftEventId) {
+        if (!window._seenRoomXpKeys) window._seenRoomXpKeys = new Set();
+        window._seenRoomXpKeys.add(giftEventId);
+      }
       const m = ensureRoomMeta(c);
       const prevLv = getRoomLevelInfo(m.xp).level;
-      m.xp += amount;
+      m.xp = Math.max(0, Number(m.xp) || 0) + amt;
       m.updatedAt = Date.now();
       safeSave('nerd_room_directory', roomDirectory);
       const newLv = getRoomLevelInfo(m.xp).level;
@@ -12451,7 +12506,31 @@
         showToast(`🎉 ${m.name} odası Level ${newLv} oldu!`, 'success');
       }
       updateRoomMembershipUI();
-      if (broadcast) sendNet('room_meta', { room: c, meta: m, action: 'xp_sync' });
+      if (!document.getElementById('modal-room-profile')?.classList.contains('hidden') && typeof renderRoomProfileModal === 'function') {
+        try { renderRoomProfileModal(c); } catch {}
+      }
+      if (broadcast) {
+        sendNet('room_xp', {
+          room: c,
+          amount: amt,
+          totalXp: m.xp,
+          giftEventId: giftEventId || `rxp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          roomName: m.name || '',
+          ownerId: m.ownerId || '',
+          isPrivateVip: Boolean(m.isPrivateVip),
+          isSystemRoom: Boolean(m.isSystemRoom)
+        });
+        persistRoomToServer(c, {
+          code: c,
+          name: m.name || `Oda ${c}`,
+          ownerId: m.ownerId || '',
+          ownerName: m.ownerName || '',
+          isPrivateVip: Boolean(m.isPrivateVip),
+          isSystemRoom: Boolean(m.isSystemRoom),
+          xp: m.xp,
+          updatedAt: m.updatedAt
+        }, 'xp_sync');
+      }
     }
     async function compressRoomPhoto(file, maxSize = 200, quality = 0.80) {
       const safeSrc = await loadMobileSafeImageDataUrl(file, 1024, 0.90);
@@ -14913,7 +14992,7 @@
       if (bc) bc.postMessage(pkt);
       if (socket && socket.connected) socket.emit(type, { ...data, _senderId: profile.id, _senderSid: MY_SESSION_ID, _mid: pkt._mid });
       sendP2PPacket(pkt);
-      const isGlobalDirect = (type === 'friend_request' || type === 'friend_accept' || type === 'room_invite' || type === 'presence_leave' || type === 'presence_ping' || type === 'private_dm' || type === 'support_msg' || type === 'support_reply' || type === 'support_close' || type === 'staff_action' || type === 'room_meta' || type === 'global_vip_upgrade' || type === 'global_luxury_gift');
+      const isGlobalDirect = (type === 'friend_request' || type === 'friend_accept' || type === 'room_invite' || type === 'presence_leave' || type === 'presence_ping' || type === 'private_dm' || type === 'support_msg' || type === 'support_reply' || type === 'support_close' || type === 'staff_action' || type === 'room_meta' || type === 'room_xp' || type === 'global_vip_upgrade' || type === 'global_luxury_gift');
       if (type === 'room_mod') {
         const targetRoom = (data && data.room) ? data.room : currentRoom;
         publishMqtt(roomTopic(targetRoom), pkt);
@@ -15210,6 +15289,10 @@
       } else if (msg.type === 'dama_sync' && msg.state && msg.room && !isPacketFromMe(msg)) {
         if (typeof window._applyIncomingDamaSync === 'function') window._applyIncomingDamaSync({ room: msg.room, type: msg.syncType || 'state', state: msg.state, senderId: msg.senderId });
         return;
+      } else if (msg.type === 'room_xp' && msg.room && !isPacketFromMe(msg)) {
+        if (typeof applyIncomingRoomXp === 'function') {
+          applyIncomingRoomXp(normRoom(msg.room), Number(msg.amount) || 0, Number(msg.totalXp) || 0, msg.giftEventId || '');
+        }
       } else if (msg.type === 'room_meta' && msg.meta && msg.room) {
         mergeIncomingRoomMeta(normRoom(msg.room), msg);
       } else if (msg.type === 'global_vip_upgrade' && !isPacketFromMe(msg) && Number(msg.vipLevel) >= 10) {
@@ -15256,6 +15339,9 @@
             isMaxBonus,
             at: msg.at || Date.now()
           });
+          if (Number(msg.roomXpGain) > 0 && typeof applyIncomingRoomXp === 'function') {
+            applyIncomingRoomXp(currentRoom, Number(msg.roomXpGain), 0, msg.batchGiftXpId || msg.id || '');
+          }
           if (!msg.silentBanner) {
             const shownTo = msg.displayToName || msg.toName || 'Oyuncu';
             const shownQty = msg.isBulkAll && msg.totalRecipients ? (qty * Number(msg.totalRecipients)) : qty;
@@ -15501,6 +15587,7 @@
         socket.on('staff-action', (d) => handleIncomingNet({ type: 'staff_action', ...d }));
         socket.on('staff-activity-update', (d) => { if (typeof renderStaffActivityData === 'function') renderStaffActivityData(d); });
         socket.on('room-meta', (d) => handleIncomingNet({ type: 'room_meta', ...d, room: (d && d.room) ? d.room : currentRoom }));
+        socket.on('room-xp', (d) => handleIncomingNet({ type: 'room_xp', ...d, room: (d && d.room) ? d.room : currentRoom }));
         socket.on('room-gift', (d) => handleIncomingNet({ type: 'room_gift', room: currentRoom, ...d }));
         socket.on('room-mod', (d) => handleIncomingNet({ type: 'room_mod', room: currentRoom, ...d }));
         socket.on('room-entrance', (d) => handleIncomingNet({ type: 'room_entrance', room: currentRoom, ...d }));
