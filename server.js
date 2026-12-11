@@ -2793,6 +2793,15 @@ const activeDamaStates = new Map();
         removeSocketFromMafiaRooms(socket.id);
       }
     });
+    socket.on('room_live_game_close', (d) => {
+      if (!d || !d.room) return;
+      const room = String(d.room).trim().toUpperCase();
+      const rc = normId(room);
+      roomLiveGamesServer.delete(rc);
+      openGameTables.delete(rc);
+      io.to(room).emit('room-live-game-closed', { room });
+      broadcastOpenGameTables();
+    });
     socket.on('room_game_update', (d) => {
       if (!d || !d.room || !d.game) return;
       const rc = normId(d.room);
