@@ -11,7 +11,7 @@ const ask = (q) => new Promise(r => rl.question(q, r));
 async function testSupabase(url, key) {
   const cleanUrl = url.replace(/\/+$/, '');
   const resp = await fetch(`${cleanUrl}/rest/v1/zyvora_users?select=email&limit=1`, {
-    headers: { apikey: key, Authorization: `Bearer ${key}` }
+    headers: key.startsWith('sb_secret_') ? { apikey: key } : { apikey: key, Authorization: `Bearer ${key}` }
   });
   if (!resp.ok) {
     const txt = await resp.text();

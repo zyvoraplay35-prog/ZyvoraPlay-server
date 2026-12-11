@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title Zyvora Play Canli Sunucu & YouTube Sinema
+title Zyvora Play Canli Sunucu - YouTube Sinema
 cd /d "%~dp0"
 echo ========================================================
 echo   Zyvora Play Baslatiliyor... (npm install GEREKMEZ!)

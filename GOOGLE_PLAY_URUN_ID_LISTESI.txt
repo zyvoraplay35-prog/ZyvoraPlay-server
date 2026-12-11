@@ -1,0 +1,42 @@
+=====================================================================
+ZYVORA PLAY — GOOGLE PLAY CONSOLE URUN KIMLIKLERI (SKU LISTESI)
+=====================================================================
+
+Google Play Console -> Google Play ile para kazanin -> Urunler ->
+Uygulama ici urunler (One-time products) bolumunde asagidaki 7 urunu
+BIREBIR ayni Urun Kimligi (Product ID) ile olusturup ETKINLESTIRIN:
+
+1) starter_vip3_pack
+   Ad    : Yeni Oyuncuya Ozel Avantajli Paket
+   Icerik: 3.000 Elmas + 9.000 Altin + 30 Gunluk VIP 3 (Tek Seferlik)
+   Fiyat : 14.99 AZN (USD karsiligi Play Console'da ayarlanir)
+
+2) dia_500
+   Ad    : 500 Elmas Paketi (+1.000 Altin Hediye)
+   Fiyat : 2.99 AZN
+
+3) dia_1200
+   Ad    : 1.200 Elmas Paketi (+2.600 Altin Hediye)
+   Fiyat : 6.49 AZN
+
+4) dia_2500
+   Ad    : 2.500 Elmas Paketi (+6.000 Altin Hediye)
+   Fiyat : 12.99 AZN
+
+5) dia_5000
+   Ad    : 5.000 Elmas Paketi (+13.500 Altin Hediye)
+   Fiyat : 24.99 AZN
+
+6) dia_10000
+   Ad    : 10.000 Elmas Paketi (+30.000 Altin Hediye)
+   Fiyat : 44.99 AZN
+
+7) dia_25000
+   Ad    : 25.000 Elmas Paketi (+85.000 Altin Hediye)
+   Fiyat : 99.99 AZN
+
+NOT:
+- VIP seviyeleri (Lv.1 - Lv.15) uygulama icinde Elmas ile alinir; bu
+  nedenle Play Console'da ayrica VIP urunu acmaniza gerek yoktur.
+- Urunleri Play Console'da "Etkin" (Active) yaptiginizda v1.86 Android
+  uygulamasi yerel fiyatlari otomatik ceker ve gercek odeme ekrani acilir.

@@ -8,11 +8,31 @@ const tls = require('tls');
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const DATA_DIR = path.join(__dirname, 'data');
+function ensureDataDir() { try { if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true }); } catch {} }
 const USERS_FILE = path.join(DATA_DIR, 'users.json');
 const LOGIN_LOGS_JSON = path.join(DATA_DIR, 'login_logs.json');
 const GMAIL_LOGS_TXT = path.join(DATA_DIR, 'gmail_giris_kayitlari.txt');
 const LAST_CODES_TXT = path.join(DATA_DIR, 'son_dogrulama_kodlari.txt');
 const WIPE_MARKER_FILE = path.join(DATA_DIR, '.wipe_epoch');
+const ASSISTANTS_FILE = path.join(DATA_DIR, 'assistants.json');
+function loadAssistantsDb() {
+  try {
+    ensureDataDir();
+    if (!fs.existsSync(ASSISTANTS_FILE)) return { list: {} };
+    const parsed = JSON.parse(fs.readFileSync(ASSISTANTS_FILE, 'utf8'));
+    if (parsed && typeof parsed === 'object' && parsed.list && typeof parsed.list === 'object') return parsed;
+  } catch {}
+  return { list: {} };
+}
+function saveAssistantsDb(db) {
+  try {
+    ensureDataDir();
+    fs.writeFileSync(ASSISTANTS_FILE, JSON.stringify(db || { list: {} }, null, 2), 'utf8');
+  } catch (e) {
+    console.warn('[Assistants] Save error:', e.message);
+  }
+}
+
 const GMAIL_CONFIG_FILE = path.join(__dirname, 'gmail_config.json');
 const SERVER_WIPE_EPOCH = 'v41_gmail_auth_20261207_1';
 const PORT = process.env.PORT || 3000;
@@ -75,6 +95,7 @@ function detectSupabaseKeyType(key) {
   return 'unknown';
 }
 
+let _sbAuthFailedSilenced = false;
 function getSupabaseConfig() {
   const url = String(process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
   const key = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
@@ -195,6 +216,46 @@ async function storeGetUserByToken(token) {
   const db = loadUsersDb();
   return Object.values(db).find(u => u && u.token === token) || null;
 }
+
+async function storeGetUserByPlayerId(rawId) {
+  const targetId = formatAzPlayerId(rawId);
+  if (!targetId) return null;
+  const cfg = getSupabaseConfig();
+  if (cfg.enabled) {
+    try {
+      const rows = await sbRequest('zyvora_users', 'GET', `player_id=eq.${encodeURIComponent(targetId)}&select=*&limit=1`);
+      if (Array.isArray(rows) && rows[0]) {
+        const r = rows[0];
+        const p = (r.profile && typeof r.profile === 'object') ? { ...r.profile } : {};
+        p.id = formatAzPlayerId(r.player_id || p.id || targetId);
+        if (r.player_name && !p.name) p.name = r.player_name;
+        if (typeof r.gold === 'number' && !Number.isNaN(r.gold)) p.gold = r.gold;
+        if (typeof r.diamonds === 'number' && !Number.isNaN(r.diamonds)) p.diamonds = r.diamonds;
+        if (typeof r.xp === 'number' && !Number.isNaN(r.xp)) p.xp = r.xp;
+        if (typeof r.vip_level === 'number' && !Number.isNaN(r.vip_level)) p.vipLevel = r.vip_level;
+        return { email: r.email, passwordHash: r.password_hash, token: r.token, profile: p };
+      }
+    } catch (e) {
+      console.warn('[Store] Supabase player_id okuma hatasi, yerel DB kontrol ediliyor:', e.message);
+    }
+  }
+  const db = loadUsersDb();
+  for (const rec of Object.values(db)) {
+    if (rec && rec.profile && formatAzPlayerId(rec.profile.id) === targetId) {
+      return rec;
+    }
+  }
+  return null;
+}
+
+function getServerXpRequiredForLevel(level) {
+  const lv = Math.max(1, Math.min(5000, Math.floor(Number(level) || 1)));
+  if (lv <= 1) return 0;
+  return 75 * (lv - 1) * lv + 50 * (lv - 1);
+}
+
+let globalOnlineUsersRef = null;
+
 
 async function storeUpsertUser(rec) {
   // Always persist to local DB as reliable fallback
@@ -380,8 +441,8 @@ function saveRoomsDb(db) {
 let serverRoomsDb = loadRoomsDb();
 function isTemporaryGameRoomServer(rc, meta) {
   const code = String(rc || '').trim().toUpperCase();
-  if (/^(MAF|PMAF|NRD|PNRD|D101|P101|D365|P365|PRV)-/.test(code)) return true;
-  if (meta && (meta.isPrivateGameRoom || ['mafia', 'nard', 'domino'].includes(String(meta.gameType || '').toLowerCase()))) return true;
+  if (/^(MAF|PMAF|NRD|PNRD|NARD|P-NARD|DOM|P-DOM|D101|P101|D365|P365|UNO|PUNO|P-UNO|DAMA|PDAMA|P-DAMA|PRV|GAME)-/.test(code)) return true;
+  if (meta && (meta.isPrivateGameRoom || ['mafia', 'nard', 'domino', 'uno', 'dama'].includes(String(meta.gameType || '').toLowerCase()))) return true;
   return false;
 }
 // Purge stale temporary game rooms on server start so closed/old tables never linger
@@ -426,6 +487,13 @@ function upsertPersistentRoom(rawCode, payload) {
     mergedMeta.giftHistory = [];
     mergedMeta.statsResetAt = Date.now();
   }
+  if (isTemporaryGameRoomServer(rc, mergedMeta)) {
+    if (serverRoomsDb.rooms && serverRoomsDb.rooms[rc]) {
+      delete serverRoomsDb.rooms[rc];
+      saveRoomsDb(serverRoomsDb);
+    }
+    return null;
+  }
   const entry = { type: 'room_meta', room: rc, meta: mergedMeta, action: action || 'sync' };
   const isStaffDeleted = (serverRoomsDb.deleted || []).includes(rc);
   if (isStaffDeleted && action !== 'create_room') {
@@ -435,9 +503,58 @@ function upsertPersistentRoom(rawCode, payload) {
   if (action === 'create_room') {
     serverRoomsDb.deleted = (serverRoomsDb.deleted || []).filter(d => String(d).trim().toUpperCase() !== rc);
     savePermanentDeletedRooms(serverRoomsDb.deleted);
+    recordRoomDeletionInSupabase(rc, 'room_recreated_perm');
   }
   saveRoomsDb(serverRoomsDb);
   return entry;
+}
+
+async function recordRoomDeletionInSupabase(rc, actionName = 'room_deleted_perm') {
+  try {
+    const cfg = getSupabaseConfig();
+    if (!cfg || !cfg.enabled) return;
+    await sbRequest('zyvora_login_logs', 'POST', '', {
+      action: actionName,
+      email: '__system_room_state__',
+      player_id: rc,
+      player_name: rc,
+      created_at: new Date().toISOString()
+    });
+  } catch (e) {
+    console.error('[Rooms] Supabase delete log error:', e.message);
+  }
+}
+
+async function syncDeletedRoomsFromSupabase() {
+  try {
+    const cfg = getSupabaseConfig();
+    if (!cfg || !cfg.enabled) return;
+    const rows = await sbRequest(
+      'zyvora_login_logs',
+      'GET',
+      'action=in.(room_deleted_perm,room_recreated_perm)&select=action,player_id,created_at&order=created_at.asc&limit=500'
+    );
+    if (!Array.isArray(rows) || rows.length === 0) return;
+    const delSet = new Set(Array.isArray(serverRoomsDb.deleted) ? serverRoomsDb.deleted.map(x => String(x || '').trim().toUpperCase()).filter(Boolean) : []);
+    for (const row of rows) {
+      const rc = String((row && row.player_id) || '').trim().toUpperCase();
+      if (!rc) continue;
+      if (row.action === 'room_deleted_perm') delSet.add(rc);
+      else if (row.action === 'room_recreated_perm') delSet.delete(rc);
+    }
+    const merged = Array.from(delSet);
+    let changed = false;
+    merged.forEach(rc => {
+      if (serverRoomsDb.rooms[rc]) { delete serverRoomsDb.rooms[rc]; changed = true; }
+      if (typeof roomMetas !== 'undefined' && roomMetas && roomMetas.has(rc)) { roomMetas.delete(rc); }
+    });
+    serverRoomsDb.deleted = merged;
+    savePermanentDeletedRooms(merged);
+    if (changed) saveRoomsDb(serverRoomsDb);
+    console.log(`[Rooms] Supabase permanent deleted rooms synced: ${merged.length}`);
+  } catch (e) {
+    console.error('[Rooms] Supabase deleted sync error:', e.message);
+  }
 }
 
 function deletePersistentRoom(rawCode) {
@@ -448,6 +565,7 @@ function deletePersistentRoom(rawCode) {
   if (!serverRoomsDb.deleted.includes(rc)) serverRoomsDb.deleted.push(rc);
   savePermanentDeletedRooms(serverRoomsDb.deleted);
   saveRoomsDb(serverRoomsDb);
+  recordRoomDeletionInSupabase(rc, 'room_deleted_perm');
 }
 
 let globalSocketIoRef = null;
@@ -657,6 +775,134 @@ async function handleStaffToolsApi(req, res, pathname) {
     return sendJson(res, 200, { ok: true, ...getStaffActivityPayload() });
   }
 
+  if (req.method === 'GET' && cleanPath === '/api/staff/lookup-player') {
+    let parsed;
+    try { parsed = new URL(req.url, `http://localhost:${PORT}`); } catch { parsed = null; }
+    const code = parsed ? String(parsed.searchParams.get('code') || '').trim() : '';
+    if (code !== STAFF_PANEL_SECRET_CODE) {
+      return sendJson(res, 403, { ok: false, error: 'Sadece yetkililer erişebilir.' });
+    }
+    const rawId = parsed ? String(parsed.searchParams.get('id') || '').trim() : '';
+    const targetId = formatAzPlayerId(rawId);
+    if (!targetId) return sendJson(res, 200, { ok: true, found: false, targetId: '' });
+
+    let onlineMatch = null;
+    if (globalOnlineUsersRef) {
+      for (const u of globalOnlineUsersRef.values()) {
+        if (u && formatAzPlayerId(u.id || u.netId || '') === targetId) {
+          onlineMatch = u;
+          break;
+        }
+      }
+    }
+    const dbRec = await storeGetUserByPlayerId(targetId);
+    if (!onlineMatch && !dbRec) {
+      return sendJson(res, 200, { ok: true, found: false, targetId });
+    }
+    const p = (dbRec && dbRec.profile) ? dbRec.profile : {};
+    return sendJson(res, 200, {
+      ok: true,
+      found: true,
+      online: Boolean(onlineMatch),
+      player: {
+        id: targetId,
+        name: (onlineMatch && onlineMatch.name) || p.name || targetId,
+        avatar: (onlineMatch && onlineMatch.avatar) || p.avatar || '🦁',
+        gold: Number(p.gold ?? (onlineMatch && onlineMatch.gold) ?? 0),
+        diamonds: Number(p.diamonds ?? (onlineMatch && onlineMatch.diamonds) ?? 0),
+        xp: Number(p.xp ?? (onlineMatch && onlineMatch.xp) ?? 0),
+        vipLevel: Number(p.vipLevel ?? (onlineMatch && onlineMatch.vipLevel) ?? 0),
+        vipExpiresAt: Number(p.vipExpiresAt || 0),
+        isAssistant: Boolean(p.isAssistant),
+        email: (dbRec && dbRec.email) || ''
+      }
+    });
+  }
+
+  if (req.method === 'GET' && cleanPath === '/api/staff/assistants') {
+    let parsed;
+    try { parsed = new URL(req.url, `http://localhost:${PORT}`); } catch { parsed = null; }
+    const code = parsed ? String(parsed.searchParams.get('code') || '').trim() : '';
+    if (code !== STAFF_PANEL_SECRET_CODE) {
+      return sendJson(res, 403, { ok: false, error: 'Sadece yetkililer erişebilir.' });
+    }
+    const map = new Map();
+    const aDb = loadAssistantsDb();
+    Object.values(aDb.list || {}).forEach((item) => {
+      if (!item || !item.id) return;
+      const fid = formatAzPlayerId(item.id);
+      if (!fid) return;
+      map.set(fid, {
+        id: fid,
+        name: item.name || fid,
+        avatar: item.avatar || '🎧',
+        grantedBy: item.grantedBy || 'Yetkili',
+        grantedAt: Number(item.grantedAt || 0)
+      });
+    });
+    try {
+      const uDb = loadUsersDb();
+      Object.values((uDb && uDb.users) || {}).forEach((u) => {
+        const p = u && u.profile;
+        if (p && p.isAssistant) {
+          const fid = formatAzPlayerId(p.id || u.playerId || '');
+          if (fid) {
+            const prev = map.get(fid) || {};
+            map.set(fid, {
+              id: fid,
+              name: p.name || prev.name || fid,
+              avatar: p.avatar || prev.avatar || '🎧',
+              grantedBy: p.assistantGrantedBy || prev.grantedBy || 'Yetkili',
+              grantedAt: Number(p.assistantGrantedAt || prev.grantedAt || 0)
+            });
+          }
+        }
+      });
+    } catch {}
+    if (getSupabaseConfig().enabled) {
+      try {
+        const rows = await supabaseRequest('GET', 'zyvora_users?select=player_id,profile&limit=500');
+        if (Array.isArray(rows)) {
+          rows.forEach((r) => {
+            const p = r && r.profile;
+            if (p && p.isAssistant) {
+              const fid = formatAzPlayerId(p.id || r.player_id || '');
+              if (fid) {
+                const prev = map.get(fid) || {};
+                map.set(fid, {
+                  id: fid,
+                  name: p.name || prev.name || fid,
+                  avatar: p.avatar || prev.avatar || '🎧',
+                  grantedBy: p.assistantGrantedBy || prev.grantedBy || 'Yetkili',
+                  grantedAt: Number(p.assistantGrantedAt || prev.grantedAt || 0)
+                });
+              }
+            }
+          });
+        }
+      } catch {}
+    }
+    const result = [];
+    for (const item of map.values()) {
+      let onlineMatch = null;
+      if (globalOnlineUsersRef) {
+        for (const u of globalOnlineUsersRef.values()) {
+          if (u && formatAzPlayerId(u.id || u.netId || '') === item.id) { onlineMatch = u; break; }
+        }
+      }
+      result.push({
+        id: item.id,
+        name: (onlineMatch && onlineMatch.name) || item.name || item.id,
+        avatar: (onlineMatch && onlineMatch.avatar) || item.avatar || '🎧',
+        grantedBy: item.grantedBy || 'Yetkili',
+        grantedAt: Number(item.grantedAt || 0),
+        online: Boolean(onlineMatch)
+      });
+    }
+    result.sort((a, b) => (Number(b.online) - Number(a.online)) || ((b.grantedAt || 0) - (a.grantedAt || 0)));
+    return sendJson(res, 200, { ok: true, assistants: result });
+  }
+
   if (req.method !== 'POST') return sendJson(res, 405, { ok: false, error: 'Sadece POST desteklenir.' });
   let body;
   try { body = await readJsonBody(req, 128 * 1024); } catch { return sendJson(res, 400, { ok: false, error: 'Geçersiz istek.' }); }
@@ -678,6 +924,107 @@ async function handleStaffToolsApi(req, res, pathname) {
     }
     const result = await permanentlyDeletePlayerAccountById(body.targetId);
     return sendJson(res, result.ok ? 200 : 400, result);
+  }
+  if (cleanPath === '/api/staff/adjust-balance') {
+    if (String(body.staffCode || '').trim() !== STAFF_PANEL_SECRET_CODE) {
+      return sendJson(res, 403, { ok: false, error: 'Bu işlem yalnızca yetkililere aittir.' });
+    }
+    const targetId = formatAzPlayerId(body.targetId);
+    const action = String(body.action || '').trim();
+    const amount = Math.max(0, Math.floor(Number(body.amount) || 0));
+    if (!targetId) return sendJson(res, 400, { ok: false, error: 'Geçerli bir oyuncu ID girin.' });
+
+    const rec = await storeGetUserByPlayerId(targetId);
+    let onlineMatch = null;
+    if (globalOnlineUsersRef) {
+      for (const u of globalOnlineUsersRef.values()) {
+        if (u && formatAzPlayerId(u.id || u.netId || '') === targetId) { onlineMatch = u; break; }
+      }
+    }
+    if (!rec) {
+      return sendJson(res, 404, { ok: false, error: `${targetId} ID'li kayıtlı oyuncu bulunamadı.` });
+    }
+    const p = (rec.profile && typeof rec.profile === 'object') ? rec.profile : (rec.profile = {});
+    p.id = targetId;
+    if (action === 'give_gold') p.gold = Math.max(0, Number(p.gold || 0)) + amount;
+    else if (action === 'take_gold') p.gold = Math.max(0, Number(p.gold || 0) - amount);
+    else if (action === 'reset_gold') { p.gold = 0; p.earnedGold = 0; }
+    else if (action === 'give_diamonds') p.diamonds = Math.max(0, Number(p.diamonds || 0)) + amount;
+    else if (action === 'take_diamonds') p.diamonds = Math.max(0, Number(p.diamonds || 0) - amount);
+    else if (action === 'give_xp') p.xp = Math.max(0, Number(p.xp || 0)) + amount;
+    else if (action === 'take_xp') p.xp = Math.max(0, Number(p.xp || 0) - amount);
+    else if (action === 'set_level') p.xp = getServerXpRequiredForLevel(body.level);
+    else if (action === 'give_vip') {
+      const lvl = Math.max(1, Math.min(15, Math.floor(Number(body.vipLevel || body.level) || 1)));
+      p.isVip = true;
+      p.vipLevel = lvl;
+      p.vipExpiresAt = Date.now() + 30 * 24 * 60 * 60 * 1000;
+    } else if (action === 'remove_vip') {
+      p.isVip = false;
+      p.vipLevel = 0;
+      p.vipExpiresAt = 0;
+    } else if (action === 'give_assistant') {
+      p.isAssistant = true;
+      p.assistantGrantedBy = (body.by && body.by.name) ? String(body.by.name).slice(0, 40) : 'Yetkili';
+      p.assistantGrantedAt = Date.now();
+      const aDb = loadAssistantsDb();
+      aDb.list[targetId] = {
+        id: targetId,
+        name: p.name || targetId,
+        avatar: p.avatar || '🎧',
+        grantedBy: p.assistantGrantedBy,
+        grantedAt: p.assistantGrantedAt
+      };
+      saveAssistantsDb(aDb);
+    } else if (action === 'remove_assistant') {
+      p.isAssistant = false;
+      p.assistantGrantedBy = '';
+      p.assistantGrantedAt = 0;
+      const aDb = loadAssistantsDb();
+      if (aDb.list && aDb.list[targetId]) {
+        delete aDb.list[targetId];
+        saveAssistantsDb(aDb);
+      }
+    } else if (action === 'give_special_frame') {
+      const fid = String(body.frameId || '').trim();
+      if (fid !== 'admin_lion' && fid !== 'admin_wolf') {
+        return sendJson(res, 400, { ok: false, error: 'Geçersiz özel çerçeve ID.' });
+      }
+      if (!Array.isArray(p.specialFrames)) p.specialFrames = [];
+      if (!p.specialFrames.includes(fid)) p.specialFrames.push(fid);
+    } else if (action === 'remove_special_frame') {
+      const fid = String(body.frameId || '').trim();
+      if (!Array.isArray(p.specialFrames)) p.specialFrames = [];
+      p.specialFrames = p.specialFrames.filter(x => x !== fid);
+      if (p.equippedVipFrame === fid) p.equippedVipFrame = Number(p.vipLevel || 0) > 0 ? Number(p.vipLevel) : 0;
+    } else if (action === 'give_entrance') {
+      const eid = String(body.entranceId || '').trim().slice(0, 40);
+      if (!eid) return sendJson(res, 400, { ok: false, error: 'Geçersiz giriş efekti ID.' });
+      if (!Array.isArray(p.ownedEntrances)) p.ownedEntrances = [];
+      if (!p.ownedEntrances.includes(eid)) p.ownedEntrances.push(eid);
+    } else if (action === 'remove_entrance') {
+      const eid = String(body.entranceId || '').trim().slice(0, 40);
+      if (!Array.isArray(p.ownedEntrances)) p.ownedEntrances = [];
+      p.ownedEntrances = p.ownedEntrances.filter(x => x !== eid);
+      if (p.activeEntrance === eid) p.activeEntrance = '';
+    } else {
+      return sendJson(res, 400, { ok: false, error: 'Desteklenmeyen işlem.' });
+    }
+    await storeUpsertUser(rec);
+    return sendJson(res, 200, {
+      ok: true,
+      targetId,
+      playerName: p.name || targetId,
+      online: Boolean(onlineMatch),
+      gold: Number(p.gold || 0),
+      diamonds: Number(p.diamonds || 0),
+      xp: Number(p.xp || 0),
+      vipLevel: Number(p.vipLevel || 0),
+      vipExpiresAt: Number(p.vipExpiresAt || 0),
+      isAssistant: Boolean(p.isAssistant),
+      specialFrames: Array.isArray(p.specialFrames) ? p.specialFrames : [],
+      ownedEntrances: Array.isArray(p.ownedEntrances) ? p.ownedEntrances : []
+    });
   }
   return sendJson(res, 404, { ok: false, error: 'Bulunamadı.' });
 }
@@ -839,7 +1186,7 @@ async function handleRoomsApi(req, res, pathname) {
   if (req.method === 'GET' && cleanPath === '/api/rooms') {
     return sendJson(res, 200, {
       ok: true,
-      rooms: Object.values(serverRoomsDb.rooms || {}),
+      rooms: Object.values(serverRoomsDb.rooms || {}).filter(e => e && !isTemporaryGameRoomServer(e.room, e.meta)),
       deleted: serverRoomsDb.deleted || []
     });
   }
@@ -1490,7 +1837,9 @@ function enforceServerVipExpiration(p) {
     p.vipLevel = 0;
     p.isVip = false;
     p.vipExpiresAt = 0;
-    p.equippedVipFrame = 0;
+    if (p.equippedVipFrame !== 'admin_lion' && p.equippedVipFrame !== 'admin_wolf') p.equippedVipFrame = 0;
+    p.equippedVipIcon = 'lion';
+    p.equippedChatBubble = 0;
     p.coverPhoto = '';
     p.nameColor = '';
     return true;
@@ -1527,7 +1876,24 @@ function sanitizeIncomingProfile(p, fallbackName, fallbackAvatar, fallbackBio, e
     isVip: vipLevel > 0,
     vipExpiresAt: vipLevel > 0 ? Math.max(0, Math.floor(Number(base.vipExpiresAt) || (Date.now() + VIP_DURATION_MS))) : 0,
     starterPackClaimed: Boolean(base.starterPackClaimed),
-    equippedVipFrame: vipLevel > 0 ? Math.max(0, Math.min(vipLevel, Math.floor(Number(base.equippedVipFrame) || 0))) : 0,
+    specialFrames: Array.isArray(base.specialFrames) ? Array.from(new Set(base.specialFrames.filter(x => x === 'admin_lion' || x === 'admin_wolf'))) : [],
+    equippedVipFrame: (() => {
+      const rawF = base.equippedVipFrame;
+      const sf = Array.isArray(base.specialFrames) ? base.specialFrames : [];
+      if (rawF === 'admin_lion' || rawF === 'admin_wolf') return sf.includes(rawF) ? rawF : (vipLevel > 0 ? vipLevel : 0);
+      if (rawF === 'vip15_lion' || rawF === 'vip15_wolf') return vipLevel >= 15 ? rawF : (vipLevel > 0 ? vipLevel : 0);
+      return vipLevel > 0 ? Math.max(0, Math.min(vipLevel, Math.floor(Number(rawF) || 0))) : 0;
+    })(),
+    equippedVipIcon: (vipLevel >= 15 && base.equippedVipIcon === 'wolf') ? 'wolf' : 'lion',
+    equippedChatBubble: (() => {
+      if (vipLevel <= 0) return 0;
+      const rawB = base.equippedChatBubble;
+      if (rawB === undefined || rawB === null || rawB === '') return vipLevel;
+      if (rawB === 'none' || rawB === 0 || rawB === '0') return 0;
+      if (rawB === '15_wolf') return vipLevel >= 15 ? '15_wolf' : vipLevel;
+      const n = Math.floor(Number(rawB) || 0);
+      return n > 0 ? Math.max(1, Math.min(vipLevel, n)) : 0;
+    })(),
     receivedGifts: (base.receivedGifts && typeof base.receivedGifts === 'object') ? base.receivedGifts : {},
     giftLastSenders: (base.giftLastSenders && typeof base.giftLastSenders === 'object') ? base.giftLastSenders : {},
     giftSenders: (base.giftSenders && typeof base.giftSenders === 'object') ? base.giftSenders : {},
@@ -2204,6 +2570,7 @@ if (express && SocketIOServer) {
   });
 
   const onlineUsers = new Map();
+  globalOnlineUsersRef = onlineUsers;
   const bannedUsers = new Map();
   const unbannedUsers = new Map();
   const mutedUsers = new Map();
@@ -2318,7 +2685,10 @@ const supportTicketStates = new Map();
       purgeClosedGameRoomEverywhere(rc);
     });
     socket.on('domino_sync', ({ room, state }) => socket.to(room).emit('game-sync', { game: 'domino', state }));
-    socket.on('chat', ({ room, sender, senderId, text, vipLevel, nameColor, _senderSid }) => socket.to(room).emit('chat-message', { room, sender, senderId, text, vipLevel: vipLevel || 0, nameColor: nameColor || '', _senderSid }));
+    socket.on('uno_sync', (d) => { if (d && d.room) socket.to(d.room).emit('uno-sync', d); });
+    socket.on('uno_action', (d) => { if (d && d.room) socket.to(d.room).emit('uno-action', d); });
+    socket.on('dama_sync', (d) => { if (d && d.room) socket.to(d.room).emit('dama-sync', d); });
+    socket.on('chat', ({ room, sender, senderId, senderAvatar, text, vipLevel, nameColor, chatBubble, vipIcon, _senderSid }) => socket.to(room).emit('chat-message', { room, sender, senderId, senderAvatar: senderAvatar || '', text, vipLevel: vipLevel || 0, nameColor: nameColor || '', chatBubble: chatBubble !== undefined ? chatBubble : undefined, vipIcon: vipIcon || '', _senderSid }));
     socket.on('voice_chunk', (d) => { if (d && d.room) socket.to(d.room).emit('voice-chunk', d); });
     socket.on('music_chunk', (d) => { if (d && d.room) socket.to(d.room).emit('music-chunk', d); });
     socket.on('music_state', (d) => { if (d && d.room) socket.to(d.room).emit('music-state', d); });
@@ -2334,7 +2704,31 @@ const supportTicketStates = new Map();
     socket.on('domino_hand_ready', (d) => { if (d && d.room) socket.to(d.room).emit('domino-hand-ready', d); });
     socket.on('game_invite', (d) => { if (d && d.room) socket.to(d.room).emit('game-invite', d); });
     socket.on('game_forfeit', (d) => { if (d && d.room) socket.to(d.room).emit('game-forfeit', d); });
-    socket.on('room_meta', (d) => { if (d && d.room) { const rc = normId(d.room); const saved = upsertPersistentRoom(rc, d); if (saved) { roomMetas.set(rc, saved); io.emit('room-meta', saved); } } });
+    socket.on('room_meta', (d) => {
+      if (d && d.room) {
+        const rc = normId(d.room);
+        if (isTemporaryGameRoomServer(rc, d.meta)) {
+          // One-time / game rooms never persist into voice room directory, Discover, or Gift Ranking
+          socket.to(rc).emit('room-meta', { type: 'room_meta', room: rc, meta: d.meta || {}, action: d.action || 'sync' });
+          return;
+        }
+        const saved = upsertPersistentRoom(rc, d);
+        if (saved) { roomMetas.set(rc, saved); io.emit('room-meta', saved); }
+      }
+    });
+    socket.on('close_private_game_room', (d) => {
+      const rc = normId(d && d.room);
+      if (!rc) return;
+      if (isTemporaryGameRoomServer(rc, (roomMetas.get(rc) && roomMetas.get(rc).meta) || d)) {
+        roomMetas.delete(rc);
+        roomYoutubes.delete(rc);
+        if (serverRoomsDb.rooms && serverRoomsDb.rooms[rc]) {
+          delete serverRoomsDb.rooms[rc];
+          saveRoomsDb(serverRoomsDb);
+        }
+        io.emit('private-room-closed', { room: rc, ts: Date.now() });
+      }
+    });
     socket.on('room_gift', (d) => { if (d && d.room) socket.to(d.room).emit('room-gift', d); });
     socket.on('room_entrance', (d) => { if (d && d.room) socket.to(d.room).emit('room-entrance', d); });
     socket.on('vip_room_entry', (d) => { if (d && d.room) socket.to(d.room).emit('vip-room-entry', d); });
@@ -2363,7 +2757,7 @@ const supportTicketStates = new Map();
     socket.on('support_reply', (d) => {
       if (!d || !d.ticketId || !d.reply) return;
       const st = supportTicketStates.get(d.ticketId);
-      const role = d.reply.byRole === 'staff' ? 'staff' : 'player';
+      const role = (d.reply.byRole === 'staff' || d.reply.byRole === 'assistant') ? 'staff' : 'player';
       if (st) {
         if (st.status === 'closed') return;
         if (role === 'player' && st.lastRole === 'player') return;
@@ -2375,7 +2769,7 @@ const supportTicketStates = new Map();
     });
     socket.on('support_close', (d) => {
       if (!d || !d.ticketId) return;
-      if (d.closedRole !== 'Yetkili') return;
+      if (d.closedRole !== 'Yetkili' && d.closedRole !== 'Asistan') return;
       const st = supportTicketStates.get(d.ticketId);
       if (st) st.status = 'closed';
       io.emit('support-close', d);
@@ -2462,6 +2856,7 @@ const supportTicketStates = new Map();
   });
 
   server.listen(PORT, '0.0.0.0', () => printStartupBanner('Tam Sunucu'));
+  try { syncDeletedRoomsFromSupabase(); } catch {}
 } else {
   // ZERO-DEPENDENCY NATIVE NODE.JS SERVER (Requires ZERO npm install!)
   const MIME = {
@@ -2477,6 +2872,9 @@ const supportTicketStates = new Map();
     '.svg': 'image/svg+xml',
     '.ico': 'image/x-icon',
     '.mp3': 'audio/mpeg',
+    '.mp4': 'video/mp4',
+    '.webm': 'video/webm',
+    '.m4a': 'audio/mp4',
     '.wav': 'audio/wav'
   };
 
@@ -2556,8 +2954,8 @@ const supportTicketStates = new Map();
       res.statusCode = 403; res.end('Forbidden'); return;
     }
 
-    fs.readFile(fullPath, (err, data) => {
-      if (err) {
+    fs.stat(fullPath, (statErr, stat) => {
+      if (statErr || !stat.isFile()) {
         // Fallback to index.html for SPA routes
         fs.readFile(path.join(PUBLIC_DIR, 'index.html'), (err2, idxData) => {
           if (err2) { res.statusCode = 404; res.end('Not Found'); return; }
@@ -2567,8 +2965,30 @@ const supportTicketStates = new Map();
         return;
       }
       const ext = path.extname(fullPath).toLowerCase();
-      res.setHeader('Content-Type', MIME[ext] || 'application/octet-stream');
-      res.end(data);
+      const contentType = MIME[ext] || 'application/octet-stream';
+      const total = stat.size;
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Accept-Ranges', 'bytes');
+      if (relPath.startsWith('/media/')) {
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+      }
+      const rangeHeader = req.headers.range;
+      if (rangeHeader && /^bytes=/.test(rangeHeader)) {
+        const parts = rangeHeader.replace(/bytes=/, '').split('-');
+        const start = parseInt(parts[0], 10);
+        const end = parts[1] ? Math.min(parseInt(parts[1], 10), total - 1) : total - 1;
+        if (!isNaN(start) && start >= 0 && start <= end && end < total) {
+          res.statusCode = 206;
+          res.setHeader('Content-Range', `bytes ${start}-${end}/${total}`);
+          res.setHeader('Content-Length', (end - start) + 1);
+          if (req.method === 'HEAD') { res.end(); return; }
+          fs.createReadStream(fullPath, { start, end }).pipe(res);
+          return;
+        }
+      }
+      res.setHeader('Content-Length', total);
+      if (req.method === 'HEAD') { res.end(); return; }
+      fs.createReadStream(fullPath).pipe(res);
     });
   });
 
