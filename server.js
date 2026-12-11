@@ -496,6 +496,8 @@ function upsertPersistentRoom(rawCode, payload) {
     mergedMeta.xp = 0;
     mergedMeta.giftHistory = [];
     mergedMeta.statsResetAt = Date.now();
+  } else {
+    mergedMeta.xp = Math.max(Number(prevMeta.xp) || 0, Number(incomingMeta.xp) || 0);
   }
   if (!isAllowedPersistentVoiceRoomServer(rc, mergedMeta)) {
     if (serverRoomsDb.rooms && serverRoomsDb.rooms[rc]) {
