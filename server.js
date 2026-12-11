@@ -2971,7 +2971,7 @@ const activeDamaStates = new Map();
         return io.sockets.sockets.has(q.socketId);
       });
       // Fallback: if no exact-stake match for UNO/Dama, match any waiting player in same game using their stake
-      if (matchIdx === -1 && (game === 'uno' || game === 'dama')) {
+      if (matchIdx === -1 && (game === 'uno' || game === 'dama' || game === 'mafia')) {
         matchIdx = quickMatchQueue.findIndex(q =>
           q.socketId !== socket.id && normId(q.player.id) !== myNormId && q.game === game && io.sockets.sockets.has(q.socketId)
         );
@@ -2980,7 +2980,7 @@ const activeDamaStates = new Map();
       if (matchIdx !== -1) {
         const opp = quickMatchQueue.splice(matchIdx, 1)[0];
         const oppSock = io.sockets.sockets.get(opp.socketId);
-        const pfx = game === 'uno' ? 'UNO-' : game === 'dama' ? 'DAMA-' : game === 'nard' ? 'NRD-' : (ruleMode === '365' ? 'D365-' : 'D101-');
+        const pfx = game === 'uno' ? 'UNO-' : game === 'dama' ? 'DAMA-' : game === 'mafia' ? 'MAF-' : game === 'nard' ? 'NRD-' : (ruleMode === '365' ? 'D365-' : 'D101-');
         const room = pfx + Math.floor(100 + Math.random() * 899);
         const agreedStake = opp.stake || stake;
         const seatsSorted = [opp.player, myPlayer].sort((a, b) => formatAzPlayerId(a.id).localeCompare(formatAzPlayerId(b.id)))
@@ -3011,9 +3011,16 @@ const activeDamaStates = new Map();
         const payloadForOpp = { room, game, ruleMode, stake: agreedStake, opponent: myPlayer, seats: seatsSorted };
         socket.emit('quick-match-found', payloadForMe);
         if (oppSock) oppSock.emit('quick-match-found', payloadForOpp);
+        if (game === 'mafia' && typeof mafiaRoomPlayers !== 'undefined') {
+          let mMap = mafiaRoomPlayers.get(rc);
+          if (!mMap) { mMap = new Map(); mafiaRoomPlayers.set(rc, mMap); }
+          mMap.set(normId(opp.player.id), { id: opp.player.id, name: opp.player.name, avatar: opp.player.avatar || '🕵️', socketId: opp.socketId, joinedAt: Date.now() - 100 });
+          mMap.set(normId(myPlayer.id), { id: myPlayer.id, name: myPlayer.name, avatar: myPlayer.avatar || '🕵️', socketId: socket.id, joinedAt: Date.now() });
+        }
         const emitLobbySync = () => {
           if (game === 'uno') io.to(room).emit('uno-sync', { room, type: 'lobby', lobby: { room, mode: 'solo', maxPlayers: 2, stake: agreedStake, seats: seatsSorted } });
           if (game === 'dama') io.to(room).emit('dama-sync', { room, type: 'lobby', lobby: { room, variant: d.variant || 'classic', stake: agreedStake, seats: seatsSorted } });
+          if (game === 'mafia' && typeof broadcastMafiaRoster === 'function') broadcastMafiaRoster(room);
         };
         emitLobbySync();
         setTimeout(emitLobbySync, 700);
