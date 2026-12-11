@@ -95,16 +95,25 @@
       display: flex;
     }
     #nard-rotator {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
       display: flex;
       flex-direction: column;
+      flex-shrink: 0;
       width: 100dvw;
       height: 100dvh;
+      max-width: none;
+      max-height: none;
+      overflow: hidden;
       transform-origin: center center;
+      will-change: transform;
     }
     #nard-rotator.portrait-rotated {
       width: 100dvh;
       height: 100dvw;
-      transform: rotate(90deg);
+      transform: translate(-50%, -50%) rotate(90deg);
     }
 
     .pip-grid {
@@ -3222,7 +3231,7 @@
       </div>
 
       <!-- Fullscreen Carved Wooden Board Canvas Container -->
-      <div id="nard-canvas-wrap" class="flex-1 w-full h-full flex items-center justify-center p-1 sm:p-2 relative overflow-hidden">
+      <div id="nard-canvas-wrap" class="flex-1 min-w-0 min-h-0 w-full h-full flex items-center justify-center p-1 sm:p-2 relative overflow-hidden">
         <canvas id="nard-canvas" class="block cursor-pointer touch-manipulation rounded-lg shadow-2xl"></canvas>
         <!-- Floating Emote Pop -->
         <div id="nard-emote-pop" class="pointer-events-none hidden absolute top-4 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-black/80 border border-amber-400/50 text-amber-200 text-sm font-bold shadow-2xl"></div>
@@ -3238,7 +3247,7 @@
           <span class="text-xl">🎲</span><span id="btn-nard-board-roll-lbl">ZAR AT</span>
         </button>
         <!-- Victory Overlay -->
-        <div id="nard-victory-overlay" class="hidden absolute inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-20">
+        <div id="nard-victory-overlay" class="hidden absolute inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-40">
           <div class="glass-card rounded-3xl p-6 max-w-xs w-full text-center border border-amber-400/40 shadow-2xl space-y-3">
             <div class="text-4xl">🏆</div>
             <h3 id="nard-victory-title" class="text-xl font-black text-amber-300">Beyaz Kazandı!</h3>
@@ -4094,8 +4103,8 @@
         </div>
 
         <!-- Round / Match Summary Overlay -->
-        <div id="domino-round-overlay" class="hidden absolute inset-0 z-20 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-          <div class="w-full max-w-sm rounded-3xl bg-slate-900 border border-emerald-500/40 p-5 text-center shadow-2xl space-y-3">
+        <div id="domino-round-overlay" class="hidden fixed inset-0 z-[90] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 overflow-y-auto">
+          <div class="w-full max-w-sm max-h-[88dvh] overflow-y-auto my-auto rounded-3xl bg-slate-900 border border-emerald-500/50 p-4 sm:p-5 text-center shadow-2xl space-y-2.5">
             <div id="dom-ov-icon" class="text-4xl">🏆</div>
             <h3 id="dom-ov-title" class="text-lg font-black text-white">Eli Kazandın!</h3>
             <p id="dom-ov-desc" class="text-xs text-slate-300 leading-relaxed"></p>
@@ -12249,6 +12258,9 @@
 
     function ensureRoomMeta(code) {
       const c = normRoom(code || currentRoom);
+      if (/^(GLB|MAF|PMAF|NRD|PNRD|NARD|P-NARD|DOM|P-DOM|D101|P101|D365|P365|UNO|PUNO|P-UNO|DAMA|PDAMA|P-DAMA|PRV|GAME)-/.test(c)) {
+        return { code: c, name: `Oyun Masası ${c}`, photo: '/lobby/voice.webp', ownerId: '', ownerName: '', isPrivateGameRoom: true, members: [], admins: [], lockedSeats: [], mutedSeats: [], memberProfiles: {}, giftHistory: [], xp: 0, roomBgConfig: { fit: 'contain', zoom: 100, posX: 50, posY: 50 }, customRoomBg: '', updatedAt: Date.now() };
+      }
       if (!roomDirectory[c]) {
         const _autoPhoto = _defaultRoomPhotos[c] || (c.startsWith('NARD') || c.startsWith('P-NARD') ? '/lobby/nard.webp' : (c.startsWith('D365') || c.startsWith('P365') || c.startsWith('DOM') ? '/lobby/domino365.webp' : (c.startsWith('D101') || c.startsWith('P101') ? '/lobby/domino.webp' : (c.startsWith('VIP') ? '/lobby/vip.webp' : '/lobby/voice.webp'))));
         roomDirectory[c] = { code: c, name: `Oda ${c}`, photo: _autoPhoto, ownerId: '', ownerName: '', members: [], memberProfiles: {}, giftHistory: [], xp: 0, updatedAt: Date.now() };
@@ -12324,6 +12336,9 @@
       });
     }
     function mergeIncomingRoomMeta(rc, msg) {
+      const _mrc = normRoom(rc || (msg && msg.room) || '');
+      const _mmeta = (msg && msg.meta) ? { ...msg.meta, code: _mrc } : { code: _mrc };
+      if (!_mrc || isTemporaryGameRoom(_mmeta) || (!SYSTEM_ROOMS_5[_mrc] && !_mmeta.isSystemRoom && !(_mmeta.isPrivateVip === true && _mmeta.ownerId))) return;
       const incoming = msg.meta || {};
       const local = ensureRoomMeta(rc);
       const memberSet = new Set([...(local.members || []), ...(Array.isArray(incoming.members) ? incoming.members : [])]);
@@ -13163,11 +13178,20 @@
     function isTemporaryGameRoom(metaOrCode) {
       if (!metaOrCode) return false;
       const c = typeof metaOrCode === 'string' ? normRoom(metaOrCode) : normRoom(metaOrCode.code || metaOrCode.room || '');
-      if (/^(MAF|PMAF|NRD|PNRD|NARD|P-NARD|DOM|P-DOM|D101|P101|D365|P365|UNO|PUNO|P-UNO|DAMA|PDAMA|P-DAMA|PRV|GAME)-/.test(c)) return true;
+      if (/^(GLB|MAF|PMAF|NRD|PNRD|NARD|P-NARD|DOM|P-DOM|D101|P101|D365|P365|UNO|PUNO|P-UNO|DAMA|PDAMA|P-DAMA|PRV|GAME)-/.test(c)) return true;
       if (typeof metaOrCode === 'object') {
-        if (metaOrCode.isPrivateGameRoom) return true;
+        if (metaOrCode.isPrivateGameRoom || metaOrCode.noQuickMatch) return true;
         if (metaOrCode.gameType && ['mafia', 'nard', 'domino', 'uno', 'dama'].includes(String(metaOrCode.gameType).toLowerCase())) return true;
       }
+      return false;
+    }
+    function isAllowedDiscoverableVoiceRoom(meta) {
+      if (!meta || !meta.code) return false;
+      const c = normRoom(meta.code);
+      if (!c || isTemporaryGameRoom(meta)) return false;
+      if (meta.isSystemRoom === true) return true;
+      if (['VIP-999', 'SOZ-777', 'DOST-305'].includes(c)) return true;
+      if (meta.isPrivateVip === true && !!meta.ownerId) return true;
       return false;
     }
     function isPrivateOneTimeGameRoom(metaOrCode) {
@@ -13207,16 +13231,32 @@
       } catch {}
       try { renderVoiceRoomsHub(); renderOwnedRoomsUI(); } catch {}
     }
-    // Purge any stale game rooms from cached localStorage roomDirectory immediately
+    // Permanently purge all non-system, non-50K, and temporary game rooms from localStorage on every boot
     (function purgeCachedGameRoomsOnBoot() {
       let dirty = false;
       Object.keys(roomDirectory || {}).forEach(k => {
-        if (isTemporaryGameRoom(roomDirectory[k] || k)) {
+        const entry = roomDirectory[k];
+        const kc = normRoom(k);
+        const keepSystem = !!SYSTEM_ROOMS_5[kc] || (entry && entry.isSystemRoom === true);
+        const keepPaid50k = !!(entry && entry.isPrivateVip === true && entry.ownerId && !isTemporaryGameRoom(entry));
+        if (isTemporaryGameRoom(entry || kc) || (!keepSystem && !keepPaid50k)) {
           delete roomDirectory[k];
           dirty = true;
         }
       });
       if (dirty) safeSave('nerd_room_directory', roomDirectory);
+      if (Array.isArray(joinedRooms)) {
+        const cleanedJoined = joinedRooms.filter(rc => {
+          const c = normRoom(rc);
+          if (isTemporaryGameRoom(c)) return false;
+          const m = roomDirectory[c];
+          return !!m && (!!SYSTEM_ROOMS_5[c] || m.isSystemRoom === true || (m.isPrivateVip === true && !!m.ownerId));
+        });
+        if (cleanedJoined.length !== joinedRooms.length) {
+          joinedRooms = cleanedJoined;
+          safeSave('nerd_joined_rooms', joinedRooms);
+        }
+      }
     })();
     function renderOwnedRoomsUI() {
       const owned = Object.values(roomDirectory || {}).filter(m => m && m.ownerId && normRoom(m.ownerId) === normRoom(profile.id) && !isTemporaryGameRoom(m));
@@ -14753,6 +14793,7 @@
       }
     }
     function showGameInviteBanner(inv) {
+      if (inv && inv.room && typeof currentRoom !== 'undefined' && normRoom(inv.room) && normRoom(inv.room) === normRoom(currentRoom)) return;
       pendingGameInvite = inv;
       const banner = document.getElementById('game-invite-banner');
       if (!banner) return;
@@ -19393,23 +19434,14 @@
       if (!grid) return;
       const q = (document.getElementById('vhub-search-input')?.value || '').trim().toLowerCase();
 
-      // Collect all known rooms from roomDirectory + live onlinePlayers
+      // Collect ONLY valid rooms from roomDirectory (never auto-create voice rooms for game/GLB matches)
       const allMap = new Map();
       Object.values(roomDirectory || {}).forEach(m => {
         if (!m || !m.code) return;
         const code = normRoom(m.code);
+        if (isTemporaryGameRoom(m)) return;
         allMap.set(code, ensureRoomMeta(code));
       });
-      onlinePlayers.forEach(u => {
-        if (u && u.room) {
-          const code = normRoom(u.room);
-          if (!allMap.has(code)) allMap.set(code, ensureRoomMeta(code));
-        }
-      });
-      if (currentRoom) {
-        const cc = normRoom(currentRoom);
-        if (!allMap.has(cc)) allMap.set(cc, ensureRoomMeta(cc));
-      }
 
       // Compute real live online count per room (ZERO bots!)
       const liveCounts = {};
@@ -19423,11 +19455,12 @@
         if (!m) return false;
         const c = normRoom(m.code);
         if (m.gameType && ['nard', 'domino', 'mafia', 'uno', 'dama'].includes(String(m.gameType).toLowerCase())) return true;
-        if (m.isPrivateGameRoom) return true;
-        return /^(MAF|PMAF|NRD|PNRD|NARD|P-NARD|DOM|P-DOM|D101|P101|D365|P365|UNO|PUNO|P-UNO|DAMA|PDAMA|P-DAMA|PRV|GAME)-/.test(c);
+        if (m.isPrivateGameRoom || m.noQuickMatch) return true;
+        return /^(GLB|MAF|PMAF|NRD|PNRD|NARD|P-NARD|DOM|P-DOM|D101|P101|D365|P365|UNO|PUNO|P-UNO|DAMA|PDAMA|P-DAMA|PRV|GAME)-/.test(c);
       };
       const allRooms = Array.from(allMap.values()).filter(m => !deletedRooms.includes(normRoom(m.code)));
-      const voiceOnlyRooms = allRooms.filter(m => !isGameRoomEntry(m));
+      // Strictly ONLY built-in System Rooms & 50K Altin Paid Private Rooms in Keşfet & Hediye Sıralaması
+      const voiceOnlyRooms = allRooms.filter(m => !isGameRoomEntry(m) && isAllowedDiscoverableVoiceRoom(m));
       const gameOnlyRooms = allRooms.filter(m => {
         if (!isGameRoomEntry(m)) return false;
         if (isPrivateOneTimeGameRoom(m)) return false;
@@ -29147,14 +29180,18 @@
     }
 
     function unoBroadcastState() {
-      if (typeof socket !== 'undefined' && socket && socket.connected && unoState && unoState.room) {
+      if (typeof socket !== 'undefined' && socket && socket.connected && unoState && (unoState.room || unoLobbyConfig.room)) {
         const now = Date.now();
+        const targetRoom = normRoom(unoState.room || unoLobbyConfig.room);
+        unoState.room = targetRoom;
+        unoState.stateUpdatedAt = now;
         const syncedState = {
           ...unoState,
+          room: targetRoom,
           turnRemainingMs: Math.max(0, (unoState.turnEndsAt || (now + UNO_TURN_DURATION_MS)) - now),
           matchRemainingMs: Math.max(0, (unoState.matchEndsAt || (now + UNO_MATCH_DURATION_MS)) - now)
         };
-        socket.emit('uno_sync', { room: unoState.room, type: 'state', state: syncedState, senderId: profile.id });
+        socket.emit('uno_sync', { room: targetRoom, type: 'state', state: syncedState, senderId: profile.id });
       }
     }
 
@@ -30017,11 +30054,26 @@
         });
       });
 
-      const _unoSockHook = setInterval(() => {
+      setInterval(() => {
+        // Lightweight periodic state recovery while waiting on opponent's turn in live UNO match
+        if (currentScreen === 'uno' && unoState && !unoState.ended && typeof socket !== 'undefined' && socket && socket.connected) {
+          const myIdx = unoState.players ? unoState.players.findIndex(p => normRoom(p.id) === normRoom(profile.id)) : -1;
+          if (myIdx >= 0 && unoState.turn !== myIdx && unoState.players[unoState.turn] && !unoState.players[unoState.turn].isBot) {
+            socket.emit('uno_state_request', { room: normRoom(unoState.room || unoLobbyConfig.room) });
+          }
+        }
+      }, 3000);
+      setInterval(() => {
         if (typeof socket !== 'undefined' && socket && !socket._unoHooked) {
           socket._unoHooked = true;
+          socket.on('connect', () => {
+            if (currentScreen === 'uno' && (unoState?.room || unoLobbyConfig.room)) {
+              socket.emit('uno_state_request', { room: normRoom(unoState?.room || unoLobbyConfig.room) });
+            }
+          });
           socket.on('uno-sync', (d) => {
-            if (!d || normRoom(d.room) !== normRoom(unoLobbyConfig.room)) return;
+            const myUnoRoom = normRoom((unoState && unoState.room) || unoLobbyConfig.room);
+            if (!d || !myUnoRoom || normRoom(d.room) !== myUnoRoom) return;
             if (d.type === 'lobby' && d.lobby) {
               const prevLen = unoLobbyConfig.seats.length;
               const incoming = Array.isArray(d.lobby.seats) ? d.lobby.seats : [];
@@ -30042,6 +30094,13 @@
                 unoBroadcastLobby(false, true);
               }
             } else if (d.type === 'state' && d.state) {
+              if (unoState && unoState.matchId && d.state.matchId === unoState.matchId) {
+                const curSeq = Number(unoState.animSeq || 0);
+                const incSeq = Number(d.state.animSeq || 0);
+                if (incSeq < curSeq || (incSeq === curSeq && !!unoState.ended === !!d.state.ended && unoState.turn === d.state.turn && (d.state.discard?.length || 0) <= (unoState.discard?.length || 0))) {
+                  return;
+                }
+              }
               unoAutoPlayingLock = false;
               unoState = d.state;
               if (typeof d.state.turnRemainingMs === 'number') unoState.turnEndsAt = Date.now() + Math.max(0, d.state.turnRemainingMs);
@@ -30069,7 +30128,7 @@
               }
             }
           });
-          clearInterval(_unoSockHook);
+          // keep hook active across socket reconnects
         }
       }, 600);
     })();
@@ -30622,8 +30681,11 @@
     }
 
     function damaBroadcastState() {
-      if (typeof socket !== 'undefined' && socket && socket.connected && damaState && damaState.room) {
-        socket.emit('dama_sync', { room: damaState.room, type: 'state', state: damaState, senderId: profile.id });
+      if (typeof socket !== 'undefined' && socket && socket.connected && damaState && (damaState.room || damaLobbyConfig.room)) {
+        const targetRoom = normRoom(damaState.room || damaLobbyConfig.room);
+        damaState.room = targetRoom;
+        damaState.stateUpdatedAt = Date.now();
+        socket.emit('dama_sync', { room: targetRoom, type: 'state', state: damaState, senderId: profile.id });
       }
     }
 
@@ -31172,11 +31234,26 @@
         renderDamaLobby();
       });
 
-      const _damaSockHook = setInterval(() => {
+      setInterval(() => {
+        // Lightweight periodic state recovery while waiting on opponent's turn in live Dama match
+        if (currentScreen === 'dama' && damaState && !damaState.ended && typeof socket !== 'undefined' && socket && socket.connected) {
+          const myCol = damaMyColor(damaState);
+          if (myCol && damaState.turn !== myCol && damaState.players && damaState.players[damaState.turn] && !damaState.players[damaState.turn].isBot) {
+            socket.emit('dama_state_request', { room: normRoom(damaState.room || damaLobbyConfig.room) });
+          }
+        }
+      }, 3000);
+      setInterval(() => {
         if (typeof socket !== 'undefined' && socket && !socket._damaHooked) {
           socket._damaHooked = true;
+          socket.on('connect', () => {
+            if (currentScreen === 'dama' && (damaState?.room || damaLobbyConfig.room)) {
+              socket.emit('dama_state_request', { room: normRoom(damaState?.room || damaLobbyConfig.room) });
+            }
+          });
           socket.on('dama-sync', (d) => {
-            if (!d || normRoom(d.room) !== normRoom(damaLobbyConfig.room)) return;
+            const myDamaRoom = normRoom((damaState && damaState.room) || damaLobbyConfig.room);
+            if (!d || !myDamaRoom || normRoom(d.room) !== myDamaRoom) return;
             if (d.type === 'lobby' && d.lobby) {
               const prevLen = damaLobbyConfig.seats.length;
               const incoming = Array.isArray(d.lobby.seats) ? d.lobby.seats : [];
@@ -31196,6 +31273,13 @@
                 damaBroadcastLobby(false, true);
               }
             } else if (d.type === 'state' && d.state) {
+              if (damaState && damaState.matchId && d.state.matchId === damaState.matchId) {
+                const curSeq = Number(damaState.moveSeq || 0);
+                const incSeq = Number(d.state.moveSeq || 0);
+                if (incSeq < curSeq || (incSeq === curSeq && !!damaState.ended === !!d.state.ended && damaState.turn === d.state.turn)) {
+                  return;
+                }
+              }
               damaState = d.state;
               if (damaState.stake) {
                 damaLobbyConfig.stake = cleanDamaStake(damaState.stake);
@@ -31215,7 +31299,7 @@
               }
             }
           });
-          clearInterval(_damaSockHook);
+          // keep hook active across socket reconnects
         }
       }, 600);
     })();
