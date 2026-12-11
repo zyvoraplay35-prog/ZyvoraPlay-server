@@ -3163,7 +3163,7 @@
   <div id="nard-landscape-stage">
     <div id="nard-rotator">
       <!-- Ultra-Sleek Single-Line Landscape HUD Bar (Zero Wrapping on Mobile) -->
-      <div class="px-2.5 py-1 bg-gradient-to-r from-[#140a04]/95 via-[#1f1007]/95 to-[#140a04]/95 border-b border-amber-700/40 flex items-center justify-between gap-1.5 shrink-0 whitespace-nowrap overflow-x-auto custom-scroll">
+      <div class="px-2.5 h-10 min-h-[40px] max-h-[40px] bg-gradient-to-r from-[#140a04]/95 via-[#1f1007]/95 to-[#140a04]/95 border-b border-amber-700/40 flex items-center justify-between gap-1.5 shrink-0 whitespace-nowrap overflow-x-auto overflow-y-hidden custom-scroll">
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="btn-nard-minimize" type="button" title="Oyunu Küçült" class="px-2.5 py-1 rounded-lg bg-amber-500/90 hover:bg-amber-400 text-slate-950 text-[11px] font-black flex items-center gap-1 transition shadow">
             <i data-lucide="minimize-2" class="w-3.5 h-3.5"></i><span>Küçült</span>
@@ -3197,7 +3197,8 @@
           <button id="btn-nard-roll" class="px-3 py-1 rounded-lg bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-400 hover:from-amber-400 hover:to-yellow-300 disabled:opacity-45 text-stone-950 text-[11px] font-black shadow-[0_0_14px_rgba(245,158,11,0.55)] transition flex items-center gap-1 shrink-0">
             <span>🎲</span><span>Zar At</span>
           </button>
-          <span id="nard-hud-turn" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-extrabold text-[11px]">Sıra: Beyaz</span>
+          <span id="nard-hud-players" class="px-2 py-0.5 rounded-full bg-violet-500/20 border border-violet-400/45 text-violet-100 font-extrabold text-[10px] shrink-0">⚪ Sen • ⏳ Rakip</span>
+          <span id="nard-hud-turn" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-extrabold text-[11px] shrink-0">Sıra: Beyaz</span>
           <span id="nard-turn-timer" class="px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/55 text-amber-200 font-mono text-[11px] font-black shrink-0">⏱ 30s</span>
           <span id="nard-hud-p1" class="px-2 py-0.5 rounded-full bg-amber-100/15 border border-amber-200/20 text-amber-100 font-bold text-[10px] hidden lg:inline">⚪ 0/15</span>
           <span id="nard-hud-score" class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-black text-[10px]">0 - 0</span>
@@ -4739,7 +4740,10 @@
                 <p id="vlg-players" class="text-[10px] font-bold text-amber-200/95 truncate">Canlı oyunu izle!</p>
               </div>
             </div>
-            <button id="btn-voice-watch-live-game" type="button" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 text-xs font-black shrink-0">👁️ İzle</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btn-voice-join-live-game" type="button" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 text-slate-950 text-[11px] font-black shadow flex items-center gap-1"><span>🎮</span><span>Katıl</span></button>
+              <button id="btn-voice-watch-live-game" type="button" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 text-[11px] font-black shadow flex items-center gap-1"><span>👁️</span><span>İzle</span></button>
+            </div>
           </div>
 
           <!-- V76: TOP CENTER ROYAL HOST SEAT (#1) + 2x4 CIRCULAR SEATS (#2-#9) -->
@@ -4937,15 +4941,22 @@
             <h3 class="text-sm font-black text-white flex items-center gap-2"><span>🎮</span> Oyun Başlat</h3>
             <button id="btn-close-voice-games-sheet" type="button" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-black">✕</button>
           </div>
+          <p class="text-[11px] text-violet-200/80">Bu odada başlatılan oyunlara yalnızca odadaki oyuncular katılabilir veya canlı izleyebilir.</p>
           <div class="grid grid-cols-3 gap-2">
-            <button id="btn-voice-play-nard" type="button" class="py-3.5 px-2 rounded-2xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 flex flex-col items-center gap-1.5 transition">
+            <button id="btn-voice-play-nard" type="button" class="py-3 px-2 rounded-2xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 flex flex-col items-center gap-1 transition">
               <span class="text-2xl">🎲</span><span class="text-xs font-black">Uzun Nərd</span>
             </button>
-            <button id="btn-voice-play-domino" type="button" class="py-3.5 px-2 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 flex flex-col items-center gap-1.5 transition">
+            <button id="btn-voice-play-domino" type="button" class="py-3 px-2 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 flex flex-col items-center gap-1 transition">
               <span class="text-2xl">🁣</span><span class="text-xs font-black">Domino</span>
             </button>
-            <button id="btn-voice-play-mafia" type="button" class="py-3.5 px-2 rounded-2xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 text-rose-200 flex flex-col items-center gap-1.5 transition">
-              <span class="text-2xl">🕵️</span><span class="text-xs font-black">Mafia</span>
+            <button id="btn-voice-play-uno" type="button" class="py-3 px-2 rounded-2xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/50 text-sky-200 flex flex-col items-center gap-1 transition">
+              <span class="text-2xl">🃏</span><span class="text-xs font-black">UNO</span>
+            </button>
+            <button id="btn-voice-play-dama" type="button" class="py-3 px-2 rounded-2xl bg-yellow-500/20 hover:bg-yellow-500/35 border border-yellow-400/50 text-yellow-200 flex flex-col items-center gap-1 transition">
+              <span class="text-2xl">♟️</span><span class="text-xs font-black">Dama</span>
+            </button>
+            <button id="btn-voice-play-mafia" type="button" class="py-3 px-2 rounded-2xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 text-rose-200 flex flex-col items-center gap-1 transition col-span-2">
+              <span class="text-2xl">🕵️</span><span class="text-xs font-black">Mafia (Oda Masası)</span>
             </button>
           </div>
         </div>
@@ -14307,7 +14318,7 @@
           unoLobbyConfig.seats = [myS, opS].sort((a, b) => formatAzPlayerId(a.id).localeCompare(formatAzPlayerId(b.id)));
         }
         showToast(`⚡ UNO eşleşmesi bulundu! ${oppObj.avatar || '🃏'} ${oppObj.name} ile aynı masadasın (2/2 Hazır)!`, 'success');
-        openUnoScreen(room);
+        openUnoScreen(room, unoLobbyConfig.seats, false);
         return;
       }
       if (game === 'mafia') {
@@ -14327,7 +14338,7 @@
           damaLobbyConfig.seats = [myS, opS].sort((a, b) => formatAzPlayerId(a.id).localeCompare(formatAzPlayerId(b.id)));
         }
         showToast(`⚡ Dama eşleşmesi bulundu! ${oppObj.avatar || '♟️'} ${oppObj.name} ile aynı masadasın (2/2 Hazır)!`, 'success');
-        openDamaScreen(room);
+        openDamaScreen(room, damaLobbyConfig.seats, false);
         return;
       }
       if (!beginGameMatchBet(game, room, cleanStake)) return;
@@ -14857,15 +14868,18 @@
         }
         const wasEmpty = getRoomPeers().length === 0;
         onlinePlayers.set(pKey, { ...msg.user, lastSeen: Date.now() });
-        if (wasEmpty && msg.user.room === currentRoom) {
-          // Friend just arrived in our room -> auto-enable Online mode!
+        if (wasEmpty && normRoom(msg.user.room) === normRoom(currentRoom)) {
           gameMode = 'online';
           const ns = document.getElementById('nard-mode-select');
           const ds = document.getElementById('domino-mode-select');
           if (ns) ns.value = 'online';
           if (ds) ds.value = 'online';
-          showToast(`${msg.user.avatar} ${msg.user.name} odana katıldı! Artık canlı oynayabilirsiniz.`, 'success');
-          SoundFX.ping();
+          const _inActiveGame = ['nard', 'domino', 'uno', 'dama', 'mafia'].includes(currentScreen);
+          const _isFriend = Array.isArray(friends) && friends.some(f => normRoom(f.id) === normRoom(msg.user.id));
+          if (_inActiveGame || (_isFriend && currentScreen === 'voice')) {
+            showToast(`${msg.user.avatar || '🎮'} ${msg.user.name} odana katıldı! Artık canlı oynayabilirsiniz.`, 'success');
+            SoundFX.ping();
+          }
         }
         updateOnlineUI();
       } else if (msg.type === 'presence_ping') {
@@ -15287,6 +15301,13 @@
         socket.on('global-vip-upgrade', (d) => handleIncomingNet({ type: 'global_vip_upgrade', ...d }));
         socket.on('global-luxury-gift', (d) => handleIncomingNet({ type: 'global_luxury_gift', ...d }));
         socket.on('mafia-join', (d) => handleIncomingNet({ type: 'mafia_join', ...d }));
+        socket.on('mafia-roster', (d) => handleIncomingNet({ type: 'mafia_roster', ...d }));
+        socket.on('room-live-game', (d) => {
+          if (d && d.room && d.game && typeof recordRoomLiveGame === 'function') {
+            (d.players || []).forEach(p => recordRoomLiveGame(d.room, d.game, d.ruleMode || '101', p.id, p.name));
+            if (!d.players || d.players.length === 0) recordRoomLiveGame(d.room, d.game, d.ruleMode || '101', '', '');
+          }
+        });
         socket.on('mafia-sync', (d) => handleIncomingNet({ type: 'mafia_sync', ...d }));
         socket.on('mafia-night-action', (d) => handleIncomingNet({ type: 'mafia_night_action', ...d }));
         socket.on('mafia-vote', (d) => handleIncomingNet({ type: 'mafia_vote', ...d }));
@@ -17386,6 +17407,17 @@
       }
       const mySeat = getMySeatNumber();
       const myColorLabel = mySeat === 1 ? '⚪ Beyaz' : '⚫ Siyah';
+      const peersNow = getRoomPeers();
+      const oppName = (peersNow && peersNow[0] && peersNow[0].name) ? peersNow[0].name : '';
+      const myName = (profile && profile.name) ? profile.name : 'Sen';
+      const p1Name = mySeat === 1 ? myName : (oppName || 'Rakip');
+      const p2Name = mySeat === 2 ? myName : (oppName || 'Bekleniyor...');
+      const playersPill = document.getElementById('nard-hud-players');
+      if (playersPill) {
+        playersPill.textContent = oppName
+          ? `⚪ ${p1Name} vs ⚫ ${p2Name}`
+          : `⚪ ${myName} • ⏳ Rakip bekleniyor`;
+      }
       const myTurnNow = isMyNardTurn();
       const canRoll = nardState.movesLeft.length === 0 && nardState.winner === 0 && myTurnNow;
       document.getElementById('btn-nard-undo').disabled = nardState.history.length === 0 || !myTurnNow;
@@ -17394,26 +17426,31 @@
       const boardRollBtn = document.getElementById('btn-nard-board-roll');
       const boardRollLbl = document.getElementById('btn-nard-board-roll-lbl');
       if (boardRollBtn) {
+        boardRollBtn.classList.remove('animate-bounce');
         if (nardState.winner > 0) {
           boardRollBtn.classList.add('hidden');
         } else if (canRoll) {
           boardRollBtn.classList.remove('hidden', 'opacity-80', 'bg-slate-900/90', 'text-amber-200', 'border-amber-400/50');
-          boardRollBtn.classList.add('bg-gradient-to-r', 'from-amber-500', 'via-yellow-400', 'to-amber-500', 'text-stone-950', 'border-amber-100/95', 'animate-bounce');
+          boardRollBtn.classList.add('bg-gradient-to-r', 'from-amber-500', 'via-yellow-400', 'to-amber-500', 'text-stone-950', 'border-amber-100/95');
           boardRollBtn.disabled = false;
           if (boardRollLbl) boardRollLbl.textContent = 'ZAR AT (' + myColorLabel + ')';
         } else if (!myTurnNow && nardState.movesLeft.length === 0) {
-          boardRollBtn.classList.remove('hidden', 'bg-gradient-to-r', 'from-amber-500', 'via-yellow-400', 'to-amber-500', 'text-stone-950', 'border-amber-100/95', 'animate-bounce');
-          boardRollBtn.classList.add('opacity-80', 'bg-slate-900/90', 'text-amber-200', 'border-amber-400/50');
+          boardRollBtn.classList.remove('hidden', 'bg-gradient-to-r', 'from-amber-500', 'via-yellow-400', 'to-amber-500', 'text-stone-950', 'border-amber-100/95');
+          boardRollBtn.classList.add('opacity-85', 'bg-slate-900/92', 'text-amber-200', 'border-amber-400/50');
           boardRollBtn.disabled = true;
-          if (boardRollLbl) boardRollLbl.textContent = '⏳ Rakip Zar Atıyor... (Sen: ' + myColorLabel + ')';
+          if (boardRollLbl) boardRollLbl.textContent = oppName
+            ? `⏳ ${oppName} Zar Atıyor... (Sen: ${myColorLabel})`
+            : `⏳ Rakip Zar Atıyor... (Sen: ${myColorLabel})`;
         } else {
           boardRollBtn.classList.add('hidden');
-          boardRollBtn.classList.remove('animate-bounce');
         }
       }
     }
 
-    function resizeNardLandscape() {
+    let _lastNardWinW = 0, _lastNardWinH = 0;
+    function resizeNardLandscape(force = false) {
+      if (!force && _lastNardWinW && Math.abs(window.innerWidth - _lastNardWinW) < 6 && Math.abs(window.innerHeight - _lastNardWinH) < 6) return;
+      _lastNardWinW = window.innerWidth; _lastNardWinH = window.innerHeight;
       const rotator = document.getElementById('nard-rotator');
       const isPortrait = window.innerHeight > window.innerWidth;
       rotator.classList.toggle('portrait-rotated', isPortrait);
@@ -17484,7 +17521,7 @@
       if (screen.orientation && screen.orientation.lock) {
         screen.orientation.lock('landscape').catch(() => {});
       }
-      resizeNardLandscape();
+      resizeNardLandscape(true);
       updateNardHud();
       if (nardLoopId) cancelAnimationFrame(nardLoopId);
       nardLoopId = requestAnimationFrame(renderNardFrame);
@@ -23180,8 +23217,36 @@
         }
         inp.value = '';
       });
-      document.getElementById('btn-voice-play-nard').addEventListener('click', () => showScreen('nard'));
-      document.getElementById('btn-voice-play-domino').addEventListener('click', () => showScreen('domino'));
+      document.getElementById('btn-voice-play-nard').addEventListener('click', () => {
+        document.getElementById('modal-voice-games-sheet')?.classList.add('hidden');
+        const vr = activeVoiceRoomCode || currentRoom;
+        if (vr) setRoomCode(vr, { silent: true, bypassPassword: true, keepVoiceAlive: true });
+        gameMode = 'online';
+        nardState = createNardState();
+        broadcastRoomGameActivity('nard', '101');
+        showScreen('nard');
+      });
+      document.getElementById('btn-voice-play-domino').addEventListener('click', () => {
+        document.getElementById('modal-voice-games-sheet')?.classList.add('hidden');
+        const vr = activeVoiceRoomCode || currentRoom;
+        if (vr) setRoomCode(vr, { silent: true, bypassPassword: true, keepVoiceAlive: true });
+        gameMode = 'online';
+        dominoState = createDominoState({ 1: 0, 2: 0 }, domRuleMode || '101');
+        broadcastRoomGameActivity('domino', domRuleMode || '101');
+        showScreen('domino');
+      });
+      document.getElementById('btn-voice-play-uno')?.addEventListener('click', () => {
+        document.getElementById('modal-voice-games-sheet')?.classList.add('hidden');
+        const vr = normRoom(activeVoiceRoomCode || currentRoom || 'UNO-101');
+        broadcastRoomGameActivity('uno', 'solo');
+        openUnoScreen(vr, null, true);
+      });
+      document.getElementById('btn-voice-play-dama')?.addEventListener('click', () => {
+        document.getElementById('modal-voice-games-sheet')?.classList.add('hidden');
+        const vr = normRoom(activeVoiceRoomCode || currentRoom || 'DAMA-101');
+        broadcastRoomGameActivity('dama', 'classic');
+        openDamaScreen(vr, null, true);
+      });
       document.getElementById('btn-spectator-toggle').addEventListener('click', () => {
         if (myVoiceSeat === -1) {
           const occupied = new Set(getRoomPeers().map(p => p.voiceSeat).filter(s => typeof s === 'number' && s >= 0));
@@ -26198,19 +26263,21 @@
       const thumb = document.getElementById('vlg-thumb');
       const gname = document.getElementById('vlg-game-name');
       const ptext = document.getElementById('vlg-players');
-      if (thumb) {
-        thumb.src = entry.game === 'nard'
-          ? '/lobby/nard.webp'
-          : (entry.ruleMode === '365' ? '/lobby/domino365.webp' : '/lobby/domino.webp');
-      }
-      if (gname) {
-        gname.textContent = entry.game === 'nard' ? 'Uzun Nərd' : `Domino ${entry.ruleMode || '101'}`;
-      }
+      const _gMap = {
+        nard: { img: '/lobby/nard.webp', title: 'Uzun Nərd' },
+        domino: { img: entry.ruleMode === '365' ? '/lobby/domino365.webp' : '/lobby/domino.webp', title: `Domino ${entry.ruleMode || '101'}` },
+        uno: { img: '/lobby/uno.webp', title: 'UNO Kart Oyunu' },
+        dama: { img: '/lobby/dama.webp', title: 'Dama Oyunu' },
+        mafia: { img: '/lobby/mafia.webp', title: 'Mafia' }
+      };
+      const _gi = _gMap[entry.game] || _gMap.nard;
+      if (thumb) thumb.src = _gi.img;
+      if (gname) gname.textContent = _gi.title;
       if (ptext) {
         const names = (entry.players || []).map(p => p.name).filter(Boolean);
         ptext.textContent = names.length >= 2
-          ? `${names[0]} vs ${names[1]} • Canlı izlemek için tıkla`
-          : (names.length === 1 ? `${names[0]} masada oynuyor • Canlı izlemek için tıkla` : 'Odada canlı oyun devam ediyor • İzlemek için tıkla');
+          ? `${names[0]} vs ${names[1]} • Katıl veya canlı izle`
+          : (names.length === 1 ? `${names[0]} oyun başlattı • Katıl veya izle` : 'Odada canlı oyun aktif • Katıl veya izle');
       }
     }
 
@@ -26245,10 +26312,43 @@
       }
     }
 
+    function joinVoiceRoomLiveGame(entry) {
+      if (!entry) return;
+      const rc = normRoom(activeVoiceRoomCode || currentRoom);
+      if (!rc) return;
+      isSpectatingLiveGame = false;
+      if (entry.game === 'uno') { openUnoScreen(rc, null, true); return; }
+      if (entry.game === 'dama') { openDamaScreen(rc, null, true); return; }
+      if (entry.game === 'mafia') { enterMafiaRoom(rc, { isPrivate: true }); return; }
+      setRoomCode(rc, { silent: true, bypassPassword: true, keepVoiceAlive: true });
+      gameMode = 'online';
+      if (entry.game === 'nard') {
+        if (!nardState) nardState = createNardState();
+        showScreen('nard');
+      } else {
+        domRuleMode = entry.ruleMode || '101';
+        if (!dominoState) dominoState = createDominoState({ 1: 0, 2: 0 }, domRuleMode);
+        showScreen('domino');
+      }
+    }
+    document.getElementById('btn-voice-join-live-game')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const rc = normRoom(activeVoiceRoomCode || currentRoom);
+      const entry = rc ? roomLiveGames[rc] : null;
+      if (entry) joinVoiceRoomLiveGame(entry);
+    });
+    document.getElementById('btn-voice-watch-live-game')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const rc = normRoom(activeVoiceRoomCode || currentRoom);
+      const entry = rc ? roomLiveGames[rc] : null;
+      if (!entry) return;
+      if (entry.game === 'uno' || entry.game === 'dama' || entry.game === 'mafia') joinVoiceRoomLiveGame(entry);
+      else enterLiveGameSpectator(entry.game, entry.ruleMode || '101');
+    });
     document.getElementById('voice-live-game-banner')?.addEventListener('click', () => {
       const rc = normRoom(activeVoiceRoomCode || currentRoom);
       const entry = rc ? roomLiveGames[rc] : null;
-      if (entry) enterLiveGameSpectator(entry.game, entry.ruleMode || '101');
+      if (entry) joinVoiceRoomLiveGame(entry);
     });
     document.getElementById('btn-spectator-return-voice')?.addEventListener('click', () => exitLiveGameSpectator(true));
 
@@ -27255,6 +27355,30 @@
 
     function handleIncomingMafiaNet(msg) {
       if (!msg || !mafiaRoomCode || normRoom(msg.room) !== mafiaRoomCode) return;
+      if (msg.type === 'mafia_roster' && Array.isArray(msg.players) && mafiaState && mafiaState.phase === 'lobby') {
+        const cap = Math.min(15, mafiaState.maxPlayers || 15);
+        const realPlayers = msg.players.slice(0, cap).map(p => ({
+          id: formatAzPlayerId(p.id),
+          name: p.name || 'Oyuncu',
+          avatar: p.avatar || '🕵️',
+          avatarPhoto: p.avatarPhoto || '',
+          isBot: false,
+          alive: true,
+          role: '',
+          paid: true
+        }));
+        const myId = formatAzPlayerId(profile.id);
+        if (!realPlayers.some(p => p.id === myId) && realPlayers.length < cap) {
+          realPlayers.push({ id: myId, name: profile.name || 'Oyuncu', avatar: profile.avatar || '🕵️', avatarPhoto: profile.avatarPhoto || '', isBot: false, alive: true, role: '', paid: true });
+        }
+        realPlayers.sort((a, b) => a.id.localeCompare(b.id));
+        const existingBots = (mafiaState.players || []).filter(p => p.isBot);
+        mafiaState.players = [...realPlayers, ...existingBots].slice(0, cap);
+        if (realPlayers.length > 0) mafiaState.hostId = realPlayers[0].id;
+        mafiaState.pot = mafiaState.players.length * MAFIA_ENTRY_FEE;
+        renderMafiaUI();
+        return;
+      }
       if (msg.type === 'mafia_sync' && msg.state) {
         if (!mafiaIsHost()) {
           mafiaState = msg.state;
@@ -27807,7 +27931,16 @@
     // Bind Mafia UI buttons
     document.getElementById('btn-hero-mafia')?.addEventListener('click', () => openMafiaSetupModal('quick'));
     document.getElementById('games-open-mafia')?.addEventListener('click', () => openMafiaSetupModal('quick'));
-    document.getElementById('btn-voice-play-mafia')?.addEventListener('click', () => openMafiaSetupModal('quick'));
+    document.getElementById('btn-voice-play-mafia')?.addEventListener('click', () => {
+      document.getElementById('modal-voice-games-sheet')?.classList.add('hidden');
+      const vr = normRoom(activeVoiceRoomCode || currentRoom);
+      if (vr) {
+        broadcastRoomGameActivity('mafia', 'classic');
+        enterMafiaRoom(vr, { isCreator: true, isPrivate: true, name: '🔒 Oda Mafia Masası' });
+      } else {
+        openMafiaSetupModal('quick');
+      }
+    });
     document.getElementById('enter-game-mafia')?.addEventListener('click', () => openMafiaSetupModal('quick'));
     document.getElementById('btn-lobby-join-mafia-row')?.addEventListener('click', () => openMafiaSetupModal('quick'));
     document.getElementById('btn-close-mafia-setup')?.addEventListener('click', () => document.getElementById('modal-mafia-setup')?.classList.add('hidden'));
@@ -28850,14 +28983,17 @@
 
     let openGameTablesCache = [];
     function updateUnoDamaQuickMatchButtons() {
+      const inPrivateVoice = !!activeVoiceRoomCode;
       const uBtn = document.getElementById('btn-uno-quick-match');
       if (uBtn) {
+        uBtn.classList.toggle('hidden', inPrivateVoice);
         const searchingUno = !!(globalMatchQueue && globalMatchQueue.game === 'uno');
         uBtn.innerHTML = searchingUno ? '🔍 Rakip Aranıyor... (İptal Et)' : '⚡ Hızlı Eşleşme (Canlı Rakip Bul)';
         uBtn.classList.toggle('animate-pulse', searchingUno);
       }
       const dBtn = document.getElementById('btn-dama-quick-match');
       if (dBtn) {
+        dBtn.classList.toggle('hidden', inPrivateVoice);
         const searchingDama = !!(globalMatchQueue && globalMatchQueue.game === 'dama');
         dBtn.innerHTML = searchingDama ? '🔍 Rakip Aranıyor... (İptal Et)' : '⚡ Hızlı Eşleşme (Canlı Rakip Bul)';
         dBtn.classList.toggle('animate-pulse', searchingDama);
@@ -28945,14 +29081,19 @@
       }
     }
 
-    function openUnoScreen(customRoom) {
+    function openUnoScreen(customRoom, presetSeats = null, isVoiceRoomPrivate = false) {
       ensureOpenGameTablesHook();
+      unoLobbyConfig.isVoiceRoomPrivate = !!(isVoiceRoomPrivate || activeVoiceRoomCode);
       let autoMatched = null;
       if (customRoom) {
         const targetRc = normRoom(customRoom) || 'UNO-101';
-        if (normRoom(unoLobbyConfig.room) !== targetRc) unoLobbyConfig.seats = [];
+        if (Array.isArray(presetSeats) && presetSeats.length > 0) {
+          unoLobbyConfig.seats = presetSeats.slice(0, 4);
+        } else if (normRoom(unoLobbyConfig.room) !== targetRc) {
+          unoLobbyConfig.seats = [];
+        }
         unoLobbyConfig.room = targetRc;
-      } else {
+      } else if (!unoLobbyConfig.isVoiceRoomPrivate) {
         autoMatched = findWaitingTableForGame('uno');
         if (autoMatched) {
           unoLobbyConfig.room = autoMatched.room;
@@ -28990,7 +29131,8 @@
     }
 
     function unoBroadcastLobby(isHostUpdate = false, isReply = false) {
-      if (typeof socket !== 'undefined' && socket && socket.connected && unoLobbyConfig.room) {
+      updateUnoDamaQuickMatchButtons();
+      if (!activeVoiceRoomCode && !unoLobbyConfig.isVoiceRoomPrivate && typeof socket !== 'undefined' && socket && socket.connected && unoLobbyConfig.room) {
         socket.emit('game_lobby_upsert', {
           room: unoLobbyConfig.room,
           game: 'uno',
@@ -30464,7 +30606,8 @@
     }
 
     function damaBroadcastLobby(isHostUpdate = false, isReply = false) {
-      if (typeof socket !== 'undefined' && socket && socket.connected && damaLobbyConfig.room) {
+      updateUnoDamaQuickMatchButtons();
+      if (!activeVoiceRoomCode && !damaLobbyConfig.isVoiceRoomPrivate && typeof socket !== 'undefined' && socket && socket.connected && damaLobbyConfig.room) {
         socket.emit('game_lobby_upsert', {
           room: damaLobbyConfig.room,
           game: 'dama',
@@ -30484,14 +30627,19 @@
       }
     }
 
-    function openDamaScreen(customRoom) {
+    function openDamaScreen(customRoom, presetSeats = null, isVoiceRoomPrivate = false) {
       ensureOpenGameTablesHook();
+      damaLobbyConfig.isVoiceRoomPrivate = !!(isVoiceRoomPrivate || activeVoiceRoomCode);
       let autoMatched = null;
       if (customRoom) {
         const targetRc = normRoom(customRoom) || 'DAMA-101';
-        if (normRoom(damaLobbyConfig.room) !== targetRc) damaLobbyConfig.seats = [];
+        if (Array.isArray(presetSeats) && presetSeats.length > 0) {
+          damaLobbyConfig.seats = presetSeats.slice(0, 2);
+        } else if (normRoom(damaLobbyConfig.room) !== targetRc) {
+          damaLobbyConfig.seats = [];
+        }
         damaLobbyConfig.room = targetRc;
-      } else {
+      } else if (!damaLobbyConfig.isVoiceRoomPrivate) {
         autoMatched = findWaitingTableForGame('dama');
         if (autoMatched) {
           damaLobbyConfig.room = autoMatched.room;
