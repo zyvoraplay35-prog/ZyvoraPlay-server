@@ -15770,14 +15770,20 @@
 
         if (msg.gift) {
           const g = msg.gift;
+          const rawXp = Number(g.rawXp != null ? g.rawXp : g.xp) || 0;
+          const rawPrice = Number(g.price) || 0;
+          const receiverXp = Number(g.receiverXp != null ? g.receiverXp : Math.max(1, Math.round(rawXp * 0.50)));
+          const receiverGold = Number(g.receiverGold != null ? g.receiverGold : Math.max(0, Math.round(rawPrice * 0.30)));
           if (!profile.receivedGifts) profile.receivedGifts = {};
           profile.receivedGifts[g.id] = (profile.receivedGifts[g.id] || 0) + 1;
           recordGiftSenderStats(profile, g, msg.from.id, msg.from.name, msg.from.avatar || '🎁');
-          profile.xp = (profile.xp || 0) + (Number(g.xp) || 0);
+          profile.xp = (profile.xp || 0) + receiverXp;
+          if (receiverGold > 0) profile.gold = (profile.gold || 0) + receiverGold;
           safeSave('nerd_real_profile', profile);
+          try { if (typeof scheduleAccountProfileSync === 'function') scheduleAccountProfileSync(); } catch {}
           try { renderProfileUI(); } catch {}
-          const bonusTxt = g.bonusGold > 0 ? ` + 🪙 ${g.bonusGold} Şans Altını!` : '';
-          showToast(`🎁 ${msg.from.name} sana ${g.icon} ${g.name} gönderdi! (+${g.xp} XP${bonusTxt})`, 'success');
+          const goldTxt = receiverGold > 0 ? ` • +🪙 ${receiverGold.toLocaleString('tr-TR')} Altın (%30)` : '';
+          showToast(`🎁 ${msg.from.name} sana ${g.icon || '🎁'} ${g.name} gönderdi! (+${receiverXp.toLocaleString('tr-TR')} XP%50${goldTxt})`, 'success');
         }
 
         const inlineViewing = (currentScreen === 'chat' && activeDmTarget && normRoom(activeDmTarget.id) === key);
@@ -16622,7 +16628,7 @@
       const msgs = (typeof privateDMs !== 'undefined' && privateDMs[key]) ? privateDMs[key] : [];
       if (msgs.length === 0) {
         return `<div class="h-full min-h-[220px] flex flex-col items-center justify-center text-center p-6 text-slate-400 space-y-1.5">
-          <div class="w-12 h-12 rounded-2xl bg-violet-500/20 border border-violet-400/35 flex items-center justify-center text-2xl">${targetObj.avatar || '💬'}</div>
+          <div class="w-12 h-12 rounded-2xl overflow-hidden bg-violet-500/20 border border-violet-400/35 flex items-center justify-center text-2xl">${renderAvatarInnerHtml(targetObj.avatar || '💬', (onlinePlayers.get(targetObj.id) && onlinePlayers.get(targetObj.id).avatarPhoto) || targetObj.avatarPhoto || '', 'rounded-2xl')}</div>
           <p class="text-xs font-extrabold text-white">${escapeHtml(targetObj.name)} ile sohbet başlat</p>
           <p class="text-[11px] text-slate-400 max-w-xs">Mesaj yazabilir veya alttaki <b>🎁 Hediye</b> butonuyla arkadaşına hediye gönderip XP kazandırabilirsin.</p>
         </div>`;
@@ -16633,18 +16639,22 @@
         const timeStr = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
         if (m.gift) {
           const g = m.gift;
-          const bonusBadge = g.bonusGold > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 text-[9px] font-black">🍀 +${g.bonusGold} Şans Altını</span>` : '';
+          const catGift = (typeof GIFT_CATALOG !== 'undefined' ? GIFT_CATALOG : []).find(x => x.id === g.id) || g;
+          const giftArtHtml = (typeof renderGiftArtworkSvg === 'function')
+            ? renderGiftArtworkSvg(catGift, 'w-full h-full object-cover rounded-xl')
+            : (g.icon || '🎁');
+          const shownGold = Number(g.receiverGold != null ? g.receiverGold : Math.max(0, Math.round((Number(g.price) || 0) * 0.30)));
+          const shownXp = Number(g.receiverXp != null ? g.receiverXp : Math.max(1, Math.round((Number(g.rawXp != null ? g.rawXp : g.xp) || 0) * 0.50)));
           return `<div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
-            <div class="max-w-[85%] rounded-2xl p-3 bg-gradient-to-br from-amber-500/25 via-pink-500/20 to-violet-600/30 border border-amber-400/55 shadow-[0_0_20px_rgba(245,158,11,0.2)]">
-              <div class="flex items-center gap-2.5">
-                <div class="w-11 h-11 rounded-2xl bg-black/40 border border-amber-400/45 flex items-center justify-center text-2xl shrink-0">${g.icon || '🎁'}</div>
+            <div class="max-w-[88%] rounded-2xl p-3 bg-gradient-to-br from-amber-500/25 via-pink-500/20 to-violet-600/30 border border-amber-400/55 shadow-[0_0_20px_rgba(245,158,11,0.2)]">
+              <div class="flex items-center gap-3">
+                <div class="w-14 h-14 rounded-2xl overflow-hidden bg-black/50 border border-amber-400/60 flex items-center justify-center text-2xl shrink-0 shadow-lg">${giftArtHtml}</div>
                 <div class="min-w-0">
                   <p class="text-[10px] font-black uppercase tracking-wide text-amber-300">${isMe ? 'Hediye Gönderdin' : escapeHtml(m.fromName) + ' Hediye Gönderdi'}</p>
                   <p class="text-xs font-black text-white">${escapeHtml(g.name || 'Hediye')}</p>
                   <div class="flex items-center gap-1.5 flex-wrap mt-1">
-                    <span class="px-1.5 py-0.5 rounded-full bg-amber-500/25 text-amber-200 text-[9px] font-black">🪙 ${Number(g.price || 0).toLocaleString('tr-TR')}</span>
-                    <span class="px-1.5 py-0.5 rounded-full bg-violet-500/30 text-violet-100 text-[9px] font-black">⭐ +${g.xp || 0} XP</span>
-                    ${bonusBadge}
+                    <span class="px-1.5 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/40 text-amber-200 text-[9px] font-black">🪙 +${shownGold.toLocaleString('tr-TR')} Altın (%30)</span>
+                    <span class="px-1.5 py-0.5 rounded-full bg-violet-500/30 border border-violet-400/40 text-violet-100 text-[9px] font-black">⭐ +${shownXp.toLocaleString('tr-TR')} XP (%50)</span>
                   </div>
                 </div>
               </div>
@@ -16703,8 +16713,20 @@
       profile.gold = curGold - finalPrice;
       safeSave('nerd_real_profile', profile);
       try { renderProfileUI(); } catch {}
-      const bonusGold = typeof calcGiftRandomBonusGold === 'function' ? calcGiftRandomBonusGold(gift.price) : 0;
-      const giftPayload = { id: gift.id, icon: gift.icon, name: gift.name, price: gift.price, xp: gift.xp, bonusGold };
+      const rawGiftXp = Number(gift.xp) || 0;
+      const receiverXp = Math.max(1, Math.round(rawGiftXp * 0.50));
+      const receiverGold = Math.max(0, Math.round((Number(gift.price) || 0) * 0.30));
+      const giftPayload = {
+        id: gift.id,
+        icon: gift.icon,
+        name: gift.name,
+        price: gift.price,
+        rawXp: rawGiftXp,
+        xp: receiverXp,
+        receiverXp,
+        receiverGold,
+        bonusGold: 0
+      };
       const key = normRoom(activeDmTarget.id);
       const ts = Date.now();
       if (!privateDMs[key]) privateDMs[key] = [];
@@ -16714,14 +16736,13 @@
 
       sendNet('private_dm', {
         toId: activeDmTarget.id,
-        from: { id: profile.id, name: profile.name, avatar: profile.avatar },
+        from: { id: profile.id, name: profile.name, avatar: profile.avatar, avatarPhoto: profile.avatarPhoto || '' },
         text: `${gift.icon} ${gift.name}`,
         gift: giftPayload,
         ts
       });
 
-      const bonusTxt = bonusGold > 0 ? ` (+🪙 ${bonusGold} Şans Altını!)` : '';
-      showToast(`🎁 ${activeDmTarget.name} oyuncusuna ${gift.icon} ${gift.name} gönderildi!${bonusTxt}`, 'success');
+      showToast(`🎁 ${activeDmTarget.name} oyuncusuna ${gift.name} gönderildi! (Alıcı: +${receiverXp.toLocaleString('tr-TR')} XP • +🪙 ${receiverGold.toLocaleString('tr-TR')} Altın)`, 'success');
       try { if (typeof reportBondXp === 'function' && activeDmTarget && isBondedWith(activeDmTarget.id)) reportBondXp(activeDmTarget.id, { giftRawXp: Number(gift.xp || 0) }); } catch {}
       if (window.SoundFX && SoundFX.ping) SoundFX.ping();
       const it = document.getElementById('inline-dm-gift-tray'); if (it) it.classList.add('hidden');
@@ -16749,7 +16770,8 @@
     function openPrivateDM(targetObj, forceModal = false) {
       if (!targetObj || !targetObj.id) return;
       if (isUserBlocked(targetObj.id)) { showToast('Engellediğin oyuncuya mesaj gönderemezsin.', 'warn'); return; }
-      activeDmTarget = { id: targetObj.id, name: targetObj.name || targetObj.id, avatar: targetObj.avatar || '🎮' };
+      const _liveDm = onlinePlayers.get(targetObj.id) || {};
+      activeDmTarget = { id: targetObj.id, name: _liveDm.name || targetObj.name || targetObj.id, avatar: _liveDm.avatar || targetObj.avatar || '🎮', avatarPhoto: _liveDm.avatarPhoto || targetObj.avatarPhoto || '' };
       const key = normRoom(targetObj.id);
       dmUnread[key] = 0;
       const isOnline = onlinePlayers.has(targetObj.id);
@@ -16764,7 +16786,7 @@
         return;
       }
 
-      document.getElementById('dm-target-avatar').textContent = activeDmTarget.avatar;
+      const _dmAvEl = document.getElementById('dm-target-avatar'); if (_dmAvEl) { _dmAvEl.classList.add('overflow-hidden'); _dmAvEl.innerHTML = renderAvatarInnerHtml(activeDmTarget.avatar || '🎮', (live && live.avatarPhoto) || activeDmTarget.avatarPhoto || '', 'rounded-full'); }
       document.getElementById('dm-target-name').textContent = activeDmTarget.name;
       document.getElementById('dm-target-sub').textContent = `${isOnline ? '● Çevrimiçi' + (live && live.room ? ' • Oda: ' + live.room : '') : '○ Çevrimdışı'} • Birebir Sohbet`;
       populateDmGiftGrid('modal-dm-gift-grid');
@@ -16803,7 +16825,7 @@
           row.innerHTML = `
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-9 h-9 rounded-xl bg-slate-800 flex items-center justify-center text-base shrink-0">${f.avatar || '🎮'}</span>
+                <span class="w-9 h-9 rounded-xl overflow-hidden bg-slate-800 flex items-center justify-center text-base shrink-0">${renderAvatarInnerHtml(f.avatar || '🎮', (live && live.avatarPhoto) || f.avatarPhoto || '', 'rounded-xl')}</span>
                 <div class="min-w-0">
                   <p class="text-xs font-bold text-white truncate flex items-center gap-1 flex-wrap">${escapeHtml(f.name)}${_fRel ? (_fRel.type === 'cp' ? `<span class="px-1.5 py-0.2 rounded-full bg-gradient-to-r from-pink-500 to-amber-400 text-white text-[9px] font-black shadow">💞 CP Lv.${_fBondLv}${_fBondLv >= 10 ? ' • 👑 Kraliyet Çifti' : ''}</span>` : `<span class="px-1.5 py-0.2 rounded-full bg-gradient-to-r from-sky-500 to-amber-400 text-slate-950 text-[9px] font-black shadow">🤝 DOST Lv.${_fBondLv}${_fBondLv >= 10 ? ' • 👑 Kan Kardeşi' : ''}</span>`) : ''} <span class="text-[10px] text-amber-300 font-mono">${escapeHtml(f.id)}</span></p>
                   <p class="text-[10px] ${isOnline ? 'text-emerald-400' : 'text-slate-400'} truncate">${isOnline ? (live && live.room ? `● Çevrimiçi • Oda: ${escapeHtml(live.room)}` : '● Çevrimiçi') : '○ Çevrimdışı'}</p>
@@ -20466,7 +20488,7 @@
 
       const isOnline = onlinePlayers.has(activeDmTarget.id);
       const live = onlinePlayers.get(activeDmTarget.id);
-      document.getElementById('inline-dm-avatar').textContent = activeDmTarget.avatar || '🎮';
+      const _idmAvEl = document.getElementById('inline-dm-avatar'); if (_idmAvEl) { _idmAvEl.classList.add('overflow-hidden'); _idmAvEl.innerHTML = renderAvatarInnerHtml(activeDmTarget.avatar || '🎮', (live && live.avatarPhoto) || activeDmTarget.avatarPhoto || '', 'rounded-full'); }
       document.getElementById('inline-dm-name').textContent = activeDmTarget.name || activeDmTarget.id;
       document.getElementById('inline-dm-status').textContent = isOnline
         ? `● Çevrimiçi${live && live.room ? ' • Oda: ' + live.room : ''}`
