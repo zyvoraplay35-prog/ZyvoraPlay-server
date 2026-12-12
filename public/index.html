@@ -3107,7 +3107,7 @@
   <audio id="sfx-baku-flame-towers" src="/sfx/baku_alev_kuleleri.mp3" preload="auto" playsinline></audio>
 
   <!-- Toast Container -->
-  <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed top-4 right-4 z-[130] flex flex-col gap-2 pointer-events-none"></div>
   <!-- Live Incoming Game Invite Banner -->
   <div id="game-invite-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[80] w-[92%] max-w-md rounded-2xl p-3 bg-gradient-to-r from-indigo-950/95 via-slate-900/95 to-emerald-950/95 border border-amber-400/60 shadow-2xl backdrop-blur-md flex items-center justify-between gap-3">
     <div class="flex items-center gap-2.5 min-w-0">
@@ -6364,6 +6364,98 @@
 
   <!-- V77: Global Luxury Center-Screen Banner Stage (ONLY Rooms & Lobby, NEVER Game Rooms!) -->
   <div id="global-luxury-banner-stage" class="fixed inset-0 z-[99999] pointer-events-none overflow-hidden"></div>
+
+  <!-- V152 MODAL: Bildirim Merkezi (Arkadaşlık + CP & Yakın Dost İstekleri) -->
+  <div id="modal-notifications" class="fixed inset-0 z-[93] hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="np-panel rounded-3xl max-w-md w-full p-5 sm:p-6 border border-violet-400/55 shadow-[0_24px_70px_rgba(0,0,0,0.85)] space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-500/30 via-violet-600/35 to-amber-500/30 border border-pink-400/50 flex items-center justify-center text-xl shadow">🔔</span>
+          <div>
+            <h3 class="text-base font-black text-white">Bildirim Merkezi</h3>
+            <p id="notif-modal-subtitle" class="text-[11px] text-violet-200/80">Gelen istekler ve bağ teklifleri</p>
+          </div>
+        </div>
+        <button type="button" class="close-modal p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 transition" data-target="modal-notifications"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="notif-modal-list" class="space-y-2.5 overflow-y-auto custom-scroll pr-1 flex-1 min-h-[120px]"></div>
+    </div>
+  </div>
+
+  <!-- V151: CP Çift Giriş Duyuru Overlay -->
+  <div id="cp-couple-entrance-host" class="pointer-events-none"></div>
+
+  <!-- V151 MODAL: CP / Yakın Dost Teklif Et -->
+  <div id="modal-bond-propose" class="fixed inset-0 z-[94] hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="cp-showcase-card rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="/media/cp_crystal_heart.webp" alt="CP" class="w-10 h-10 object-contain cp-heart-float shrink-0" />
+          <div class="min-w-0">
+            <h3 class="text-base font-black text-white truncate">💞 CP / Yakın Dost Teklif Et</h3>
+            <p id="bp-target-sub" class="text-[11px] text-pink-200/90 truncate">Oyuncu seçildi</p>
+          </div>
+        </div>
+        <button type="button" class="close-modal p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200" data-target="modal-bond-propose"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="space-y-2.5">
+        <button id="btn-send-cp-proposal" type="button" onclick="sendBondProposal('cp')" class="w-full text-left p-3.5 rounded-2xl bg-gradient-to-r from-pink-600/35 via-fuchsia-600/30 to-amber-500/30 hover:brightness-110 border-2 border-pink-400/70 transition shadow-lg">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-black text-white flex items-center gap-1.5">💞 CP (Eş) Teklifi</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/70 text-amber-200 text-xs font-black">🪙 100.000 Altın</span>
+          </div>
+          <p class="text-[11px] text-pink-100/90 mt-1.5 leading-relaxed">1 CP hakkı • Lv.1 profil kartı &amp; koltuk rozeti, yan yana koltukta ortada kristal kalp, Lv.3 özel çift giriş duyurusu, Lv.5 animasyonlu aura, Lv.10 👑 Kraliyet Çifti ünvanı.</p>
+        </button>
+
+        <button id="btn-send-friend-proposal" type="button" onclick="sendBondProposal('friend')" class="w-full text-left p-3.5 rounded-2xl bg-gradient-to-r from-sky-600/30 via-cyan-600/25 to-amber-500/20 hover:brightness-110 border-2 border-sky-400/65 transition shadow-lg">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-black text-white flex items-center gap-1.5">🤝 Yakın Dost Teklifi</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/70 text-amber-200 text-xs font-black">🪙 50.000 Altın</span>
+          </div>
+          <p class="text-[11px] text-sky-100/90 mt-1.5 leading-relaxed">En fazla 3 Yakın Dost hakkı • Profilde özel Yakın Dost vitrini, sesli odada 🤝 DOST rozeti, Lv.5 parlak aura, Lv.10 👑 Kan Kardeşi ünvanı.</p>
+        </button>
+      </div>
+
+      <p class="text-[10px] text-amber-200/90 text-center font-semibold bg-black/35 rounded-xl py-2 px-3 border border-amber-400/25">
+        💡 Karşı taraf teklifi reddederse ödediğin altın <b>anında hesabına iade edilir</b>.
+      </p>
+    </div>
+  </div>
+
+  <!-- V151 MODAL: Gelen CP / Yakın Dost Teklifi -->
+  <div id="modal-bond-incoming" class="fixed inset-0 z-[96] hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="cp-showcase-card cp-lv5-aura rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
+      <div class="flex justify-center">
+        <img src="/media/cp_crystal_heart.webp" alt="Kalp" class="w-16 h-16 object-contain cp-heart-float" />
+      </div>
+      <div class="space-y-1">
+        <span id="bi-type-pill" class="inline-block px-3 py-0.5 rounded-full cp-ribbon-banner text-[11px] font-black uppercase tracking-wider">💞 CP TEKLİFİ</span>
+        <h3 id="bi-title" class="text-lg font-black text-white mt-2">Yeni Bağ Teklifi!</h3>
+        <p id="bi-desc" class="text-xs text-pink-100/90 leading-relaxed"></p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="btn-bi-reject" type="button" onclick="if(_activeIncomingProposal) respondBondProposal(_activeIncomingProposal.id, false)" class="py-2.5 px-3 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-white/15 text-slate-200 text-xs font-black transition">❌ Reddet</button>
+        <button id="btn-bi-accept" type="button" onclick="if(_activeIncomingProposal) respondBondProposal(_activeIncomingProposal.id, true)" class="py-2.5 px-3 rounded-2xl bg-gradient-to-r from-pink-500 via-fuchsia-500 to-amber-400 hover:brightness-110 text-white text-xs font-black shadow-lg transition">💞 Kabul Et</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- V151 MODAL: Bağı Sonlandır Onayı -->
+  <div id="modal-bond-break" class="fixed inset-0 z-[97] hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="np-panel rounded-3xl max-w-sm w-full p-5 border border-rose-500/55 shadow-2xl space-y-4 text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-500/20 border border-rose-400/50 flex items-center justify-center text-3xl">💔</div>
+      <div class="space-y-1">
+        <h3 class="text-base font-black text-white">Bağı Sonlandır</h3>
+        <p id="bb-desc" class="text-xs text-slate-300 leading-relaxed">Bu bağı sonlandırmak istediğine emin misin?</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" class="close-modal py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold" data-target="modal-bond-break">Vazgeç</button>
+        <button id="btn-bb-confirm" type="button" onclick="confirmBreakBond()" class="py-2.5 rounded-2xl bg-gradient-to-r from-rose-600 to-red-500 hover:brightness-110 text-white text-xs font-black">Evet, Sonlandır</button>
+      </div>
+    </div>
+  </div>
+
 
   <!-- MODAL: Full Public Player Profile Viewer (Geniş & Ferah) -->
   <div id="modal-user-profile" class="fixed inset-0 z-[79] hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
@@ -33624,13 +33716,16 @@ ${shareUrl}`;
     let _sendingBondProposal = false;
     async function sendBondProposal(type) {
       if (_sendingBondProposal) return;
-      _sendingBondProposal = true;
-      setTimeout(() => { _sendingBondProposal = false; }, 1500);
       const _bt = getBondAuthToken();
-      if (!_pendingBondProposeTarget || !_bt) {
+      if (!_pendingBondProposeTarget || !_pendingBondProposeTarget.id) {
+        showToast('Hedef oyuncu bulunamadı. Profili tekrar aç.', 'warn');
+        return;
+      }
+      if (!_bt) {
         showToast('Önce hesabına giriş yapmalısın.', 'warn');
         return;
       }
+      _sendingBondProposal = true;
       try {
         const res = await fetch('/api/auth/bond-propose', {
           method: 'POST',
@@ -33648,11 +33743,15 @@ ${shareUrl}`;
         profile.bondProposals = data.bondProposals;
         safeSave('nerd_real_profile', profile);
         renderProfileUI();
+        renderIncomingRequests();
         const modal = document.getElementById('modal-bond-propose');
         if (modal) modal.classList.add('hidden');
-        showToast(`💞 ${_pendingBondProposeTarget.name} oyuncusuna ${type === 'cp' ? 'CP' : 'Yakın Dost'} teklifi gönderildi!`, 'success');
-      } catch {
-        showToast('Bağlantı hatası. Tekrar dene.', 'warn');
+        if (window.SoundFX && SoundFX.ping) SoundFX.ping();
+        showToast(`✅ ${_pendingBondProposeTarget.name || _pendingBondProposeTarget.id} oyuncusuna ${type === 'cp' ? '💞 CP (Eş)' : '🤝 Yakın Dost'} teklifi gönderildi!`, 'success');
+      } catch (err) {
+        showToast('Sunucu bağlantı hatası. Tekrar dene.', 'warn');
+      } finally {
+        _sendingBondProposal = false;
       }
     }
 
@@ -33741,6 +33840,7 @@ ${shareUrl}`;
       const m = document.getElementById('modal-bond-incoming');
       if (m) m.classList.remove('hidden');
       try { if (typeof renderIncomingRequests === "function") renderIncomingRequests(); } catch {}
+      showToast(`🔔 ${pr.fromName || 'Bir oyuncu'} sana ${isCp ? '💞 CP (Eş)' : '🤝 Yakın Dost'} teklifi gönderdi!`, 'success');
       if (window.SoundFX && SoundFX.ping) SoundFX.ping();
     }
 
@@ -33865,16 +33965,51 @@ ${shareUrl}`;
     }
 
     (function initV151BondListeners() {
-      const btnCp = document.getElementById('btn-send-cp-proposal');
-      if (btnCp) btnCp.addEventListener('click', () => sendBondProposal('cp'));
-      const btnFr = document.getElementById('btn-send-friend-proposal');
-      if (btnFr) btnFr.addEventListener('click', () => sendBondProposal('friend'));
-      const btnAcc = document.getElementById('btn-bi-accept');
-      if (btnAcc) btnAcc.addEventListener('click', () => { if (_activeIncomingProposal) respondBondProposal(_activeIncomingProposal.id, true); });
-      const btnRej = document.getElementById('btn-bi-reject');
-      if (btnRej) btnRej.addEventListener('click', () => { if (_activeIncomingProposal) respondBondProposal(_activeIncomingProposal.id, false); });
-      const btnBrk = document.getElementById('btn-bb-confirm');
-      if (btnBrk) btnBrk.addEventListener('click', () => confirmBreakBond());
+      // Track already-seen incoming proposal IDs so background sync alerts on any newly arrived proposal
+      const _seenBondPropIds = new Set();
+      async function pollBondStateFromServer(initial = false) {
+        try {
+          if (!isAuthenticated || !profile || !profile.id) return;
+          const _bt = getBondAuthToken();
+          if (!_bt) return;
+          const res = await fetch('/api/auth/session', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: _bt })
+          });
+          const data = await res.json();
+          if (!data || !data.ok || !data.profile) return;
+          const myId = normRoom(profile.id);
+          const srvProps = Array.isArray(data.profile.bondProposals) ? data.profile.bondProposals : [];
+          const prevCpId = (profile.cpBond && profile.cpBond.partnerId) ? normRoom(profile.cpBond.partnerId) : '';
+          const newCpId = (data.profile.cpBond && data.profile.cpBond.partnerId) ? normRoom(data.profile.cpBond.partnerId) : '';
+
+          profile.cpBond = data.profile.cpBond || null;
+          profile.closeFriends = Array.isArray(data.profile.closeFriends) ? data.profile.closeFriends : [];
+          profile.bondProposals = srvProps;
+          if (typeof data.profile.gold === 'number') profile.gold = data.profile.gold;
+          safeSave('nerd_real_profile', profile);
+
+          renderIncomingRequests();
+          renderOwnProfileBonds();
+          if (prevCpId !== newCpId) {
+            renderFriends();
+            renderVoiceStage();
+            broadcastPresence();
+          }
+
+          const incoming = srvProps.filter(pr => pr && normRoom(pr.toId) === myId);
+          incoming.forEach(pr => {
+            if (_seenBondPropIds.has(pr.id)) return;
+            _seenBondPropIds.add(pr.id);
+            if (!initial) {
+              handleIncomingBondProposal({ proposal: pr, bondProposals: srvProps });
+            }
+          });
+        } catch {}
+      }
+      setTimeout(() => pollBondStateFromServer(true), 2500);
+      setInterval(() => pollBondStateFromServer(false), 12000);
 
       setInterval(() => {
         try {
@@ -33957,96 +34092,6 @@ ${shareUrl}`;
 
 
 
-  <!-- V152 MODAL: Bildirim Merkezi (Arkadaşlık + CP & Yakın Dost İstekleri) -->
-  <div id="modal-notifications" class="fixed inset-0 z-[93] hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="np-panel rounded-3xl max-w-md w-full p-5 sm:p-6 border border-violet-400/55 shadow-[0_24px_70px_rgba(0,0,0,0.85)] space-y-4 max-h-[85vh] flex flex-col">
-      <div class="flex items-center justify-between gap-2 shrink-0">
-        <div class="flex items-center gap-2.5">
-          <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-500/30 via-violet-600/35 to-amber-500/30 border border-pink-400/50 flex items-center justify-center text-xl shadow">🔔</span>
-          <div>
-            <h3 class="text-base font-black text-white">Bildirim Merkezi</h3>
-            <p id="notif-modal-subtitle" class="text-[11px] text-violet-200/80">Gelen istekler ve bağ teklifleri</p>
-          </div>
-        </div>
-        <button type="button" class="close-modal p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 transition" data-target="modal-notifications"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <div id="notif-modal-list" class="space-y-2.5 overflow-y-auto custom-scroll pr-1 flex-1 min-h-[120px]"></div>
-    </div>
-  </div>
-
-  <!-- V151: CP Çift Giriş Duyuru Overlay -->
-  <div id="cp-couple-entrance-host" class="pointer-events-none"></div>
-
-  <!-- V151 MODAL: CP / Yakın Dost Teklif Et -->
-  <div id="modal-bond-propose" class="fixed inset-0 z-[94] hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="cp-showcase-card rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <img src="/media/cp_crystal_heart.webp" alt="CP" class="w-10 h-10 object-contain cp-heart-float shrink-0" />
-          <div class="min-w-0">
-            <h3 class="text-base font-black text-white truncate">💞 CP / Yakın Dost Teklif Et</h3>
-            <p id="bp-target-sub" class="text-[11px] text-pink-200/90 truncate">Oyuncu seçildi</p>
-          </div>
-        </div>
-        <button type="button" class="close-modal p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200" data-target="modal-bond-propose"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-
-      <div class="space-y-2.5">
-        <button id="btn-send-cp-proposal" type="button" class="w-full text-left p-3.5 rounded-2xl bg-gradient-to-r from-pink-600/35 via-fuchsia-600/30 to-amber-500/30 hover:brightness-110 border-2 border-pink-400/70 transition shadow-lg">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-sm font-black text-white flex items-center gap-1.5">💞 CP (Eş) Teklifi</span>
-            <span class="px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/70 text-amber-200 text-xs font-black">🪙 100.000 Altın</span>
-          </div>
-          <p class="text-[11px] text-pink-100/90 mt-1.5 leading-relaxed">1 CP hakkı • Lv.1 profil kartı &amp; koltuk rozeti, yan yana koltukta ortada kristal kalp, Lv.3 özel çift giriş duyurusu, Lv.5 animasyonlu aura, Lv.10 👑 Kraliyet Çifti ünvanı.</p>
-        </button>
-
-        <button id="btn-send-friend-proposal" type="button" class="w-full text-left p-3.5 rounded-2xl bg-gradient-to-r from-sky-600/30 via-cyan-600/25 to-amber-500/20 hover:brightness-110 border-2 border-sky-400/65 transition shadow-lg">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-sm font-black text-white flex items-center gap-1.5">🤝 Yakın Dost Teklifi</span>
-            <span class="px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/70 text-amber-200 text-xs font-black">🪙 50.000 Altın</span>
-          </div>
-          <p class="text-[11px] text-sky-100/90 mt-1.5 leading-relaxed">En fazla 3 Yakın Dost hakkı • Profilde özel Yakın Dost vitrini, sesli odada 🤝 DOST rozeti, Lv.5 parlak aura, Lv.10 👑 Kan Kardeşi ünvanı.</p>
-        </button>
-      </div>
-
-      <p class="text-[10px] text-amber-200/90 text-center font-semibold bg-black/35 rounded-xl py-2 px-3 border border-amber-400/25">
-        💡 Karşı taraf teklifi reddederse ödediğin altın <b>anında hesabına iade edilir</b>.
-      </p>
-    </div>
-  </div>
-
-  <!-- V151 MODAL: Gelen CP / Yakın Dost Teklifi -->
-  <div id="modal-bond-incoming" class="fixed inset-0 z-[96] hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="cp-showcase-card cp-lv5-aura rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
-      <div class="flex justify-center">
-        <img src="/media/cp_crystal_heart.webp" alt="Kalp" class="w-16 h-16 object-contain cp-heart-float" />
-      </div>
-      <div class="space-y-1">
-        <span id="bi-type-pill" class="inline-block px-3 py-0.5 rounded-full cp-ribbon-banner text-[11px] font-black uppercase tracking-wider">💞 CP TEKLİFİ</span>
-        <h3 id="bi-title" class="text-lg font-black text-white mt-2">Yeni Bağ Teklifi!</h3>
-        <p id="bi-desc" class="text-xs text-pink-100/90 leading-relaxed"></p>
-      </div>
-      <div class="grid grid-cols-2 gap-2.5 pt-1">
-        <button id="btn-bi-reject" type="button" class="py-2.5 px-3 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-white/15 text-slate-200 text-xs font-black transition">❌ Reddet</button>
-        <button id="btn-bi-accept" type="button" class="py-2.5 px-3 rounded-2xl bg-gradient-to-r from-pink-500 via-fuchsia-500 to-amber-400 hover:brightness-110 text-white text-xs font-black shadow-lg transition">💞 Kabul Et</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- V151 MODAL: Bağı Sonlandır Onayı -->
-  <div id="modal-bond-break" class="fixed inset-0 z-[97] hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="np-panel rounded-3xl max-w-sm w-full p-5 border border-rose-500/55 shadow-2xl space-y-4 text-center">
-      <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-500/20 border border-rose-400/50 flex items-center justify-center text-3xl">💔</div>
-      <div class="space-y-1">
-        <h3 class="text-base font-black text-white">Bağı Sonlandır</h3>
-        <p id="bb-desc" class="text-xs text-slate-300 leading-relaxed">Bu bağı sonlandırmak istediğine emin misin?</p>
-      </div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <button type="button" class="close-modal py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold" data-target="modal-bond-break">Vazgeç</button>
-        <button id="btn-bb-confirm" type="button" class="py-2.5 rounded-2xl bg-gradient-to-r from-rose-600 to-red-500 hover:brightness-110 text-white text-xs font-black">Evet, Sonlandır</button>
-      </div>
-    </div>
-  </div>
 
 </body>
 </html>
