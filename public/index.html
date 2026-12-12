@@ -5000,7 +5000,7 @@
 
           <!-- V145: Kişisel Görsel Efekt Ayarları (Sadece Sana Özel) -->
           <div class="pt-2 border-t border-violet-500/20 space-y-2">
-            <p class="text-[10px] font-black uppercase tracking-wider text-violet-300/80 px-1">Kişisel Görsel Ayarlar (Sadece Sana Özel)</p>
+            <p class="text-[10px] font-black uppercase tracking-wider text-violet-300/80 px-1">Kişisel Görsel Ayarlar (Tüm Odalarda Geçerli)</p>
             <div class="grid grid-cols-1 gap-2">
               <button id="btn-toggle-entrance-fx" type="button" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#140e30] hover:bg-[#1e1548] border border-violet-400/30 flex items-center justify-between gap-2 transition">
                 <div class="flex items-center gap-2.5 min-w-0 text-left">
@@ -6870,13 +6870,16 @@
         </div>
       </div>
 
-      <div class="rounded-2xl p-3.5 bg-rose-950/35 border border-rose-500/45 space-y-2">
+      <div class="rounded-2xl p-3.5 bg-rose-950/35 border border-rose-500/45 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
-          <h4 class="text-xs font-black text-rose-300">🧹 Global Sıfırlama</h4>
-          <span class="text-[10px] text-rose-200/75 font-semibold">Tüm Hesaplar &amp; Leveller</span>
+          <h4 class="text-xs font-black text-rose-300">🧹 Oyuncu Profili Sıfırlama (ID ile)</h4>
+          <span class="text-[10px] text-rose-200/75 font-semibold">Hediye, Popülerlik &amp; Sıralama</span>
         </div>
-        <p class="text-[11px] text-rose-200/80 leading-snug">Aktif tüm hesapları kaldırır; XP, Level, VIP, Altın ve oda kayıtlarını sıfırlayarak tüm oyuncuları baştan başlatır.</p>
-        <button type="button" id="btn-staff-wipe-all" class="w-full py-2.5 rounded-xl bg-rose-600/35 hover:bg-rose-600/55 border border-rose-400/60 text-rose-100 text-xs font-black transition">🧹 Tüm Hesapları Sil &amp; Levelleri Sıfırla</button>
+        <p class="text-[11px] text-rose-200/80 leading-snug">Oyuncu ID yazarak hesaptaki tüm hediyeleri, popülerliği ve En Çok Hediye Gönderenler sıralamasını tamamen sıfırlar.</p>
+        <div class="flex items-center gap-2">
+          <input id="staff-reset-profile-gifts-id" type="text" placeholder="Oyuncu ID yaz (Örn: AZ-1)" class="flex-1 min-w-0 bg-slate-950/90 border border-rose-400/40 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-400" />
+          <button type="button" id="btn-staff-reset-profile-gifts" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 border border-rose-300/50 text-white text-xs font-black transition shrink-0 shadow">🧹 Sıfırla</button>
+        </div>
       </div>
     </div>
   </div>
@@ -9502,10 +9505,20 @@
     setTimeout(preloadEquippedEntranceVideo, 3500);
 
     function isEntranceFxHiddenByUser() {
-      try { return localStorage.getItem('zyvora_hide_entrance_fx') === '1'; } catch { return false; }
+      try {
+        const ls = localStorage.getItem('zyvora_hide_entrance_fx');
+        if (ls === '1') return true;
+        if (ls === '0') return false;
+      } catch {}
+      return Boolean(typeof profile !== 'undefined' && profile && profile.hideEntranceFx);
     }
     function isGiftAnimHiddenByUser() {
-      try { return localStorage.getItem('zyvora_hide_gift_anim') === '1'; } catch { return false; }
+      try {
+        const ls = localStorage.getItem('zyvora_hide_gift_anim');
+        if (ls === '1') return true;
+        if (ls === '0') return false;
+      } catch {}
+      return Boolean(typeof profile !== 'undefined' && profile && profile.hideGiftAnim);
     }
     function syncVoicePersonalFxTogglesUI() {
       const hideEnt = isEntranceFxHiddenByUser();
@@ -11627,6 +11640,10 @@
     //  - price >= 1,000 Altın => FULL-SCREEN LIVING CHOREOGRAPHED CANVAS ANIMATION + INSTANT 0ms REAL AUDIO!
     function triggerOnScreenGiftDisplay(fromName, toName, gift, bonusGold = 0, isMaxBonus = false, quantity = 1) {
       if (!gift) return;
+      if (typeof isGiftAnimHiddenByUser === 'function' && isGiftAnimHiddenByUser()) {
+        // Tüm odalarda geçerli kişisel ayar kapalı: hediye efekti/animasyonu sadece bu oyuncuya gösterilmez
+        return;
+      }
       const qty = Math.max(1, Number(quantity) || 1);
       const qtyTag = qty > 1 ? ` ×${qty}` : '';
       const totalPrice = (gift.price || 0) * qty;
@@ -20940,7 +20957,7 @@
       if (action === 'give_vip' && !payload.vipExpiresAt) {
         payload.vipExpiresAt = Date.now() + VIP_DURATION_MS;
       }
-      const offlineBalanceActions = ['give_gold', 'take_gold', 'reset_gold', 'give_diamonds', 'take_diamonds', 'give_xp', 'take_xp', 'set_level', 'give_vip', 'remove_vip', 'give_assistant', 'remove_assistant', 'give_special_frame', 'remove_special_frame', 'give_entrance', 'remove_entrance'];
+      const offlineBalanceActions = ['give_gold', 'take_gold', 'reset_gold', 'give_diamonds', 'take_diamonds', 'give_xp', 'take_xp', 'set_level', 'give_vip', 'remove_vip', 'give_assistant', 'remove_assistant', 'give_special_frame', 'remove_special_frame', 'give_entrance', 'remove_entrance', 'reset_profile_gifts'];
       if (offlineBalanceActions.includes(action)) {
         fetch('/api/staff/adjust-balance', {
           method: 'POST',
@@ -21276,6 +21293,17 @@
         safeSave('nerd_real_profile', profile);
         try { updatePurchasesBadges(); } catch {}
         showToast('🎬 Yetkili tarafından sana özel VIP Giriş Animasyonu hediye edildi!', 'success');
+      } else if (msg.action === 'reset_profile_gifts') {
+        profile.receivedGifts = {};
+        profile.giftSenders = {};
+        profile.giftLastSenders = {};
+        profile.xp = 0;
+        safeSave('nerd_real_profile', profile);
+        try { saveProfileToServer(true); } catch {}
+        renderProfileUI();
+        updateOnlineUI();
+        broadcastPresence(true);
+        showToast('🛡️ Yetkili tarafından profilindeki hediyeler, popülerlik ve hediye sıralaması sıfırlandı.', 'warn');
       } else if (msg.action === 'reset_gold') {
         profile.gold = 0;
         profile.earnedGold = 0;
@@ -23345,6 +23373,48 @@
       document.getElementById('btn-close-staff-panel')?.addEventListener('click', () => document.getElementById('modal-staff-panel')?.classList.add('hidden'));
       document.getElementById('btn-staff-refresh-activity')?.addEventListener('click', () => refreshStaffActivityPanel());
       document.getElementById('btn-staff-delete-account')?.addEventListener('click', () => staffDeleteAccountById());
+      document.getElementById('btn-staff-reset-profile-gifts')?.addEventListener('click', async () => {
+        if (!isStaffMode) { showToast('Bu işlem yalnızca yetkililere aittir!', 'warn'); return; }
+        const inp = document.getElementById('staff-reset-profile-gifts-id');
+        const targetId = formatAzPlayerId((inp?.value || '').trim());
+        if (!targetId) { showToast('Lütfen sıfırlanacak oyuncunun ID bilgisini gir (Örn: AZ-1).', 'warn'); return; }
+        if (!confirm(`"${targetId}" ID'li oyuncunun profilindeki TÜM HEDİYELERİ, POPÜLERLİĞİ ve HEDİYE SIRALAMASINI sıfırlamak istediğine emin misin?`)) return;
+        try {
+          const resp = await fetch('/api/staff/adjust-balance', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ staffCode: STAFF_SECRET_CODE, targetId, action: 'reset_profile_gifts' })
+          });
+          const data = await resp.json();
+          if (!data || !data.ok) {
+            showToast((data && data.error) || 'Oyuncu profili sıfırlanamadı.', 'warn');
+            return;
+          }
+          if (normRoom(targetId) === normRoom(profile.id)) {
+            profile.receivedGifts = {};
+            profile.giftSenders = {};
+            profile.giftLastSenders = {};
+            profile.xp = 0;
+            safeSave('nerd_real_profile', profile);
+            renderProfileUI();
+            broadcastPresence(true);
+          } else {
+            onlinePlayers.forEach(u => {
+              if (u && normRoom(u.id) === normRoom(targetId)) {
+                u.receivedGifts = {};
+                u.giftSenders = {};
+                u.giftLastSenders = {};
+                u.xp = 0;
+              }
+            });
+            sendNet('staff_action', { action: 'reset_profile_gifts', targetId, by: { id: profile.id, name: profile.name } });
+          }
+          if (inp) inp.value = '';
+          showToast(`🧹 ${targetId} (${data.playerName || targetId}) oyuncusunun tüm hediyeleri, popülerliği ve hediye sıralaması sıfırlandı!`, 'success');
+        } catch {
+          showToast('Sunucu bağlantı hatası — profil sıfırlanamadı.', 'warn');
+        }
+      });
       if (isStaffMode) {
         setTimeout(() => reportStaffActivation(true, true), 1500);
       }
@@ -25514,17 +25584,27 @@
       document.getElementById('btn-toggle-entrance-fx')?.addEventListener('click', () => {
         const nextHide = !isEntranceFxHiddenByUser();
         try { localStorage.setItem('zyvora_hide_entrance_fx', nextHide ? '1' : '0'); } catch {}
+        if (typeof profile !== 'undefined' && profile) {
+          profile.hideEntranceFx = nextHide;
+          safeSave('nerd_real_profile', profile);
+          try { saveProfileToServer(true); } catch {}
+        }
         syncVoicePersonalFxTogglesUI();
-        showToast(nextHide ? '✨ Giriş efektleri kapatıldı (sadece duyuru görünecek).' : '✨ Giriş efektleri açıldı.', 'info');
+        showToast(nextHide ? '✨ Giriş efektleri tüm odalarda kapatıldı (açana kadar kapalı kalır).' : '✨ Giriş efektleri tüm odalarda açıldı.', 'info');
       });
       document.getElementById('btn-toggle-gift-anim')?.addEventListener('click', () => {
         const nextHide = !isGiftAnimHiddenByUser();
         try { localStorage.setItem('zyvora_hide_gift_anim', nextHide ? '1' : '0'); } catch {}
+        if (typeof profile !== 'undefined' && profile) {
+          profile.hideGiftAnim = nextHide;
+          safeSave('nerd_real_profile', profile);
+          try { saveProfileToServer(true); } catch {}
+        }
         syncVoicePersonalFxTogglesUI();
         if (nextHide && typeof giftCinemaQueue !== 'undefined') {
           giftCinemaQueue.length = 0;
         }
-        showToast(nextHide ? '🎁 Animasyonlu hediyeler sadece senin için kapatıldı.' : '🎁 Animasyonlu hediyeler açıldı.', 'info');
+        showToast(nextHide ? '🎁 Hediye efektleri tüm odalarda kapatıldı (açana kadar kapalı kalır).' : '🎁 Hediye efektleri tüm odalarda açıldı.', 'info');
       });
       if (typeof syncVoicePersonalFxTogglesUI === 'function') syncVoicePersonalFxTogglesUI();
         document.getElementById('btn-voice-top-more')?.addEventListener('click', openVoiceMoreDrawer);
