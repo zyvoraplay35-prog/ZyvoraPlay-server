@@ -2919,6 +2919,33 @@
         will-change: transform;
       }
     }
+
+    /* V145: Luxury Organized Profile Polish (Own Profile & Public Player Profile Modal) */
+    #profile-main-card, #up-modal-card {
+      background: linear-gradient(165deg, rgba(20, 12, 46, 0.97) 0%, rgba(11, 6, 28, 0.98) 55%, rgba(16, 9, 38, 0.98) 100%) !important;
+      border-color: rgba(167, 139, 250, 0.38) !important;
+    }
+    #profile-main-card > div.rounded-2xl,
+    #up-modal-card > div.rounded-2xl {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 22px rgba(0, 0, 0, 0.28);
+    }
+    #profile-main-card .ultra-bio-quote {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.16) 0%, rgba(236, 72, 153, 0.10) 100%);
+      border: 1px solid rgba(167, 139, 250, 0.28);
+    }
+    #profile-main-card .ultra-wealth-pill {
+      background: linear-gradient(180deg, rgba(22, 14, 52, 0.92) 0%, rgba(10, 6, 26, 0.96) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    #up-modal-card #up-bio {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.16);
+      border: 1px solid rgba(167, 139, 250, 0.28);
+      color: #ede9fe;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -3383,7 +3410,10 @@
           <p id="staff-vis-sub" class="text-[10px] text-slate-300 truncate">Normal görünür yetkili modundasın.</p>
         </div>
       </div>
-      <button id="btn-staff-vis-quick-toggle" type="button" class="px-3 py-1 rounded-xl text-[11px] font-black transition shrink-0">👻 Görünmez Ol</button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-staff-banner-open-panel" type="button" class="px-2.5 py-1 rounded-xl bg-gradient-to-r from-amber-500 via-fuchsia-600 to-violet-600 hover:brightness-110 border border-white/20 text-white text-[11px] font-black shadow transition shrink-0">🛡️ Yetkili Panel</button>
+        <button id="btn-staff-vis-quick-toggle" type="button" class="px-2.5 py-1 rounded-xl text-[11px] font-black transition shrink-0">👻 Görünmez Ol</button>
+      </div>
     </div>
 
     <!-- TOP LOBBY MUTE COUNTDOWN BANNER -->
@@ -4967,6 +4997,33 @@
               <span class="text-[11px] font-black">Odadan Çık</span>
             </button>
           </div>
+
+          <!-- V145: Kişisel Görsel Efekt Ayarları (Sadece Sana Özel) -->
+          <div class="pt-2 border-t border-violet-500/20 space-y-2">
+            <p class="text-[10px] font-black uppercase tracking-wider text-violet-300/80 px-1">Kişisel Görsel Ayarlar (Sadece Sana Özel)</p>
+            <div class="grid grid-cols-1 gap-2">
+              <button id="btn-toggle-entrance-fx" type="button" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#140e30] hover:bg-[#1e1548] border border-violet-400/30 flex items-center justify-between gap-2 transition">
+                <div class="flex items-center gap-2.5 min-w-0 text-left">
+                  <span class="text-base shrink-0">✨</span>
+                  <div class="min-w-0">
+                    <p class="text-xs font-extrabold text-white truncate">Giriş Efektleri</p>
+                    <p class="text-[10px] text-slate-400 truncate">Kapalıyken sadece duyuru geçer, efekt gizlenir</p>
+                  </div>
+                </div>
+                <span id="pill-toggle-entrance-fx" class="px-2.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 text-[10px] font-black shrink-0">Açık</span>
+              </button>
+              <button id="btn-toggle-gift-anim" type="button" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#140e30] hover:bg-[#1e1548] border border-pink-400/30 flex items-center justify-between gap-2 transition">
+                <div class="flex items-center gap-2.5 min-w-0 text-left">
+                  <span class="text-base shrink-0">🎁</span>
+                  <div class="min-w-0">
+                    <p class="text-xs font-extrabold text-white truncate">Animasyonlu Hediyeler</p>
+                    <p class="text-[10px] text-slate-400 truncate">Kapalıyken büyük hediye animasyonları sadece sana gizlenir</p>
+                  </div>
+                </div>
+                <span id="pill-toggle-gift-anim" class="px-2.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 text-[10px] font-black shrink-0">Açık</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -6176,14 +6233,14 @@
         <p id="up-xp-progress" class="text-[10px] text-slate-400 font-semibold">0 / 200 XP</p>
       </div>
 
-      <div class="grid grid-cols-2 gap-2 text-center">
-        <div class="bg-[#0c0820]/90 rounded-2xl p-2.5 border border-slate-800">
-          <p class="text-[10px] text-slate-400">Galibiyet</p>
-          <p id="up-wins" class="text-base font-extrabold text-emerald-400">0</p>
+      <div class="grid grid-cols-2 gap-2.5 text-center">
+        <div class="bg-gradient-to-b from-emerald-950/75 to-slate-950/95 rounded-2xl p-3 border border-emerald-500/35 shadow-inner">
+          <p class="text-[10px] font-bold text-emerald-300/85">🏆 Galibiyet</p>
+          <p id="up-wins" class="text-lg font-black text-emerald-400 mt-0.5">0</p>
         </div>
-        <div class="bg-[#0c0820]/90 rounded-2xl p-2.5 border border-slate-800">
-          <p class="text-[10px] text-slate-400">Mağlubiyet</p>
-          <p id="up-losses" class="text-base font-extrabold text-rose-400">0</p>
+        <div class="bg-gradient-to-b from-rose-950/75 to-slate-950/95 rounded-2xl p-3 border border-rose-500/35 shadow-inner">
+          <p class="text-[10px] font-bold text-rose-300/85">💥 Mağlubiyet</p>
+          <p id="up-losses" class="text-lg font-black text-rose-400 mt-0.5">0</p>
         </div>
       </div>
 
@@ -9444,9 +9501,53 @@
     }
     setTimeout(preloadEquippedEntranceVideo, 3500);
 
+    function isEntranceFxHiddenByUser() {
+      try { return localStorage.getItem('zyvora_hide_entrance_fx') === '1'; } catch { return false; }
+    }
+    function isGiftAnimHiddenByUser() {
+      try { return localStorage.getItem('zyvora_hide_gift_anim') === '1'; } catch { return false; }
+    }
+    function syncVoicePersonalFxTogglesUI() {
+      const hideEnt = isEntranceFxHiddenByUser();
+      const hideGift = isGiftAnimHiddenByUser();
+      const entPill = document.getElementById('pill-toggle-entrance-fx');
+      if (entPill) {
+        entPill.textContent = hideEnt ? 'Kapalı' : 'Açık';
+        entPill.className = hideEnt
+          ? 'px-2.5 py-1 rounded-full bg-rose-500/25 border border-rose-400/50 text-rose-200 text-[10px] font-black shrink-0'
+          : 'px-2.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 text-[10px] font-black shrink-0';
+      }
+      const giftPill = document.getElementById('pill-toggle-gift-anim');
+      if (giftPill) {
+        giftPill.textContent = hideGift ? 'Kapalı' : 'Açık';
+        giftPill.className = hideGift
+          ? 'px-2.5 py-1 rounded-full bg-rose-500/25 border border-rose-400/50 text-rose-200 text-[10px] font-black shrink-0'
+          : 'px-2.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 text-[10px] font-black shrink-0';
+      }
+    }
+
     function playRoomEntranceFX(effectId, playerInfo = null) {
       const fx = getEntranceById(effectId);
       if (!fx) return;
+      if (isEntranceFxHiddenByUser()) {
+        // Kişisel ayar kapalı: giriş efekti videosu/animasyonu oynatılmaz, sadece üst duyuru geçer
+        const p = playerInfo || profile;
+        const pVipLv = Number(p.vipLevel) || 0;
+        const pVt = pVipLv > 0 && typeof getVipTier === 'function' ? getVipTier(pVipLv) : null;
+        if (typeof enqueueLuxuryGlobalBanner === 'function') {
+          enqueueLuxuryGlobalBanner({
+            kind: 'entrance_notice',
+            name: p.name || 'Oyuncu',
+            avatar: p.avatar || fx.icon || '✨',
+            avatarPhoto: p.avatarPhoto || '',
+            vipLevel: pVipLv,
+            equippedVipFrame: p.equippedVipFrame,
+            effectName: fx.name,
+            effectIcon: (pVt && pVt.icon) ? pVt.icon : (fx.icon || '✨')
+          });
+        }
+        return;
+      }
       const overlay = document.getElementById('entrance-fx-overlay');
       const canvas = document.getElementById('entrance-fx-canvas');
       const banner = document.getElementById('entrance-fx-banner');
@@ -11555,6 +11656,10 @@
         giftPhotoTimer = setTimeout(() => ov.classList.add('hidden'), 4200);
         return;
       }
+      if (typeof isGiftAnimHiddenByUser === 'function' && isGiftAnimHiddenByUser()) {
+        // Kişisel ayar kapalı: animasyonlu hediye sadece bu oyuncuya gösterilmez (sohbet/XP/altın normal işler)
+        return;
+      }
       giftCinemaQueue.push({ fromName, toName, gift, bonusGold, isMaxBonus, quantity: qty });
       if (!giftCinemaRunning) runNextCinemaGift();
     }
@@ -11821,7 +11926,43 @@
       else if (lv >= 5) { title = 'Sevilen'; icon = '💖'; }
       return { level: lv, title, icon, label: `${icon} Popülerlik Lv.${lv} • ${title}` };
     }
-    function recordGiftSenderStats(targetObj, gift, fromId, fromName, fromAvatar = '🎁', qty = 1) {
+    function resolveGifterProfileVisual(senderObj) {
+      const s = senderObj || {};
+      let avatar = s.avatar || '🎁';
+      let avatarPhoto = s.avatarPhoto || '';
+      const sidNorm = normRoom(s.id || '');
+      const sNameNorm = String(s.name || '').trim().toLowerCase();
+      if (typeof profile !== 'undefined' && profile) {
+        if ((sidNorm && normRoom(profile.id) === sidNorm) || (!sidNorm && sNameNorm && String(profile.name || '').trim().toLowerCase() === sNameNorm)) {
+          if (profile.avatarPhoto) avatarPhoto = profile.avatarPhoto;
+          if (profile.avatar) avatar = profile.avatar;
+          return { avatar, avatarPhoto };
+        }
+      }
+      if (typeof onlinePlayers !== 'undefined' && onlinePlayers && typeof onlinePlayers.forEach === 'function') {
+        let matched = null;
+        onlinePlayers.forEach(u => {
+          if (matched || !u) return;
+          if ((sidNorm && normRoom(u.id) === sidNorm) || (sNameNorm && String(u.name || '').trim().toLowerCase() === sNameNorm)) {
+            matched = u;
+          }
+        });
+        if (matched) {
+          if (matched.avatarPhoto) avatarPhoto = matched.avatarPhoto;
+          if (matched.avatar) avatar = matched.avatar;
+          return { avatar, avatarPhoto };
+        }
+      }
+      if (typeof friends !== 'undefined' && Array.isArray(friends)) {
+        const fr = friends.find(f => f && ((sidNorm && normRoom(f.id) === sidNorm) || (sNameNorm && String(f.name || '').trim().toLowerCase() === sNameNorm)));
+        if (fr) {
+          if (fr.avatarPhoto) avatarPhoto = fr.avatarPhoto;
+          if (fr.avatar) avatar = fr.avatar;
+        }
+      }
+      return { avatar: avatar || '🎁', avatarPhoto: avatarPhoto || '' };
+    }
+    function recordGiftSenderStats(targetObj, gift, fromId, fromName, fromAvatar = '🎁', qty = 1, fromAvatarPhoto = '') {
       if (!targetObj || !gift) return;
       const q = Math.max(1, Number(qty) || 1);
       if (!targetObj.giftLastSenders || typeof targetObj.giftLastSenders !== 'object') targetObj.giftLastSenders = {};
@@ -11829,9 +11970,12 @@
       const sName = String(fromName || 'Oyuncu').trim() || 'Oyuncu';
       const sKey = normRoom(fromId || sName);
       targetObj.giftLastSenders[gift.id] = { id: fromId || sKey, name: sName, at: Date.now() };
-      const prev = targetObj.giftSenders[sKey] || { id: fromId || sKey, name: sName, avatar: fromAvatar || '🎁', totalGold: 0, count: 0 };
+      const prev = targetObj.giftSenders[sKey] || { id: fromId || sKey, name: sName, avatar: fromAvatar || '🎁', avatarPhoto: '', totalGold: 0, count: 0 };
       prev.name = sName;
       if (fromAvatar) prev.avatar = fromAvatar;
+      const resolvedVis = resolveGifterProfileVisual({ id: fromId || sKey, name: sName, avatar: fromAvatar || prev.avatar, avatarPhoto: fromAvatarPhoto || prev.avatarPhoto });
+      if (resolvedVis.avatarPhoto) prev.avatarPhoto = resolvedVis.avatarPhoto;
+      if (resolvedVis.avatar) prev.avatar = resolvedVis.avatar;
       prev.totalGold = Number(prev.totalGold || 0) + (Number(gift.price || 0) * q);
       prev.count = Number(prev.count || 0) + q;
       targetObj.giftSenders[sKey] = prev;
@@ -11900,21 +12044,24 @@
         podiumOrder.map((s) => {
           const actualIdx = top3.indexOf(s);
           const rm = rankMeta(actualIdx);
-          return `<div class="p-2 rounded-2xl border ${rm.cls} text-center flex flex-col items-center gap-0.5">
+          const vis = resolveGifterProfileVisual(s);
+          const avSize = actualIdx === 0 ? 'w-11 h-11 text-xl border-amber-400/70' : 'w-9 h-9 text-base border-white/25';
+          return `<div class="p-2.5 rounded-2xl border ${rm.cls} text-center flex flex-col items-center gap-1">
             <span class="text-base leading-none">${rm.medal}</span>
             <span class="text-[9px] font-black text-amber-200">${rm.label}</span>
-            <span class="w-8 h-8 rounded-full bg-black/40 border border-white/15 flex items-center justify-center text-base mt-0.5">${escapeHtml(s.avatar || '🎁')}</span>
-            <p class="text-[10px] font-black text-white truncate w-full">${escapeHtml(s.name || 'Oyuncu')}</p>
-            <p class="text-[9px] font-extrabold text-amber-300">🪙 ${Number(s.totalGold || 0).toLocaleString('tr-TR')}</p>
-            <p class="text-[8px] text-pink-200/85 font-bold">🎁 ${Number(s.count || 0)} Hediye</p>
+            <span class="${avSize} rounded-full bg-black/50 border flex items-center justify-center overflow-hidden shrink-0 shadow-md">${renderAvatarInnerHtml(vis.avatar || '🎁', vis.avatarPhoto || '', 'rounded-full')}</span>
+            <p class="text-[10.5px] font-black text-white truncate w-full">${escapeHtml(s.name || 'Oyuncu')}</p>
+            <p class="text-[9.5px] font-extrabold text-amber-300">🪙 ${Number(s.totalGold || 0).toLocaleString('tr-TR')}</p>
+            <p class="text-[8.5px] text-pink-200/85 font-bold">🎁 ${Number(s.count || 0)} Hediye</p>
           </div>`;
         }).join('') + `</div>`;
       const restHtml = rest.length === 0 ? '' : `<div class="space-y-1.5 pt-1">` + rest.map((s, i) => {
         const rank = i + 4;
+        const vis = resolveGifterProfileVisual(s);
         return `<div class="px-2.5 py-1.5 rounded-xl bg-[#150f33] border border-white/10 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <span class="text-[10px] font-black text-violet-300 w-5 text-center shrink-0">#${rank}</span>
-            <span class="text-sm shrink-0">${escapeHtml(s.avatar || '🎁')}</span>
+            <span class="w-7 h-7 rounded-full bg-black/45 border border-white/15 flex items-center justify-center text-sm overflow-hidden shrink-0">${renderAvatarInnerHtml(vis.avatar || '🎁', vis.avatarPhoto || '', 'rounded-full')}</span>
             <span class="text-[11px] font-extrabold text-white truncate">${escapeHtml(s.name || 'Oyuncu')}</span>
           </div>
           <div class="text-right shrink-0">
@@ -23194,6 +23341,7 @@
 
       applyStaffModeUI();
       document.getElementById('btn-top-staff-panel')?.addEventListener('click', openStaffPanelModal);
+      document.getElementById('btn-staff-banner-open-panel')?.addEventListener('click', () => { if (isStaffMode) openStaffPanelModal(); });
       document.getElementById('btn-close-staff-panel')?.addEventListener('click', () => document.getElementById('modal-staff-panel')?.classList.add('hidden'));
       document.getElementById('btn-staff-refresh-activity')?.addEventListener('click', () => refreshStaffActivityPanel());
       document.getElementById('btn-staff-delete-account')?.addEventListener('click', () => staffDeleteAccountById());
@@ -25362,7 +25510,23 @@
           if (window.lucide) try { lucide.createIcons(); } catch {}
         };
         const closeVoiceMoreDrawer = () => document.getElementById('modal-voice-more')?.classList.add('hidden');
-        document.getElementById('btn-voice-more-menu')?.addEventListener('click', openVoiceMoreDrawer);
+        document.getElementById('btn-voice-more-menu')?.addEventListener('click', () => { if (typeof syncVoicePersonalFxTogglesUI === 'function') syncVoicePersonalFxTogglesUI(); openVoiceMoreDrawer(); });
+      document.getElementById('btn-toggle-entrance-fx')?.addEventListener('click', () => {
+        const nextHide = !isEntranceFxHiddenByUser();
+        try { localStorage.setItem('zyvora_hide_entrance_fx', nextHide ? '1' : '0'); } catch {}
+        syncVoicePersonalFxTogglesUI();
+        showToast(nextHide ? '✨ Giriş efektleri kapatıldı (sadece duyuru görünecek).' : '✨ Giriş efektleri açıldı.', 'info');
+      });
+      document.getElementById('btn-toggle-gift-anim')?.addEventListener('click', () => {
+        const nextHide = !isGiftAnimHiddenByUser();
+        try { localStorage.setItem('zyvora_hide_gift_anim', nextHide ? '1' : '0'); } catch {}
+        syncVoicePersonalFxTogglesUI();
+        if (nextHide && typeof giftCinemaQueue !== 'undefined') {
+          giftCinemaQueue.length = 0;
+        }
+        showToast(nextHide ? '🎁 Animasyonlu hediyeler sadece senin için kapatıldı.' : '🎁 Animasyonlu hediyeler açıldı.', 'info');
+      });
+      if (typeof syncVoicePersonalFxTogglesUI === 'function') syncVoicePersonalFxTogglesUI();
         document.getElementById('btn-voice-top-more')?.addEventListener('click', openVoiceMoreDrawer);
         document.getElementById('btn-close-voice-more')?.addEventListener('click', closeVoiceMoreDrawer);
         document.getElementById('modal-voice-more')?.addEventListener('click', (e) => { if (e.target.id === 'modal-voice-more') closeVoiceMoreDrawer(); });
