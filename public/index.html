@@ -3111,6 +3111,78 @@
     }
 
   </style>
+  <script>
+    (function initZyvoraFreeCdn() {
+      const CDN_BASE = 'https://cdn.jsdelivr.net/gh/zyvoraplay35-prog/ZyvoraPlay-server@main/public';
+      const ASSET_PREFIXES = ['/media/', '/gifts/', '/frames/', '/seats/', '/room-bg/', '/vip-icons/', '/level-icons/', '/lobby/', '/sfx/'];
+      let cdnEnabled = false;
+      const failedPaths = new Set();
+
+      function isCdnAssetPath(raw) {
+        if (!raw || typeof raw !== 'string') return false;
+        if (!raw.startsWith('/')) return false;
+        return ASSET_PREFIXES.some(p => raw.startsWith(p));
+      }
+
+      function toCdnUrl(raw) {
+        if (!cdnEnabled || !isCdnAssetPath(raw) || failedPaths.has(raw)) return raw;
+        const clean = raw.split('?')[0];
+        if (failedPaths.has(clean)) return raw;
+        return CDN_BASE + clean;
+      }
+
+      function rewriteElement(el) {
+        if (!cdnEnabled || !el || el.nodeType !== 1) return;
+        const tag = el.tagName;
+        if (tag === 'IMG' || tag === 'VIDEO' || tag === 'SOURCE' || tag === 'AUDIO') {
+          const orig = el.getAttribute('src');
+          if (orig && isCdnAssetPath(orig) && !failedPaths.has(orig.split('?')[0])) {
+            el.dataset.zyLocalSrc = orig;
+            el.setAttribute('src', toCdnUrl(orig));
+          }
+        }
+      }
+
+      // Automatic instant fallback to local Render path if any CDN asset fails
+      window.addEventListener('error', function(ev) {
+        const el = ev && ev.target;
+        if (!el || !el.dataset || !el.dataset.zyLocalSrc) return;
+        const localSrc = el.dataset.zyLocalSrc;
+        failedPaths.add(localSrc.split('?')[0]);
+        delete el.dataset.zyLocalSrc;
+        el.setAttribute('src', localSrc);
+      }, true);
+
+      // Probe jsDelivr once (works automatically when GitHub repo is Public; silently stays local if Private)
+      try {
+        fetch(CDN_BASE + '/manifest.json', { method: 'HEAD', mode: 'cors', cache: 'force-cache' })
+          .then(r => {
+            if (!r || !r.ok) return;
+            cdnEnabled = true;
+            window.__ZY_CDN_ENABLED = true;
+            window.zyAssetUrl = toCdnUrl;
+            document.querySelectorAll('img[src], video[src], source[src], audio[src]').forEach(rewriteElement);
+            const obs = new MutationObserver(muts => {
+              for (const m of muts) {
+                if (m.type === 'attributes' && m.attributeName === 'src') {
+                  rewriteElement(m.target);
+                } else if (m.addedNodes && m.addedNodes.length) {
+                  m.addedNodes.forEach(n => {
+                    if (n.nodeType !== 1) return;
+                    rewriteElement(n);
+                    if (n.querySelectorAll) {
+                      n.querySelectorAll('img[src], video[src], source[src], audio[src]').forEach(rewriteElement);
+                    }
+                  });
+                }
+              }
+            });
+            obs.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+          })
+          .catch(() => {});
+      } catch {}
+    })();
+  </script>
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- Preloaded Zero-Latency Audio for Bakü Alev Kuleleri Gift -->
