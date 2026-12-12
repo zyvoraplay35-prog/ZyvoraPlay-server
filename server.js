@@ -1054,7 +1054,7 @@ const GOOGLE_PLAY_CATALOG = {
     title: 'Yeni Oyuncuya Özel Avantajlı Paket',
     diamonds: 3000,
     bonusGold: 9000,
-    grantVipLevel: 3,
+    grantVipLevel: 10,
     oneTimeOnly: true,
     priceLabel: '14.99 AZN'
   },
@@ -2803,6 +2803,8 @@ const activeDamaStates = new Map();
       const rc = normId(room);
       roomLiveGamesServer.delete(rc);
       openGameTables.delete(rc);
+      activeUnoStates.delete(rc);
+      activeDamaStates.delete(rc);
       io.to(room).emit('room-live-game-closed', { room });
       broadcastOpenGameTables();
     });
@@ -2831,6 +2833,10 @@ const activeDamaStates = new Map();
       if (!rc) return;
       roomMetas.delete(rc);
       roomYoutubes.delete(rc);
+      activeUnoStates.delete(rc);
+      activeDamaStates.delete(rc);
+      roomLiveGamesServer.delete(rc);
+      openGameTables.delete(rc);
       delete serverRoomsDb.rooms[rc];
       saveRoomsDb(serverRoomsDb);
       // Also clear any onlineUsers still pointing to this closed game room so it vanishes immediately!
@@ -2938,12 +2944,14 @@ const activeDamaStates = new Map();
         tbl = { room, game, mode: d.mode || 'solo', variant: d.variant || 'classic', ruleMode: d.ruleMode || '101', stake: Number(d.stake || 0), maxPlayers: maxP, password: String(d.password || '').trim(), isQuickMatch: !!d.isQuickMatch, seats: [], started: false, ended: false, updatedAt: Date.now() };
         openGameTables.set(rc, tbl);
       } else {
-        if (d.isHostUpdate) {
+        const senderPid = formatAzPlayerId(d.player.id);
+        const isRoomHostOrSolo = tbl.seats.length <= 1 || (tbl.seats[0] && normId(tbl.seats[0].id) === normId(senderPid));
+        if (d.isHostUpdate || isRoomHostOrSolo) {
           if (d.mode) tbl.mode = d.mode;
           if (d.variant) tbl.variant = d.variant;
           if (d.ruleMode) tbl.ruleMode = d.ruleMode;
-          if (d.stake !== undefined) tbl.stake = Number(d.stake || 0);
-          if (d.maxPlayers) tbl.maxPlayers = maxP;
+          if (d.stake !== undefined && Number(d.stake) > 0) tbl.stake = Number(d.stake);
+          if (d.maxPlayers) tbl.maxPlayers = Math.max(maxP, Math.min(4, tbl.seats.length));
         }
         tbl.updatedAt = Date.now();
       }
@@ -2970,6 +2978,9 @@ const activeDamaStates = new Map();
     socket.on('game_lobby_ended', (d) => {
       if (!d || !d.room) return;
       const rc = normId(d.room);
+      activeUnoStates.delete(rc);
+      activeDamaStates.delete(rc);
+      roomLiveGamesServer.delete(rc);
       if (openGameTables.delete(rc)) broadcastOpenGameTables();
     });
     socket.on('game_table_verify_pw', (d, cb) => {
@@ -3045,7 +3056,7 @@ const activeDamaStates = new Map();
           mode: 'solo',
           variant: d.variant || 'classic',
           ruleMode,
-          maxPlayers: 2,
+          maxPlayers: game === 'mafia' ? 15 : 2,
           stake: agreedStake,
           seats: [
             { id: opp.player.id, name: opp.player.name, avatar: opp.player.avatar, socketId: opp.socketId },
@@ -3181,6 +3192,21 @@ const activeDamaStates = new Map();
     socket.on('domino_hand_ready', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('domino-hand-ready', d); } });
     socket.on('game_invite', (d) => { if (d && d.room) socket.to(d.room).emit('game-invite', d); });
     socket.on('game_forfeit', (d) => { if (d && d.room) socket.to(d.room).emit('game-forfeit', d); });
+    socket.on('spectate_request', (d) => {
+      if (!d || !d.room) return;
+      const room = String(d.room).trim().toUpperCase();
+      socket.join(room);
+      socket.to(room).emit('spectate-request', { ...d, room });
+    });
+    socket.on('presence_leave', (d) => {
+      onlineUsers.delete(socket.id);
+      socket.broadcast.emit('presence-leave', d || {});
+      const _dedupDir = Array.from(new Map(Array.from(onlineUsers.values()).filter(u => u && !u.invisible).map(u => [formatAzPlayerId(u.id || u.netId || ''), u])).values());
+      io.emit('online-directory', _dedupDir);
+    });
+    socket.on('presence_ping', (d) => {
+      socket.broadcast.emit('presence-ping', d || {});
+    });
     socket.on('room_meta', (d) => {
       if (d && d.room) {
         const rc = normId(d.room);
