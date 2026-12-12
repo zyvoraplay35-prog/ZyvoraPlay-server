@@ -1842,6 +1842,122 @@ function sendJson(res, statusCode, payload) {
 const VIP_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
 const NEW_PLAYER_STARTING_GOLD = 1000;
 
+
+const DAILY_STREAK_REWARDS = [
+  { day: 1, gold: 500,  diamonds: 0,   vipLevel: 0, vipHours: 0,  label: '500 Altın' },
+  { day: 2, gold: 1000, diamonds: 0,   vipLevel: 0, vipHours: 0,  label: '1.000 Altın' },
+  { day: 3, gold: 1500, diamonds: 0,   vipLevel: 0, vipHours: 0,  label: '1.500 Altın' },
+  { day: 4, gold: 2500, diamonds: 0,   vipLevel: 0, vipHours: 0,  label: '2.500 Altın' },
+  { day: 5, gold: 3500, diamonds: 0,   vipLevel: 0, vipHours: 0,  label: '3.500 Altın' },
+  { day: 6, gold: 5000, diamonds: 0,   vipLevel: 0, vipHours: 0,  label: '5.000 Altın' },
+  { day: 7, gold: 0,    diamonds: 100, vipLevel: 3, vipHours: 24, label: '1 Günlük VIP 3 + 100 Elmas' }
+];
+const REFERRAL_REWARD_GOLD = 10000;
+const REFERRAL_VOICE_TARGET_SEC = 3600;
+const REFERRAL_GAMES_TARGET = 5;
+const VALID_REFERRAL_GAMES = new Set(['uzun_nard', 'domino_101', 'domino_365', 'mafia', 'uno', 'dama']);
+
+function getGmt3DateKeys() {
+  const now = new Date(Date.now() + 3 * 3600 * 1000);
+  const yest = new Date(now.getTime() - 24 * 3600 * 1000);
+  const fmt = (d) => `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+  // ISO weekday: Monday = 1 ... Sunday = 7
+  const jsDay = now.getUTCDay();
+  const dayOfWeek = jsDay === 0 ? 7 : jsDay;
+  const monday = new Date(now.getTime() - (dayOfWeek - 1) * 24 * 3600 * 1000);
+  return { todayKey: fmt(now), yesterdayKey: fmt(yest), weekKey: fmt(monday), dayOfWeek };
+}
+
+function generateDeterministicRefCode(seedStr) {
+  const h = crypto.createHash('sha256').update('ZYVORA_REF_' + String(seedStr || Math.random())).digest('hex').toUpperCase();
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = 'ZYV';
+  for (let i = 0; i < 5; i++) {
+    const byteVal = parseInt(h.slice(i * 2, i * 2 + 2), 16);
+    out += alphabet[byteVal % alphabet.length];
+  }
+  return out;
+}
+
+function ensureProfileReferralAndStreak(p, emailFallback = '') {
+  if (!p || typeof p !== 'object') return false;
+  let changed = false;
+  if (!p.referralCode || typeof p.referralCode !== 'string' || p.referralCode.length < 5) {
+    p.referralCode = generateDeterministicRefCode((p.id || '') + '|' + (p.email || emailFallback || Date.now()));
+    changed = true;
+  }
+  if (typeof p.referredBy !== 'string') { p.referredBy = ''; changed = true; }
+  if (typeof p.referredByCode !== 'string') { p.referredByCode = ''; changed = true; }
+  if (!p.referralStats || typeof p.referralStats !== 'object') {
+    p.referralStats = { invitedCount: 0, completedCount: 0, totalEarnedGold: 0, invitedList: [] };
+    changed = true;
+  } else {
+    if (!Array.isArray(p.referralStats.invitedList)) p.referralStats.invitedList = [];
+    p.referralStats.invitedCount = Math.max(0, Math.floor(Number(p.referralStats.invitedCount) || p.referralStats.invitedList.length));
+    p.referralStats.completedCount = Math.max(0, Math.floor(Number(p.referralStats.completedCount) || 0));
+    p.referralStats.totalEarnedGold = Math.max(0, Math.floor(Number(p.referralStats.totalEarnedGold) || 0));
+  }
+  if (!p.referralProgress || typeof p.referralProgress !== 'object') {
+    p.referralProgress = { voiceSeconds: 0, playedGames: [], rewarded: false, rewardedAt: 0 };
+    changed = true;
+  } else {
+    p.referralProgress.voiceSeconds = Math.max(0, Math.floor(Number(p.referralProgress.voiceSeconds) || 0));
+    p.referralProgress.playedGames = Array.isArray(p.referralProgress.playedGames)
+      ? Array.from(new Set(p.referralProgress.playedGames.filter(g => VALID_REFERRAL_GAMES.has(String(g)))))
+      : [];
+    p.referralProgress.rewarded = Boolean(p.referralProgress.rewarded);
+    p.referralProgress.rewardedAt = Math.max(0, Math.floor(Number(p.referralProgress.rewardedAt) || 0));
+  }
+  if (!p.loginStreak || typeof p.loginStreak !== 'object') {
+    p.loginStreak = { weekKey: '', day: 0, lastClaimDate: '', totalClaims: 0, missedDays: 0 };
+    changed = true;
+  } else {
+    p.loginStreak.weekKey = typeof p.loginStreak.weekKey === 'string' ? p.loginStreak.weekKey.slice(0, 12) : '';
+    p.loginStreak.day = Math.max(0, Math.min(7, Math.floor(Number(p.loginStreak.day) || 0)));
+    p.loginStreak.lastClaimDate = typeof p.loginStreak.lastClaimDate === 'string' ? p.loginStreak.lastClaimDate.slice(0, 12) : '';
+    p.loginStreak.totalClaims = Math.max(0, Math.floor(Number(p.loginStreak.totalClaims) || 0));
+    p.loginStreak.missedDays = Math.max(0, Math.min(7, Math.floor(Number(p.loginStreak.missedDays) || 0)));
+  }
+  return changed;
+}
+
+async function storeFindUserByReferralCode(rawCode) {
+  const code = String(rawCode || '').trim().toUpperCase();
+  if (!code || code.length < 4) return null;
+  // 1) Check local accountsDb
+  if (accountsDb && accountsDb.users) {
+    for (const u of Object.values(accountsDb.users)) {
+      if (u && u.profile) {
+        ensureProfileReferralAndStreak(u.profile, u.email);
+        if (String(u.profile.referralCode || '').toUpperCase() === code) return u;
+      }
+    }
+  }
+  // 2) Check Supabase if configured
+  if (typeof isSupabaseConfigured === 'function' && isSupabaseConfigured()) {
+    try {
+      const rows = await supabaseRest('GET', 'zyvora_users?select=*&limit=2000');
+      if (Array.isArray(rows)) {
+        for (const r of rows) {
+          const prof = (r.profile && typeof r.profile === 'object') ? r.profile : {};
+          ensureProfileReferralAndStreak(prof, r.email);
+          if (String(prof.referralCode || '').toUpperCase() === code) {
+            return {
+              email: r.email,
+              passwordHash: r.password_hash || r.passwordHash || '',
+              token: r.token || '',
+              createdAt: Number(r.created_at || r.createdAt || Date.now()),
+              lastLoginAt: Number(r.last_login_at || r.lastLoginAt || Date.now()),
+              profile: prof
+            };
+          }
+        }
+      }
+    } catch {}
+  }
+  return null;
+}
+
 function enforceServerVipExpiration(p) {
   if (!p || typeof p !== 'object') return false;
   const lv = Math.max(0, Math.min(15, Math.floor(Number(p.vipLevel) || 0)));
@@ -1925,8 +2041,15 @@ function sanitizeIncomingProfile(p, fallbackName, fallbackAvatar, fallbackBio, e
     activeEntrance: typeof base.activeEntrance === 'string' ? base.activeEntrance.slice(0, 40) : '',
     avatarPhoto: typeof base.avatarPhoto === 'string' ? base.avatarPhoto.slice(0, 2500000) : '',
     coverPhoto: typeof base.coverPhoto === 'string' ? base.coverPhoto.slice(0, 3500000) : '',
-    nameColor: typeof base.nameColor === 'string' ? base.nameColor.slice(0, 20) : ''
+    nameColor: typeof base.nameColor === 'string' ? base.nameColor.slice(0, 20) : '',
+    referralCode: typeof base.referralCode === 'string' ? base.referralCode.trim().toUpperCase().slice(0, 16) : '',
+    referredBy: typeof base.referredBy === 'string' ? base.referredBy.trim().slice(0, 24) : '',
+    referredByCode: typeof base.referredByCode === 'string' ? base.referredByCode.trim().toUpperCase().slice(0, 16) : '',
+    referralStats: (base.referralStats && typeof base.referralStats === 'object') ? base.referralStats : { invitedCount: 0, completedCount: 0, totalEarnedGold: 0, invitedList: [] },
+    referralProgress: (base.referralProgress && typeof base.referralProgress === 'object') ? base.referralProgress : { voiceSeconds: 0, playedGames: [], rewarded: false, rewardedAt: 0 },
+    loginStreak: (base.loginStreak && typeof base.loginStreak === 'object') ? base.loginStreak : { day: 0, lastClaimDate: '', totalClaims: 0 }
   };
+  ensureProfileReferralAndStreak(sanitized, email);
   enforceServerVipExpiration(sanitized);
   return sanitized;
 }
@@ -1981,14 +2104,26 @@ async function handleAuthApi(pathname, req, res) {
     }
 
     const code = String(crypto.randomInt(100000, 999999));
+    const rawRefCode = String(body.referralCode || '').trim().toUpperCase().slice(0, 16);
+    let validInviterId = '';
+    let validInviterCode = '';
+    if (rawRefCode) {
+      const invRec = await storeFindUserByReferralCode(rawRefCode);
+      if (invRec && invRec.profile && String(invRec.email || '').toLowerCase() !== rawEmail) {
+        validInviterId = invRec.profile.id || '';
+        validInviterCode = String(invRec.profile.referralCode || rawRefCode).toUpperCase();
+      }
+    }
     const draftProfile = sanitizeIncomingProfile(
-      { name: displayName, avatar, avatarPhoto, bio, city, favGame, gold: NEW_PLAYER_STARTING_GOLD, starterPackClaimed: false, vipExpiresAt: 0 },
+      { name: displayName, avatar, avatarPhoto, bio, city, favGame, gold: NEW_PLAYER_STARTING_GOLD, starterPackClaimed: false, vipExpiresAt: 0, referredBy: validInviterId, referredByCode: validInviterCode },
       displayName, avatar, bio, '', rawEmail
     );
     pendingRegistrations.set(rawEmail, {
       email: rawEmail,
       passwordHash: hashPassword(pass),
       profile: draftProfile,
+      inviterId: validInviterId,
+      inviterCode: validInviterCode,
       code,
       expiresAt: Date.now() + 5 * 60 * 1000,
       attempts: 0,
@@ -2067,6 +2202,8 @@ async function handleAuthApi(pathname, req, res) {
 
     const seqId = await storeGetNextSequentialId();
     pending.profile.id = seqId;
+    pending.profile.referralCode = generateDeterministicRefCode(seqId + '|' + rawEmail);
+    ensureProfileReferralAndStreak(pending.profile, rawEmail);
     const token = generateSessionToken();
     await storeUpsertUser({
       email: rawEmail,
@@ -2076,6 +2213,22 @@ async function handleAuthApi(pathname, req, res) {
       lastLoginAt: Date.now(),
       profile: pending.profile
     });
+    if (pending.inviterId) {
+      try {
+        const inviterRec = await storeGetUserByPlayerId(pending.inviterId);
+        if (inviterRec && inviterRec.profile && inviterRec.profile.id !== seqId) {
+          ensureProfileReferralAndStreak(inviterRec.profile, inviterRec.email);
+          const list = inviterRec.profile.referralStats.invitedList || [];
+          if (!list.some(x => x && x.id === seqId)) {
+            list.unshift({ id: seqId, name: pending.profile.name || 'Oyuncu', at: Date.now(), rewarded: false });
+            inviterRec.profile.referralStats.invitedList = list.slice(0, 50);
+            inviterRec.profile.referralStats.invitedCount = Math.max(list.length, (inviterRec.profile.referralStats.invitedCount || 0) + 1);
+            inviterRec.updatedAt = Date.now();
+            await storeUpsertUser(inviterRec);
+          }
+        }
+      } catch (e) { console.warn('[Referral] Inviter link err:', e.message); }
+    }
     pendingRegistrations.delete(rawEmail);
     await storeAppendLoginLog('KAYIT', rawEmail, pending.profile);
     return sendJson(res, 200, { ok: true, token, email: rawEmail, profile: pending.profile });
@@ -2094,6 +2247,7 @@ async function handleAuthApi(pathname, req, res) {
     if (!rec || !verifyPassword(pass, rec.passwordHash)) {
       return sendJson(res, 401, { ok: false, error: 'Gmail adresi veya şifre hatalı! Giriş yapılamadı.' });
     }
+    ensureProfileReferralAndStreak(rec.profile, rec.email);
     enforceServerVipExpiration(rec.profile);
     rec.token = generateSessionToken();
     rec.lastLoginAt = Date.now();
@@ -2110,7 +2264,8 @@ async function handleAuthApi(pathname, req, res) {
     if (isAccountPermanentlyDeleted(entry.email, entry.profile && entry.profile.id)) {
       return sendJson(res, 403, { ok: false, error: '🚫 Bu hesap yetkili tarafından kalıcı olarak silinmiştir.' });
     }
-    if (enforceServerVipExpiration(entry.profile)) {
+    const refChanged = ensureProfileReferralAndStreak(entry.profile, entry.email);
+    if (enforceServerVipExpiration(entry.profile) || refChanged) {
       entry.updatedAt = Date.now();
       await storeUpsertUser(entry);
     }
@@ -2125,13 +2280,186 @@ async function handleAuthApi(pathname, req, res) {
     if (isAccountPermanentlyDeleted(rec.email, rec.profile && rec.profile.id)) {
       return sendJson(res, 403, { ok: false, error: '🚫 Bu hesap kalıcı olarak silinmiştir.' });
     }
-    const prevStarterClaimed = Boolean(rec.profile && rec.profile.starterPackClaimed);
-    rec.profile = sanitizeIncomingProfile(body.profile, rec.profile.name, rec.profile.avatar, rec.profile.bio, rec.profile.id, rec.email);
+    const prevProfile = rec.profile || {};
+    ensureProfileReferralAndStreak(prevProfile, rec.email);
+    const prevStarterClaimed = Boolean(prevProfile.starterPackClaimed);
+    rec.profile = sanitizeIncomingProfile(body.profile, prevProfile.name, prevProfile.avatar, prevProfile.bio, prevProfile.id, rec.email);
     if (prevStarterClaimed) rec.profile.starterPackClaimed = true;
+    // Server-authoritative referral & streak fields (never allow stale client sync to overwrite!)
+    rec.profile.referralCode = prevProfile.referralCode || rec.profile.referralCode;
+    rec.profile.referredBy = prevProfile.referredBy || rec.profile.referredBy || '';
+    rec.profile.referredByCode = prevProfile.referredByCode || rec.profile.referredByCode || '';
+    rec.profile.referralStats = prevProfile.referralStats || rec.profile.referralStats;
+    rec.profile.referralProgress = prevProfile.referralProgress || rec.profile.referralProgress;
+    rec.profile.loginStreak = prevProfile.loginStreak || rec.profile.loginStreak;
     enforceServerVipExpiration(rec.profile);
     rec.updatedAt = Date.now();
     await storeUpsertUser(rec);
     return sendJson(res, 200, { ok: true });
+  }
+
+  if (pathname === '/api/auth/claim-streak') {
+    const token = String(body.token || '').trim();
+    if (!token) return sendJson(res, 401, { ok: false, error: 'Oturum bulunamadı.' });
+    const rec = await storeGetUserByToken(token);
+    if (!rec || !rec.profile) return sendJson(res, 401, { ok: false, error: 'Geçersiz oturum.' });
+    ensureProfileReferralAndStreak(rec.profile, rec.email);
+    enforceServerVipExpiration(rec.profile);
+    const { todayKey, weekKey, dayOfWeek } = getGmt3DateKeys();
+    const st = rec.profile.loginStreak;
+    // Yeni hafta (Pazartesi) basladiysa seri 0'dan baslar
+    const sameWeek = st.weekKey === weekKey;
+    const prevClaimedThisWeek = sameWeek ? Math.max(0, Math.min(7, Number(st.day) || 0)) : 0;
+    if (sameWeek && st.lastClaimDate === todayKey) {
+      return sendJson(res, 200, { ok: false, alreadyClaimed: true, error: 'Bugünkü giriş serisi ödülünü zaten aldın!', profile: rec.profile });
+    }
+    if (prevClaimedThisWeek >= 7) {
+      return sendJson(res, 200, { ok: false, alreadyClaimed: true, error: 'Bu haftanın tüm 7 günlük ödüllerini aldın! Pazartesi yeniden başlar.', profile: rec.profile });
+    }
+    // Hafta icinde kaldigi gunden devam eder (or. Pazartesi aldi, Sali girmedi, Carsamba gelince 2. gun odulunu alir)
+    const nextDay = Math.min(7, prevClaimedThisWeek + 1);
+    const missedDays = Math.max(0, dayOfWeek - nextDay);
+    const reward = DAILY_STREAK_REWARDS[nextDay - 1] || DAILY_STREAK_REWARDS[0];
+    if (reward.gold > 0) {
+      rec.profile.gold = Math.max(0, Number(rec.profile.gold) || 0) + reward.gold;
+    }
+    if (reward.diamonds > 0) {
+      rec.profile.diamonds = Math.max(0, Number(rec.profile.diamonds) || 0) + reward.diamonds;
+    }
+    if (reward.vipLevel > 0 && reward.vipHours > 0) {
+      const addMs = reward.vipHours * 60 * 60 * 1000;
+      const curLv = Math.max(0, Math.floor(Number(rec.profile.vipLevel) || 0));
+      if (curLv < reward.vipLevel) {
+        rec.profile.vipLevel = reward.vipLevel;
+        rec.profile.isVip = true;
+        rec.profile.vipExpiresAt = Date.now() + addMs;
+        if (!rec.profile.equippedVipFrame || rec.profile.equippedVipFrame === 0) rec.profile.equippedVipFrame = reward.vipLevel;
+        if (!rec.profile.equippedChatBubble || rec.profile.equippedChatBubble === 0) rec.profile.equippedChatBubble = reward.vipLevel;
+      } else if (curLv === reward.vipLevel) {
+        rec.profile.vipExpiresAt = Math.max(Date.now(), Number(rec.profile.vipExpiresAt) || 0) + addMs;
+      }
+      // If player already has VIP > 3, keep their higher VIP intact while still granting 100 diamonds
+    }
+    rec.profile.loginStreak = {
+      weekKey,
+      day: nextDay,
+      lastClaimDate: todayKey,
+      totalClaims: (Number(st.totalClaims) || 0) + 1,
+      missedDays
+    };
+    rec.updatedAt = Date.now();
+    await storeUpsertUser(rec);
+    return sendJson(res, 200, { ok: true, claimedDay: nextDay, reward, todayKey, profile: rec.profile });
+  }
+
+  if (pathname === '/api/auth/referral-status') {
+    const token = String(body.token || '').trim();
+    if (!token) return sendJson(res, 401, { ok: false, error: 'Oturum bulunamadı.' });
+    const rec = await storeGetUserByToken(token);
+    if (!rec || !rec.profile) return sendJson(res, 401, { ok: false, error: 'Geçersiz oturum.' });
+    const changed = ensureProfileReferralAndStreak(rec.profile, rec.email);
+    const vipExp = enforceServerVipExpiration(rec.profile);
+    if (changed || vipExp) {
+      rec.updatedAt = Date.now();
+      await storeUpsertUser(rec);
+    }
+    const { todayKey, weekKey, dayOfWeek } = getGmt3DateKeys();
+    if (rec.profile.loginStreak.weekKey !== weekKey) {
+      rec.profile.loginStreak.weekKey = weekKey;
+      rec.profile.loginStreak.day = 0;
+      rec.profile.loginStreak.lastClaimDate = '';
+      rec.profile.loginStreak.missedDays = Math.max(0, dayOfWeek - 1);
+      rec.updatedAt = Date.now();
+      await storeUpsertUser(rec);
+    } else {
+      const claimedTodaySrv = rec.profile.loginStreak.lastClaimDate === todayKey;
+      const calcMissed = Math.max(0, (dayOfWeek - (claimedTodaySrv ? 0 : 1)) - (Number(rec.profile.loginStreak.day) || 0));
+      if (rec.profile.loginStreak.missedDays !== calcMissed) {
+        rec.profile.loginStreak.missedDays = calcMissed;
+        rec.updatedAt = Date.now();
+        await storeUpsertUser(rec);
+      }
+    }
+    return sendJson(res, 200, {
+      ok: true,
+      todayKey,
+      weekKey,
+      dayOfWeek,
+      referralCode: rec.profile.referralCode,
+      referredBy: rec.profile.referredBy,
+      referredByCode: rec.profile.referredByCode,
+      referralStats: rec.profile.referralStats,
+      referralProgress: rec.profile.referralProgress,
+      loginStreak: rec.profile.loginStreak,
+      gold: rec.profile.gold,
+      diamonds: rec.profile.diamonds,
+      vipLevel: rec.profile.vipLevel,
+      vipExpiresAt: rec.profile.vipExpiresAt
+    });
+  }
+
+  if (pathname === '/api/auth/referral-progress') {
+    const token = String(body.token || '').trim();
+    if (!token) return sendJson(res, 401, { ok: false, error: 'Oturum bulunamadı.' });
+    const rec = await storeGetUserByToken(token);
+    if (!rec || !rec.profile) return sendJson(res, 401, { ok: false, error: 'Geçersiz oturum.' });
+    ensureProfileReferralAndStreak(rec.profile, rec.email);
+    const prog = rec.profile.referralProgress;
+    let dirty = false;
+    const addSec = Math.max(0, Math.min(120, Math.floor(Number(body.addVoiceSeconds) || 0)));
+    if (addSec > 0 && !prog.rewarded) {
+      prog.voiceSeconds = Math.min(REFERRAL_VOICE_TARGET_SEC, (Number(prog.voiceSeconds) || 0) + addSec);
+      dirty = true;
+    }
+    const gameKey = String(body.playedGame || '').trim().toLowerCase();
+    if (gameKey && VALID_REFERRAL_GAMES.has(gameKey) && !prog.rewarded) {
+      if (!prog.playedGames.includes(gameKey)) {
+        prog.playedGames.push(gameKey);
+        dirty = true;
+      }
+    }
+    let rewardedNow = false;
+    if (rec.profile.referredBy && !prog.rewarded && (prog.voiceSeconds >= REFERRAL_VOICE_TARGET_SEC || prog.playedGames.length >= REFERRAL_GAMES_TARGET)) {
+      prog.rewarded = true;
+      prog.rewardedAt = Date.now();
+      rec.profile.gold = Math.max(0, Number(rec.profile.gold) || 0) + REFERRAL_REWARD_GOLD;
+      rewardedNow = true;
+      dirty = true;
+      // Credit inviter 10,000 Gold as well!
+      try {
+        const inviter = await storeGetUserByPlayerId(rec.profile.referredBy);
+        if (inviter && inviter.profile && inviter.profile.id !== rec.profile.id) {
+          ensureProfileReferralAndStreak(inviter.profile, inviter.email);
+          inviter.profile.gold = Math.max(0, Number(inviter.profile.gold) || 0) + REFERRAL_REWARD_GOLD;
+          inviter.profile.referralStats.completedCount = (Number(inviter.profile.referralStats.completedCount) || 0) + 1;
+          inviter.profile.referralStats.totalEarnedGold = (Number(inviter.profile.referralStats.totalEarnedGold) || 0) + REFERRAL_REWARD_GOLD;
+          const item = (inviter.profile.referralStats.invitedList || []).find(x => x && x.id === rec.profile.id);
+          if (item) item.rewarded = true;
+          inviter.updatedAt = Date.now();
+          await storeUpsertUser(inviter);
+          if (global._zyvoraNotifyReferralReward) {
+            global._zyvoraNotifyReferralReward(inviter.profile.id, {
+              role: 'inviter',
+              friendName: rec.profile.name || 'Arkadaşın',
+              goldAdded: REFERRAL_REWARD_GOLD,
+              newGold: inviter.profile.gold,
+              referralStats: inviter.profile.referralStats
+            });
+          }
+        }
+      } catch (e) { console.warn('[Referral] Inviter reward err:', e.message); }
+    }
+    if (dirty) {
+      rec.updatedAt = Date.now();
+      await storeUpsertUser(rec);
+    }
+    return sendJson(res, 200, {
+      ok: true,
+      rewardedNow,
+      goldAdded: rewardedNow ? REFERRAL_REWARD_GOLD : 0,
+      gold: rec.profile.gold,
+      referralProgress: prog
+    });
   }
 
   return sendJson(res, 404, { ok: false, error: 'Bilinmeyen auth uç noktası.' });
@@ -2608,6 +2936,13 @@ const supportTicketStates = new Map();
   const roomYoutubes = new Map();
   const normId = (id) => String(id || '').trim().toUpperCase();
 
+  global._zyvoraNotifyReferralReward = (targetPlayerId, payload) => {
+    try {
+      findSocketsByUserId(targetPlayerId, '', '').forEach(sid => {
+        io.to(sid).emit('referral-reward', payload);
+      });
+    } catch {}
+  };
   function findSocketsByUserId(userId, excludeSocketId = null, targetNetId = null) {
     const out = [];
     for (const [sid, u] of onlineUsers.entries()) {
