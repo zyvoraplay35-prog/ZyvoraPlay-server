@@ -1020,6 +1020,17 @@ async function handleStaffToolsApi(req, res, pathname) {
       if (!Array.isArray(p.ownedEntrances)) p.ownedEntrances = [];
       p.ownedEntrances = p.ownedEntrances.filter(x => x !== eid);
       if (p.activeEntrance === eid) p.activeEntrance = '';
+    } else if (action === 'reset_profile_gifts') {
+      p.receivedGifts = {};
+      p.giftSenders = {};
+      p.giftLastSenders = {};
+      p.xp = 0;
+      if (onlineMatch && typeof onlineMatch === 'object') {
+        onlineMatch.receivedGifts = {};
+        onlineMatch.giftSenders = {};
+        onlineMatch.giftLastSenders = {};
+        onlineMatch.xp = 0;
+      }
     } else {
       return sendJson(res, 400, { ok: false, error: 'Desteklenmeyen işlem.' });
     }
