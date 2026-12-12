@@ -1935,13 +1935,16 @@ function normPlayerIdUpper(id) {
 async function findUserRecordByPlayerId(playerId) {
   const target = normPlayerIdUpper(playerId);
   if (!target) return null;
-  const targetBare = target.replace(/^AZ-?/, '');
-  const all = await storeGetAllUsers();
-  return all.find(u => {
-    if (!u || !u.profile || !u.profile.id) return false;
-    const uid = normPlayerIdUpper(u.profile.id);
-    return uid === target || (targetBare && uid.replace(/^AZ-?/, '') === targetBare);
-  }) || null;
+  let rec = await storeGetUserByPlayerId(target);
+  if (rec) return rec;
+  const bare = target.replace(/^AZ-?/, '');
+  if (bare && bare !== target) {
+    rec = await storeGetUserByPlayerId('AZ-' + bare);
+    if (rec) return rec;
+    rec = await storeGetUserByPlayerId(bare);
+    if (rec) return rec;
+  }
+  return null;
 }
 
 function findMatchingBondInProfile(p, partnerId) {
@@ -2881,12 +2884,19 @@ async function handleAuthApi(pathname, req, res) {
   if (pathname === '/api/auth/bond-profile') {
     const playerId = normPlayerIdUpper(body.playerId);
     if (!playerId) return sendJson(res, 400, { ok: false, error: 'playerId gerekli.' });
-    const all = await storeGetAllUsers();
-    const userMap = new Map();
-    all.forEach(u => { if (u && u.profile && u.profile.id) userMap.set(normPlayerIdUpper(u.profile.id), u); });
-    const targetRec = userMap.get(playerId);
+    const targetRec = await findUserRecordByPlayerId(playerId);
     if (!targetRec || !targetRec.profile) return sendJson(res, 200, { ok: true, cpBond: null, closeFriends: [] });
     ensureProfileBonds(targetRec.profile);
+    const userMap = new Map();
+    const partnerIds = new Set();
+    if (targetRec.profile.cpBond && targetRec.profile.cpBond.partnerId) partnerIds.add(normPlayerIdUpper(targetRec.profile.cpBond.partnerId));
+    (targetRec.profile.closeFriends || []).forEach(f => { if (f && f.partnerId) partnerIds.add(normPlayerIdUpper(f.partnerId)); });
+    for (const pid of partnerIds) {
+      try {
+        const pr = await findUserRecordByPlayerId(pid);
+        if (pr && pr.profile) userMap.set(pid, pr);
+      } catch {}
+    }
     return sendJson(res, 200, {
       ok: true,
       cpBond: enrichBondPublic(targetRec.profile.cpBond, userMap),
