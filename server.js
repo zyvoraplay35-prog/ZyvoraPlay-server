@@ -5,6 +5,7 @@ const https = require('https');
 const path = require('path');
 const crypto = require('crypto');
 const tls = require('tls');
+const zlib = require('zlib');
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const DATA_DIR = path.join(__dirname, 'data');
@@ -3305,13 +3306,60 @@ if (express && SocketIOServer) {
   const app = express();
   const server = http.createServer(app);
   const io = new SocketIOServer(server, {
-      maxHttpBufferSize: 8 * 1024 * 1024, cors: { origin: '*' } });
+      maxHttpBufferSize: 8 * 1024 * 1024,
+      cors: { origin: '*' },
+      perMessageDeflate: { threshold: 1024 }
+  });
+
+  // V159: Pre-compressed Gzip + ETag 304 cache for index.html (~90% Render bandwidth reduction)
+  let _zyIndexRaw = null;
+  let _zyIndexGz = null;
+  let _zyIndexEtag = '';
+  try {
+    _zyIndexRaw = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'));
+    _zyIndexGz = zlib.gzipSync(_zyIndexRaw, { level: 9 });
+    _zyIndexEtag = '"' + crypto.createHash('md5').update(_zyIndexRaw).digest('hex') + '"';
+    console.log(`[Bandwidth] index.html gzip hazir: ${(_zyIndexRaw.length / 1024).toFixed(0)} KB -> ${(_zyIndexGz.length / 1024).toFixed(0)} KB`);
+  } catch (e) {
+    console.warn('[Bandwidth] index.html onbelleklenemedi:', e.message);
+  }
 
   app.use((req, res, next) => {
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     next();
   });
-  app.use(express.static(PUBLIC_DIR));
+
+  app.get(['/', '/index.html'], (req, res, next) => {
+    if (!_zyIndexRaw) return next();
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+    res.setHeader('ETag', _zyIndexEtag);
+    res.setHeader('Vary', 'Accept-Encoding');
+    if (req.headers['if-none-match'] === _zyIndexEtag) {
+      return res.status(304).end();
+    }
+    const ae = String(req.headers['accept-encoding'] || '');
+    if (_zyIndexGz && ae.includes('gzip')) {
+      res.setHeader('Content-Encoding', 'gzip');
+      res.setHeader('Content-Length', _zyIndexGz.length);
+      return res.end(_zyIndexGz);
+    }
+    res.setHeader('Content-Length', _zyIndexRaw.length);
+    return res.end(_zyIndexRaw);
+  });
+
+  app.use(express.static(PUBLIC_DIR, {
+    index: false,
+    maxAge: '30d',
+    immutable: true,
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('.html')) {
+        res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+      } else {
+        res.setHeader('Cache-Control', 'public, max-age=2592000, immutable');
+      }
+    }
+  }));
 
   app.get('/api/ping', (req, res) => {
     const gm = getGmailSmtpCredentials();
