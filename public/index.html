@@ -3015,6 +3015,16 @@
     .cp-adjacent-heart img {
       animation: cpHeartBeat 1.9s ease-in-out infinite;
     }
+    .cp-adjacent-red-heart {
+      font-size: 26px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      animation: cpHeartBeat 1.8s ease-in-out infinite;
+      filter: drop-shadow(0 0 12px rgba(244,63,94,0.95)) drop-shadow(0 0 22px rgba(251,191,36,0.75));
+      user-select: none;
+    }
     .cp-entrance-banner {
       position: fixed;
       top: 66px;
@@ -15744,6 +15754,11 @@
           }
         }
         updateOnlineUI();
+        try {
+          if (currentRoom && normRoom(msg.user.room) === normRoom(currentRoom) && typeof checkAndTriggerCpRoomEntrance === 'function') {
+            checkAndTriggerCpRoomEntrance();
+          }
+        } catch {}
       } else if (msg.type === 'presence_ping') {
         const now = Date.now();
         const isTargeted = !msg.targetId || normRoom(msg.targetId) === normRoom(profile.id);
@@ -20303,6 +20318,14 @@
         }
       }
       if (setRoomCode(nextCode, { bypassPassword: true }) === false) return false;
+      try {
+        if (typeof _cpAnnouncedRooms !== 'undefined') _cpAnnouncedRooms.clear();
+        if (typeof checkAndTriggerCpRoomEntrance === 'function') {
+          checkAndTriggerCpRoomEntrance();
+          setTimeout(() => { try { checkAndTriggerCpRoomEntrance(); } catch {} }, 600);
+          setTimeout(() => { try { checkAndTriggerCpRoomEntrance(); } catch {} }, 1600);
+        }
+      } catch {}
       showScreen('voice');
       return true;
     }
@@ -22950,6 +22973,7 @@
     }, 550);
 
     function showScreen(name) {
+      if (name === 'profile') { try { if (typeof renderOwnProfileBonds === 'function') renderOwnProfileBonds(); if (typeof pollBondStateFromServer === 'function') pollBondStateFromServer(true); } catch {} }
       if (isUserBannedNow()) { enforceBanScreen(); return; }
       try {
         if (name !== 'uno' && typeof unoLobbyConfig !== 'undefined' && unoLobbyConfig.room && (!unoState || unoState.ended)) {
@@ -23146,7 +23170,8 @@
           vipLevel: 0, isVip: false, vipExpiresAt: 0, isAssistant: false, starterPackClaimed: false,
           receivedGifts: {}, giftLastSenders: {}, giftSenders: {},
           ownedEntrances: [], activeEntrance: '',
-          avatarPhoto: '', coverPhoto: '', nameColor: ''
+          avatarPhoto: '', coverPhoto: '', nameColor: '',
+          cpBond: null, closeFriends: [], bondProposals: []
         };
         const merged = { ...defaults, ...nextProfile, email: email || nextProfile.email || '' };
         merged.vipLevel = Math.max(0, Math.min(15, Math.floor(Number(merged.vipLevel) || 0)));
@@ -33255,6 +33280,7 @@ ${shareUrl}`;
     let _pendingBondProposeTarget = null;
     let _activeIncomingProposal = null;
     let _pendingBondBreak = null;
+    let _lastBondMutationAt = 0;
     const _cpAnnouncedRooms = new Set();
 
     function calcBondLevelClient(xpRaw) {
@@ -33374,7 +33400,7 @@ ${shareUrl}`;
         emblem.style.left = `${leftPct}%`;
         emblem.style.top = `${topPct}%`;
         emblem.innerHTML = isCpPair
-          ? `<img src="/media/cp_crystal_heart.webp" alt="💞" class="w-10 h-10 sm:w-12 sm:h-12 object-contain" />`
+          ? `<span class="cp-adjacent-red-heart">❤️</span>`
           : `<img src="/media/friend_handshake_badge.webp" alt="🤝" class="w-10 h-10 sm:w-12 sm:h-12 object-contain" />`;
         grid.appendChild(emblem);
       });
@@ -33762,9 +33788,11 @@ ${shareUrl}`;
         profile.gold = data.gold;
         profile.cpBond = data.cpBond;
         profile.closeFriends = data.closeFriends;
+        _lastBondMutationAt = Date.now();
         profile.bondProposals = data.bondProposals;
         safeSave('nerd_real_profile', profile);
         renderProfileUI();
+        renderOwnProfileBonds();
         renderIncomingRequests();
         const modal = document.getElementById('modal-bond-propose');
         if (modal) modal.classList.add('hidden');
@@ -33790,9 +33818,12 @@ ${shareUrl}`;
         if (typeof data.gold === 'number') profile.gold = data.gold;
         if ('cpBond' in data) profile.cpBond = data.cpBond;
         if (Array.isArray(data.closeFriends)) profile.closeFriends = data.closeFriends;
+        _lastBondMutationAt = Date.now();
         if (Array.isArray(data.bondProposals)) profile.bondProposals = data.bondProposals;
         safeSave('nerd_real_profile', profile);
         renderProfileUI();
+        renderOwnProfileBonds();
+        renderIncomingRequests();
         renderFriends();
         renderVoiceStage();
         broadcastPresence();
@@ -33871,9 +33902,12 @@ ${shareUrl}`;
       if (typeof d.gold === 'number') profile.gold = d.gold;
       if ('cpBond' in d) profile.cpBond = d.cpBond;
       if (Array.isArray(d.closeFriends)) profile.closeFriends = d.closeFriends;
+      _lastBondMutationAt = Date.now();
       if (Array.isArray(d.bondProposals)) profile.bondProposals = d.bondProposals;
       safeSave('nerd_real_profile', profile);
       renderProfileUI();
+      renderOwnProfileBonds();
+      renderIncomingRequests();
       renderFriends();
       renderVoiceStage();
       broadcastPresence();
@@ -33992,6 +34026,7 @@ ${shareUrl}`;
       async function pollBondStateFromServer(initial = false) {
         try {
           if (!isAuthenticated || !profile || !profile.id) return;
+          if (!initial && (Date.now() - _lastBondMutationAt < 5000)) return;
           const _bt = getBondAuthToken();
           if (!_bt) return;
           const res = await fetch('/api/auth/session', {
@@ -34001,15 +34036,36 @@ ${shareUrl}`;
           });
           const data = await res.json();
           if (!data || !data.ok || !data.profile) return;
+          if (!initial && (Date.now() - _lastBondMutationAt < 5000)) return;
           const myId = normRoom(profile.id);
           const srvProps = Array.isArray(data.profile.bondProposals) ? data.profile.bondProposals : [];
           const prevCpId = (profile.cpBond && profile.cpBond.partnerId) ? normRoom(profile.cpBond.partnerId) : '';
           const newCpId = (data.profile.cpBond && data.profile.cpBond.partnerId) ? normRoom(data.profile.cpBond.partnerId) : '';
 
-          profile.cpBond = data.profile.cpBond || null;
-          profile.closeFriends = Array.isArray(data.profile.closeFriends) ? data.profile.closeFriends : [];
+          // Monotonic XP merge: never drop bond XP/level backward on poll
+          const nextCp = data.profile.cpBond ? { ...data.profile.cpBond } : null;
+          if (nextCp && profile.cpBond && normRoom(nextCp.partnerId) === prevCpId) {
+            nextCp.xp = Math.max(Number(nextCp.xp || 0), Number(profile.cpBond.xp || 0));
+            nextCp.voiceSeconds = Math.max(Number(nextCp.voiceSeconds || 0), Number(profile.cpBond.voiceSeconds || 0));
+            nextCp.gameSeconds = Math.max(Number(nextCp.gameSeconds || 0), Number(profile.cpBond.gameSeconds || 0));
+          }
+          const prevCfMap = new Map((Array.isArray(profile.closeFriends) ? profile.closeFriends : []).map(x => [normRoom(x.partnerId), x]));
+          const nextCfs = (Array.isArray(data.profile.closeFriends) ? data.profile.closeFriends : []).map(cf => {
+            const old = prevCfMap.get(normRoom(cf.partnerId));
+            if (!old) return cf;
+            return {
+              ...cf,
+              xp: Math.max(Number(cf.xp || 0), Number(old.xp || 0)),
+              voiceSeconds: Math.max(Number(cf.voiceSeconds || 0), Number(old.voiceSeconds || 0)),
+              gameSeconds: Math.max(Number(cf.gameSeconds || 0), Number(old.gameSeconds || 0))
+            };
+          });
+
+          profile.cpBond = nextCp;
+          profile.closeFriends = nextCfs;
           profile.bondProposals = srvProps;
           if (typeof data.profile.gold === 'number') profile.gold = data.profile.gold;
+          if (typeof data.profile.xp === 'number') profile.xp = Math.max(Number(profile.xp || 0), Number(data.profile.xp || 0));
           safeSave('nerd_real_profile', profile);
 
           renderIncomingRequests();
@@ -34030,14 +34086,15 @@ ${shareUrl}`;
           });
         } catch {}
       }
-      setTimeout(() => pollBondStateFromServer(true), 2500);
+      window.pollBondStateFromServer = pollBondStateFromServer;
+      setTimeout(() => pollBondStateFromServer(true), 1500);
       setInterval(() => pollBondStateFromServer(false), 12000);
 
       setInterval(() => {
         try {
           if (isAuthenticated && currentRoom) checkAndTriggerCpRoomEntrance();
         } catch {}
-      }, 5000);
+      }, 2500);
 
       setInterval(() => {
         try {
