@@ -3134,6 +3134,12 @@
           </div>
         </div>
 
+        <div class="rounded-2xl p-2.5 bg-gradient-to-r from-amber-500/12 via-[#170e36] to-amber-500/10 border border-amber-400/40">
+          <label class="block text-[11px] font-black text-amber-300 mb-1">🎁 Davet Kodu (İsteğe Bağlı • 10.000 Altın Fırsatı)</label>
+          <input id="auth-reg-refcode" type="text" maxlength="16" placeholder="Varsa arkadaşının kodunu yaz (Örn: ZYV7K29)" class="w-full bg-[#0c0820] border border-amber-400/35 rounded-xl px-3 py-2 text-sm text-amber-200 font-mono uppercase tracking-wider focus:outline-none focus:border-amber-300" />
+          <p class="text-[10px] text-violet-200/75 mt-1">Kayıt olup sesli odalarda 1 saat geçirince veya 5 farklı oyun oynayınca ikinize de 10.000 Altın!</p>
+        </div>
+
         <button id="btn-auth-reg-submit" type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400 hover:from-emerald-400 hover:to-cyan-300 text-slate-950 font-black text-sm shadow-[0_0_24px_rgba(16,185,129,0.35)] transition">
           📧 Doğrulama Kodu Gönder ve Devam Et
         </button>
@@ -3750,7 +3756,10 @@
           </div>
         </div>
       </div>
-    </section>
+    
+      <!-- 1-to-1 DAVET ET KAZAN BANNER (HOME) -->
+      <div id="home-referral-card-slot" class="mt-2"></div>
+</section>
 
     <!-- VIEW 1B: OYUNLAR (AKTİF OYNANABİLİR OYUNLAR) -->
     <section id="screen-games" class="hidden space-y-3.5 pb-5">
@@ -5167,6 +5176,12 @@
           </button>
         </div>
       </div>
+
+      <!-- 7 GÜNLÜK GİRİŞ SERİSİ (GÜNLÜK GÖREVLER İÇİ) -->
+      <div id="quests-streak-panel-slot"></div>
+
+      <!-- 1-to-1 DAVET ET KAZAN (GÜNLÜK GÖREVLER İÇİ) -->
+      <div id="quests-referral-card-slot"></div>
 
       <!-- Daily Quests Cards List -->
       <div id="daily-quests-list" class="space-y-2.5"></div>
@@ -7857,6 +7872,8 @@
         profile.isVip = false;
         profile.vipExpiresAt = 0;
         if (profile.equippedVipFrame !== 'admin_lion' && profile.equippedVipFrame !== 'admin_wolf') profile.equippedVipFrame = 0;
+        profile.equippedVipIcon = 'lion';
+        profile.equippedChatBubble = 0;
         profile.coverPhoto = '';
         profile.nameColor = '';
         safeSave('nerd_real_profile', profile);
@@ -7866,7 +7883,7 @@
         try { if (typeof updateOnlineUI === 'function') updateOnlineUI(); } catch {}
         try { if (typeof broadcastPresence === 'function') broadcastPresence(true); } catch {}
         if (notifyUser && typeof showToast === 'function') {
-          showToast('⏳ 30 günlük VIP süren doldu! VIP seviyen ve tüm VIP avantajların hesabından otomatik olarak kaldırıldı.', 'warn');
+          showToast('⏳ VIP süren doldu! VIP seviyen ve tüm VIP avantajların hesabından otomatik olarak kaldırıldı.', 'warn');
         }
         return true;
       }
@@ -15921,6 +15938,17 @@
         socket.on('staff-activity-update', (d) => { if (typeof renderStaffActivityData === 'function') renderStaffActivityData(d); });
         socket.on('room-meta', (d) => handleIncomingNet({ type: 'room_meta', ...d, room: (d && d.room) ? d.room : currentRoom }));
         socket.on('room-xp', (d) => handleIncomingNet({ type: 'room_xp', ...d, room: (d && d.room) ? d.room : currentRoom }));
+        socket.on('referral-reward', (d) => {
+          if (!d) return;
+          if (typeof d.newGold === 'number') profile.gold = d.newGold;
+          else profile.gold = (profile.gold || 0) + (Number(d.goldAdded) || 10000);
+          if (d.referralStats) profile.referralStats = d.referralStats;
+          safeSave('nerd_real_profile', profile);
+          try { renderProfileUI(); } catch {}
+          try { renderReferralCards(); } catch {}
+          if (window.SoundFX && SoundFX.ping) SoundFX.ping();
+          showToast(`🎉 Davet Ödülü! ${d.friendName || 'Arkadaşın'} şartı tamamladı ve hesabına +10.000 Altın eklendi!`, 'success');
+        });
         socket.on('room-gift', (d) => handleIncomingNet({ type: 'room_gift', room: currentRoom, ...d }));
         socket.on('room-mod', (d) => handleIncomingNet({ type: 'room_mod', room: currentRoom, ...d }));
         socket.on('room-entrance', (d) => handleIncomingNet({ type: 'room_entrance', room: currentRoom, ...d }));
@@ -22218,6 +22246,10 @@
     }
 
     function trackDailyQuest(eventType, amount = 1) {
+      try {
+        if (eventType === 'play_nard' && typeof reportReferralGamePlayed === 'function') reportReferralGamePlayed('uzun_nard');
+        if (eventType === 'play_domino' && typeof reportReferralGamePlayed === 'function') reportReferralGamePlayed((typeof domRuleMode !== 'undefined' && String(domRuleMode) === '365') ? 'domino_365' : 'domino_101');
+      } catch {}
       const st = ensureDailyQuestsState();
       let changed = false;
       let justCompletedTitle = '';
@@ -22316,6 +22348,8 @@
         list.appendChild(card);
       });
       updateDailyQuestsBadges();
+      try { if (typeof renderDailyStreakPanels === 'function') renderDailyStreakPanels(); } catch {}
+      try { if (typeof renderReferralCards === 'function') renderReferralCards(); } catch {}
     }
 
     // Live 1-second GMT+3 ticker & automatic 00:00 daily rollover
@@ -22689,6 +22723,9 @@
       if (name === 'chat') { renderFriends(); }
       if (name === 'quests') { renderDailyQuestsScreen(); }
       if (name === 'announcements') { loadAndRenderAnnouncements(); if (typeof trackDailyQuest === 'function') trackDailyQuest('visit_announcements', 1); }
+      if (name === 'mafia' && typeof reportReferralGamePlayed === 'function') reportReferralGamePlayed('mafia');
+      if (name === 'uno' && typeof reportReferralGamePlayed === 'function') reportReferralGamePlayed('uno');
+      if (name === 'dama' && typeof reportReferralGamePlayed === 'function') reportReferralGamePlayed('dama');
       if (name === 'domino') { if (typeof trackDailyQuest === 'function') trackDailyQuest('play_domino', 1); if (!isSpectatingLiveGame && typeof broadcastRoomGameActivity === 'function') broadcastRoomGameActivity('domino', domRuleMode || '101'); }
       if (name === 'support') { renderSupportCenter(); }
       if (name === 'voice') {
@@ -22799,6 +22836,7 @@
       if (authModal) authModal.classList.add('hidden');
       const onbModal = document.getElementById('modal-onboarding');
       if (onbModal) onbModal.classList.add('hidden');
+      try { if (typeof initStreakAndReferralAfterAuth === 'function') initStreakAndReferralAfterAuth(); } catch {}
     }
 
     function scheduleAccountProfileSync() {
@@ -23048,7 +23086,8 @@
         }
 
         const gender = document.getElementById('auth-reg-gender')?.value || 'Erkek';
-        const payload = { email, password, name, avatar: regDraftAvatar || '🦁', avatarPhoto: regDraftPhoto || '', bio, city, gender, favGame };
+        const referralCode = (document.getElementById('auth-reg-refcode')?.value || '').trim().toUpperCase().slice(0, 16);
+        const payload = { email, password, name, avatar: regDraftAvatar || '🦁', avatarPhoto: regDraftPhoto || '', bio, city, gender, favGame, referralCode };
         const btn = document.getElementById('btn-auth-reg-submit');
         if (btn) { btn.disabled = true; btn.textContent = '⏳ Doğrulama kodu gönderiliyor...'; }
         const res = await callAuthEndpoint('request-code', payload);
@@ -32422,6 +32461,444 @@
         }
       }, 600);
     })();
+  
+    // =========================================================================
+    // V150: 7 GÜNLÜK GİRİŞ SERİSİ + 1-TO-1 DAVET ET KAZAN ENGINE
+    // =========================================================================
+    const ZYVORA_STREAK_REWARDS = [
+      { day: 1, icon: '🪙', amount: '500',   unit: 'Altın', sub: '1. Gün' },
+      { day: 2, icon: '🪙', amount: '1.000', unit: 'Altın', sub: '2. Gün' },
+      { day: 3, icon: '💰', amount: '1.500', unit: 'Altın', sub: '3. Gün' },
+      { day: 4, icon: '💰', amount: '2.500', unit: 'Altın', sub: '4. Gün' },
+      { day: 5, icon: '🏆', amount: '3.500', unit: 'Altın', sub: '5. Gün' },
+      { day: 6, icon: '👑', amount: '5.000', unit: 'Altın', sub: '6. Gün' },
+      { day: 7, icon: '💎', amount: 'VIP 3 + 100 Elmas', unit: '1 Günlük VIP 3', sub: '7. Gün Büyük Ödül' }
+    ];
+    let _streakClaimBusy = false;
+    let _streakPopupShownForDate = '';
+    let _referralVoiceInterval = null;
+    const _reportedRefGamesSession = new Set();
+
+    // Auto-capture ?ref=CODE from invite URL
+    (function captureUrlRefCode() {
+      try {
+        const sp = new URLSearchParams(window.location.search || '');
+        const r = String(sp.get('ref') || sp.get('invite') || '').trim().toUpperCase().slice(0, 16);
+        if (r && r.length >= 4) localStorage.setItem('zyvora_pending_ref_code', r);
+        const saved = localStorage.getItem('zyvora_pending_ref_code') || '';
+        const inp = document.getElementById('auth-reg-refcode');
+        if (inp && saved && !inp.value) inp.value = saved;
+      } catch {}
+    })();
+
+    function getStreakGmt3TodayAndYesterday() {
+      const now = new Date(Date.now() + 3 * 3600 * 1000);
+      const yest = new Date(now.getTime() - 24 * 3600 * 1000);
+      const fmt = (d) => `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+      const jsDay = now.getUTCDay();
+      const dayOfWeek = jsDay === 0 ? 7 : jsDay; // 1=Pazartesi ... 7=Pazar
+      const monday = new Date(now.getTime() - (dayOfWeek - 1) * 24 * 3600 * 1000);
+      return { todayKey: fmt(now), yesterdayKey: fmt(yest), weekKey: fmt(monday), dayOfWeek };
+    }
+
+    function getComputedStreakState() {
+      const { todayKey, yesterdayKey, weekKey, dayOfWeek } = getStreakGmt3TodayAndYesterday();
+      const st = (profile && profile.loginStreak && typeof profile.loginStreak === 'object')
+        ? profile.loginStreak
+        : { weekKey: '', day: 0, lastClaimDate: '', totalClaims: 0, missedDays: 0 };
+      const sameWeek = st.weekKey === weekKey;
+      const claimedCount = sameWeek ? Math.max(0, Math.min(7, Number(st.day) || 0)) : 0;
+      const claimedToday = sameWeek && st.lastClaimDate === todayKey;
+      const activeDay = claimedToday ? Math.max(1, claimedCount) : Math.min(7, claimedCount + 1);
+      // Girilmeyen gunler hesaplanir; hafta sonuna kadar maksimum ulasilabilecek gun = claimedCount + kalan gunler
+      const remainingDaysInclToday = (7 - dayOfWeek) + (claimedToday ? 0 : 1);
+      const maxReachableDay = Math.min(7, claimedCount + remainingDaysInclToday);
+      const missedDays = Math.max(0, (dayOfWeek - (claimedToday ? 0 : 1)) - claimedCount);
+      return { todayKey, yesterdayKey, weekKey, dayOfWeek, claimedToday, claimedCount, activeDay, maxReachableDay, missedDays };
+    }
+
+    function buildStreakGridMarkup(isModal = false) {
+      const { claimedToday, claimedCount, activeDay, maxReachableDay, missedDays } = getComputedStreakState();
+      const dayNames = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+      const cards1to6 = ZYVORA_STREAK_REWARDS.slice(0, 6).map(r => {
+        const isPast = r.day <= claimedCount;
+        const isTodayAvail = !claimedToday && r.day === activeDay;
+        const isUnreachable = !isPast && !isTodayAvail && r.day > maxReachableDay;
+        const cardCls = isTodayAvail
+          ? 'relative cursor-pointer rounded-2xl p-2.5 text-center border-2 border-amber-400 bg-gradient-to-b from-amber-500/30 via-[#2a1759] to-[#150a33] shadow-[0_0_22px_rgba(251,191,36,0.42)] hover:scale-[1.03] active:scale-95 transition'
+          : isPast
+            ? 'relative rounded-2xl p-2.5 text-center border border-emerald-400/45 bg-gradient-to-b from-emerald-950/55 to-[#0e0a24] opacity-90'
+            : isUnreachable
+              ? 'relative rounded-2xl p-2.5 text-center border border-rose-500/35 bg-gradient-to-b from-rose-950/35 to-[#0f0824] opacity-60'
+              : 'relative rounded-2xl p-2.5 text-center border border-violet-400/25 bg-gradient-to-b from-[#1a103b] to-[#0f0824] opacity-80';
+        const badge = isTodayAvail
+          ? '<span class="absolute -top-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-[8px] font-black shadow whitespace-nowrap animate-pulse">TIKLA AL</span>'
+          : isPast
+            ? '<span class="absolute top-1.5 right-1.5 text-[11px]">✅</span>'
+            : isUnreachable
+              ? '<span class="absolute top-1 right-1 px-1 rounded bg-rose-500/30 text-rose-200 text-[8px] font-black">Kaçtı</span>'
+              : '<span class="absolute top-1.5 right-1.5 text-[10px] opacity-55">🔒</span>';
+        return `
+          <button type="button" ${isTodayAvail ? 'data-claim-streak-btn="1"' : 'disabled'} class="${cardCls}">
+            ${badge}
+            <p class="text-[10px] font-black ${isTodayAvail ? 'text-amber-200' : isPast ? 'text-emerald-300' : isUnreachable ? 'text-rose-300/80' : 'text-violet-300/80'} mt-0.5">${r.sub} (${dayNames[r.day - 1]})</p>
+            <div class="text-2xl my-1 drop-shadow">${r.icon}</div>
+            <p class="text-xs font-black text-white leading-tight">${r.amount}</p>
+            <p class="text-[9px] font-bold text-amber-300/90">${r.unit}</p>
+          </button>`;
+      }).join('');
+
+      const d7Past = claimedCount >= 7;
+      const d7Avail = !claimedToday && activeDay === 7 && maxReachableDay >= 7;
+      const d7Missed = !d7Past && maxReachableDay < 7;
+      const d7Cls = d7Avail
+        ? 'w-full relative cursor-pointer rounded-2xl p-3.5 text-left border-2 border-amber-300 bg-gradient-to-r from-amber-500/35 via-fuchsia-600/35 to-cyan-500/30 shadow-[0_0_28px_rgba(251,191,36,0.45)] hover:scale-[1.01] active:scale-[0.99] transition flex items-center justify-between gap-3'
+        : d7Past
+          ? 'w-full relative rounded-2xl p-3.5 text-left border border-emerald-400/50 bg-gradient-to-r from-emerald-950/60 via-[#1a103b] to-cyan-950/50 flex items-center justify-between gap-3'
+          : d7Missed
+            ? 'w-full relative rounded-2xl p-3.5 text-left border border-rose-500/40 bg-gradient-to-r from-rose-950/40 via-[#1a0f33] to-[#120b24] opacity-75 flex items-center justify-between gap-3'
+            : 'w-full relative rounded-2xl p-3.5 text-left border border-amber-400/40 bg-gradient-to-r from-[#28144f] via-[#1c0f3c] to-[#122244] flex items-center justify-between gap-3';
+
+      const missedNote = missedDays > 0
+        ? `<div class="rounded-xl px-3 py-1.5 bg-rose-500/15 border border-rose-400/35 text-rose-200 text-[10px] font-bold">⚠️ Bu hafta <strong>${missedDays} gün</strong> giriş yapmadığın için kaldığın günden (<strong>${activeDay}. Gün</strong>) devam ediyorsun. Pazar günü 7. gün ödülü kilitlenir; her <strong>Pazartesi</strong> seri 1. günden yenilenir.</div>`
+        : `<div class="rounded-xl px-3 py-1.5 bg-violet-500/15 border border-violet-400/30 text-violet-200 text-[10px] font-bold">📅 Haftalık Seri: Her <strong>Pazartesi</strong> 1. günden başlar. Hiç gün kaçırmadan 7. güne ulaş, VIP 3 + 100 Elmas kap!</div>`;
+
+      const ctaBtn = claimedToday
+        ? `<div class="w-full py-2.5 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-xs font-black text-center">✅ Bugünkü Giriş Ödülünü Aldın (${claimedCount}. Gün) • Yarın Tekrar Gel!</div>`
+        : `<button type="button" data-claim-streak-btn="1" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 hover:brightness-110 active:scale-[0.99] text-slate-950 font-black text-sm shadow-[0_6px_24px_rgba(251,191,36,0.45)] transition">🎁 ${activeDay}. Gün Ödülünü Şimdi Al!</button>`;
+
+      return `
+        <div class="space-y-3">
+          ${missedNote}
+          <div class="grid grid-cols-3 gap-2.5 pt-1">${cards1to6}</div>
+          <button type="button" ${d7Avail ? 'data-claim-streak-btn="1"' : 'disabled'} class="${d7Cls}">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 via-yellow-300 to-cyan-300 flex items-center justify-center text-2xl shadow-[0_0_18px_rgba(251,191,36,0.5)] shrink-0">👑</div>
+              <div class="min-w-0">
+                <span class="inline-block px-2 py-0.5 rounded-full ${d7Missed ? 'bg-rose-500/25 border-rose-400/50 text-rose-200' : 'bg-amber-400/25 border-amber-300/60 text-amber-200'} border text-[9px] font-black uppercase">${d7Missed ? '🔒 BU HAFTA KAÇIRILDI' : '🔥 7. GÜN BÜYÜK ÖDÜL (PAZ)'}</span>
+                <p class="text-sm font-black text-white mt-0.5">1 Günlük VIP 3 + 💎 100 Elmas</p>
+                <p class="text-[10px] text-cyan-200/85">${d7Missed ? 'Pazartesi yeni hafta başlayınca tekrar açılır' : 'VIP 3 süresi (24 saat) dolunca avantajlar otomatik kalkar'}</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1.5 rounded-xl text-[10px] font-black shrink-0 ${d7Avail ? 'bg-amber-400 text-slate-950 animate-pulse' : d7Past ? 'bg-emerald-500/25 text-emerald-200' : d7Missed ? 'bg-rose-500/25 text-rose-200' : 'bg-white/10 text-amber-200'}">${d7Avail ? 'AL!' : d7Past ? '✅ Alındı' : d7Missed ? 'Kaçtı' : '7. Gün'}</span>
+          </button>
+          ${ctaBtn}
+        </div>`;
+    }
+
+    function bindStreakButtons(rootEl) {
+      if (!rootEl) return;
+      rootEl.querySelectorAll('[data-claim-streak-btn="1"]').forEach(btn => {
+        btn.addEventListener('click', () => claimDailyStreakReward());
+      });
+    }
+
+    function renderDailyStreakPanels() {
+      const modalBody = document.getElementById('modal-daily-streak-body');
+      if (modalBody) {
+        modalBody.innerHTML = buildStreakGridMarkup(true);
+        bindStreakButtons(modalBody);
+      }
+      const questsSlot = document.getElementById('quests-streak-panel-slot');
+      if (questsSlot) {
+        const { claimedToday, activeDay } = getComputedStreakState();
+        questsSlot.innerHTML = `
+          <div class="rounded-3xl p-4 bg-gradient-to-br from-[#1f1045] via-[#130a2e] to-[#0b061d] border border-amber-400/45 shadow-[0_8px_32px_rgba(251,191,36,0.16)] space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <p class="text-[10px] font-black text-amber-300 uppercase tracking-wider">🔥 7 GÜNLÜK GİRİŞ SERİSİ</p>
+                <h3 class="text-sm sm:text-base font-black text-white">Arka Arkaya Gir, VIP 3 &amp; 100 Elmas Kap!</h3>
+              </div>
+              <span class="px-2.5 py-1 rounded-full ${claimedToday ? 'bg-emerald-500/20 border-emerald-400/45 text-emerald-200' : 'bg-amber-500/20 border-amber-400/50 text-amber-200'} border text-[10px] font-black">${claimedToday ? `✅ ${activeDay}/7 Alındı` : `🎁 ${activeDay}. Gün Hazır`}</span>
+            </div>
+            ${buildStreakGridMarkup(false)}
+          </div>`;
+        bindStreakButtons(questsSlot);
+      }
+    }
+
+    async function claimDailyStreakReward() {
+      if (_streakClaimBusy) return;
+      const sess = getStoredAuthSession();
+      if (!sess || !sess.token) {
+        showToast('Ödülü almak için hesabına giriş yapmalısın.', 'warn');
+        return;
+      }
+      _streakClaimBusy = true;
+      try {
+        const res = await callAuthEndpoint('claim-streak', { token: sess.token });
+        if (res && res.ok && res.profile) {
+          profile.gold = Number(res.profile.gold) || profile.gold;
+          profile.diamonds = Number(res.profile.diamonds) || profile.diamonds;
+          profile.vipLevel = Number(res.profile.vipLevel) || profile.vipLevel;
+          profile.isVip = profile.vipLevel > 0;
+          profile.vipExpiresAt = Number(res.profile.vipExpiresAt) || profile.vipExpiresAt;
+          profile.equippedVipFrame = res.profile.equippedVipFrame !== undefined ? res.profile.equippedVipFrame : profile.equippedVipFrame;
+          profile.equippedChatBubble = res.profile.equippedChatBubble !== undefined ? res.profile.equippedChatBubble : profile.equippedChatBubble;
+          profile.loginStreak = res.profile.loginStreak;
+          safeSave('nerd_real_profile', profile);
+          try { renderProfileUI(); } catch {}
+          try { renderVoiceStage(); } catch {}
+          try { broadcastPresence(true); } catch {}
+          renderDailyStreakPanels();
+          if (window.SoundFX && SoundFX.ping) SoundFX.ping();
+          const dayNum = res.claimedDay || 1;
+          if (dayNum === 7) {
+            showToast('👑 TEBRİKLER! 7. Gün Büyük Ödülü: 1 Günlük VIP 3 ve +100 Elmas hesabına eklendi!', 'success');
+          } else {
+            showToast(`🎉 ${dayNum}. Gün Giriş Ödülü (${res.reward ? res.reward.label : ''}) hesabına eklendi!`, 'success');
+          }
+          setTimeout(() => {
+            document.getElementById('modal-daily-streak')?.classList.add('hidden');
+          }, 900);
+        } else if (res && res.alreadyClaimed) {
+          if (res.profile && res.profile.loginStreak) profile.loginStreak = res.profile.loginStreak;
+          safeSave('nerd_real_profile', profile);
+          renderDailyStreakPanels();
+          showToast('Bugünkü giriş serisi ödülünü zaten aldın!', 'info');
+          document.getElementById('modal-daily-streak')?.classList.add('hidden');
+        } else {
+          showToast((res && res.error) || 'Ödül alınamadı, tekrar dene.', 'warn');
+        }
+      } finally {
+        _streakClaimBusy = false;
+      }
+    }
+
+    function maybeAutoShowDailyStreakModal() {
+      if (!isAuthenticated) return;
+      const { todayKey, claimedToday } = getComputedStreakState();
+      renderDailyStreakPanels();
+      if (claimedToday) return; // Aynı gün içinde alındıysa tekrar ekrana gelmez!
+      if (_streakPopupShownForDate === todayKey) return;
+      _streakPopupShownForDate = todayKey;
+      const modal = document.getElementById('modal-daily-streak');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    document.getElementById('btn-close-daily-streak')?.addEventListener('click', () => {
+      document.getElementById('modal-daily-streak')?.classList.add('hidden');
+    });
+
+    // === 1-TO-1 DAVET ET KAZAN CARD RENDERER ===
+    function getMyReferralCode() {
+      if (profile && profile.referralCode && String(profile.referralCode).length >= 4) {
+        return String(profile.referralCode).toUpperCase();
+      }
+      const cleanId = String((profile && profile.id) || 'ZYV77').replace(/[^A-Z0-9]/gi, '').toUpperCase();
+      return ('ZYV' + cleanId).slice(0, 8);
+    }
+
+    function buildReferralCardMarkup() {
+      const code = getMyReferralCode();
+      const stats = (profile && profile.referralStats) || { invitedCount: 0, completedCount: 0, totalEarnedGold: 0, invitedList: [] };
+      const prog = (profile && profile.referralProgress) || { voiceSeconds: 0, playedGames: [], rewarded: false };
+      const voiceMin = Math.min(60, Math.floor((Number(prog.voiceSeconds) || 0) / 60));
+      const gamesCnt = Array.isArray(prog.playedGames) ? prog.playedGames.length : 0;
+      const voicePct = Math.min(100, Math.round((voiceMin / 60) * 100));
+      const gamesPct = Math.min(100, Math.round((gamesCnt / 5) * 100));
+
+      const inviteeProgressHtml = (profile && profile.referredBy && !prog.rewarded) ? `
+        <div class="mt-3 pt-2.5 border-t border-amber-400/20 space-y-1.5">
+          <p class="text-[10px] font-black text-amber-200">🎯 Davet Ödülünü Açmak İçin (İkisinden Biri Yeterli → +10.000🪙):</p>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="rounded-xl bg-black/35 border border-violet-400/25 p-2">
+              <div class="flex items-center justify-between text-[10px] font-bold">
+                <span class="text-violet-200">🎙️ Sesli Oda</span>
+                <span class="text-amber-300 font-black">${voiceMin}/60 dk</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-900 mt-1 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-yellow-300" style="width:${voicePct}%"></div>
+              </div>
+            </div>
+            <div class="rounded-xl bg-black/35 border border-violet-400/25 p-2">
+              <div class="flex items-center justify-between text-[10px] font-bold">
+                <span class="text-violet-200">🎮 Farklı Oyun</span>
+                <span class="text-emerald-300 font-black">${gamesCnt}/5 Oyun</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-900 mt-1 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400" style="width:${gamesPct}%"></div>
+              </div>
+            </div>
+          </div>
+        </div>` : (profile && profile.referredBy && prog.rewarded ? `
+        <div class="mt-2.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-[10px] font-black">
+          ✅ Davet şartını tamamladın! 10.000 Altın ödülün hesabına yansıdı.
+        </div>` : '');
+
+      return `
+        <div class="relative rounded-3xl overflow-hidden border-[1.5px] border-amber-400/60 bg-gradient-to-br from-[#231144] via-[#1a0d38] to-[#2e1738] shadow-[0_10px_35px_rgba(251,191,36,0.2)] p-4">
+          <div class="absolute -right-8 -top-8 w-44 h-44 rounded-full bg-amber-400/20 blur-3xl pointer-events-none"></div>
+          <div class="absolute left-0 bottom-0 w-40 h-24 rounded-full bg-fuchsia-600/15 blur-2xl pointer-events-none"></div>
+
+          <div class="relative flex items-center justify-between gap-2">
+            <div class="flex-1 min-w-0 z-10">
+              <p class="text-[11px] font-black tracking-widest uppercase text-amber-300">DAVET ET KAZAN</p>
+              <h3 class="text-base sm:text-lg font-black text-white leading-tight mt-0.5">Arkadaşlarını Davet Et,</h3>
+              <p class="text-lg sm:text-xl font-black text-amber-300 leading-tight flex items-center gap-1 mt-0.5">
+                <span>10.000</span>
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-gradient-to-b from-yellow-300 to-amber-500 text-slate-950 text-[11px] font-black shadow">🪙</span>
+                <span class="text-white">Kazan!</span>
+              </p>
+              <p class="text-[11px] text-violet-100/85 mt-1 leading-snug">Her başarılı davet için ikinize de anında ödül!</p>
+            </div>
+            <div class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 relative z-10 -mr-1">
+              <img src="/media/referral_chest.webp" alt="Altın Hazine Sandığı" class="w-full h-full object-contain rounded-2xl drop-shadow-[0_0_22px_rgba(251,191,36,0.55)]" />
+            </div>
+          </div>
+
+          <div class="relative z-10 mt-3 flex items-center gap-2 flex-wrap sm:flex-nowrap">
+            <button type="button" data-ref-share-btn="1" class="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 hover:brightness-110 active:scale-95 text-slate-950 font-black text-xs sm:text-sm shadow-[0_4px_20px_rgba(251,191,36,0.45)] flex items-center justify-center gap-1.5 transition">
+              <span>🔗</span> <span>ŞİMDİ PAYLAŞ</span>
+            </button>
+            <button type="button" data-ref-copy-btn="1" class="py-2.5 px-3.5 rounded-xl bg-[#2a1a3d]/90 hover:bg-[#3a2352] border border-amber-400/45 text-amber-200 font-mono font-black text-xs tracking-wider shrink-0 transition" title="Davet Kodunu Kopyala">
+              KOD: ${escapeHtml(code)}
+            </button>
+          </div>
+
+          <div class="relative z-10 mt-2.5 flex items-center justify-between gap-2 flex-wrap text-[10px] text-violet-200/80 bg-black/25 rounded-xl px-2.5 py-1.5 border border-white/10">
+            <span>📌 Şart: Kayıt + 1 saat sesli oda <strong class="text-amber-300">VEYA</strong> 5 farklı oyun</span>
+            <span class="font-black text-amber-200">👥 ${stats.invitedCount || 0} Davet • ✅ ${stats.completedCount || 0} Ödüllü</span>
+          </div>
+          ${inviteeProgressHtml}
+        </div>`;
+    }
+
+    function bindReferralButtons(rootEl) {
+      if (!rootEl) return;
+      const code = getMyReferralCode();
+      const shareUrl = `${window.location.origin}/?ref=${encodeURIComponent(code)}`;
+      const shareText = `🎁 Zyvora Play'e katıl! Benim davet kodumla (${code}) kayıt ol, sesli odalarda 1 saat geçir veya 5 farklı oyun oyna — ikimiz de anında 10.000 Altın kazanalım!
+${shareUrl}`;
+
+      rootEl.querySelectorAll('[data-ref-share-btn="1"]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (navigator.share) {
+            try {
+              await navigator.share({ title: 'Zyvora Play — 10.000 Altın Daveti', text: shareText, url: shareUrl });
+              return;
+            } catch {}
+          }
+          try {
+            await navigator.clipboard.writeText(shareText);
+            showToast(`🔗 Davet linkin ve kodun (${code}) kopyalandı! Arkadaşına gönder!`, 'success');
+          } catch {
+            showToast(`Davet Kodun: ${code}`, 'info');
+          }
+        });
+      });
+
+      rootEl.querySelectorAll('[data-ref-copy-btn="1"]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(code);
+            showToast(`📋 Davet kodun kopyalandı: ${code}`, 'success');
+          } catch {
+            showToast(`Davet Kodun: ${code}`, 'info');
+          }
+        });
+      });
+    }
+
+    function renderReferralCards() {
+      ['home-referral-card-slot', 'quests-referral-card-slot'].forEach(slotId => {
+        const el = document.getElementById(slotId);
+        if (!el) return;
+        el.innerHTML = buildReferralCardMarkup();
+        bindReferralButtons(el);
+      });
+    }
+
+    async function syncReferralAndStreakFromServer(allowAutoPopup = false) {
+      const sess = getStoredAuthSession();
+      if (!sess || !sess.token || !isAuthenticated) return;
+      try {
+        const res = await callAuthEndpoint('referral-status', { token: sess.token });
+        if (res && res.ok) {
+          if (res.referralCode) profile.referralCode = res.referralCode;
+          if (res.referredBy !== undefined) profile.referredBy = res.referredBy;
+          if (res.referredByCode !== undefined) profile.referredByCode = res.referredByCode;
+          if (res.referralStats) profile.referralStats = res.referralStats;
+          if (res.referralProgress) profile.referralProgress = res.referralProgress;
+          if (res.loginStreak) profile.loginStreak = res.loginStreak;
+          if (typeof res.gold === 'number') profile.gold = res.gold;
+          if (typeof res.diamonds === 'number') profile.diamonds = res.diamonds;
+          if (typeof res.vipLevel === 'number') {
+            profile.vipLevel = res.vipLevel;
+            profile.isVip = profile.vipLevel > 0;
+            profile.vipExpiresAt = Number(res.vipExpiresAt) || 0;
+          }
+          safeSave('nerd_real_profile', profile);
+          try { renderProfileUI(); } catch {}
+          renderDailyStreakPanels();
+          renderReferralCards();
+          if (allowAutoPopup) maybeAutoShowDailyStreakModal();
+        }
+      } catch {}
+    }
+
+    async function reportReferralGamePlayed(gameKey) {
+      if (!isAuthenticated || !profile.referredBy) return;
+      if (profile.referralProgress && profile.referralProgress.rewarded) return;
+      if (_reportedRefGamesSession.has(gameKey)) return;
+      const sess = getStoredAuthSession();
+      if (!sess || !sess.token) return;
+      _reportedRefGamesSession.add(gameKey);
+      try {
+        const res = await callAuthEndpoint('referral-progress', { token: sess.token, playedGame: gameKey });
+        if (res && res.ok) {
+          if (res.referralProgress) profile.referralProgress = res.referralProgress;
+          if (typeof res.gold === 'number') profile.gold = res.gold;
+          safeSave('nerd_real_profile', profile);
+          renderReferralCards();
+          if (res.rewardedNow) {
+            try { renderProfileUI(); } catch {}
+            if (window.SoundFX && SoundFX.ping) SoundFX.ping();
+            showToast('🎉 Tebrikler! 5 farklı oyun şartını tamamladın — +10.000 Altın davet ödülün hesabına eklendi!', 'success');
+          }
+        }
+      } catch {}
+    }
+
+    function startReferralVoiceHeartbeat() {
+      if (_referralVoiceInterval) clearInterval(_referralVoiceInterval);
+      _referralVoiceInterval = setInterval(async () => {
+        try { checkAndEnforceVipExpiration(true); } catch {}
+        if (!isAuthenticated || currentScreen !== 'voice') return;
+        if (!profile.referredBy || (profile.referralProgress && profile.referralProgress.rewarded)) return;
+        const sess = getStoredAuthSession();
+        if (!sess || !sess.token) return;
+        try {
+          const res = await callAuthEndpoint('referral-progress', { token: sess.token, addVoiceSeconds: 30 });
+          if (res && res.ok) {
+            if (res.referralProgress) profile.referralProgress = res.referralProgress;
+            if (typeof res.gold === 'number') profile.gold = res.gold;
+            safeSave('nerd_real_profile', profile);
+            renderReferralCards();
+            if (res.rewardedNow) {
+              try { renderProfileUI(); } catch {}
+              if (window.SoundFX && SoundFX.ping) SoundFX.ping();
+              showToast('🎉 Tebrikler! Sesli odada 1 saat şartını tamamladın — +10.000 Altın davet ödülün hesabına eklendi!', 'success');
+            }
+          }
+        } catch {}
+      }, 30000);
+    }
+
+    function initStreakAndReferralAfterAuth() {
+      renderDailyStreakPanels();
+      renderReferralCards();
+      startReferralVoiceHeartbeat();
+      syncReferralAndStreakFromServer(true);
+    }
+
+    // Initial render if already logged in
+    setTimeout(() => {
+      renderDailyStreakPanels();
+      renderReferralCards();
+      if (isAuthenticated) initStreakAndReferralAfterAuth();
+    }, 1200);
+
   </script>
 
 
@@ -32442,6 +32919,26 @@
   <div id="voice-game-exit-bar" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-[115] flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-slate-950/90 border border-violet-400/50 backdrop-blur-md shadow-2xl">
     <button id="btn-vgeb-leave" type="button" class="px-3 py-1.5 rounded-xl bg-violet-500/30 hover:bg-violet-500/50 border border-violet-300/50 text-violet-100 text-[11px] font-black transition">🚪 Oyundan Çık</button>
     <button id="btn-vgeb-close" type="button" class="px-3 py-1.5 rounded-xl bg-rose-500/30 hover:bg-rose-500/50 border border-rose-400/55 text-rose-100 text-[11px] font-black transition">✕ Oyunu Kapat</button>
+  </div>
+
+
+  <!-- ================= LUXURY 7 GÜNLÜK GİRİŞ SERİSİ POPUP MODAL ================= -->
+  <div id="modal-daily-streak" class="hidden fixed inset-0 z-[95] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="relative w-full max-w-md rounded-3xl overflow-hidden border-2 border-amber-400/60 bg-gradient-to-b from-[#1e1042] via-[#120829] to-[#0a0518] shadow-[0_0_60px_rgba(251,191,36,0.28)] my-auto">
+      <div class="absolute -top-20 left-1/2 -translate-x-1/2 w-72 h-40 rounded-full bg-amber-400/20 blur-3xl pointer-events-none"></div>
+      <div class="relative p-4 sm:p-5 space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-200 text-[10px] font-black tracking-wider uppercase">✨ GÜNLÜK ÖDÜL SERİSİ</span>
+            <h2 class="text-lg sm:text-xl font-black text-white mt-1 tracking-tight">7 Günlük Giriş Serisi</h2>
+            <p class="text-[11px] text-violet-200/80">Her gün giriş yap, 7. günde <strong class="text-amber-300">1 Günlük VIP 3 + 100 Elmas</strong> kazan!</p>
+          </div>
+          <button type="button" id="btn-close-daily-streak" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 font-black text-sm flex items-center justify-center shrink-0 transition" title="Kapat">✕</button>
+        </div>
+
+        <div id="modal-daily-streak-body"></div>
+      </div>
+    </div>
   </div>
 
 </body>
