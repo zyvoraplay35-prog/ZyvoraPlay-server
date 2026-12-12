@@ -10326,7 +10326,6 @@
       { id: 'fireworks',                icon: '🎆', name: 'Bakü Havai Fişek',                 price: 7500,    xp: 3600,   tier: 'Kraliyet',        cat: 'animated', c1: '#f472b6', c2: '#f59e0b', anim: 'nova',  animTier: 3 },
       { id: 'solar_eclipse_gift',       icon: '☀️', name: 'Alevli Güneş Tutulması',           price: 10000,   xp: 5000,   tier: 'Kozmik Video',    cat: 'animated', c1: '#fb923c', c2: '#f59e0b', anim: 'video', animTier: 4, videoUrl: '/media/solar_eclipse.mp4',        thumb: '/media/solar_eclipse.webp',        durationMs: 8500 },
       { id: 'castle',                   icon: '🏰', name: 'Altın Kraliyet Şatosu',            price: 12000,   xp: 5800,   tier: 'Mitolojik',       cat: 'animated', c1: '#fde047', c2: '#7e22ce', anim: 'rise',  animTier: 3 },
-      { id: 'royal_ruby_crown_gift',    icon: '👑', name: 'Kraliyet Yakut Tacı',              price: 15000,   xp: 7500,   tier: 'Kraliyet Video',  cat: 'animated', c1: '#fb7185', c2: '#f59e0b', anim: 'video', animTier: 4, videoUrl: '/media/royal_ruby_crown.mp4',     thumb: '/media/royal_ruby_crown.webp',     durationMs: 8500 },
       { id: 'cosmic_diamond_gift',      icon: '💠', name: 'Kozmik Galaksi Elması',            price: 20000,   xp: 10000,  tier: 'Kozmik Video',    cat: 'animated', c1: '#a855f7', c2: '#38bdf8', anim: 'video', animTier: 4, videoUrl: '/media/cosmic_diamond.mp4',       thumb: '/media/cosmic_diamond.webp',       durationMs: 8500 },
       { id: 'diamond_galaxy_lotus_gift',icon: '🪷', name: 'Elmas Galaksi Nilüferi',           price: 25000,   xp: 12500,  tier: 'Kozmik Video',    cat: 'animated', c1: '#c084fc', c2: '#38bdf8', anim: 'video', animTier: 4, videoUrl: '/media/diamond_galaxy_lotus.mp4', thumb: '/media/diamond_galaxy_lotus.webp', durationMs: 8500 },
       { id: 'golden_galaxy_jet_gift',   icon: '✈️', name: 'Altın Galaksi Jeti',               price: 35000,   xp: 17500,  tier: 'Kraliyet Video',  cat: 'animated', c1: '#fbbf24', c2: '#2563eb', anim: 'video', animTier: 4, videoUrl: '/media/golden_galaxy_jet.mp4',    thumb: '/media/golden_galaxy_jet.webp',    durationMs: 8500 },
@@ -10345,6 +10344,14 @@
       { id: 'golden_hypercar_gala_gift',icon: '🏎️', name: 'Altın Hiper Araba & Saray Galası', price: 200000,  xp: 130000, tier: 'ZİRVE VİDEO',     cat: 'empire',   c1: '#fde047', c2: '#a855f7', anim: 'video', animTier: 6, videoUrl: '/media/golden_hypercar_gala.mp4', thumb: '/media/golden_hypercar_gala.webp', durationMs: 11000 },
       { id: 'zyvora_cosmic_dragon_gift',icon: '🐉', name: 'Zyvora Kozmik Ejderha',            price: 225000,  xp: 150000, tier: 'ZYVORA ZİRVE VİDEO', cat: 'empire', c1: '#facc15', c2: '#7c3aed', anim: 'video', animTier: 6, videoUrl: '/media/zyvora_cosmic_dragon.mp4', thumb: '/media/zyvora_cosmic_dragon.webp', durationMs: 8500 }
     ];
+    function calcGiftRoomXp(rawGiftXp) {
+      const n = Math.max(0, Number(rawGiftXp) || 0);
+      return n > 0 ? Math.max(1, Math.round(n * 0.50)) : 0;
+    }
+    function calcGiftPlayerXp(rawGiftXp) {
+      const n = Math.max(0, Number(rawGiftXp) || 0);
+      return n > 0 ? Math.max(1, Math.round(n * 0.35)) : 0;
+    }
     let selectedGiftId = 'tea';
     let selectedGiftCat = 'all';
     let giftBannerTimer = null;
@@ -11647,7 +11654,9 @@
       const qty = Math.max(1, Number(quantity) || 1);
       const qtyTag = qty > 1 ? ` ×${qty}` : '';
       const totalPrice = (gift.price || 0) * qty;
-      const totalXp = (gift.xp || 0) * qty;
+      const rawGiftXp = (gift.xp || 0) * qty;
+      const playerXp = calcGiftPlayerXp(rawGiftXp);
+      const roomXp = calcGiftRoomXp(rawGiftXp);
       if (gift.price < 1000) {
         playGiftRealisticSfx(gift.id, gift.price, 3500);
         const ov = document.getElementById('gift-photo-overlay');
@@ -11665,8 +11674,8 @@
         if (priceEl) priceEl.textContent = `🪙 ${totalPrice.toLocaleString('tr-TR')} Altın${qtyTag}`;
         if (metaEl) {
           metaEl.textContent = bonusGold > 0
-            ? `⚡ +${totalXp.toLocaleString('tr-TR')} XP • 🎰 +${bonusGold.toLocaleString('tr-TR')} Altın Şans Bonusu${isMaxBonus ? ' 🔥 MAX!' : ''}`
-            : `⚡ +${totalXp.toLocaleString('tr-TR')} XP kazandırıldı • ${gift.tier}`;
+            ? `⚡ Oyuncu +${playerXp.toLocaleString('tr-TR')} XP • Oda +${roomXp.toLocaleString('tr-TR')} XP • 🎰 +${bonusGold.toLocaleString('tr-TR')} Altın${isMaxBonus ? ' 🔥 MAX!' : ''}`
+            : `⚡ Oyuncu +${playerXp.toLocaleString('tr-TR')} XP • Oda +${roomXp.toLocaleString('tr-TR')} XP • ${gift.tier}`;
         }
         ov.classList.remove('hidden');
         if (giftPhotoTimer) clearTimeout(giftPhotoTimer);
@@ -12253,14 +12262,18 @@
       const qty = Math.max(1, Number(quantity) || 1);
       const qtyTag = qty > 1 ? ` ×${qty}` : '';
       const totalPrice = (gift.price || 0) * qty;
-      const totalXp = (gift.xp || 0) * qty;
+      const rawGiftXp = (gift.xp || 0) * qty;
+      const playerXp = calcGiftPlayerXp(rawGiftXp);
+      const roomXp = calcGiftRoomXp(rawGiftXp);
       const vgbIconEl = document.getElementById('vgb-icon');
       if (vgbIconEl) vgbIconEl.innerHTML = renderGiftArtworkSvg(gift, 'w-full h-full');
       document.getElementById('vgb-title').textContent = `${fromName} → ${toName} • ${gift.name}${qtyTag}`;
       document.getElementById('vgb-sub').textContent = bonusGold > 0
         ? `🪙 ${totalPrice.toLocaleString('tr-TR')} Altın hediye • ${toName} +${bonusGold.toLocaleString('tr-TR')} Altın şans bonusu kazandı!${isMaxBonus ? ' 🔥 MAX!' : ''}`
         : `🪙 ${totalPrice.toLocaleString('tr-TR')} Altın değerinde hediye gönderildi!`;
-      document.getElementById('vgb-xp').textContent = bonusGold > 0 ? `+${totalXp.toLocaleString('tr-TR')} XP • +${bonusGold.toLocaleString('tr-TR')}🪙` : `+${totalXp.toLocaleString('tr-TR')} XP`;
+      document.getElementById('vgb-xp').textContent = bonusGold > 0
+        ? `Oyuncu +${playerXp.toLocaleString('tr-TR')} • Oda +${roomXp.toLocaleString('tr-TR')} XP • +${bonusGold.toLocaleString('tr-TR')}🪙`
+        : `Oyuncu +${playerXp.toLocaleString('tr-TR')} • Oda +${roomXp.toLocaleString('tr-TR')} XP`;
       box.classList.remove('hidden');
       if (giftBannerTimer) clearTimeout(giftBannerTimer);
       giftBannerTimer = setTimeout(() => box.classList.add('hidden'), 5600);
@@ -12270,10 +12283,10 @@
       if (!gift) return;
       const qty = Math.max(1, Number(quantity) || 1);
       const qtyTag = qty > 1 ? ` ×${qty}` : '';
-      const baseXp = (gift.xp || 0) * qty;
+      const rawGiftXp = (gift.xp || 0) * qty;
       const prevLv = getPlayerLevelInfo(profile.xp).level;
       const myVipTier = getVipTier(profile.vipLevel || 0);
-      const xpGain = myVipTier ? Math.round(baseXp * (1 + myVipTier.xpPct / 100)) : baseXp;
+      const xpGain = calcGiftPlayerXp(rawGiftXp); // Hediye XP'sinin %35'i oyuncuya yansır
       const totalGiftValue = Math.max(0, Number(gift.price || 0) * qty);
       const vipExactGold = (myVipTier && myVipTier.goldPct > 0) ? Math.round(totalGiftValue * (myVipTier.goldPct / 100)) : 0;
       const goldGain = vipExactGold > 0 ? Math.max(vipExactGold, Number(bonusGold || 0)) : Math.max(0, Number(bonusGold || 0));
@@ -12293,7 +12306,7 @@
       if (newLv > prevLv) {
         showToast(`🎉 Tebrikler! ${gift.icon} ${gift.name}${qtyTag} ile Level ${newLv} oldun!${bonusMsg}`, 'success');
       } else {
-        showToast(`🎁 ${fromName} sana ${gift.icon} ${gift.name}${qtyTag} gönderdi! (+${baseXp.toLocaleString('tr-TR')} XP${bonusMsg})`, 'success');
+        showToast(`🎁 ${fromName} sana ${gift.icon} ${gift.name}${qtyTag} gönderdi! (+${xpGain.toLocaleString('tr-TR')} XP${bonusMsg})`, 'success');
       }
     }
     function getGiftTargetContext() {
@@ -12518,6 +12531,7 @@
               <p class="text-[11px] font-black text-white truncate">${escapeHtml(g.name)}</p>
               <p class="text-[10px] font-black text-amber-300">${disc < g.price ? `<span class="line-through text-slate-500 mr-1">${g.price.toLocaleString('tr-TR')}</span>🪙 ${disc.toLocaleString('tr-TR')}` : `🪙 ${g.price.toLocaleString('tr-TR')} Altın`}</p>
               <p class="text-[9px] font-bold text-emerald-300 truncate">⚡ +${g.xp.toLocaleString('tr-TR')} XP${bonusMax > 0 ? ` • 🎰${bonusMin}-${bonusMax}` : ''}</p>
+              <p class="text-[8px] font-semibold text-violet-300/90 truncate">Oda +${calcGiftRoomXp(g.xp).toLocaleString('tr-TR')} • Oyuncu +${calcGiftPlayerXp(g.xp).toLocaleString('tr-TR')}</p>
             </div>`;
           card.addEventListener('click', () => {
             selectedGiftId = g.id;
@@ -12574,8 +12588,14 @@
       }
 
       const batchGiftXpId = `rxp_${nowTs}_${Math.random().toString(36).slice(2, 7)}`;
-      const totalXpAllPre = (gift.xp || 0) * qty * targets.length;
-      const roomXpGainPre = Math.max(1, Math.round(totalXpAllPre * 0.5));
+      const rawXpPerTarget = (gift.xp || 0) * qty;
+      const playerXpPerTarget = calcGiftPlayerXp(rawXpPerTarget); // %35 oyuncuya
+      const totalXpAllPre = rawXpPerTarget * targets.length;
+      const roomXpGainPre = calcGiftRoomXp(totalXpAllPre); // %50 odaya
+
+      // Oda XP'sini animasyonlardan ÖNCE garantili şekilde uygula ve sunucuya kaydet
+      try { addRoomXp(currentRoom, roomXpGainPre, true, batchGiftXpId); } catch {}
+
       targets.forEach((tp, idx) => {
         const rolled = isAll
           ? { bonus: bulkPerPlayerBonus, isMax: anyMaxBonus }
@@ -12590,7 +12610,7 @@
         nextGifts[gift.id] = (nextGifts[gift.id] || 0) + qty;
         const peerCopy = {
           ...tp,
-          xp: (tp.xp || 0) + ((gift.xp || 0) * qty),
+          xp: (tp.xp || 0) + playerXpPerTarget,
           receivedGifts: nextGifts,
           giftLastSenders: { ...(tp.giftLastSenders || {}) },
           giftSenders: JSON.parse(JSON.stringify(tp.giftSenders || {}))
@@ -12608,6 +12628,8 @@
           giftId: gift.id,
           quantity: qty,
           price: (gift.price || 0) * qty,
+          rawGiftXp: rawXpPerTarget,
+          playerXpGain: playerXpPerTarget,
           bonusGold: rolled.bonus,
           isMaxBonus: rolled.isMax,
           isBulkAll: isAll,
@@ -12616,7 +12638,8 @@
         };
         recordRoomGiftHistory(currentRoom, histEntry);
 
-        if (typeof trackDailyQuest === 'function') trackDailyQuest('send_gift', 1); sendNet('room_gift', {
+        if (typeof trackDailyQuest === 'function') trackDailyQuest('send_gift', 1);
+        sendNet('room_gift', {
           room: currentRoom,
           ...histEntry,
           roomXpGain: idx === 0 ? roomXpGainPre : 0,
@@ -12627,7 +12650,7 @@
       });
 
       const bannerQty = isAll ? (qty * targets.length) : qty;
-      showVoiceGiftBanner(profile.name, displayToName, gift, totalBonusAll, anyMaxBonus, bannerQty);
+      try { showVoiceGiftBanner(profile.name, displayToName, gift, totalBonusAll, anyMaxBonus, bannerQty); } catch {}
       if (totalPrice >= 10000) {
         const luxGift = {
           senderId: profile.id,
@@ -12641,24 +12664,22 @@
           giftIcon: gift.icon || '🎁',
           price: totalPrice
         };
-        enqueueLuxuryGlobalBanner({ kind: 'gift', ...luxGift });
+        try { enqueueLuxuryGlobalBanner({ kind: 'gift', ...luxGift }); } catch {}
         sendNet('global_luxury_gift', luxGift);
       }
 
       const totalListPrice = isAll ? ((gift.price || 0) * qty) : ((gift.price || 0) * qty * targets.length);
-      const totalXpAll = (gift.xp || 0) * qty * targets.length;
-      const roomXpGain = Math.max(1, Math.round(totalXpAll * 0.5));
+      const roomXpGain = roomXpGainPre;
       const bonusChat = totalBonusAll > 0
         ? (isAll
             ? ` • 🪙 Toplam +${totalBonusAll.toLocaleString('tr-TR')} Altın ${targets.length} oyuncuya eşit dağıtıldı (kişi başı +${bulkPerPlayerBonus.toLocaleString('tr-TR')}🪙)!${anyMaxBonus ? ' 🔥 MAX!' : ''}`
             : ` • 🪙 ${displayToName} +${totalBonusAll.toLocaleString('tr-TR')} Altın kazandı!${anyMaxBonus ? ' 🔥 MAX!' : ''}`)
         : '';
       if (isAll) {
-        appendChat('🎁 Toplu Hediye', `${profile.name}, odadaki TÜM oyunculara (${targets.length} kişi) ${gift.icon} ${gift.name}${qtyTag} (${totalListPrice.toLocaleString('tr-TR')} Altın havuzu • +${totalXpAll.toLocaleString('tr-TR')} XP • Oda +${roomXpGain.toLocaleString('tr-TR')} XP) gönderdi!${bonusChat}`, true);
+        appendChat('🎁 Toplu Hediye', `${profile.name}, odadaki TÜM oyunculara (${targets.length} kişi) ${gift.icon} ${gift.name}${qtyTag} (${totalListPrice.toLocaleString('tr-TR')} Altın havuzu • Oyuncu başı +${playerXpPerTarget.toLocaleString('tr-TR')} XP • Oda +${roomXpGain.toLocaleString('tr-TR')} XP) gönderdi!${bonusChat}`, true);
       } else {
-        appendChat('🎁 Hediye', `${profile.name}, ${displayToName}'a ${gift.icon} ${gift.name}${qtyTag} (${totalListPrice.toLocaleString('tr-TR')} Altın • +${totalXpAll.toLocaleString('tr-TR')} XP • Oda +${roomXpGain.toLocaleString('tr-TR')} XP) gönderdi!${bonusChat}`, true);
+        appendChat('🎁 Hediye', `${profile.name}, ${displayToName}'a ${gift.icon} ${gift.name}${qtyTag} (${totalListPrice.toLocaleString('tr-TR')} Altın • Oyuncu +${playerXpPerTarget.toLocaleString('tr-TR')} XP • Oda +${roomXpGain.toLocaleString('tr-TR')} XP) gönderdi!${bonusChat}`, true);
       }
-      addRoomXp(currentRoom, roomXpGain, true, batchGiftXpId);
       SoundFX.ping();
       selectedGiftQty = 1;
       document.getElementById('modal-room-gift').classList.add('hidden');
@@ -15625,7 +15646,12 @@
           const qty = Math.max(1, Number(msg.quantity) || 1);
           const qtyTag = qty > 1 ? ` ×${qty}` : '';
           const totalPrice = Number(msg.price) || ((gift.price || 0) * qty);
-          const totalXp = (gift.xp || 0) * qty;
+          const rawXp = Number(msg.rawGiftXp) || ((gift.xp || 0) * qty);
+          const playerXp = Number(msg.playerXpGain) || calcGiftPlayerXp(rawXp); // %35 oyuncuya
+          const recCount = (msg.isBulkAll && msg.totalRecipients) ? Number(msg.totalRecipients) : 1;
+          const incomingRoomXp = Number(msg.roomXpGain) > 0
+            ? Number(msg.roomXpGain)
+            : (!msg.silentBanner ? calcGiftRoomXp(rawXp * recCount) : 0); // %50 odaya
           const bonusGold = Number(msg.bonusGold) || 0;
           const isMaxBonus = !!msg.isMaxBonus;
           recordRoomGiftHistory(currentRoom, {
@@ -15638,24 +15664,25 @@
             giftId: gift.id,
             quantity: qty,
             price: totalPrice,
+            rawGiftXp: rawXp,
+            playerXpGain: playerXp,
             bonusGold,
             isMaxBonus,
             at: msg.at || Date.now()
           });
-          if (Number(msg.roomXpGain) > 0 && typeof applyIncomingRoomXp === 'function') {
-            applyIncomingRoomXp(currentRoom, Number(msg.roomXpGain), 0, msg.batchGiftXpId || msg.id || '');
+          if (incomingRoomXp > 0 && typeof applyIncomingRoomXp === 'function') {
+            applyIncomingRoomXp(currentRoom, incomingRoomXp, 0, msg.batchGiftXpId || msg.id || '');
           }
           if (!msg.silentBanner) {
             const shownTo = msg.displayToName || msg.toName || 'Oyuncu';
             const shownQty = msg.isBulkAll && msg.totalRecipients ? (qty * Number(msg.totalRecipients)) : qty;
-            showVoiceGiftBanner(msg.fromName || 'Oyuncu', shownTo, gift, bonusGold, isMaxBonus, shownQty);
+            try { showVoiceGiftBanner(msg.fromName || 'Oyuncu', shownTo, gift, bonusGold, isMaxBonus, shownQty); } catch {}
             if (msg.isBulkAll && msg.totalRecipients) {
               const allPrice = (gift.price || 0) * shownQty;
-              const allXp = (gift.xp || 0) * shownQty;
-              appendChat('🎁 Toplu Hediye', `${msg.fromName || 'Oyuncu'}, odadaki TÜM oyunculara (${msg.totalRecipients} kişi) kişi başı ${gift.icon} ${gift.name}${qtyTag} (Toplam ${allPrice.toLocaleString('tr-TR')} Altın • +${allXp.toLocaleString('tr-TR')} XP) gönderdi!`, true);
+              appendChat('🎁 Toplu Hediye', `${msg.fromName || 'Oyuncu'}, odadaki TÜM oyunculara (${msg.totalRecipients} kişi) kişi başı ${gift.icon} ${gift.name}${qtyTag} (Toplam ${allPrice.toLocaleString('tr-TR')} Altın • Oyuncu başı +${playerXp.toLocaleString('tr-TR')} XP • Oda +${incomingRoomXp.toLocaleString('tr-TR')} XP) gönderdi!`, true);
             } else {
               const bonusChat = bonusGold > 0 ? ` • 🪙 ${msg.toName || 'Oyuncu'} +${bonusGold.toLocaleString('tr-TR')} Altın kazandı!${isMaxBonus ? ' 🔥 MAX!' : ''}` : '';
-              appendChat('🎁 Hediye', `${msg.fromName || 'Oyuncu'}, ${msg.toName || 'Oyuncu'}'a ${gift.icon} ${gift.name}${qtyTag} (${totalPrice.toLocaleString('tr-TR')} Altın • +${totalXp.toLocaleString('tr-TR')} XP) gönderdi!${bonusChat}`, true);
+              appendChat('🎁 Hediye', `${msg.fromName || 'Oyuncu'}, ${msg.toName || 'Oyuncu'}'a ${gift.icon} ${gift.name}${qtyTag} (${totalPrice.toLocaleString('tr-TR')} Altın • Oyuncu +${playerXp.toLocaleString('tr-TR')} XP • Oda +${incomingRoomXp.toLocaleString('tr-TR')} XP) gönderdi!${bonusChat}`, true);
             }
           }
           if (normRoom(msg.toId) === normRoom(profile.id)) {
@@ -15666,7 +15693,7 @@
             ng[gift.id] = (ng[gift.id] || 0) + qty;
             const tpCopy = {
               ...tp,
-              xp: (tp.xp || 0) + totalXp,
+              xp: (tp.xp || 0) + playerXp,
               receivedGifts: ng,
               giftLastSenders: { ...(tp.giftLastSenders || {}) },
               giftSenders: JSON.parse(JSON.stringify(tp.giftSenders || {}))
