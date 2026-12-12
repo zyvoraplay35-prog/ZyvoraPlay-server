@@ -1907,7 +1907,7 @@ function sanitizeBondEntry(b) {
     partnerId: String(b.partnerId).trim().toUpperCase(),
     partnerName: String(b.partnerName || 'Oyuncu').slice(0, 40),
     partnerAvatar: String(b.partnerAvatar || '🎮').slice(0, 12),
-    partnerPhoto: String(b.partnerPhoto || '').slice(0, 260000),
+    partnerPhoto: '',
     xp: Math.max(0, Math.floor(Number(b.xp) || 0)),
     createdAt: Number(b.createdAt) || Date.now(),
     voiceSeconds,
@@ -2389,6 +2389,8 @@ async function handleAuthApi(pathname, req, res) {
     rec.profile.referralProgress = prevProfile.referralProgress || rec.profile.referralProgress;
     rec.profile.loginStreak = prevProfile.loginStreak || rec.profile.loginStreak;
     ensureProfileBonds(prevProfile);
+    // Monotonic XP guard: player XP never drops due to stale client sync
+    rec.profile.xp = Math.max(Number(prevProfile.xp || 0), Number(rec.profile.xp || 0));
     rec.profile.cpBond = prevProfile.cpBond;
     rec.profile.closeFriends = prevProfile.closeFriends;
     rec.profile.bondProposals = prevProfile.bondProposals;
@@ -2613,22 +2615,21 @@ async function handleAuthApi(pathname, req, res) {
       fromId: normPlayerIdUpper(rec.profile.id),
       fromName: String(rec.profile.name || 'Oyuncu').slice(0, 40),
       fromAvatar: String(rec.profile.avatar || '🎮').slice(0, 12),
-      fromPhoto: String(rec.profile.avatarPhoto || '').slice(0, 260000),
+      fromPhoto: '',
       toId: targetId,
       toName: String(targetRec.profile.name || 'Oyuncu').slice(0, 40),
       toAvatar: String(targetRec.profile.avatar || '🎮').slice(0, 12),
-      toPhoto: String(targetRec.profile.avatarPhoto || '').slice(0, 260000),
+      toPhoto: '',
       createdAt: Date.now()
     };
     rec.profile.bondProposals.push(prop);
     targetRec.profile.bondProposals.push(prop);
     rec.updatedAt = Date.now();
     targetRec.updatedAt = Date.now();
-    await storeUpsertUser(rec);
-    await storeUpsertUser(targetRec);
     if (global._zyvoraNotifyBondEvent) {
       global._zyvoraNotifyBondEvent(targetId, 'bond-proposal', { proposal: prop, bondProposals: targetRec.profile.bondProposals });
     }
+    await Promise.all([storeUpsertUser(rec), storeUpsertUser(targetRec)]);
     return sendJson(res, 200, {
       ok: true,
       proposal: prop,
@@ -2685,14 +2686,14 @@ async function handleAuthApi(pathname, req, res) {
           partnerId: normPlayerIdUpper(tp.id),
           partnerName: String(tp.name || 'Oyuncu').slice(0, 40),
           partnerAvatar: String(tp.avatar || '🎮').slice(0, 12),
-          partnerPhoto: String(tp.avatarPhoto || '').slice(0, 260000),
+          partnerPhoto: '',
           xp: 0, createdAt: nowTs, voiceSeconds: 0, gameSeconds: 0, voiceHoursPaid: 0, gameHoursPaid: 0
         };
         const bondForTarget = {
           partnerId: normPlayerIdUpper(sp.id),
           partnerName: String(sp.name || 'Oyuncu').slice(0, 40),
           partnerAvatar: String(sp.avatar || '🎮').slice(0, 12),
-          partnerPhoto: String(sp.avatarPhoto || '').slice(0, 260000),
+          partnerPhoto: '',
           xp: 0, createdAt: nowTs, voiceSeconds: 0, gameSeconds: 0, voiceHoursPaid: 0, gameHoursPaid: 0
         };
         if (prop.type === 'cp') {
@@ -2717,10 +2718,8 @@ async function handleAuthApi(pathname, req, res) {
     }
 
     rec.updatedAt = Date.now();
-    await storeUpsertUser(rec);
     if (otherRec) {
       otherRec.updatedAt = Date.now();
-      await storeUpsertUser(otherRec);
       if (global._zyvoraNotifyBondEvent && otherRec.profile) {
         global._zyvoraNotifyBondEvent(otherRec.profile.id, 'bond-update', {
           status: finalStatus,
@@ -2733,6 +2732,9 @@ async function handleAuthApi(pathname, req, res) {
           bondProposals: otherRec.profile.bondProposals
         });
       }
+      await Promise.all([storeUpsertUser(rec), storeUpsertUser(otherRec)]);
+    } else {
+      await storeUpsertUser(rec);
     }
     return sendJson(res, 200, {
       ok: !errMsg,
@@ -2852,23 +2854,31 @@ async function handleAuthApi(pathname, req, res) {
     if (xpGain > 0) bMe.xp = (bMe.xp || 0) + xpGain;
     const newLevel = calcBondLevelInfo(bMe.xp).level;
 
+    const maxXp = matchOther ? Math.max(Number(bMe.xp || 0), Number(matchOther.bond.xp || 0)) : Number(bMe.xp || 0);
+    bMe.xp = maxXp;
+    const finalLevel = calcBondLevelInfo(bMe.xp).level;
+    rec.updatedAt = Date.now();
     if (matchOther) {
-      matchOther.bond.xp = bMe.xp;
-      matchOther.bond.voiceSeconds = bMe.voiceSeconds;
-      matchOther.bond.gameSeconds = bMe.gameSeconds;
-      matchOther.bond.voiceHoursPaid = bMe.voiceHoursPaid;
-      matchOther.bond.gameHoursPaid = bMe.gameHoursPaid;
+      matchOther.bond.xp = maxXp;
+      matchOther.bond.voiceSeconds = Math.max(Number(bMe.voiceSeconds || 0), Number(matchOther.bond.voiceSeconds || 0));
+      matchOther.bond.gameSeconds = Math.max(Number(bMe.gameSeconds || 0), Number(matchOther.bond.gameSeconds || 0));
+      bMe.voiceSeconds = matchOther.bond.voiceSeconds;
+      bMe.gameSeconds = matchOther.bond.gameSeconds;
+      matchOther.bond.voiceHoursPaid = Math.max(Number(bMe.voiceHoursPaid || 0), Number(matchOther.bond.voiceHoursPaid || 0));
+      matchOther.bond.gameHoursPaid = Math.max(Number(bMe.gameHoursPaid || 0), Number(matchOther.bond.gameHoursPaid || 0));
+      bMe.voiceHoursPaid = matchOther.bond.voiceHoursPaid;
+      bMe.gameHoursPaid = matchOther.bond.gameHoursPaid;
       otherRec.updatedAt = Date.now();
-      await storeUpsertUser(otherRec);
       if (xpGain > 0 && global._zyvoraNotifyBondEvent) {
         global._zyvoraNotifyBondEvent(partnerId, 'bond-update', {
-          status: 'xp', type: matchMe.type, xpGain, leveledUp: newLevel > prevLevel, newLevel,
+          status: 'xp', type: matchMe.type, xpGain, leveledUp: finalLevel > prevLevel, newLevel: finalLevel,
           cpBond: otherRec.profile.cpBond, closeFriends: otherRec.profile.closeFriends, bondProposals: otherRec.profile.bondProposals
         });
       }
+      await Promise.all([storeUpsertUser(rec), storeUpsertUser(otherRec)]);
+    } else {
+      await storeUpsertUser(rec);
     }
-    rec.updatedAt = Date.now();
-    await storeUpsertUser(rec);
     return sendJson(res, 200, {
       ok: true,
       bonded: true,
