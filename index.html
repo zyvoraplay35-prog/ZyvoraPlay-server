@@ -2946,6 +2946,170 @@
       border: 1px solid rgba(167, 139, 250, 0.28);
       color: #ede9fe;
     }
+  
+    /* === V151 CP (EŞ) & YAKIN DOST ULTRA-HD STYLES === */
+    @keyframes cpAuraGlow {
+      0%, 100% { box-shadow: 0 0 22px rgba(244,114,182,0.55), 0 0 42px rgba(251,191,36,0.35), inset 0 0 20px rgba(244,114,182,0.22); border-color: rgba(251,191,36,0.85); }
+      50% { box-shadow: 0 0 34px rgba(251,191,36,0.8), 0 0 60px rgba(236,72,153,0.55), inset 0 0 28px rgba(251,191,36,0.32); border-color: rgba(244,114,182,0.95); }
+    }
+    @keyframes cpHeartBeat {
+      0%, 100% { transform: scale(1) translateY(0px); filter: drop-shadow(0 0 14px rgba(244,114,182,0.9)); }
+      50% { transform: scale(1.12) translateY(-3px); filter: drop-shadow(0 0 24px rgba(251,191,36,0.95)); }
+    }
+    @keyframes cpBannerIn {
+      0% { opacity: 0; transform: translate(-50%, -26px) scale(0.86); }
+      14% { opacity: 1; transform: translate(-50%, 0) scale(1.02); }
+      20% { transform: translate(-50%, 0) scale(1); }
+      88% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -18px) scale(0.95); }
+    }
+    .cp-showcase-card {
+      background: radial-gradient(circle at 50% 30%, rgba(192,38,211,0.32) 0%, rgba(49,16,88,0.88) 52%, rgba(15,8,34,0.96) 100%);
+      border: 2px solid rgba(244,114,182,0.65);
+      box-shadow: 0 14px 40px rgba(219,39,119,0.28), inset 0 1px 0 rgba(255,255,255,0.22);
+      position: relative;
+      overflow: hidden;
+    }
+    .cp-showcase-card.cp-lv5-aura {
+      animation: cpAuraGlow 2.8s ease-in-out infinite;
+    }
+    .cp-ribbon-banner {
+      background: linear-gradient(90deg, #b45309 0%, #fde68a 26%, #fbbf24 50%, #fde68a 74%, #b45309 100%);
+      color: #581c2c;
+      box-shadow: 0 6px 18px rgba(251,191,36,0.45), inset 0 1px 0 rgba(255,255,255,0.75);
+      border: 1px solid rgba(254,243,199,0.9);
+    }
+    .cp-avatar-frame {
+      background: linear-gradient(135deg, #fde68a 0%, #f472b6 50%, #fbbf24 100%);
+      padding: 3px;
+      box-shadow: 0 0 20px rgba(244,114,182,0.55), 0 0 10px rgba(251,191,36,0.5);
+    }
+    .cp-heart-float {
+      animation: cpHeartBeat 2.1s ease-in-out infinite;
+    }
+    .cp-friend-card {
+      background: linear-gradient(180deg, rgba(14,48,74,0.88) 0%, rgba(13,18,46,0.96) 100%);
+      border: 1.5px solid rgba(56,189,248,0.55);
+      box-shadow: 0 10px 26px rgba(14,165,233,0.2), inset 0 1px 0 rgba(186,230,253,0.25);
+    }
+    .cp-friend-card.cp-lv5-aura {
+      animation: cpAuraGlow 3s ease-in-out infinite;
+    }
+    .cp-seat-ring {
+      border-color: #f472b6 !important;
+      box-shadow: 0 0 22px rgba(244,114,182,0.85), 0 0 10px rgba(251,191,36,0.75) !important;
+    }
+    .dost-seat-ring {
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 18px rgba(56,189,248,0.75), 0 0 8px rgba(251,191,36,0.45) !important;
+    }
+    .cp-adjacent-heart {
+      position: absolute;
+      z-index: 35;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cp-adjacent-heart img {
+      animation: cpHeartBeat 1.9s ease-in-out infinite;
+    }
+    .cp-adjacent-red-heart {
+      font-size: 26px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      animation: cpHeartBeat 1.8s ease-in-out infinite;
+      filter: drop-shadow(0 0 12px rgba(244,63,94,0.95)) drop-shadow(0 0 22px rgba(251,191,36,0.75));
+      user-select: none;
+    }
+    .cp-entrance-banner {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 115;
+      width: min(94vw, 430px);
+      pointer-events: none;
+      animation: cpBannerIn 6.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .cp-pinned-friend-row {
+      background: linear-gradient(135deg, rgba(131,24,67,0.58) 0%, rgba(59,7,100,0.72) 55%, rgba(120,53,15,0.45) 100%) !important;
+      border-color: rgba(244,114,182,0.78) !important;
+      box-shadow: 0 0 20px rgba(236,72,153,0.28), inset 0 1px 0 rgba(253,230,138,0.25) !important;
+    }
+
+    /* === V153 ULTRA-HD YAKIN DOST & LV.10 ROYAL CROWN STYLES === */
+    @keyframes royalGoldPulse {
+      0%, 100% { box-shadow: 0 0 22px rgba(251,191,36,0.7), 0 0 42px rgba(245,158,11,0.35), inset 0 0 18px rgba(254,243,199,0.22); border-color: #fde68a; }
+      50% { box-shadow: 0 0 34px rgba(254,240,138,0.95), 0 0 56px rgba(251,191,36,0.55), inset 0 0 26px rgba(251,191,36,0.35); border-color: #fbbf24; }
+    }
+    @keyframes handshakeFloat {
+      0%, 100% { transform: scale(1) translateY(0px); filter: drop-shadow(0 0 12px rgba(56,189,248,0.95)) drop-shadow(0 0 18px rgba(251,191,36,0.7)); }
+      50% { transform: scale(1.11) translateY(-3px); filter: drop-shadow(0 0 20px rgba(251,191,36,0.95)) drop-shadow(0 0 26px rgba(56,189,248,0.85)); }
+    }
+    .cf-showcase-panel {
+      background: radial-gradient(circle at 50% 0%, rgba(14,116,144,0.28) 0%, rgba(12,18,46,0.92) 55%, rgba(8,10,28,0.97) 100%);
+      border: 2px solid rgba(56,189,248,0.55);
+      box-shadow: 0 14px 40px rgba(14,165,233,0.22), inset 0 1px 0 rgba(253,230,138,0.28);
+      position: relative;
+      overflow: hidden;
+    }
+    .cf-header-ribbon {
+      background: linear-gradient(90deg, rgba(15,23,42,0.92) 0%, rgba(14,116,144,0.55) 50%, rgba(15,23,42,0.92) 100%);
+      border: 1.5px solid rgba(251,191,36,0.75);
+      box-shadow: 0 6px 20px rgba(56,189,248,0.25), inset 0 1px 0 rgba(254,243,199,0.45);
+    }
+    .cf-card-lv10 {
+      background: linear-gradient(180deg, rgba(120,53,15,0.55) 0%, rgba(30,20,56,0.94) 55%, rgba(15,10,32,0.98) 100%) !important;
+      border: 2px solid #fde68a !important;
+      animation: royalGoldPulse 2.6s ease-in-out infinite;
+    }
+    .cf-card-lv5 {
+      background: linear-gradient(180deg, rgba(131,24,67,0.48) 0%, rgba(28,16,58,0.94) 55%, rgba(14,10,32,0.98) 100%) !important;
+      border: 2px solid rgba(244,114,182,0.8) !important;
+      animation: cpAuraGlow 2.8s ease-in-out infinite;
+    }
+    .dost-lv10-seat-ring {
+      border-color: #fde68a !important;
+      box-shadow: 0 0 24px rgba(251,191,36,0.95), 0 0 12px rgba(56,189,248,0.7) !important;
+    }
+    .cp-lv10-seat-ring {
+      border-color: #fde68a !important;
+      box-shadow: 0 0 26px rgba(251,191,36,0.95), 0 0 16px rgba(244,114,182,0.9) !important;
+    }
+    .dost-adjacent-emblem {
+      position: absolute;
+      z-index: 35;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dost-adjacent-emblem img {
+      animation: handshakeFloat 2.1s ease-in-out infinite;
+    }
+    .cp-energy-beam {
+      position: absolute;
+      left: 18%;
+      right: 18%;
+      top: 50%;
+      height: 3px;
+      transform: translateY(-50%);
+      background: linear-gradient(90deg, transparent 0%, rgba(244,114,182,0.85) 30%, rgba(253,230,138,0.95) 50%, rgba(244,114,182,0.85) 70%, transparent 100%);
+      box-shadow: 0 0 14px rgba(244,114,182,0.9);
+      pointer-events: none;
+    }
+
+    .dost-pinned-friend-row {
+      background: linear-gradient(135deg, rgba(12,74,110,0.55) 0%, rgba(30,27,75,0.76) 60%, rgba(120,53,15,0.32) 100%) !important;
+      border-color: rgba(56,189,248,0.68) !important;
+      box-shadow: 0 0 16px rgba(56,189,248,0.22), inset 0 1px 0 rgba(186,230,253,0.2) !important;
+    }
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -2953,7 +3117,7 @@
   <audio id="sfx-baku-flame-towers" src="/sfx/baku_alev_kuleleri.mp3" preload="auto" playsinline></audio>
 
   <!-- Toast Container -->
-  <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed top-4 right-4 z-[130] flex flex-col gap-2 pointer-events-none"></div>
   <!-- Live Incoming Game Invite Banner -->
   <div id="game-invite-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[80] w-[92%] max-w-md rounded-2xl p-3 bg-gradient-to-r from-indigo-950/95 via-slate-900/95 to-emerald-950/95 border border-amber-400/60 shadow-2xl backdrop-blur-md flex items-center justify-between gap-3">
     <div class="flex items-center gap-2.5 min-w-0">
@@ -3132,6 +3296,12 @@
               <button type="button" class="btn-toggle-pass absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-amber-300 text-xs" data-target="auth-reg-password2">👁️</button>
             </div>
           </div>
+        </div>
+
+        <div class="rounded-2xl p-2.5 bg-gradient-to-r from-amber-500/12 via-[#170e36] to-amber-500/10 border border-amber-400/40">
+          <label class="block text-[11px] font-black text-amber-300 mb-1">🎁 Davet Kodu (İsteğe Bağlı • 10.000 Altın Fırsatı)</label>
+          <input id="auth-reg-refcode" type="text" maxlength="16" placeholder="Varsa arkadaşının kodunu yaz (Örn: ZYV7K29)" class="w-full bg-[#0c0820] border border-amber-400/35 rounded-xl px-3 py-2 text-sm text-amber-200 font-mono uppercase tracking-wider focus:outline-none focus:border-amber-300" />
+          <p class="text-[10px] text-violet-200/75 mt-1">Kayıt olup sesli odalarda 1 saat geçirince veya 5 farklı oyun oynayınca ikinize de 10.000 Altın!</p>
         </div>
 
         <button id="btn-auth-reg-submit" type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400 hover:from-emerald-400 hover:to-cyan-300 text-slate-950 font-black text-sm shadow-[0_0_24px_rgba(16,185,129,0.35)] transition">
@@ -3750,7 +3920,10 @@
           </div>
         </div>
       </div>
-    </section>
+    
+      <!-- 1-to-1 DAVET ET KAZAN BANNER (HOME) -->
+      <div id="home-referral-card-slot" class="mt-2"></div>
+</section>
 
     <!-- VIEW 1B: OYUNLAR (AKTİF OYNANABİLİR OYUNLAR) -->
     <section id="screen-games" class="hidden space-y-3.5 pb-5">
@@ -4814,7 +4987,7 @@
 
           <!-- V76: TOP CENTER ROYAL HOST SEAT (#1) + 2x4 CIRCULAR SEATS (#2-#9) -->
           <div id="voice-host-seat-slot" class="flex justify-center pt-1 pb-1"></div>
-          <div id="voice-stage-grid" class="grid grid-cols-4 gap-y-3 gap-x-2 sm:gap-4 px-1"></div>
+          <div id="voice-stage-grid" class="relative grid grid-cols-4 gap-y-3 gap-x-2 sm:gap-4 px-1"></div>
 
           <!-- Live In-Room Gift Celebration Banner -->
           <div id="voice-gift-banner" class="hidden rounded-2xl px-3 py-2 bg-gradient-to-r from-amber-500/25 via-fuchsia-600/30 to-violet-600/25 border border-amber-400/55 flex items-center justify-between gap-2 animate-pulse">
@@ -5168,6 +5341,12 @@
         </div>
       </div>
 
+      <!-- 7 GÜNLÜK GİRİŞ SERİSİ (GÜNLÜK GÖREVLER İÇİ) -->
+      <div id="quests-streak-panel-slot"></div>
+
+      <!-- 1-to-1 DAVET ET KAZAN (GÜNLÜK GÖREVLER İÇİ) -->
+      <div id="quests-referral-card-slot"></div>
+
       <!-- Daily Quests Cards List -->
       <div id="daily-quests-list" class="space-y-2.5"></div>
 
@@ -5410,6 +5589,9 @@
             <span id="profile-total-xp-text">Toplam: 0 XP</span>
           </div>
         </div>
+
+        <!-- V151: CP (Eş) & Yakın Dostlar Vitrini -->
+        <div id="own-profile-cp-slot" class="relative z-10 space-y-3"></div>
 
         <!-- Received Gifts Showcase (Top 6 Highest-Value + Daha Fazla + Last Sender) -->
         <div class="relative z-10 rounded-2xl p-3.5 bg-[#0c0820]/75 backdrop-blur-md border border-pink-500/25 space-y-2">
@@ -6193,6 +6375,98 @@
   <!-- V77: Global Luxury Center-Screen Banner Stage (ONLY Rooms & Lobby, NEVER Game Rooms!) -->
   <div id="global-luxury-banner-stage" class="fixed inset-0 z-[99999] pointer-events-none overflow-hidden"></div>
 
+  <!-- V152 MODAL: Bildirim Merkezi (Arkadaşlık + CP & Yakın Dost İstekleri) -->
+  <div id="modal-notifications" class="fixed inset-0 z-[93] hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="np-panel rounded-3xl max-w-md w-full p-5 sm:p-6 border border-violet-400/55 shadow-[0_24px_70px_rgba(0,0,0,0.85)] space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-500/30 via-violet-600/35 to-amber-500/30 border border-pink-400/50 flex items-center justify-center text-xl shadow">🔔</span>
+          <div>
+            <h3 class="text-base font-black text-white">Bildirim Merkezi</h3>
+            <p id="notif-modal-subtitle" class="text-[11px] text-violet-200/80">Gelen istekler ve bağ teklifleri</p>
+          </div>
+        </div>
+        <button type="button" class="close-modal p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 transition" data-target="modal-notifications"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="notif-modal-list" class="space-y-2.5 overflow-y-auto custom-scroll pr-1 flex-1 min-h-[120px]"></div>
+    </div>
+  </div>
+
+  <!-- V151: CP Çift Giriş Duyuru Overlay -->
+  <div id="cp-couple-entrance-host" class="pointer-events-none"></div>
+
+  <!-- V151 MODAL: CP / Yakın Dost Teklif Et -->
+  <div id="modal-bond-propose" class="fixed inset-0 z-[94] hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="cp-showcase-card rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="/media/cp_crystal_heart.webp" alt="CP" class="w-10 h-10 object-contain cp-heart-float shrink-0" />
+          <div class="min-w-0">
+            <h3 class="text-base font-black text-white truncate">💞 CP / Yakın Dost Teklif Et</h3>
+            <p id="bp-target-sub" class="text-[11px] text-pink-200/90 truncate">Oyuncu seçildi</p>
+          </div>
+        </div>
+        <button type="button" class="close-modal p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200" data-target="modal-bond-propose"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="space-y-2.5">
+        <button id="btn-send-cp-proposal" type="button" onclick="sendBondProposal('cp')" class="w-full text-left p-3.5 rounded-2xl bg-gradient-to-r from-pink-600/35 via-fuchsia-600/30 to-amber-500/30 hover:brightness-110 border-2 border-pink-400/70 transition shadow-lg">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-black text-white flex items-center gap-1.5">💞 CP (Eş) Teklifi</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/70 text-amber-200 text-xs font-black">🪙 100.000 Altın</span>
+          </div>
+          <p class="text-[11px] text-pink-100/90 mt-1.5 leading-relaxed">1 CP hakkı • Lv.1 profil kartı &amp; koltuk rozeti, yan yana koltukta ortada kristal kalp, Lv.3 özel çift giriş duyurusu, Lv.5 animasyonlu aura, Lv.10 👑 Kraliyet Çifti ünvanı.</p>
+        </button>
+
+        <button id="btn-send-friend-proposal" type="button" onclick="sendBondProposal('friend')" class="w-full text-left p-3.5 rounded-2xl bg-gradient-to-r from-sky-600/30 via-cyan-600/25 to-amber-500/20 hover:brightness-110 border-2 border-sky-400/65 transition shadow-lg">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-black text-white flex items-center gap-1.5">🤝 Yakın Dost Teklifi</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/70 text-amber-200 text-xs font-black">🪙 50.000 Altın</span>
+          </div>
+          <p class="text-[11px] text-sky-100/90 mt-1.5 leading-relaxed">En fazla 3 Yakın Dost hakkı • Profilde özel Yakın Dost vitrini, sesli odada 🤝 DOST rozeti, Lv.5 parlak aura, Lv.10 👑 Kan Kardeşi ünvanı.</p>
+        </button>
+      </div>
+
+      <p class="text-[10px] text-amber-200/90 text-center font-semibold bg-black/35 rounded-xl py-2 px-3 border border-amber-400/25">
+        💡 Karşı taraf teklifi reddederse ödediğin altın <b>anında hesabına iade edilir</b>.
+      </p>
+    </div>
+  </div>
+
+  <!-- V151 MODAL: Gelen CP / Yakın Dost Teklifi -->
+  <div id="modal-bond-incoming" class="fixed inset-0 z-[96] hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="cp-showcase-card cp-lv5-aura rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
+      <div class="flex justify-center">
+        <img src="/media/cp_crystal_heart.webp" alt="Kalp" class="w-16 h-16 object-contain cp-heart-float" />
+      </div>
+      <div class="space-y-1">
+        <span id="bi-type-pill" class="inline-block px-3 py-0.5 rounded-full cp-ribbon-banner text-[11px] font-black uppercase tracking-wider">💞 CP TEKLİFİ</span>
+        <h3 id="bi-title" class="text-lg font-black text-white mt-2">Yeni Bağ Teklifi!</h3>
+        <p id="bi-desc" class="text-xs text-pink-100/90 leading-relaxed"></p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="btn-bi-reject" type="button" onclick="if(_activeIncomingProposal) respondBondProposal(_activeIncomingProposal.id, false)" class="py-2.5 px-3 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-white/15 text-slate-200 text-xs font-black transition">❌ Reddet</button>
+        <button id="btn-bi-accept" type="button" onclick="if(_activeIncomingProposal) respondBondProposal(_activeIncomingProposal.id, true)" class="py-2.5 px-3 rounded-2xl bg-gradient-to-r from-pink-500 via-fuchsia-500 to-amber-400 hover:brightness-110 text-white text-xs font-black shadow-lg transition">💞 Kabul Et</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- V151 MODAL: Bağı Sonlandır Onayı -->
+  <div id="modal-bond-break" class="fixed inset-0 z-[97] hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="np-panel rounded-3xl max-w-sm w-full p-5 border border-rose-500/55 shadow-2xl space-y-4 text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-500/20 border border-rose-400/50 flex items-center justify-center text-3xl">💔</div>
+      <div class="space-y-1">
+        <h3 class="text-base font-black text-white">Bağı Sonlandır</h3>
+        <p id="bb-desc" class="text-xs text-slate-300 leading-relaxed">Bu bağı sonlandırmak istediğine emin misin?</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" class="close-modal py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold" data-target="modal-bond-break">Vazgeç</button>
+        <button id="btn-bb-confirm" type="button" onclick="confirmBreakBond()" class="py-2.5 rounded-2xl bg-gradient-to-r from-rose-600 to-red-500 hover:brightness-110 text-white text-xs font-black">Evet, Sonlandır</button>
+      </div>
+    </div>
+  </div>
+
+
   <!-- MODAL: Full Public Player Profile Viewer (Geniş & Ferah) -->
   <div id="modal-user-profile" class="fixed inset-0 z-[79] hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
     <div id="up-modal-card" class="np-panel ultra-profile-shell rounded-3xl max-w-xl sm:max-w-2xl w-full p-5 sm:p-7 shadow-[0_28px_80px_rgba(0,0,0,0.85)] border border-violet-400/50 space-y-5 max-h-[90vh] overflow-y-auto custom-scroll relative overflow-x-hidden transition-all duration-300">
@@ -6243,6 +6517,10 @@
           <p id="up-losses" class="text-lg font-black text-rose-400 mt-0.5">0</p>
         </div>
       </div>
+
+      <!-- V151: Başkasının Profilinde CP & Yakın Dost Vitrini + Teklif Et Butonu -->
+      <div id="up-cp-showcase-slot" class="space-y-3"></div>
+      <div id="up-cp-action-bar" class="hidden"></div>
 
       <div class="rounded-2xl p-3 bg-[#0c0820]/90 border border-pink-500/25 space-y-2">
         <div class="flex items-center justify-between gap-2">
@@ -7857,6 +8135,8 @@
         profile.isVip = false;
         profile.vipExpiresAt = 0;
         if (profile.equippedVipFrame !== 'admin_lion' && profile.equippedVipFrame !== 'admin_wolf') profile.equippedVipFrame = 0;
+        profile.equippedVipIcon = 'lion';
+        profile.equippedChatBubble = 0;
         profile.coverPhoto = '';
         profile.nameColor = '';
         safeSave('nerd_real_profile', profile);
@@ -7866,7 +8146,7 @@
         try { if (typeof updateOnlineUI === 'function') updateOnlineUI(); } catch {}
         try { if (typeof broadcastPresence === 'function') broadcastPresence(true); } catch {}
         if (notifyUser && typeof showToast === 'function') {
-          showToast('⏳ 30 günlük VIP süren doldu! VIP seviyen ve tüm VIP avantajların hesabından otomatik olarak kaldırıldı.', 'warn');
+          showToast('⏳ VIP süren doldu! VIP seviyen ve tüm VIP avantajların hesabından otomatik olarak kaldırıldı.', 'warn');
         }
         return true;
       }
@@ -12637,6 +12917,7 @@
           at: nowTs + idx
         };
         recordRoomGiftHistory(currentRoom, histEntry);
+        try { if (typeof reportBondXp === 'function' && isBondedWith(tp.id)) reportBondXp(tp.id, { giftRawXp: rawXpPerTarget }); } catch {}
 
         if (typeof trackDailyQuest === 'function') trackDailyQuest('send_gift', 1);
         sendNet('room_gift', {
@@ -13604,6 +13885,7 @@
       };
       renderUpGifts();
       renderTopGiftersLeaderboard(document.getElementById('up-top-gifters-box'), live.giftSenders || {});
+      try { if (typeof renderOtherProfileBonds === 'function') renderOtherProfileBonds(live, isSelf); } catch {}
       document.getElementById('modal-user-profile').classList.remove('hidden');
       if (window.lucide) try { lucide.createIcons(); } catch {}
     }
@@ -15289,7 +15571,7 @@
       const stealth = (typeof isStaffMode !== 'undefined' && isStaffMode && typeof isStaffInvisible !== 'undefined' && isStaffInvisible);
       const payload = stealth
         ? { id: profile.id, netId: MY_SESSION_ID, name: profile.name, avatar: profile.avatar, bio: profile.bio, wins: profile.wins || 0, losses: profile.losses || 0, xp: profile.xp || 0, receivedGifts: profile.receivedGifts || {}, room: '', listenRoom: currentRoom, mic: false, voiceSeat: -1, invisible: true, lastSeen: now }
-        : { id: profile.id, netId: MY_SESSION_ID, name: profile.name, avatar: profile.avatar, avatarPhoto: profile.avatarPhoto || '', coverPhoto: (profile.vipLevel >= 8 ? (profile.coverPhoto || '') : ''), nameColor: (profile.vipLevel >= 10 ? (profile.nameColor || '') : ''), bio: profile.bio, wins: profile.wins || 0, losses: profile.losses || 0, xp: profile.xp || 0, vipLevel: profile.vipLevel || 0, equippedVipFrame: (profile.equippedVipFrame !== undefined ? profile.equippedVipFrame : (profile.vipLevel || 0)), equippedVipIcon: getEffectiveVipIcon(profile.vipLevel || 0, profile.equippedVipIcon), equippedChatBubble: getEffectiveChatBubbleKey(profile.vipLevel || 0, profile.equippedChatBubble), specialFrames: Array.isArray(profile.specialFrames) ? profile.specialFrames : [], founderBadgeActive: !!(typeof isStaffMode !== 'undefined' && isStaffMode && typeof isFounderBadgeActive !== 'undefined' && isFounderBadgeActive), receivedGifts: profile.receivedGifts || {}, giftLastSenders: profile.giftLastSenders || {}, giftSenders: profile.giftSenders || {}, room: currentRoom, listenRoom: currentRoom, mic: micActive, voiceSeat: myVoiceSeat, invisible: false, lastSeen: now };
+        : { id: profile.id, netId: MY_SESSION_ID, name: profile.name, avatar: profile.avatar, avatarPhoto: profile.avatarPhoto || '', coverPhoto: (profile.vipLevel >= 8 ? (profile.coverPhoto || '') : ''), nameColor: (profile.vipLevel >= 10 ? (profile.nameColor || '') : ''), bio: profile.bio, wins: profile.wins || 0, losses: profile.losses || 0, xp: profile.xp || 0, vipLevel: profile.vipLevel || 0, equippedVipFrame: (profile.equippedVipFrame !== undefined ? profile.equippedVipFrame : (profile.vipLevel || 0)), equippedVipIcon: getEffectiveVipIcon(profile.vipLevel || 0, profile.equippedVipIcon), equippedChatBubble: getEffectiveChatBubbleKey(profile.vipLevel || 0, profile.equippedChatBubble), specialFrames: Array.isArray(profile.specialFrames) ? profile.specialFrames : [], founderBadgeActive: !!(typeof isStaffMode !== 'undefined' && isStaffMode && typeof isFounderBadgeActive !== 'undefined' && isFounderBadgeActive), cpPartnerId: (profile.cpBond && profile.cpBond.partnerId) ? profile.cpBond.partnerId : '', cpLevel: (profile.cpBond ? calcBondLevelClient(profile.cpBond.xp).level : 0), closeFriendIds: Array.isArray(profile.closeFriends) ? profile.closeFriends.map(x => x.partnerId) : [], closeFriendLevels: Array.isArray(profile.closeFriends) ? Object.fromEntries(profile.closeFriends.map(x => [normRoom(x.partnerId), calcBondLevelClient(x.xp).level])) : {}, receivedGifts: profile.receivedGifts || {}, giftLastSenders: profile.giftLastSenders || {}, giftSenders: profile.giftSenders || {}, room: currentRoom, listenRoom: currentRoom, mic: micActive, voiceSeat: myVoiceSeat, invisible: false, lastSeen: now };
       const pkt = { type: 'presence', user: payload, room: stealth ? '' : currentRoom, _senderId: profile.id, _senderSid: MY_SESSION_ID, _mid: makeMsgId() };
       if (socket && socket.connected) socket.emit('register-user', payload);
       if (!stealth) {
@@ -15472,6 +15754,11 @@
           }
         }
         updateOnlineUI();
+        try {
+          if (currentRoom && normRoom(msg.user.room) === normRoom(currentRoom) && typeof checkAndTriggerCpRoomEntrance === 'function') {
+            checkAndTriggerCpRoomEntrance();
+          }
+        } catch {}
       } else if (msg.type === 'presence_ping') {
         const now = Date.now();
         const isTargeted = !msg.targetId || normRoom(msg.targetId) === normRoom(profile.id);
@@ -15498,14 +15785,20 @@
 
         if (msg.gift) {
           const g = msg.gift;
+          const rawXp = Number(g.rawXp != null ? g.rawXp : g.xp) || 0;
+          const rawPrice = Number(g.price) || 0;
+          const receiverXp = Number(g.receiverXp != null ? g.receiverXp : Math.max(1, Math.round(rawXp * 0.50)));
+          const receiverGold = Number(g.receiverGold != null ? g.receiverGold : Math.max(0, Math.round(rawPrice * 0.30)));
           if (!profile.receivedGifts) profile.receivedGifts = {};
           profile.receivedGifts[g.id] = (profile.receivedGifts[g.id] || 0) + 1;
           recordGiftSenderStats(profile, g, msg.from.id, msg.from.name, msg.from.avatar || '🎁');
-          profile.xp = (profile.xp || 0) + (Number(g.xp) || 0);
+          profile.xp = (profile.xp || 0) + receiverXp;
+          if (receiverGold > 0) profile.gold = (profile.gold || 0) + receiverGold;
           safeSave('nerd_real_profile', profile);
+          try { if (typeof scheduleAccountProfileSync === 'function') scheduleAccountProfileSync(); } catch {}
           try { renderProfileUI(); } catch {}
-          const bonusTxt = g.bonusGold > 0 ? ` + 🪙 ${g.bonusGold} Şans Altını!` : '';
-          showToast(`🎁 ${msg.from.name} sana ${g.icon} ${g.name} gönderdi! (+${g.xp} XP${bonusTxt})`, 'success');
+          const goldTxt = receiverGold > 0 ? ` • +🪙 ${receiverGold.toLocaleString('tr-TR')} Altın (%30)` : '';
+          showToast(`🎁 ${msg.from.name} sana ${g.icon || '🎁'} ${g.name} gönderdi! (+${receiverXp.toLocaleString('tr-TR')} XP%50${goldTxt})`, 'success');
         }
 
         const inlineViewing = (currentScreen === 'chat' && activeDmTarget && normRoom(activeDmTarget.id) === key);
@@ -15921,6 +16214,26 @@
         socket.on('staff-activity-update', (d) => { if (typeof renderStaffActivityData === 'function') renderStaffActivityData(d); });
         socket.on('room-meta', (d) => handleIncomingNet({ type: 'room_meta', ...d, room: (d && d.room) ? d.room : currentRoom }));
         socket.on('room-xp', (d) => handleIncomingNet({ type: 'room_xp', ...d, room: (d && d.room) ? d.room : currentRoom }));
+        socket.on('referral-reward', (d) => {
+          if (!d) return;
+          if (typeof d.newGold === 'number') profile.gold = d.newGold;
+          else profile.gold = (profile.gold || 0) + (Number(d.goldAdded) || 10000);
+          if (d.referralStats) profile.referralStats = d.referralStats;
+          safeSave('nerd_real_profile', profile);
+          try { renderProfileUI(); } catch {}
+          try { renderReferralCards(); } catch {}
+          if (window.SoundFX && SoundFX.ping) SoundFX.ping();
+          showToast(`🎉 Davet Ödülü! ${d.friendName || 'Arkadaşın'} şartı tamamladı ve hesabına +10.000 Altın eklendi!`, 'success');
+        });
+        socket.on('bond-proposal', (d) => {
+          if (typeof handleIncomingBondProposal === 'function') handleIncomingBondProposal(d);
+        });
+        socket.on('bond-update', (d) => {
+          if (typeof handleIncomingBondUpdate === 'function') handleIncomingBondUpdate(d);
+        });
+        socket.on('cp-room-entrance', (d) => {
+          if (typeof showCpCoupleEntranceBanner === 'function') showCpCoupleEntranceBanner(d);
+        });
         socket.on('room-gift', (d) => handleIncomingNet({ type: 'room_gift', room: currentRoom, ...d }));
         socket.on('room-mod', (d) => handleIncomingNet({ type: 'room_mod', room: currentRoom, ...d }));
         socket.on('room-entrance', (d) => handleIncomingNet({ type: 'room_entrance', room: currentRoom, ...d }));
@@ -16061,8 +16374,21 @@
     function renderIncomingRequests() {
       const box = document.getElementById('incoming-requests-box');
       const badge = document.getElementById('notif-badge');
-      badge.textContent = incomingRequests.length;
-      badge.classList.toggle('hidden', incomingRequests.length === 0);
+      const sideBadge = document.getElementById('side-notif-badge');
+      const myIdNorm = (typeof profile !== 'undefined' && profile && profile.id) ? normRoom(profile.id) : '';
+      const incomingBonds = (typeof profile !== 'undefined' && profile && Array.isArray(profile.bondProposals))
+        ? profile.bondProposals.filter(pr => pr && normRoom(pr.toId) === myIdNorm)
+        : [];
+      const totalNotifCount = incomingRequests.length + incomingBonds.length;
+      if (badge) {
+        badge.textContent = totalNotifCount;
+        badge.classList.toggle('hidden', totalNotifCount === 0);
+      }
+      if (sideBadge) {
+        sideBadge.textContent = totalNotifCount;
+        sideBadge.classList.toggle('hidden', totalNotifCount === 0);
+      }
+      try { if (typeof renderNotificationsModalContent === 'function') renderNotificationsModalContent(); } catch {}
       if (incomingRequests.length === 0) { box.classList.add('hidden'); box.innerHTML = ''; return; }
       box.classList.remove('hidden'); box.innerHTML = '';
       incomingRequests.forEach((req, idx) => {
@@ -16317,7 +16643,7 @@
       const msgs = (typeof privateDMs !== 'undefined' && privateDMs[key]) ? privateDMs[key] : [];
       if (msgs.length === 0) {
         return `<div class="h-full min-h-[220px] flex flex-col items-center justify-center text-center p-6 text-slate-400 space-y-1.5">
-          <div class="w-12 h-12 rounded-2xl bg-violet-500/20 border border-violet-400/35 flex items-center justify-center text-2xl">${targetObj.avatar || '💬'}</div>
+          <div class="w-12 h-12 rounded-2xl overflow-hidden bg-violet-500/20 border border-violet-400/35 flex items-center justify-center text-2xl">${renderAvatarInnerHtml(targetObj.avatar || '💬', (onlinePlayers.get(targetObj.id) && onlinePlayers.get(targetObj.id).avatarPhoto) || targetObj.avatarPhoto || '', 'rounded-2xl')}</div>
           <p class="text-xs font-extrabold text-white">${escapeHtml(targetObj.name)} ile sohbet başlat</p>
           <p class="text-[11px] text-slate-400 max-w-xs">Mesaj yazabilir veya alttaki <b>🎁 Hediye</b> butonuyla arkadaşına hediye gönderip XP kazandırabilirsin.</p>
         </div>`;
@@ -16328,18 +16654,22 @@
         const timeStr = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
         if (m.gift) {
           const g = m.gift;
-          const bonusBadge = g.bonusGold > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 text-[9px] font-black">🍀 +${g.bonusGold} Şans Altını</span>` : '';
+          const catGift = (typeof GIFT_CATALOG !== 'undefined' ? GIFT_CATALOG : []).find(x => x.id === g.id) || g;
+          const giftArtHtml = (typeof renderGiftArtworkSvg === 'function')
+            ? renderGiftArtworkSvg(catGift, 'w-full h-full object-cover rounded-xl')
+            : (g.icon || '🎁');
+          const shownGold = Number(g.receiverGold != null ? g.receiverGold : Math.max(0, Math.round((Number(g.price) || 0) * 0.30)));
+          const shownXp = Number(g.receiverXp != null ? g.receiverXp : Math.max(1, Math.round((Number(g.rawXp != null ? g.rawXp : g.xp) || 0) * 0.50)));
           return `<div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
-            <div class="max-w-[85%] rounded-2xl p-3 bg-gradient-to-br from-amber-500/25 via-pink-500/20 to-violet-600/30 border border-amber-400/55 shadow-[0_0_20px_rgba(245,158,11,0.2)]">
-              <div class="flex items-center gap-2.5">
-                <div class="w-11 h-11 rounded-2xl bg-black/40 border border-amber-400/45 flex items-center justify-center text-2xl shrink-0">${g.icon || '🎁'}</div>
+            <div class="max-w-[88%] rounded-2xl p-3 bg-gradient-to-br from-amber-500/25 via-pink-500/20 to-violet-600/30 border border-amber-400/55 shadow-[0_0_20px_rgba(245,158,11,0.2)]">
+              <div class="flex items-center gap-3">
+                <div class="w-14 h-14 rounded-2xl overflow-hidden bg-black/50 border border-amber-400/60 flex items-center justify-center text-2xl shrink-0 shadow-lg">${giftArtHtml}</div>
                 <div class="min-w-0">
                   <p class="text-[10px] font-black uppercase tracking-wide text-amber-300">${isMe ? 'Hediye Gönderdin' : escapeHtml(m.fromName) + ' Hediye Gönderdi'}</p>
                   <p class="text-xs font-black text-white">${escapeHtml(g.name || 'Hediye')}</p>
                   <div class="flex items-center gap-1.5 flex-wrap mt-1">
-                    <span class="px-1.5 py-0.5 rounded-full bg-amber-500/25 text-amber-200 text-[9px] font-black">🪙 ${Number(g.price || 0).toLocaleString('tr-TR')}</span>
-                    <span class="px-1.5 py-0.5 rounded-full bg-violet-500/30 text-violet-100 text-[9px] font-black">⭐ +${g.xp || 0} XP</span>
-                    ${bonusBadge}
+                    <span class="px-1.5 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/40 text-amber-200 text-[9px] font-black">🪙 +${shownGold.toLocaleString('tr-TR')} Altın (%30)</span>
+                    <span class="px-1.5 py-0.5 rounded-full bg-violet-500/30 border border-violet-400/40 text-violet-100 text-[9px] font-black">⭐ +${shownXp.toLocaleString('tr-TR')} XP (%50)</span>
                   </div>
                 </div>
               </div>
@@ -16398,8 +16728,20 @@
       profile.gold = curGold - finalPrice;
       safeSave('nerd_real_profile', profile);
       try { renderProfileUI(); } catch {}
-      const bonusGold = typeof calcGiftRandomBonusGold === 'function' ? calcGiftRandomBonusGold(gift.price) : 0;
-      const giftPayload = { id: gift.id, icon: gift.icon, name: gift.name, price: gift.price, xp: gift.xp, bonusGold };
+      const rawGiftXp = Number(gift.xp) || 0;
+      const receiverXp = Math.max(1, Math.round(rawGiftXp * 0.50));
+      const receiverGold = Math.max(0, Math.round((Number(gift.price) || 0) * 0.30));
+      const giftPayload = {
+        id: gift.id,
+        icon: gift.icon,
+        name: gift.name,
+        price: gift.price,
+        rawXp: rawGiftXp,
+        xp: receiverXp,
+        receiverXp,
+        receiverGold,
+        bonusGold: 0
+      };
       const key = normRoom(activeDmTarget.id);
       const ts = Date.now();
       if (!privateDMs[key]) privateDMs[key] = [];
@@ -16409,14 +16751,14 @@
 
       sendNet('private_dm', {
         toId: activeDmTarget.id,
-        from: { id: profile.id, name: profile.name, avatar: profile.avatar },
+        from: { id: profile.id, name: profile.name, avatar: profile.avatar, avatarPhoto: profile.avatarPhoto || '' },
         text: `${gift.icon} ${gift.name}`,
         gift: giftPayload,
         ts
       });
 
-      const bonusTxt = bonusGold > 0 ? ` (+🪙 ${bonusGold} Şans Altını!)` : '';
-      showToast(`🎁 ${activeDmTarget.name} oyuncusuna ${gift.icon} ${gift.name} gönderildi!${bonusTxt}`, 'success');
+      showToast(`🎁 ${activeDmTarget.name} oyuncusuna ${gift.name} gönderildi! (Alıcı: +${receiverXp.toLocaleString('tr-TR')} XP • +🪙 ${receiverGold.toLocaleString('tr-TR')} Altın)`, 'success');
+      try { if (typeof reportBondXp === 'function' && activeDmTarget && isBondedWith(activeDmTarget.id)) reportBondXp(activeDmTarget.id, { giftRawXp: Number(gift.xp || 0) }); } catch {}
       if (window.SoundFX && SoundFX.ping) SoundFX.ping();
       const it = document.getElementById('inline-dm-gift-tray'); if (it) it.classList.add('hidden');
       const mt = document.getElementById('modal-dm-gift-tray'); if (mt) mt.classList.add('hidden');
@@ -16443,7 +16785,8 @@
     function openPrivateDM(targetObj, forceModal = false) {
       if (!targetObj || !targetObj.id) return;
       if (isUserBlocked(targetObj.id)) { showToast('Engellediğin oyuncuya mesaj gönderemezsin.', 'warn'); return; }
-      activeDmTarget = { id: targetObj.id, name: targetObj.name || targetObj.id, avatar: targetObj.avatar || '🎮' };
+      const _liveDm = onlinePlayers.get(targetObj.id) || {};
+      activeDmTarget = { id: targetObj.id, name: _liveDm.name || targetObj.name || targetObj.id, avatar: _liveDm.avatar || targetObj.avatar || '🎮', avatarPhoto: _liveDm.avatarPhoto || targetObj.avatarPhoto || '' };
       const key = normRoom(targetObj.id);
       dmUnread[key] = 0;
       const isOnline = onlinePlayers.has(targetObj.id);
@@ -16458,7 +16801,7 @@
         return;
       }
 
-      document.getElementById('dm-target-avatar').textContent = activeDmTarget.avatar;
+      const _dmAvEl = document.getElementById('dm-target-avatar'); if (_dmAvEl) { _dmAvEl.classList.add('overflow-hidden'); _dmAvEl.innerHTML = renderAvatarInnerHtml(activeDmTarget.avatar || '🎮', (live && live.avatarPhoto) || activeDmTarget.avatarPhoto || '', 'rounded-full'); }
       document.getElementById('dm-target-name').textContent = activeDmTarget.name;
       document.getElementById('dm-target-sub').textContent = `${isOnline ? '● Çevrimiçi' + (live && live.room ? ' • Oda: ' + live.room : '') : '○ Çevrimdışı'} • Birebir Sohbet`;
       populateDmGiftGrid('modal-dm-gift-grid');
@@ -16477,19 +16820,29 @@
       if (friends.length === 0) {
         list.innerHTML = '<div class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 text-center text-xs text-slate-400">Henüz arkadaşın yok. Gerçek oyuncuların adını veya <span class="font-mono text-amber-300">AZ-XXXXX</span> ID\'sini yazarak ekle.</div>';
       } else {
-        friends.forEach(f => {
+        const sortedFriends = [...friends].sort((a, b) => {
+          const ra = (typeof getBondRelationWith === 'function') ? getBondRelationWith(a.id) : null;
+          const rb = (typeof getBondRelationWith === 'function') ? getBondRelationWith(b.id) : null;
+          const pa = ra ? (ra.type === 'cp' ? 0 : 1) : 2;
+          const pb = rb ? (rb.type === 'cp' ? 0 : 1) : 2;
+          return pa - pb;
+        });
+        sortedFriends.forEach(f => {
+          const _fRel = (typeof getBondRelationWith === 'function') ? getBondRelationWith(f.id) : null;
+          const _fBondLv = _fRel ? calcBondLevelClient(_fRel.bond.xp).level : 0;
           const isOnline = onlinePlayers.has(f.id);
           const live = onlinePlayers.get(f.id);
           const unread = dmUnread[normRoom(f.id)] || 0;
           const row = document.createElement('div');
           const isSel = activeDmTarget && normRoom(activeDmTarget.id) === normRoom(f.id);
-          row.className = `p-2.5 rounded-2xl ${isSel ? 'bg-violet-950/60 border-violet-400/70 shadow-[0_0_16px_rgba(139,92,246,0.22)]' : 'bg-slate-950/80 border-slate-800 hover:border-violet-500/40'} border space-y-2 transition`;
+          const _pinCls = _fRel ? (_fRel.type === 'cp' ? 'cp-pinned-friend-row' : 'dost-pinned-friend-row') : '';
+          row.className = `p-2.5 rounded-2xl ${_pinCls} ${isSel ? 'bg-violet-950/60 border-violet-400/70 shadow-[0_0_16px_rgba(139,92,246,0.22)]' : 'bg-slate-950/80 border-slate-800 hover:border-violet-500/40'} border space-y-2 transition`;
           row.innerHTML = `
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-9 h-9 rounded-xl bg-slate-800 flex items-center justify-center text-base shrink-0">${f.avatar || '🎮'}</span>
+                <span class="w-9 h-9 rounded-xl overflow-hidden bg-slate-800 flex items-center justify-center text-base shrink-0">${renderAvatarInnerHtml(f.avatar || '🎮', (live && live.avatarPhoto) || f.avatarPhoto || '', 'rounded-xl')}</span>
                 <div class="min-w-0">
-                  <p class="text-xs font-bold text-white truncate">${escapeHtml(f.name)} <span class="text-[10px] text-amber-300 font-mono">${escapeHtml(f.id)}</span></p>
+                  <p class="text-xs font-bold text-white truncate flex items-center gap-1 flex-wrap">${escapeHtml(f.name)}${_fRel ? (_fRel.type === 'cp' ? `<span class="px-1.5 py-0.2 rounded-full bg-gradient-to-r from-pink-500 to-amber-400 text-white text-[9px] font-black shadow">💞 CP Lv.${_fBondLv}${_fBondLv >= 10 ? ' • 👑 Kraliyet Çifti' : ''}</span>` : `<span class="px-1.5 py-0.2 rounded-full bg-gradient-to-r from-sky-500 to-amber-400 text-slate-950 text-[9px] font-black shadow">🤝 DOST Lv.${_fBondLv}${_fBondLv >= 10 ? ' • 👑 Kan Kardeşi' : ''}</span>`) : ''} <span class="text-[10px] text-amber-300 font-mono">${escapeHtml(f.id)}</span></p>
                   <p class="text-[10px] ${isOnline ? 'text-emerald-400' : 'text-slate-400'} truncate">${isOnline ? (live && live.room ? `● Çevrimiçi • Oda: ${escapeHtml(live.room)}` : '● Çevrimiçi') : '○ Çevrimdışı'}</p>
                 </div>
               </div>
@@ -16504,6 +16857,7 @@
               <button type="button" class="blk-btn flex-1 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px] font-bold">Engelle</button>
             </div>`;
           row.querySelector('.dm-btn').addEventListener('click', () => openPrivateDM(f));
+          const _avHead = row.querySelector('.flex.items-center.gap-2\\.5'); if (_avHead) { _avHead.style.cursor = 'pointer'; _avHead.title = 'Profili Gör'; _avHead.addEventListener('click', () => openUserProfileModal(onlinePlayers.get(f.id) || f)); }
           const jfr = row.querySelector('.join-fr-room-btn');
           if (jfr && live && live.room) jfr.addEventListener('click', () => { tryEnterVoiceRoom(live.room); });
           const inv = row.querySelector('.inv-btn');
@@ -16637,15 +16991,38 @@
               ? 'border-amber-400 shadow-[0_0_20px_rgba(251,191,36,0.55)]'
               : (pVip ? '' : 'border-violet-300/80 shadow-[0_0_16px_rgba(168,85,247,0.45)]'));
           const vipBorderStyle = (pVip && !p.mic) ? `border-color:${pVip.color};box-shadow:0 0 18px ${pVip.glow};` : '';
+          const _seatRel = (typeof getSeatBondInfo === 'function') ? getSeatBondInfo(p, pLive, seats) : null;
+          const _seatIsLv10 = !!(_seatRel && Number(_seatRel.level || 0) >= 10);
+          const _seatVipFrame = getEffectiveVipFrameLevel(pLive.vipLevel || 0, pLive.equippedVipFrame);
+          const _seatAutoBondFrameHtml = (!_seatVipFrame && _seatRel && _seatRel.partnerInRoom && typeof renderBondAutoFrameOverlayHtml === 'function')
+            ? renderBondAutoFrameOverlayHtml(_seatRel.type, _seatIsLv10)
+            : '';
+          const _seatRingExtra = _seatRel
+            ? (_seatRel.type === 'cp'
+              ? (_seatIsLv10 ? ' cp-lv10-seat-ring' : ' cp-seat-ring')
+              : (_seatIsLv10 ? ' dost-lv10-seat-ring' : ' dost-seat-ring'))
+            : '';
+          const _seatCrownHtml = _seatRel
+            ? (_seatRel.type === 'cp'
+              ? '<img src="/media/cp_ruby_heart_3d.webp" alt="❤️" class="absolute -top-3.5 left-1/2 -translate-x-1/2 z-30 w-5 h-5 object-contain pointer-events-none drop-shadow-[0_0_8px_rgba(244,63,94,0.95)]" />'
+              : (_seatIsLv10 ? '<span class="absolute -top-3 left-1/2 -translate-x-1/2 z-30 text-sm drop-shadow-[0_0_8px_rgba(251,191,36,0.98)] pointer-events-none">👑</span>' : ''))
+            : '';
+          const _seatBondBadge = _seatRel
+            ? (_seatRel.type === 'cp'
+              ? `<span class="mt-0.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-gradient-to-r ${_seatIsLv10 ? 'from-rose-600 via-pink-500 to-amber-400 text-white' : 'from-pink-600 via-rose-500 to-amber-400 text-white'} text-[9px] font-black shadow-[0_0_12px_rgba(244,63,94,0.85)] border border-amber-200/80"><img src="/media/cp_ruby_heart_3d.webp" alt="❤️" class="w-3 h-3 object-contain" /><span>CP${_seatRel.level ? ' Lv.' + _seatRel.level : ''}</span></span>`
+              : (_seatIsLv10
+                ? `<span class="mt-0.5 inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 text-slate-950 text-[9px] font-black shadow-[0_0_12px_rgba(251,191,36,0.9)] border border-yellow-100">👑 DOST Lv.10</span>`
+                : `<span class="mt-0.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-gradient-to-r from-sky-400 to-cyan-300 text-slate-950 text-[9px] font-black shadow-[0_0_10px_rgba(56,189,248,0.8)] border border-cyan-100/70">🤝 DOST${_seatRel.level ? ' Lv.' + _seatRel.level : ''}</span>`))
+            : '';
 
           if (isHostSeat) {
             card.className = `flex flex-col items-center text-center gap-1 transition hover:scale-[1.03] cursor-pointer`;
             card.innerHTML = _isSimpleSeat ? `
               <div class="vc-throne-wrap rounded-3xl px-3.5 pt-2 pb-2.5 flex flex-col items-center relative">
                 <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 text-sm drop-shadow-[0_0_8px_rgba(251,191,36,0.95)]">👑</span>
-                <div class="relative w-[68px] h-[68px] sm:w-[76px] sm:h-[76px] rounded-full border-[3px] ${ringBorder} bg-[#0e0722] flex items-center justify-center text-3xl" style="${vipBorderStyle}">
+                <div class="relative w-[68px] h-[68px] sm:w-[76px] sm:h-[76px] rounded-full border-[3px] ${ringBorder}${_seatRingExtra} bg-[#0e0722] flex items-center justify-center text-3xl" style="${vipBorderStyle}">
                   <span class="relative z-10 w-full h-full rounded-full overflow-hidden flex items-center justify-center">${renderAvatarInnerHtml(p.avatar, p.avatarPhoto, 'rounded-full')}</span>
-                  ${renderVipFrameOverlayHtml(getEffectiveVipFrameLevel(pLive.vipLevel || 0, pLive.equippedVipFrame))}
+                  ${renderVipFrameOverlayHtml(_seatVipFrame)}${_seatAutoBondFrameHtml}
                   ${micBadgeHtml}
                 </div>
                 ${pFounder ? '<span class="founder-gold-badge mt-1"><span class="founder-gold-orn">✦ 👑</span><span class="founder-gold-text">𝒦𝒰𝑅𝒰𝒞𝒰</span><span class="founder-gold-orn">✦</span></span>' : `<span class="mt-1.5 px-3 py-0.5 rounded-full bg-[#1a0e38]/95 border border-amber-400/75 text-amber-200 text-[10px] font-black shadow">${pOwner ? 'Oda Sahibi' : 'Sunucu'}</span>`}
@@ -16655,9 +17032,9 @@
               <div class="flex flex-col items-center relative">
                 <div class="zy-seat-throne-box is-host">
                   ${buildLuxuryThroneSvg(_activeSeatStyle, 'h_' + i)}
-                  <div class="zy-seat-avatar-core relative w-[56px] h-[56px] sm:w-[62px] sm:h-[62px] rounded-full border-[2.5px] ${ringBorder} bg-[#0e0722] flex items-center justify-center text-3xl" style="${vipBorderStyle}">
+                  <div class="zy-seat-avatar-core relative w-[56px] h-[56px] sm:w-[62px] sm:h-[62px] rounded-full border-[2.5px] ${ringBorder}${_seatRingExtra} bg-[#0e0722] flex items-center justify-center text-3xl" style="${vipBorderStyle}">
                     <span class="relative z-10 w-full h-full rounded-full overflow-hidden flex items-center justify-center">${renderAvatarInnerHtml(p.avatar, p.avatarPhoto, 'rounded-full')}</span>
-                    ${renderVipFrameOverlayHtml(getEffectiveVipFrameLevel(pLive.vipLevel || 0, pLive.equippedVipFrame))}
+                    ${renderVipFrameOverlayHtml(_seatVipFrame)}${_seatAutoBondFrameHtml}
                   </div>
                   <div class="zy-seat-mic-badge">${micBadgeHtml}</div>
                 </div>
@@ -16667,22 +17044,24 @@
           } else {
             card.className = `flex flex-col items-center text-center gap-1 transition hover:scale-[1.05] cursor-pointer`;
             card.innerHTML = _isSimpleSeat ? `
-              <div class="relative w-[60px] h-[60px] sm:w-[68px] sm:h-[68px] rounded-full border-[2.5px] ${ringBorder} bg-[#0e0722] flex items-center justify-center text-2xl sm:text-3xl" style="${vipBorderStyle}">
+              <div class="relative w-[60px] h-[60px] sm:w-[68px] sm:h-[68px] rounded-full border-[2.5px] ${ringBorder}${_seatRingExtra} bg-[#0e0722] flex items-center justify-center text-2xl sm:text-3xl" style="${vipBorderStyle}">
+                ${_seatCrownHtml}
                 <span class="relative z-10 w-full h-full rounded-full overflow-hidden flex items-center justify-center">${renderAvatarInnerHtml(p.avatar, p.avatarPhoto, 'rounded-full')}</span>
-                ${renderVipFrameOverlayHtml(getEffectiveVipFrameLevel(pLive.vipLevel || 0, pLive.equippedVipFrame))}
+                ${renderVipFrameOverlayHtml(_seatVipFrame)}${_seatAutoBondFrameHtml}
                 ${micBadgeHtml}
               </div>
-              <p class="text-[11px] sm:text-xs font-extrabold text-white truncate max-w-[82px] sm:max-w-[96px] leading-tight">${formatVipNameSpan(p.name, pVip ? pVip.level : 0, p.nameColor || '')}</p>${pFounder ? '<span class="founder-gold-badge mt-0.5"><span class="founder-gold-orn">✦ 👑</span><span class="founder-gold-text">𝒦𝒰𝑅𝒰𝒞𝒰</span><span class="founder-gold-orn">✦</span></span>' : ''}`
+              <p class="text-[11px] sm:text-xs font-extrabold text-white truncate max-w-[82px] sm:max-w-[96px] leading-tight">${formatVipNameSpan(p.name, pVip ? pVip.level : 0, p.nameColor || '')}</p>${_seatBondBadge}${pFounder ? '<span class="founder-gold-badge mt-0.5"><span class="founder-gold-orn">✦ 👑</span><span class="founder-gold-text">𝒦𝒰𝑅𝒰𝒞𝒰</span><span class="founder-gold-orn">✦</span></span>' : ''}`
             : `
               <div class="zy-seat-throne-box">
                 ${buildLuxuryThroneSvg(_activeSeatStyle, 'g_' + i)}
-                <div class="zy-seat-avatar-core relative w-[48px] h-[48px] sm:w-[54px] sm:h-[54px] rounded-full border-[2px] ${ringBorder} bg-[#0e0722] flex items-center justify-center text-2xl" style="${vipBorderStyle}">
+                <div class="zy-seat-avatar-core relative w-[48px] h-[48px] sm:w-[54px] sm:h-[54px] rounded-full border-[2px] ${ringBorder}${_seatRingExtra} bg-[#0e0722] flex items-center justify-center text-2xl" style="${vipBorderStyle}">
+                  ${_seatCrownHtml}
                   <span class="relative z-10 w-full h-full rounded-full overflow-hidden flex items-center justify-center">${renderAvatarInnerHtml(p.avatar, p.avatarPhoto, 'rounded-full')}</span>
-                  ${renderVipFrameOverlayHtml(getEffectiveVipFrameLevel(pLive.vipLevel || 0, pLive.equippedVipFrame))}
+                  ${renderVipFrameOverlayHtml(_seatVipFrame)}${_seatAutoBondFrameHtml}
                 </div>
                 <div class="zy-seat-mic-badge">${micBadgeHtml}</div>
               </div>
-              <p class="text-[11px] sm:text-xs font-extrabold text-white truncate max-w-[84px] sm:max-w-[96px] leading-tight drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">${formatVipNameSpan(p.name, pVip ? pVip.level : 0, p.nameColor || '')}</p>${pFounder ? '<span class="founder-gold-badge mt-0.5"><span class="founder-gold-orn">✦ 👑</span><span class="founder-gold-text">𝒦𝒰𝑅𝒰𝒞𝒰</span><span class="founder-gold-orn">✦</span></span>' : ''}`;
+              <p class="text-[11px] sm:text-xs font-extrabold text-white truncate max-w-[84px] sm:max-w-[96px] leading-tight drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">${formatVipNameSpan(p.name, pVip ? pVip.level : 0, p.nameColor || '')}</p>${_seatBondBadge}${pFounder ? '<span class="founder-gold-badge mt-0.5"><span class="founder-gold-orn">✦ 👑</span><span class="founder-gold-text">𝒦𝒰𝑅𝒰𝒞𝒰</span><span class="founder-gold-orn">✦</span></span>' : ''}`;
           }
           if (p.isSelf) {
             card.title = `${p.name} (Sen) — Koltuk İşlemleri`;
@@ -16749,6 +17128,7 @@
         else grid.appendChild(card);
       }
 
+      try { if (typeof renderAdjacentCpHearts === 'function') renderAdjacentCpHearts(grid, seats); } catch {}
       // Update V76 Horizontal Dinleyiciler Bar (Avatars + Count) & Inline Chat Spectators Strip
       const totalRoomPeople = seatedCount + spectators.length;
       const barCountEl = document.getElementById('voice-listeners-bar-count');
@@ -19669,6 +20049,7 @@
     // 6. UI HELPERS & NAVIGATION
     // =========================================================
     function renderProfileUI() {
+      try { if (typeof renderOwnProfileBonds === "function") renderOwnProfileBonds(); } catch {}
       setAvatarEl(document.getElementById('header-avatar'), profile.avatar, profile.avatarPhoto, 'rounded-full');
       document.getElementById('header-my-id').textContent = profile.id;
       const hpa = document.getElementById('header-pill-avatar');
@@ -19943,6 +20324,14 @@
         }
       }
       if (setRoomCode(nextCode, { bypassPassword: true }) === false) return false;
+      try {
+        if (typeof _cpAnnouncedRooms !== 'undefined') _cpAnnouncedRooms.clear();
+        if (typeof checkAndTriggerCpRoomEntrance === 'function') {
+          checkAndTriggerCpRoomEntrance();
+          setTimeout(() => { try { checkAndTriggerCpRoomEntrance(); } catch {} }, 600);
+          setTimeout(() => { try { checkAndTriggerCpRoomEntrance(); } catch {} }, 1600);
+        }
+      } catch {}
       showScreen('voice');
       return true;
     }
@@ -20128,7 +20517,7 @@
 
       const isOnline = onlinePlayers.has(activeDmTarget.id);
       const live = onlinePlayers.get(activeDmTarget.id);
-      document.getElementById('inline-dm-avatar').textContent = activeDmTarget.avatar || '🎮';
+      const _idmAvEl = document.getElementById('inline-dm-avatar'); if (_idmAvEl) { _idmAvEl.classList.add('overflow-hidden'); _idmAvEl.innerHTML = renderAvatarInnerHtml(activeDmTarget.avatar || '🎮', (live && live.avatarPhoto) || activeDmTarget.avatarPhoto || '', 'rounded-full'); }
       document.getElementById('inline-dm-name').textContent = activeDmTarget.name || activeDmTarget.id;
       document.getElementById('inline-dm-status').textContent = isOnline
         ? `● Çevrimiçi${live && live.room ? ' • Oda: ' + live.room : ''}`
@@ -22218,6 +22607,10 @@
     }
 
     function trackDailyQuest(eventType, amount = 1) {
+      try {
+        if (eventType === 'play_nard' && typeof reportReferralGamePlayed === 'function') reportReferralGamePlayed('uzun_nard');
+        if (eventType === 'play_domino' && typeof reportReferralGamePlayed === 'function') reportReferralGamePlayed((typeof domRuleMode !== 'undefined' && String(domRuleMode) === '365') ? 'domino_365' : 'domino_101');
+      } catch {}
       const st = ensureDailyQuestsState();
       let changed = false;
       let justCompletedTitle = '';
@@ -22316,6 +22709,8 @@
         list.appendChild(card);
       });
       updateDailyQuestsBadges();
+      try { if (typeof renderDailyStreakPanels === 'function') renderDailyStreakPanels(); } catch {}
+      try { if (typeof renderReferralCards === 'function') renderReferralCards(); } catch {}
     }
 
     // Live 1-second GMT+3 ticker & automatic 00:00 daily rollover
@@ -22584,6 +22979,7 @@
     }, 550);
 
     function showScreen(name) {
+      if (name === 'profile') { try { if (typeof renderOwnProfileBonds === 'function') renderOwnProfileBonds(); if (typeof pollBondStateFromServer === 'function') pollBondStateFromServer(true); } catch {} }
       if (isUserBannedNow()) { enforceBanScreen(); return; }
       try {
         if (name !== 'uno' && typeof unoLobbyConfig !== 'undefined' && unoLobbyConfig.room && (!unoState || unoState.ended)) {
@@ -22689,6 +23085,9 @@
       if (name === 'chat') { renderFriends(); }
       if (name === 'quests') { renderDailyQuestsScreen(); }
       if (name === 'announcements') { loadAndRenderAnnouncements(); if (typeof trackDailyQuest === 'function') trackDailyQuest('visit_announcements', 1); }
+      if (name === 'mafia' && typeof reportReferralGamePlayed === 'function') reportReferralGamePlayed('mafia');
+      if (name === 'uno' && typeof reportReferralGamePlayed === 'function') reportReferralGamePlayed('uno');
+      if (name === 'dama' && typeof reportReferralGamePlayed === 'function') reportReferralGamePlayed('dama');
       if (name === 'domino') { if (typeof trackDailyQuest === 'function') trackDailyQuest('play_domino', 1); if (!isSpectatingLiveGame && typeof broadcastRoomGameActivity === 'function') broadcastRoomGameActivity('domino', domRuleMode || '101'); }
       if (name === 'support') { renderSupportCenter(); }
       if (name === 'voice') {
@@ -22777,7 +23176,8 @@
           vipLevel: 0, isVip: false, vipExpiresAt: 0, isAssistant: false, starterPackClaimed: false,
           receivedGifts: {}, giftLastSenders: {}, giftSenders: {},
           ownedEntrances: [], activeEntrance: '',
-          avatarPhoto: '', coverPhoto: '', nameColor: ''
+          avatarPhoto: '', coverPhoto: '', nameColor: '',
+          cpBond: null, closeFriends: [], bondProposals: []
         };
         const merged = { ...defaults, ...nextProfile, email: email || nextProfile.email || '' };
         merged.vipLevel = Math.max(0, Math.min(15, Math.floor(Number(merged.vipLevel) || 0)));
@@ -22799,6 +23199,7 @@
       if (authModal) authModal.classList.add('hidden');
       const onbModal = document.getElementById('modal-onboarding');
       if (onbModal) onbModal.classList.add('hidden');
+      try { if (typeof initStreakAndReferralAfterAuth === 'function') initStreakAndReferralAfterAuth(); } catch {}
     }
 
     function scheduleAccountProfileSync() {
@@ -23048,7 +23449,8 @@
         }
 
         const gender = document.getElementById('auth-reg-gender')?.value || 'Erkek';
-        const payload = { email, password, name, avatar: regDraftAvatar || '🦁', avatarPhoto: regDraftPhoto || '', bio, city, gender, favGame };
+        const referralCode = (document.getElementById('auth-reg-refcode')?.value || '').trim().toUpperCase().slice(0, 16);
+        const payload = { email, password, name, avatar: regDraftAvatar || '🦁', avatarPhoto: regDraftPhoto || '', bio, city, gender, favGame, referralCode };
         const btn = document.getElementById('btn-auth-reg-submit');
         if (btn) { btn.disabled = true; btn.textContent = '⏳ Doğrulama kodu gönderiliyor...'; }
         const res = await callAuthEndpoint('request-code', payload);
@@ -23778,7 +24180,7 @@
         btn.addEventListener('click', () => showScreen(btn.dataset.sideScreen));
       });
       const bsn = document.getElementById('btn-side-notif');
-      if (bsn) bsn.addEventListener('click', () => { if (incomingRequests.length === 0) showToast('Bekleyen istek yok.', 'info'); else showScreen('home'); });
+      if (bsn) bsn.addEventListener('click', () => { if (typeof openNotificationsModal === 'function') openNotificationsModal(); });
       const bsr = document.getElementById('btn-side-rules');
       if (bsr) bsr.addEventListener('click', () => document.getElementById('modal-rules').classList.remove('hidden'));
       const bsrm = document.getElementById('btn-side-room');
@@ -23833,7 +24235,7 @@
         sendNet('presence_ping', { targetId: '' });
         showToast('Oyuncu çevrimiçi görünmüyor; AZ-XXXXX profil kodunu yazarak doğrudan istek gönderebilirsin.', 'warn');
       });
-      document.getElementById('btn-notifications').addEventListener('click', () => { if (incomingRequests.length === 0) showToast('Bekleyen istek yok.', 'info'); else showScreen('home'); });
+      document.getElementById('btn-notifications').addEventListener('click', () => { if (typeof openNotificationsModal === 'function') openNotificationsModal(); });
       document.getElementById('btn-sound-fx').addEventListener('click', (e) => {
         const on = SoundFX.toggle();
         e.currentTarget.innerHTML = on ? '<i data-lucide="volume-2" class="w-4 h-4"></i>' : '<i data-lucide="volume-x" class="w-4 h-4 text-rose-400"></i>';
@@ -32422,6 +32824,1407 @@
         }
       }, 600);
     })();
+  
+    // =========================================================================
+    // V150: 7 GÜNLÜK GİRİŞ SERİSİ + 1-TO-1 DAVET ET KAZAN ENGINE
+    // =========================================================================
+    const ZYVORA_STREAK_REWARDS = [
+      { day: 1, icon: '🪙', amount: '500',   unit: 'Altın', sub: '1. Gün' },
+      { day: 2, icon: '🪙', amount: '1.000', unit: 'Altın', sub: '2. Gün' },
+      { day: 3, icon: '💰', amount: '1.500', unit: 'Altın', sub: '3. Gün' },
+      { day: 4, icon: '💰', amount: '2.500', unit: 'Altın', sub: '4. Gün' },
+      { day: 5, icon: '🏆', amount: '3.500', unit: 'Altın', sub: '5. Gün' },
+      { day: 6, icon: '👑', amount: '5.000', unit: 'Altın', sub: '6. Gün' },
+      { day: 7, icon: '💎', amount: 'VIP 3 + 100 Elmas', unit: '1 Günlük VIP 3', sub: '7. Gün Büyük Ödül' }
+    ];
+    let _streakClaimBusy = false;
+    let _streakPopupShownForDate = '';
+    let _referralVoiceInterval = null;
+    const _reportedRefGamesSession = new Set();
+
+    // Auto-capture ?ref=CODE from invite URL
+    (function captureUrlRefCode() {
+      try {
+        const sp = new URLSearchParams(window.location.search || '');
+        const r = String(sp.get('ref') || sp.get('invite') || '').trim().toUpperCase().slice(0, 16);
+        if (r && r.length >= 4) localStorage.setItem('zyvora_pending_ref_code', r);
+        const saved = localStorage.getItem('zyvora_pending_ref_code') || '';
+        const inp = document.getElementById('auth-reg-refcode');
+        if (inp && saved && !inp.value) inp.value = saved;
+      } catch {}
+    })();
+
+    function getStreakGmt3TodayAndYesterday() {
+      const now = new Date(Date.now() + 3 * 3600 * 1000);
+      const yest = new Date(now.getTime() - 24 * 3600 * 1000);
+      const fmt = (d) => `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+      const jsDay = now.getUTCDay();
+      const dayOfWeek = jsDay === 0 ? 7 : jsDay; // 1=Pazartesi ... 7=Pazar
+      const monday = new Date(now.getTime() - (dayOfWeek - 1) * 24 * 3600 * 1000);
+      return { todayKey: fmt(now), yesterdayKey: fmt(yest), weekKey: fmt(monday), dayOfWeek };
+    }
+
+    function getComputedStreakState() {
+      const { todayKey, yesterdayKey, weekKey, dayOfWeek } = getStreakGmt3TodayAndYesterday();
+      const st = (profile && profile.loginStreak && typeof profile.loginStreak === 'object')
+        ? profile.loginStreak
+        : { weekKey: '', day: 0, lastClaimDate: '', totalClaims: 0, missedDays: 0 };
+      const sameWeek = st.weekKey === weekKey;
+      const claimedCount = sameWeek ? Math.max(0, Math.min(7, Number(st.day) || 0)) : 0;
+      const claimedToday = sameWeek && st.lastClaimDate === todayKey;
+      const activeDay = claimedToday ? Math.max(1, claimedCount) : Math.min(7, claimedCount + 1);
+      // Girilmeyen gunler hesaplanir; hafta sonuna kadar maksimum ulasilabilecek gun = claimedCount + kalan gunler
+      const remainingDaysInclToday = (7 - dayOfWeek) + (claimedToday ? 0 : 1);
+      const maxReachableDay = Math.min(7, claimedCount + remainingDaysInclToday);
+      const missedDays = Math.max(0, (dayOfWeek - (claimedToday ? 0 : 1)) - claimedCount);
+      return { todayKey, yesterdayKey, weekKey, dayOfWeek, claimedToday, claimedCount, activeDay, maxReachableDay, missedDays };
+    }
+
+    function buildStreakGridMarkup(isModal = false) {
+      const { claimedToday, claimedCount, activeDay, maxReachableDay, missedDays } = getComputedStreakState();
+      const dayNames = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+      const cards1to6 = ZYVORA_STREAK_REWARDS.slice(0, 6).map(r => {
+        const isPast = r.day <= claimedCount;
+        const isTodayAvail = !claimedToday && r.day === activeDay;
+        const isUnreachable = !isPast && !isTodayAvail && r.day > maxReachableDay;
+        const cardCls = isTodayAvail
+          ? 'relative cursor-pointer rounded-2xl p-2.5 text-center border-2 border-amber-400 bg-gradient-to-b from-amber-500/30 via-[#2a1759] to-[#150a33] shadow-[0_0_22px_rgba(251,191,36,0.42)] hover:scale-[1.03] active:scale-95 transition'
+          : isPast
+            ? 'relative rounded-2xl p-2.5 text-center border border-emerald-400/45 bg-gradient-to-b from-emerald-950/55 to-[#0e0a24] opacity-90'
+            : isUnreachable
+              ? 'relative rounded-2xl p-2.5 text-center border border-rose-500/35 bg-gradient-to-b from-rose-950/35 to-[#0f0824] opacity-60'
+              : 'relative rounded-2xl p-2.5 text-center border border-violet-400/25 bg-gradient-to-b from-[#1a103b] to-[#0f0824] opacity-80';
+        const badge = isTodayAvail
+          ? '<span class="absolute -top-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-[8px] font-black shadow whitespace-nowrap animate-pulse">TIKLA AL</span>'
+          : isPast
+            ? '<span class="absolute top-1.5 right-1.5 text-[11px]">✅</span>'
+            : isUnreachable
+              ? '<span class="absolute top-1 right-1 px-1 rounded bg-rose-500/30 text-rose-200 text-[8px] font-black">Kaçtı</span>'
+              : '<span class="absolute top-1.5 right-1.5 text-[10px] opacity-55">🔒</span>';
+        return `
+          <button type="button" ${isTodayAvail ? 'data-claim-streak-btn="1"' : 'disabled'} class="${cardCls}">
+            ${badge}
+            <p class="text-[10px] font-black ${isTodayAvail ? 'text-amber-200' : isPast ? 'text-emerald-300' : isUnreachable ? 'text-rose-300/80' : 'text-violet-300/80'} mt-0.5">${r.sub} (${dayNames[r.day - 1]})</p>
+            <div class="text-2xl my-1 drop-shadow">${r.icon}</div>
+            <p class="text-xs font-black text-white leading-tight">${r.amount}</p>
+            <p class="text-[9px] font-bold text-amber-300/90">${r.unit}</p>
+          </button>`;
+      }).join('');
+
+      const d7Past = claimedCount >= 7;
+      const d7Avail = !claimedToday && activeDay === 7 && maxReachableDay >= 7;
+      const d7Missed = !d7Past && maxReachableDay < 7;
+      const d7Cls = d7Avail
+        ? 'w-full relative cursor-pointer rounded-2xl p-3.5 text-left border-2 border-amber-300 bg-gradient-to-r from-amber-500/35 via-fuchsia-600/35 to-cyan-500/30 shadow-[0_0_28px_rgba(251,191,36,0.45)] hover:scale-[1.01] active:scale-[0.99] transition flex items-center justify-between gap-3'
+        : d7Past
+          ? 'w-full relative rounded-2xl p-3.5 text-left border border-emerald-400/50 bg-gradient-to-r from-emerald-950/60 via-[#1a103b] to-cyan-950/50 flex items-center justify-between gap-3'
+          : d7Missed
+            ? 'w-full relative rounded-2xl p-3.5 text-left border border-rose-500/40 bg-gradient-to-r from-rose-950/40 via-[#1a0f33] to-[#120b24] opacity-75 flex items-center justify-between gap-3'
+            : 'w-full relative rounded-2xl p-3.5 text-left border border-amber-400/40 bg-gradient-to-r from-[#28144f] via-[#1c0f3c] to-[#122244] flex items-center justify-between gap-3';
+
+      const missedNote = missedDays > 0
+        ? `<div class="rounded-xl px-3 py-1.5 bg-rose-500/15 border border-rose-400/35 text-rose-200 text-[10px] font-bold">⚠️ Bu hafta <strong>${missedDays} gün</strong> giriş yapmadığın için kaldığın günden (<strong>${activeDay}. Gün</strong>) devam ediyorsun. Pazar günü 7. gün ödülü kilitlenir; her <strong>Pazartesi</strong> seri 1. günden yenilenir.</div>`
+        : `<div class="rounded-xl px-3 py-1.5 bg-violet-500/15 border border-violet-400/30 text-violet-200 text-[10px] font-bold">📅 Haftalık Seri: Her <strong>Pazartesi</strong> 1. günden başlar. Hiç gün kaçırmadan 7. güne ulaş, VIP 3 + 100 Elmas kap!</div>`;
+
+      const ctaBtn = claimedToday
+        ? `<div class="w-full py-2.5 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-xs font-black text-center">✅ Bugünkü Giriş Ödülünü Aldın (${claimedCount}. Gün) • Yarın Tekrar Gel!</div>`
+        : `<button type="button" data-claim-streak-btn="1" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 hover:brightness-110 active:scale-[0.99] text-slate-950 font-black text-sm shadow-[0_6px_24px_rgba(251,191,36,0.45)] transition">🎁 ${activeDay}. Gün Ödülünü Şimdi Al!</button>`;
+
+      return `
+        <div class="space-y-3">
+          ${missedNote}
+          <div class="grid grid-cols-3 gap-2.5 pt-1">${cards1to6}</div>
+          <button type="button" ${d7Avail ? 'data-claim-streak-btn="1"' : 'disabled'} class="${d7Cls}">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 via-yellow-300 to-cyan-300 flex items-center justify-center text-2xl shadow-[0_0_18px_rgba(251,191,36,0.5)] shrink-0">👑</div>
+              <div class="min-w-0">
+                <span class="inline-block px-2 py-0.5 rounded-full ${d7Missed ? 'bg-rose-500/25 border-rose-400/50 text-rose-200' : 'bg-amber-400/25 border-amber-300/60 text-amber-200'} border text-[9px] font-black uppercase">${d7Missed ? '🔒 BU HAFTA KAÇIRILDI' : '🔥 7. GÜN BÜYÜK ÖDÜL (PAZ)'}</span>
+                <p class="text-sm font-black text-white mt-0.5">1 Günlük VIP 3 + 💎 100 Elmas</p>
+                <p class="text-[10px] text-cyan-200/85">${d7Missed ? 'Pazartesi yeni hafta başlayınca tekrar açılır' : 'VIP 3 süresi (24 saat) dolunca avantajlar otomatik kalkar'}</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1.5 rounded-xl text-[10px] font-black shrink-0 ${d7Avail ? 'bg-amber-400 text-slate-950 animate-pulse' : d7Past ? 'bg-emerald-500/25 text-emerald-200' : d7Missed ? 'bg-rose-500/25 text-rose-200' : 'bg-white/10 text-amber-200'}">${d7Avail ? 'AL!' : d7Past ? '✅ Alındı' : d7Missed ? 'Kaçtı' : '7. Gün'}</span>
+          </button>
+          ${ctaBtn}
+        </div>`;
+    }
+
+    function bindStreakButtons(rootEl) {
+      if (!rootEl) return;
+      rootEl.querySelectorAll('[data-claim-streak-btn="1"]').forEach(btn => {
+        btn.addEventListener('click', () => claimDailyStreakReward());
+      });
+    }
+
+    function renderDailyStreakPanels() {
+      const modalBody = document.getElementById('modal-daily-streak-body');
+      if (modalBody) {
+        modalBody.innerHTML = buildStreakGridMarkup(true);
+        bindStreakButtons(modalBody);
+      }
+      const questsSlot = document.getElementById('quests-streak-panel-slot');
+      if (questsSlot) {
+        const { claimedToday, activeDay } = getComputedStreakState();
+        questsSlot.innerHTML = `
+          <div class="rounded-3xl p-4 bg-gradient-to-br from-[#1f1045] via-[#130a2e] to-[#0b061d] border border-amber-400/45 shadow-[0_8px_32px_rgba(251,191,36,0.16)] space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <p class="text-[10px] font-black text-amber-300 uppercase tracking-wider">🔥 7 GÜNLÜK GİRİŞ SERİSİ</p>
+                <h3 class="text-sm sm:text-base font-black text-white">Arka Arkaya Gir, VIP 3 &amp; 100 Elmas Kap!</h3>
+              </div>
+              <span class="px-2.5 py-1 rounded-full ${claimedToday ? 'bg-emerald-500/20 border-emerald-400/45 text-emerald-200' : 'bg-amber-500/20 border-amber-400/50 text-amber-200'} border text-[10px] font-black">${claimedToday ? `✅ ${activeDay}/7 Alındı` : `🎁 ${activeDay}. Gün Hazır`}</span>
+            </div>
+            ${buildStreakGridMarkup(false)}
+          </div>`;
+        bindStreakButtons(questsSlot);
+      }
+    }
+
+    async function claimDailyStreakReward() {
+      if (_streakClaimBusy) return;
+      const sess = getStoredAuthSession();
+      if (!sess || !sess.token) {
+        showToast('Ödülü almak için hesabına giriş yapmalısın.', 'warn');
+        return;
+      }
+      _streakClaimBusy = true;
+      try {
+        const res = await callAuthEndpoint('claim-streak', { token: sess.token });
+        if (res && res.ok && res.profile) {
+          profile.gold = Number(res.profile.gold) || profile.gold;
+          profile.diamonds = Number(res.profile.diamonds) || profile.diamonds;
+          profile.vipLevel = Number(res.profile.vipLevel) || profile.vipLevel;
+          profile.isVip = profile.vipLevel > 0;
+          profile.vipExpiresAt = Number(res.profile.vipExpiresAt) || profile.vipExpiresAt;
+          profile.equippedVipFrame = res.profile.equippedVipFrame !== undefined ? res.profile.equippedVipFrame : profile.equippedVipFrame;
+          profile.equippedChatBubble = res.profile.equippedChatBubble !== undefined ? res.profile.equippedChatBubble : profile.equippedChatBubble;
+          profile.loginStreak = res.profile.loginStreak;
+          safeSave('nerd_real_profile', profile);
+          try { renderProfileUI(); } catch {}
+          try { renderVoiceStage(); } catch {}
+          try { broadcastPresence(true); } catch {}
+          renderDailyStreakPanels();
+          if (window.SoundFX && SoundFX.ping) SoundFX.ping();
+          const dayNum = res.claimedDay || 1;
+          if (dayNum === 7) {
+            showToast('👑 TEBRİKLER! 7. Gün Büyük Ödülü: 1 Günlük VIP 3 ve +100 Elmas hesabına eklendi!', 'success');
+          } else {
+            showToast(`🎉 ${dayNum}. Gün Giriş Ödülü (${res.reward ? res.reward.label : ''}) hesabına eklendi!`, 'success');
+          }
+          setTimeout(() => {
+            document.getElementById('modal-daily-streak')?.classList.add('hidden');
+          }, 900);
+        } else if (res && res.alreadyClaimed) {
+          if (res.profile && res.profile.loginStreak) profile.loginStreak = res.profile.loginStreak;
+          safeSave('nerd_real_profile', profile);
+          renderDailyStreakPanels();
+          showToast('Bugünkü giriş serisi ödülünü zaten aldın!', 'info');
+          document.getElementById('modal-daily-streak')?.classList.add('hidden');
+        } else {
+          showToast((res && res.error) || 'Ödül alınamadı, tekrar dene.', 'warn');
+        }
+      } finally {
+        _streakClaimBusy = false;
+      }
+    }
+
+    function maybeAutoShowDailyStreakModal() {
+      if (!isAuthenticated) return;
+      const { todayKey, claimedToday } = getComputedStreakState();
+      renderDailyStreakPanels();
+      if (claimedToday) return; // Aynı gün içinde alındıysa tekrar ekrana gelmez!
+      if (_streakPopupShownForDate === todayKey) return;
+      _streakPopupShownForDate = todayKey;
+      const modal = document.getElementById('modal-daily-streak');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    document.getElementById('btn-close-daily-streak')?.addEventListener('click', () => {
+      document.getElementById('modal-daily-streak')?.classList.add('hidden');
+    });
+
+    // === 1-TO-1 DAVET ET KAZAN CARD RENDERER ===
+    function getMyReferralCode() {
+      if (profile && profile.referralCode && String(profile.referralCode).length >= 4) {
+        return String(profile.referralCode).toUpperCase();
+      }
+      const cleanId = String((profile && profile.id) || 'ZYV77').replace(/[^A-Z0-9]/gi, '').toUpperCase();
+      return ('ZYV' + cleanId).slice(0, 8);
+    }
+
+    function buildReferralCardMarkup() {
+      const code = getMyReferralCode();
+      const stats = (profile && profile.referralStats) || { invitedCount: 0, completedCount: 0, totalEarnedGold: 0, invitedList: [] };
+      const prog = (profile && profile.referralProgress) || { voiceSeconds: 0, playedGames: [], rewarded: false };
+      const voiceMin = Math.min(60, Math.floor((Number(prog.voiceSeconds) || 0) / 60));
+      const gamesCnt = Array.isArray(prog.playedGames) ? prog.playedGames.length : 0;
+      const voicePct = Math.min(100, Math.round((voiceMin / 60) * 100));
+      const gamesPct = Math.min(100, Math.round((gamesCnt / 5) * 100));
+
+      const inviteeProgressHtml = (profile && profile.referredBy && !prog.rewarded) ? `
+        <div class="mt-3 pt-2.5 border-t border-amber-400/20 space-y-1.5">
+          <p class="text-[10px] font-black text-amber-200">🎯 Davet Ödülünü Açmak İçin (İkisinden Biri Yeterli → +10.000🪙):</p>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="rounded-xl bg-black/35 border border-violet-400/25 p-2">
+              <div class="flex items-center justify-between text-[10px] font-bold">
+                <span class="text-violet-200">🎙️ Sesli Oda</span>
+                <span class="text-amber-300 font-black">${voiceMin}/60 dk</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-900 mt-1 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-yellow-300" style="width:${voicePct}%"></div>
+              </div>
+            </div>
+            <div class="rounded-xl bg-black/35 border border-violet-400/25 p-2">
+              <div class="flex items-center justify-between text-[10px] font-bold">
+                <span class="text-violet-200">🎮 Farklı Oyun</span>
+                <span class="text-emerald-300 font-black">${gamesCnt}/5 Oyun</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-900 mt-1 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400" style="width:${gamesPct}%"></div>
+              </div>
+            </div>
+          </div>
+        </div>` : (profile && profile.referredBy && prog.rewarded ? `
+        <div class="mt-2.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-[10px] font-black">
+          ✅ Davet şartını tamamladın! 10.000 Altın ödülün hesabına yansıdı.
+        </div>` : '');
+
+      return `
+        <div class="relative rounded-3xl overflow-hidden border-[1.5px] border-amber-400/60 bg-gradient-to-br from-[#231144] via-[#1a0d38] to-[#2e1738] shadow-[0_10px_35px_rgba(251,191,36,0.2)] p-4">
+          <div class="absolute -right-8 -top-8 w-44 h-44 rounded-full bg-amber-400/20 blur-3xl pointer-events-none"></div>
+          <div class="absolute left-0 bottom-0 w-40 h-24 rounded-full bg-fuchsia-600/15 blur-2xl pointer-events-none"></div>
+
+          <div class="relative flex items-center justify-between gap-2">
+            <div class="flex-1 min-w-0 z-10">
+              <p class="text-[11px] font-black tracking-widest uppercase text-amber-300">DAVET ET KAZAN</p>
+              <h3 class="text-base sm:text-lg font-black text-white leading-tight mt-0.5">Arkadaşlarını Davet Et,</h3>
+              <p class="text-lg sm:text-xl font-black text-amber-300 leading-tight flex items-center gap-1 mt-0.5">
+                <span>10.000</span>
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-gradient-to-b from-yellow-300 to-amber-500 text-slate-950 text-[11px] font-black shadow">🪙</span>
+                <span class="text-white">Kazan!</span>
+              </p>
+              <p class="text-[11px] text-violet-100/85 mt-1 leading-snug">Her başarılı davet için ikinize de anında ödül!</p>
+            </div>
+            <div class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 relative z-10 -mr-1">
+              <img src="/media/referral_chest.webp" alt="Altın Hazine Sandığı" class="w-full h-full object-contain rounded-2xl drop-shadow-[0_0_22px_rgba(251,191,36,0.55)]" />
+            </div>
+          </div>
+
+          <div class="relative z-10 mt-3 flex items-center gap-2 flex-wrap sm:flex-nowrap">
+            <button type="button" data-ref-share-btn="1" class="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 hover:brightness-110 active:scale-95 text-slate-950 font-black text-xs sm:text-sm shadow-[0_4px_20px_rgba(251,191,36,0.45)] flex items-center justify-center gap-1.5 transition">
+              <span>🔗</span> <span>ŞİMDİ PAYLAŞ</span>
+            </button>
+            <button type="button" data-ref-copy-btn="1" class="py-2.5 px-3.5 rounded-xl bg-[#2a1a3d]/90 hover:bg-[#3a2352] border border-amber-400/45 text-amber-200 font-mono font-black text-xs tracking-wider shrink-0 transition" title="Davet Kodunu Kopyala">
+              KOD: ${escapeHtml(code)}
+            </button>
+          </div>
+
+          <div class="relative z-10 mt-2.5 flex items-center justify-between gap-2 flex-wrap text-[10px] text-violet-200/80 bg-black/25 rounded-xl px-2.5 py-1.5 border border-white/10">
+            <span>📌 Şart: Kayıt + 1 saat sesli oda <strong class="text-amber-300">VEYA</strong> 5 farklı oyun</span>
+            <span class="font-black text-amber-200">👥 ${stats.invitedCount || 0} Davet • ✅ ${stats.completedCount || 0} Ödüllü</span>
+          </div>
+          ${inviteeProgressHtml}
+        </div>`;
+    }
+
+    function bindReferralButtons(rootEl) {
+      if (!rootEl) return;
+      const code = getMyReferralCode();
+      const shareUrl = `${window.location.origin}/?ref=${encodeURIComponent(code)}`;
+      const shareText = `🎁 Zyvora Play'e katıl! Benim davet kodumla (${code}) kayıt ol, sesli odalarda 1 saat geçir veya 5 farklı oyun oyna — ikimiz de anında 10.000 Altın kazanalım!
+${shareUrl}`;
+
+      rootEl.querySelectorAll('[data-ref-share-btn="1"]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (navigator.share) {
+            try {
+              await navigator.share({ title: 'Zyvora Play — 10.000 Altın Daveti', text: shareText, url: shareUrl });
+              return;
+            } catch {}
+          }
+          try {
+            await navigator.clipboard.writeText(shareText);
+            showToast(`🔗 Davet linkin ve kodun (${code}) kopyalandı! Arkadaşına gönder!`, 'success');
+          } catch {
+            showToast(`Davet Kodun: ${code}`, 'info');
+          }
+        });
+      });
+
+      rootEl.querySelectorAll('[data-ref-copy-btn="1"]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(code);
+            showToast(`📋 Davet kodun kopyalandı: ${code}`, 'success');
+          } catch {
+            showToast(`Davet Kodun: ${code}`, 'info');
+          }
+        });
+      });
+    }
+
+    function renderReferralCards() {
+      ['home-referral-card-slot', 'quests-referral-card-slot'].forEach(slotId => {
+        const el = document.getElementById(slotId);
+        if (!el) return;
+        el.innerHTML = buildReferralCardMarkup();
+        bindReferralButtons(el);
+      });
+    }
+
+    async function syncReferralAndStreakFromServer(allowAutoPopup = false) {
+      const sess = getStoredAuthSession();
+      if (!sess || !sess.token || !isAuthenticated) return;
+      try {
+        const res = await callAuthEndpoint('referral-status', { token: sess.token });
+        if (res && res.ok) {
+          if (res.referralCode) profile.referralCode = res.referralCode;
+          if (res.referredBy !== undefined) profile.referredBy = res.referredBy;
+          if (res.referredByCode !== undefined) profile.referredByCode = res.referredByCode;
+          if (res.referralStats) profile.referralStats = res.referralStats;
+          if (res.referralProgress) profile.referralProgress = res.referralProgress;
+          if (res.loginStreak) profile.loginStreak = res.loginStreak;
+          if (typeof res.gold === 'number') profile.gold = res.gold;
+          if (typeof res.diamonds === 'number') profile.diamonds = res.diamonds;
+          if (typeof res.vipLevel === 'number') {
+            profile.vipLevel = res.vipLevel;
+            profile.isVip = profile.vipLevel > 0;
+            profile.vipExpiresAt = Number(res.vipExpiresAt) || 0;
+          }
+          safeSave('nerd_real_profile', profile);
+          try { renderProfileUI(); } catch {}
+          renderDailyStreakPanels();
+          renderReferralCards();
+          if (allowAutoPopup) maybeAutoShowDailyStreakModal();
+        }
+      } catch {}
+    }
+
+    async function reportReferralGamePlayed(gameKey) {
+      if (!isAuthenticated || !profile.referredBy) return;
+      if (profile.referralProgress && profile.referralProgress.rewarded) return;
+      if (_reportedRefGamesSession.has(gameKey)) return;
+      const sess = getStoredAuthSession();
+      if (!sess || !sess.token) return;
+      _reportedRefGamesSession.add(gameKey);
+      try {
+        const res = await callAuthEndpoint('referral-progress', { token: sess.token, playedGame: gameKey });
+        if (res && res.ok) {
+          if (res.referralProgress) profile.referralProgress = res.referralProgress;
+          if (typeof res.gold === 'number') profile.gold = res.gold;
+          safeSave('nerd_real_profile', profile);
+          renderReferralCards();
+          if (res.rewardedNow) {
+            try { renderProfileUI(); } catch {}
+            if (window.SoundFX && SoundFX.ping) SoundFX.ping();
+            showToast('🎉 Tebrikler! 5 farklı oyun şartını tamamladın — +10.000 Altın davet ödülün hesabına eklendi!', 'success');
+          }
+        }
+      } catch {}
+    }
+
+    function startReferralVoiceHeartbeat() {
+      if (_referralVoiceInterval) clearInterval(_referralVoiceInterval);
+      _referralVoiceInterval = setInterval(async () => {
+        try { checkAndEnforceVipExpiration(true); } catch {}
+        if (!isAuthenticated || currentScreen !== 'voice') return;
+        if (!profile.referredBy || (profile.referralProgress && profile.referralProgress.rewarded)) return;
+        const sess = getStoredAuthSession();
+        if (!sess || !sess.token) return;
+        try {
+          const res = await callAuthEndpoint('referral-progress', { token: sess.token, addVoiceSeconds: 30 });
+          if (res && res.ok) {
+            if (res.referralProgress) profile.referralProgress = res.referralProgress;
+            if (typeof res.gold === 'number') profile.gold = res.gold;
+            safeSave('nerd_real_profile', profile);
+            renderReferralCards();
+            if (res.rewardedNow) {
+              try { renderProfileUI(); } catch {}
+              if (window.SoundFX && SoundFX.ping) SoundFX.ping();
+              showToast('🎉 Tebrikler! Sesli odada 1 saat şartını tamamladın — +10.000 Altın davet ödülün hesabına eklendi!', 'success');
+            }
+          }
+        } catch {}
+      }, 30000);
+    }
+
+    function initStreakAndReferralAfterAuth() {
+      renderDailyStreakPanels();
+      renderReferralCards();
+      startReferralVoiceHeartbeat();
+      syncReferralAndStreakFromServer(true);
+    }
+
+    // Initial render if already logged in
+    setTimeout(() => {
+      renderDailyStreakPanels();
+      renderReferralCards();
+      if (isAuthenticated) initStreakAndReferralAfterAuth();
+    }, 1200);
+
+  
+    // =========================================================================
+    // V151: 💞 CP (EŞ) & 🤝 YAKIN DOST SİSTEMİ — ULTRA-HD CLIENT ENGINE
+    // =========================================================================
+    function getBondAuthToken() {
+      try {
+        const s = (typeof getStoredAuthSession === 'function') ? getStoredAuthSession() : null;
+        if (s && s.token) return String(s.token).trim();
+      } catch {}
+      try {
+        const raw = localStorage.getItem('zyvora_auth_session') || localStorage.getItem('nerd_auth_session');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.token) return String(parsed.token).trim();
+        }
+      } catch {}
+      return '';
+    }
+
+    const BOND_XP_PER_LV = 10000;
+    const BOND_MAX_LV = 10;
+    let _pendingBondProposeTarget = null;
+    let _activeIncomingProposal = null;
+    let _pendingBondBreak = null;
+    let _lastBondMutationAt = 0;
+    const _cpAnnouncedRooms = new Set();
+
+    function calcBondLevelClient(xpRaw) {
+      const xp = Math.max(0, Math.floor(Number(xpRaw) || 0));
+      const level = Math.min(BOND_MAX_LV, 1 + Math.floor(xp / BOND_XP_PER_LV));
+      const inLevel = level >= BOND_MAX_LV ? BOND_XP_PER_LV : (xp % BOND_XP_PER_LV);
+      const pct = level >= BOND_MAX_LV ? 100 : Math.min(100, Math.round((inLevel / BOND_XP_PER_LV) * 100));
+      return { xp, level, inLevel, nextXp: BOND_XP_PER_LV, pct };
+    }
+
+    function formatBondDuration(secondsRaw) {
+      const s = Math.max(0, Math.floor(Number(secondsRaw) || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      if (h > 0) return `${h}s ${m}dk`;
+      return `${m}dk`;
+    }
+
+    function calcDaysTogether(createdAt) {
+      const ts = Number(createdAt) || Date.now();
+      return Math.max(1, Math.floor((Date.now() - ts) / 86400000) + 1);
+    }
+
+    function getBondRelationWith(playerId) {
+      const pid = normRoom(playerId);
+      if (!pid || !profile) return null;
+      if (profile.cpBond && normRoom(profile.cpBond.partnerId) === pid) {
+        return { type: 'cp', bond: profile.cpBond };
+      }
+      if (Array.isArray(profile.closeFriends)) {
+        const f = profile.closeFriends.find(x => x && normRoom(x.partnerId) === pid);
+        if (f) return { type: 'friend', bond: f };
+      }
+      return null;
+    }
+
+    function isBondedWith(playerId) {
+      return Boolean(getBondRelationWith(playerId));
+    }
+
+    function isPlayerMyFriend(playerId) {
+      const pid = normRoom(playerId);
+      return Array.isArray(friends) && friends.some(f => f && normRoom(f.id) === pid);
+    }
+
+    function renderBondAutoFrameOverlayHtml(bondType, isLv10) {
+      if (bondType === 'cp') {
+        return `<svg viewBox="0 0 120 120" class="pointer-events-none absolute -inset-[22%] w-[144%] h-[144%] z-20 drop-shadow-[0_0_12px_rgba(244,63,94,0.85)]" fill="none">
+          <defs>
+            <linearGradient id="cpFrG" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fde68a"/>
+              <stop offset="50%" stop-color="#fb7185"/>
+              <stop offset="100%" stop-color="#f59e0b"/>
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="46" stroke="url(#cpFrG)" stroke-width="3.2" stroke-dasharray="${isLv10 ? 'none' : '8 3'}"/>
+          <circle cx="60" cy="60" r="51" stroke="rgba(251,113,133,0.65)" stroke-width="1.4"/>
+          <path d="M16 62 C6 50, 8 36, 20 32 C16 42, 18 50, 24 56 Z" fill="url(#cpFrG)" opacity="0.95"/>
+          <path d="M104 62 C114 50, 112 36, 100 32 C104 42, 102 50, 96 56 Z" fill="url(#cpFrG)" opacity="0.95"/>
+          <path d="M14 72 C6 64, 8 54, 17 50 C14 58, 16 64, 22 68 Z" fill="#fda4af" opacity="0.9"/>
+          <path d="M106 72 C114 64, 112 54, 103 50 C106 58, 104 64, 98 68 Z" fill="#fda4af" opacity="0.9"/>
+          <path d="M28 96 Q60 112 92 96" stroke="url(#cpFrG)" stroke-width="3" stroke-linecap="round"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 120 120" class="pointer-events-none absolute -inset-[22%] w-[144%] h-[144%] z-20 drop-shadow-[0_0_12px_rgba(56,189,248,0.85)]" fill="none">
+        <defs>
+          <linearGradient id="dostFrG" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fde68a"/>
+            <stop offset="50%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#fbbf24"/>
+          </linearGradient>
+        </defs>
+        <circle cx="60" cy="60" r="46" stroke="url(#dostFrG)" stroke-width="3.2"/>
+        <circle cx="60" cy="60" r="51" stroke="rgba(56,189,248,0.6)" stroke-width="1.4"/>
+        <path d="M15 62 C6 49, 9 35, 21 31 C17 42, 18 50, 24 56 Z" fill="url(#dostFrG)" opacity="0.95"/>
+        <path d="M105 62 C114 49, 111 35, 99 31 C103 42, 102 50, 96 56 Z" fill="url(#dostFrG)" opacity="0.95"/>
+        <polygon points="60,6 66,15 60,21 54,15" fill="${isLv10 ? '#fde047' : '#38bdf8'}" stroke="#fef08a" stroke-width="1.2"/>
+        <path d="M28 96 Q60 112 92 96" stroke="url(#dostFrG)" stroke-width="3" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    function getSeatBondInfo(p, pLive, allSeats) {
+      if (!p || !p.id) return null;
+      const myId = normRoom(profile.id);
+      const pid = normRoom(p.id);
+      const roomMemberIds = new Set((Array.isArray(allSeats) ? allSeats : []).filter(Boolean).map(s => normRoom(s.id)));
+      roomMemberIds.add(myId);
+      try {
+        if (typeof getRoomPeers === 'function') {
+          getRoomPeers().forEach(rp => { if (rp && rp.id) roomMemberIds.add(normRoom(rp.id)); });
+        }
+      } catch {}
+
+      if (pid === myId) {
+        if (profile.cpBond && roomMemberIds.has(normRoom(profile.cpBond.partnerId))) {
+          return { type: 'cp', partnerId: normRoom(profile.cpBond.partnerId), level: calcBondLevelClient(profile.cpBond.xp).level, partnerInRoom: true };
+        }
+        if (Array.isArray(profile.closeFriends)) {
+          const inRoomCf = profile.closeFriends.find(f => f && roomMemberIds.has(normRoom(f.partnerId)));
+          if (inRoomCf) return { type: 'friend', partnerId: normRoom(inRoomCf.partnerId), level: calcBondLevelClient(inRoomCf.xp).level, partnerInRoom: true };
+        }
+        if (profile.cpBond) {
+          return { type: 'cp', partnerId: normRoom(profile.cpBond.partnerId), level: calcBondLevelClient(profile.cpBond.xp).level, partnerInRoom: false };
+        }
+      }
+
+      const myRel = getBondRelationWith(pid);
+      if (myRel) {
+        return { type: myRel.type, partnerId: myId, level: calcBondLevelClient(myRel.bond.xp).level, partnerInRoom: true };
+      }
+
+      const theirCp = pLive && pLive.cpPartnerId ? normRoom(pLive.cpPartnerId) : '';
+      if (theirCp && roomMemberIds.has(theirCp)) {
+        return { type: 'cp', partnerId: theirCp, level: Number(pLive.cpLevel || 1), partnerInRoom: true };
+      }
+
+      const theirCfs = (pLive && Array.isArray(pLive.closeFriendIds)) ? pLive.closeFriendIds.map(normRoom) : [];
+      const inRoomOtherCf = theirCfs.find(cid => cid && roomMemberIds.has(cid));
+      if (inRoomOtherCf) {
+        const cfLv = (pLive && pLive.closeFriendLevels && pLive.closeFriendLevels[inRoomOtherCf]) ? Number(pLive.closeFriendLevels[inRoomOtherCf]) : 1;
+        return { type: 'friend', partnerId: inRoomOtherCf, level: cfLv, partnerInRoom: true };
+      }
+      return null;
+    }
+
+    function renderAdjacentCpHearts(grid, seats) {
+      if (!grid || !Array.isArray(seats)) return;
+      grid.querySelectorAll('.cp-adjacent-heart, .dost-adjacent-emblem').forEach(el => el.remove());
+      const pairs = [[1, 2], [2, 3], [3, 4], [5, 6], [6, 7], [7, 8]];
+      pairs.forEach(([a, b]) => {
+        const pa = seats[a];
+        const pb = seats[b];
+        if (!pa || !pb) return;
+        const idA = normRoom(pa.id);
+        const idB = normRoom(pb.id);
+        const liveA = pa.isSelf ? profile : (onlinePlayers.get(pa.id) || pa);
+        const liveB = pb.isSelf ? profile : (onlinePlayers.get(pb.id) || pb);
+
+        const cpA = pa.isSelf ? (profile.cpBond ? normRoom(profile.cpBond.partnerId) : '') : normRoom(liveA.cpPartnerId || '');
+        const cpB = pb.isSelf ? (profile.cpBond ? normRoom(profile.cpBond.partnerId) : '') : normRoom(liveB.cpPartnerId || '');
+        const isCpPair = (cpA && cpA === idB) || (cpB && cpB === idA);
+
+        const cfA = pa.isSelf
+          ? (Array.isArray(profile.closeFriends) ? profile.closeFriends.map(x => normRoom(x.partnerId)) : [])
+          : (Array.isArray(liveA.closeFriendIds) ? liveA.closeFriendIds.map(normRoom) : []);
+        const cfB = pb.isSelf
+          ? (Array.isArray(profile.closeFriends) ? profile.closeFriends.map(x => normRoom(x.partnerId)) : [])
+          : (Array.isArray(liveB.closeFriendIds) ? liveB.closeFriendIds.map(normRoom) : []);
+        const isFriendPair = !isCpPair && (cfA.includes(idB) || cfB.includes(idA));
+
+        if (!isCpPair && !isFriendPair) return;
+        const rowIdx = a <= 4 ? 0 : 1;
+        const leftCol = (a <= 4 ? a - 1 : a - 5);
+        const leftPct = (leftCol + 1) * 25;
+        const topPct = rowIdx === 0 ? 22 : 72;
+
+        const emblem = document.createElement('div');
+        emblem.className = isCpPair ? 'cp-adjacent-heart' : 'dost-adjacent-emblem';
+        emblem.style.left = `${leftPct}%`;
+        emblem.style.top = `${topPct}%`;
+        emblem.innerHTML = isCpPair
+          ? `<img src="/media/cp_ruby_heart_3d.webp" alt="❤️" class="w-10 h-10 sm:w-12 sm:h-12 object-contain drop-shadow-[0_0_16px_rgba(244,63,94,0.95)]" />`
+          : `<img src="/media/friend_handshake_badge.webp" alt="🤝" class="w-10 h-10 sm:w-12 sm:h-12 object-contain" />`;
+        grid.appendChild(emblem);
+      });
+    }
+
+    function buildBondAvatarInner(avatar, photo) {
+      if (typeof renderAvatarInnerHtml === 'function') {
+        return renderAvatarInnerHtml(avatar || '🎮', photo || '', 'rounded-xl');
+      }
+      return photo ? `<img src="${photo}" class="w-full h-full object-cover rounded-xl" />` : `<span>${avatar || '🎮'}</span>`;
+    }
+
+    function renderBondShowcaseHtml(ownerObj, cpBond, closeFriendsList, isOwnProfile, pendingProposals) {
+      const cfArr = Array.isArray(closeFriendsList) ? closeFriendsList : [];
+      let html = '';
+
+      if (isOwnProfile && Array.isArray(pendingProposals)) {
+        const myId = normRoom(profile.id);
+        const incoming = pendingProposals.filter(pr => normRoom(pr.toId) === myId);
+        const outgoing = pendingProposals.filter(pr => normRoom(pr.fromId) === myId);
+        incoming.forEach(pr => {
+          const isCp = pr.type === 'cp';
+          html += `
+            <div class="rounded-2xl p-3 bg-gradient-to-r from-pink-600/35 via-fuchsia-600/30 to-amber-500/25 border border-pink-400/70 shadow-lg flex items-center justify-between gap-2 flex-wrap">
+              <div class="min-w-0">
+                <p class="text-xs font-black text-white">${isCp ? '💞 Yeni CP Teklifi!' : '🤝 Yeni Yakın Dost Teklifi!'}</p>
+                <p class="text-[11px] text-pink-100/90 truncate"><b>${escapeHtml(pr.fromName)}</b> seninle bağ kurmak istiyor (${Number(pr.cost || 0).toLocaleString('tr-TR')} Altın)</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="respondBondProposal('${escapeHtml(pr.id)}', true)" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-500 to-amber-400 text-white text-[11px] font-black shadow">Kabul Et</button>
+                <button type="button" onclick="respondBondProposal('${escapeHtml(pr.id)}', false)" class="px-2.5 py-1.5 rounded-xl bg-slate-900/80 border border-white/15 text-slate-200 text-[11px] font-bold">Reddet</button>
+              </div>
+            </div>`;
+        });
+        outgoing.forEach(pr => {
+          html += `
+            <div class="rounded-2xl p-2.5 bg-slate-950/75 border border-amber-400/40 flex items-center justify-between gap-2">
+              <p class="text-[11px] text-amber-200 truncate">⏳ <b>${escapeHtml(pr.toName)}</b> için ${pr.type === 'cp' ? '💞 CP' : '🤝 Yakın Dost'} teklifin onay bekliyor...</p>
+              <button type="button" onclick="respondBondProposal('${escapeHtml(pr.id)}', false)" class="px-2.5 py-1 rounded-lg bg-rose-500/25 border border-rose-400/45 text-rose-200 text-[10px] font-black shrink-0">İptal (İade)</button>
+            </div>`;
+        });
+      }
+
+      if (cpBond) {
+        const lv = calcBondLevelClient(cpBond.xp);
+        const days = calcDaysTogether(cpBond.createdAt);
+        const isLv5 = lv.level >= 5;
+        const isLv10 = lv.level >= 10;
+        const canBreak = isOwnProfile || (normRoom(cpBond.partnerId) === normRoom(profile.id));
+        const livePartner = onlinePlayers.get(cpBond.partnerId) || {};
+        const pName = livePartner.name || cpBond.partnerName || 'CP Eş';
+        const pAvatar = livePartner.avatar || cpBond.partnerAvatar || '🎮';
+        const pPhoto = livePartner.avatarPhoto || cpBond.partnerPhoto || '';
+
+        html += `
+          <div class="cp-showcase-card ${isLv5 ? 'cp-lv5-aura' : ''} rounded-3xl p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3.5 py-1 rounded-full cp-ribbon-banner text-[11px] font-black tracking-wide uppercase inline-flex items-center gap-1.5">💍 CP EŞİM 💍</span>
+              <div class="flex items-center gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-pink-500 to-fuchsia-600 text-white text-[11px] font-black shadow border border-amber-200/70">Lv.${lv.level}</span>
+                <span class="px-2 py-0.5 rounded-full bg-black/50 border border-pink-400/40 text-pink-100 text-[10px] font-bold">📅 ${days} Gündür</span>
+              </div>
+            </div>
+
+            ${isLv10 ? `<div class="text-center"><span class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-gradient-to-r from-amber-500/35 via-yellow-400/35 to-pink-500/35 border border-amber-300 text-amber-200 text-[11px] font-black shadow">👑 KRALİYET ÇİFTİ</span></div>` : ''}
+
+            <div class="relative flex items-center justify-center gap-3 sm:gap-5 py-1">
+              <div class="cp-energy-beam"></div>
+              <div class="flex flex-col items-center gap-1.5 w-24 sm:w-28">
+                <div class="cp-avatar-frame w-16 h-16 sm:w-20 sm:h-20 rounded-2xl">
+                  <div class="w-full h-full rounded-[13px] bg-[#140a2b] overflow-hidden flex items-center justify-center text-3xl">${buildBondAvatarInner(ownerObj.avatar, ownerObj.avatarPhoto)}</div>
+                </div>
+                <p class="text-xs font-black text-amber-100 truncate w-full text-center">${escapeHtml(ownerObj.name || 'Oyuncu')}</p>
+              </div>
+
+              <div class="flex flex-col items-center justify-center shrink-0">
+                <img src="/media/cp_crystal_heart.webp" alt="💞" class="w-14 h-14 sm:w-16 sm:h-16 object-contain cp-heart-float" />
+              </div>
+
+              <div class="flex flex-col items-center gap-1.5 w-24 sm:w-28">
+                <div class="cp-avatar-frame w-16 h-16 sm:w-20 sm:h-20 rounded-2xl">
+                  <div class="w-full h-full rounded-[13px] bg-[#140a2b] overflow-hidden flex items-center justify-center text-3xl">${buildBondAvatarInner(pAvatar, pPhoto)}</div>
+                </div>
+                <p class="text-xs font-black text-amber-100 truncate w-full text-center">${escapeHtml(pName)}</p>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-[10px] font-black">
+                <span class="text-pink-100">BOND XP: ${lv.inLevel.toLocaleString('tr-TR')} / ${lv.nextXp.toLocaleString('tr-TR')}</span>
+                <span class="text-amber-300">Toplam: ${lv.xp.toLocaleString('tr-TR')} XP</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-black/55 border border-pink-400/35 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-fuchsia-500 via-pink-400 to-amber-300 transition-all duration-500" style="width:${lv.pct}%"></div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 flex-wrap pt-0.5">
+              <div class="flex items-center gap-1.5 flex-wrap text-[10px] font-extrabold">
+                <span class="px-2 py-1 rounded-xl bg-black/45 border border-violet-400/35 text-violet-200">🎙️ Sesli Oda: ${formatBondDuration(cpBond.voiceSeconds)}</span>
+                <span class="px-2 py-1 rounded-xl bg-black/45 border border-cyan-400/35 text-cyan-200">🎮 Oyun: ${formatBondDuration(cpBond.gameSeconds)}</span>
+              </div>
+              ${canBreak ? `<button type="button" onclick="openBreakBondConfirm('${escapeHtml(cpBond.partnerId)}', 'cp', '${escapeHtml(pName)}')" class="px-2.5 py-1 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-rose-200 text-[10px] font-black transition">💔 Ayrıl</button>` : ''}
+            </div>
+          </div>`;
+      } else if (isOwnProfile) {
+        html += `
+          <div class="rounded-2xl p-3.5 bg-[#0c0820]/75 border border-pink-500/30 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="/media/cp_crystal_heart.webp" alt="💞" class="w-10 h-10 object-contain opacity-80 shrink-0" />
+              <div class="min-w-0">
+                <p class="text-xs font-black text-pink-200">💞 CP (Eş) Bağım Yok</p>
+                <p class="text-[10px] text-slate-400">Bir arkadaşının profiline tıklayıp <b>CP Teklifi</b> (100k Altın) gönderebilirsin.</p>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      if (cfArr.length > 0 || isOwnProfile) {
+        html += `
+          <div class="cf-showcase-panel rounded-3xl p-4 sm:p-5 space-y-3.5">
+            <div class="flex flex-col items-center text-center gap-1">
+              <div class="cf-header-ribbon px-4 py-1 rounded-full inline-flex items-center gap-2">
+                <img src="/media/friend_handshake_badge.webp" alt="🤝" class="w-5 h-5 object-contain" />
+                <span class="text-xs sm:text-sm font-black tracking-wide text-amber-200 uppercase">YAKIN DOSTLAR (${cfArr.length}/3)</span>
+              </div>
+              <p class="text-[10px] font-bold text-sky-200/85">Bağlarınızı Güçlendirin • Seviye Ödülleri Aktif</p>
+            </div>`;
+        if (cfArr.length === 0) {
+          html += `<p class="text-[11px] text-slate-300/90 text-center py-2.5 bg-black/30 rounded-2xl border border-sky-400/20">Henüz Yakın Dostun yok. En fazla 3 arkadaşına <b>Yakın Dost Teklifi</b> (50k Altın) gönderebilirsin.</p>`;
+        } else {
+          html += `<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">`;
+          cfArr.forEach(cf => {
+            const lv = calcBondLevelClient(cf.xp);
+            const days = calcDaysTogether(cf.createdAt);
+            const liveF = onlinePlayers.get(cf.partnerId) || {};
+            const fName = liveF.name || cf.partnerName || 'Dost';
+            const fAvatar = liveF.avatar || cf.partnerAvatar || '🎮';
+            const fPhoto = liveF.avatarPhoto || cf.partnerPhoto || '';
+            const canBreak = isOwnProfile || (normRoom(cf.partnerId) === normRoom(profile.id));
+            const isLv10 = lv.level >= 10;
+            const isLv5 = lv.level >= 5 && !isLv10;
+            const cardTierCls = isLv10 ? 'cf-card-lv10' : (isLv5 ? 'cf-card-lv5' : '');
+            const ringGrad = isLv10 ? 'from-amber-300 via-yellow-200 to-amber-500' : (isLv5 ? 'from-pink-400 via-fuchsia-400 to-amber-300' : 'from-sky-400 via-cyan-300 to-amber-300');
+            const lvPillGrad = isLv10 ? 'from-amber-400 via-yellow-300 to-amber-500 text-slate-950' : (isLv5 ? 'from-pink-500 to-amber-400 text-white' : 'from-sky-500 to-cyan-300 text-slate-950');
+            html += `
+              <div class="cp-friend-card ${cardTierCls} rounded-2xl p-3.5 pt-4 flex flex-col items-center text-center gap-1.5 relative">
+                ${isLv10 ? '<span class="absolute -top-3.5 left-1/2 -translate-x-1/2 text-lg drop-shadow-[0_0_10px_rgba(251,191,36,0.95)]">👑</span>' : '<span class="absolute top-2 right-2 text-xs opacity-90">🤝</span>'}
+                <div class="w-16 h-16 rounded-2xl p-[2.5px] bg-gradient-to-br ${ringGrad} shadow-lg">
+                  <div class="w-full h-full rounded-[13px] bg-[#0b132b] overflow-hidden flex items-center justify-center text-3xl">${buildBondAvatarInner(fAvatar, fPhoto)}</div>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-gradient-to-r ${lvPillGrad} text-[10px] font-black -mt-3 relative z-10 shadow border border-white/40">Lv.${lv.level}</span>
+                <p class="text-xs font-black text-white truncate w-full mt-0.5">${escapeHtml(fName)}</p>
+                ${isLv10 ? `<span class="px-2.5 py-0.5 rounded-full cp-ribbon-banner text-[9px] font-black tracking-wide">👑 KAN KARDEŞİ</span>` : ''}
+                <p class="text-[10px] text-sky-200/95 font-bold">${days} Gündür</p>
+                <div class="w-full space-y-1">
+                  <div class="w-full h-1.5 rounded-full bg-black/55 border border-white/10 overflow-hidden">
+                    <div class="h-full bg-gradient-to-r ${isLv10 ? 'from-amber-400 to-yellow-200' : (isLv5 ? 'from-pink-500 to-amber-300' : 'from-sky-400 to-amber-300')}" style="width:${lv.pct}%"></div>
+                  </div>
+                  <p class="text-[9px] text-amber-200/90 font-bold">${isLv10 ? 'MAX • 10.000 / 10.000 XP' : `${lv.inLevel.toLocaleString('tr-TR')} / 10.000 XP`}</p>
+                </div>
+                <p class="text-[9px] text-slate-200/90 font-semibold bg-black/35 px-2 py-0.5 rounded-lg border border-white/10">🎙️ ${formatBondDuration(cf.voiceSeconds)} • 🎮 ${formatBondDuration(cf.gameSeconds)}</p>
+                ${canBreak ? `<button type="button" onclick="openBreakBondConfirm('${escapeHtml(cf.partnerId)}', 'friend', '${escapeHtml(fName)}')" class="mt-0.5 px-2.5 py-0.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-rose-200 text-[9px] font-black transition">💔 Ayrıl</button>` : ''}
+              </div>`;
+          });
+          html += `</div>`;
+        }
+        html += `</div>`;
+      }
+      return html;
+    }
+
+    function renderOwnProfileBonds() {
+      const slot = document.getElementById('own-profile-cp-slot');
+      if (!slot || !profile) return;
+      slot.innerHTML = renderBondShowcaseHtml(profile, profile.cpBond || null, profile.closeFriends || [], true, profile.bondProposals || []);
+      try { if (typeof renderIncomingRequests === "function") renderIncomingRequests(); } catch {}
+    }
+
+    async function renderOtherProfileBonds(targetObj, isSelf) {
+      const slot = document.getElementById('up-cp-showcase-slot');
+      const actBar = document.getElementById('up-cp-action-bar');
+      if (!slot || !actBar || !targetObj) return;
+      if (isSelf) {
+        actBar.classList.add('hidden');
+        actBar.innerHTML = '';
+        slot.innerHTML = renderBondShowcaseHtml(profile, profile.cpBond || null, profile.closeFriends || [], true, profile.bondProposals || []);
+        return;
+      }
+      const isFr = isPlayerMyFriend(targetObj.id);
+      const existingRel = getBondRelationWith(targetObj.id);
+      if (isFr && (!existingRel || existingRel.type === 'friend')) {
+        actBar.classList.remove('hidden');
+        actBar.innerHTML = `
+          <button type="button" id="btn-open-bond-propose-from-up" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-pink-500 via-fuchsia-500 to-amber-400 hover:brightness-110 active:scale-[0.99] text-white text-xs sm:text-sm font-black shadow-[0_8px_24px_rgba(236,72,153,0.45)] border border-amber-200/70 flex items-center justify-center gap-2 transition">
+            <span>💍</span><span>CP / YAKIN DOST TEKLİF ET</span>
+          </button>`;
+        const b = document.getElementById('btn-open-bond-propose-from-up');
+        if (b) b.addEventListener('click', () => openBondProposeModal(targetObj));
+      } else {
+        actBar.classList.add('hidden');
+        actBar.innerHTML = '';
+      }
+
+      slot.innerHTML = '<div class="text-center text-[11px] text-slate-400 py-2">Bağ bilgileri yükleniyor...</div>';
+      try {
+        const res = await fetch('/api/auth/bond-profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ playerId: targetObj.id })
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          slot.innerHTML = renderBondShowcaseHtml(targetObj, data.cpBond || null, data.closeFriends || [], false, []);
+        } else {
+          slot.innerHTML = '';
+        }
+      } catch {
+        slot.innerHTML = '';
+      }
+    }
+
+
+    function renderNotificationsModalContent() {
+      const list = document.getElementById('notif-modal-list');
+      const sub = document.getElementById('notif-modal-subtitle');
+      if (!list) return;
+      const myId = (profile && profile.id) ? normRoom(profile.id) : '';
+      const allProps = (profile && Array.isArray(profile.bondProposals)) ? profile.bondProposals : [];
+      const incomingBonds = allProps.filter(pr => pr && normRoom(pr.toId) === myId);
+      const outgoingBonds = allProps.filter(pr => pr && normRoom(pr.fromId) === myId);
+      const total = incomingRequests.length + incomingBonds.length;
+      if (sub) sub.textContent = total > 0 ? `${total} bekleyen bildirim var` : 'Tüm bildirimlerin güncel';
+
+      list.innerHTML = '';
+      if (total === 0 && outgoingBonds.length === 0) {
+        list.innerHTML = `
+          <div class="py-8 px-4 text-center space-y-2 rounded-2xl bg-slate-950/60 border border-white/10">
+            <div class="text-4xl opacity-80">🔔</div>
+            <p class="text-sm font-black text-white">Bekleyen bildirim yok</p>
+            <p class="text-xs text-slate-400">Arkadaşlık istekleri ve 💞 CP / 🤝 Yakın Dost teklifleri geldiğinde burada görünecek.</p>
+          </div>`;
+        return;
+      }
+
+      // 1. Incoming CP / Yakın Dost Proposals
+      incomingBonds.forEach(pr => {
+        const isCp = pr.type === 'cp';
+        const card = document.createElement('div');
+        card.className = isCp
+          ? 'cp-showcase-card rounded-2xl p-3.5 space-y-2.5'
+          : 'cp-friend-card rounded-2xl p-3.5 space-y-2.5';
+        card.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl overflow-hidden bg-[#120826] border-2 ${isCp ? 'border-pink-400/80' : 'border-sky-400/80'} flex items-center justify-center text-xl shrink-0">${buildBondAvatarInner(pr.fromAvatar, pr.fromPhoto)}</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded-full ${isCp ? 'cp-ribbon-banner' : 'bg-sky-400 text-slate-950'} text-[10px] font-black">${isCp ? '💞 CP TEKLİFİ' : '🤝 YAKIN DOST'}</span>
+                <span class="text-[10px] font-bold text-amber-300">🪙 ${Number(pr.cost || 0).toLocaleString('tr-TR')}</span>
+              </div>
+              <p class="text-xs font-black text-white mt-1 truncate">${escapeHtml(pr.fromName || 'Oyuncu')} <span class="text-[10px] font-mono text-amber-300/90">${escapeHtml(pr.fromId)}</span></p>
+              <p class="text-[11px] text-slate-200/90">Seninle ${isCp ? 'CP (Eş)' : 'Yakın Dost'} olmak istiyor!</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" class="nb-rej py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-white/15 text-slate-200 text-xs font-bold transition">❌ Reddet (İade)</button>
+            <button type="button" class="nb-acc py-2 rounded-xl bg-gradient-to-r ${isCp ? 'from-pink-500 via-fuchsia-500 to-amber-400 text-white' : 'from-sky-400 to-amber-300 text-slate-950'} hover:brightness-110 text-xs font-black shadow transition">✅ Kabul Et</button>
+          </div>`;
+        card.querySelector('.nb-acc').addEventListener('click', () => respondBondProposal(pr.id, true));
+        card.querySelector('.nb-rej').addEventListener('click', () => respondBondProposal(pr.id, false));
+        list.appendChild(card);
+      });
+
+      // 2. Incoming Friend Requests
+      incomingRequests.forEach((req, idx) => {
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl p-3 bg-indigo-950/75 border border-indigo-400/45 flex items-center justify-between gap-2.5';
+        card.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-10 h-10 rounded-xl bg-slate-900 border border-indigo-400/40 flex items-center justify-center text-lg shrink-0">${req.avatar || '🎮'}</span>
+            <div class="min-w-0">
+              <p class="text-xs font-black text-white truncate">${escapeHtml(req.name || 'Oyuncu')} <span class="font-mono text-[10px] text-amber-300">${escapeHtml(req.id)}</span></p>
+              <p class="text-[11px] text-indigo-200/90">👥 Arkadaşlık isteği gönderdi</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" class="nf-acc px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-black transition">Kabul</button>
+            <button type="button" class="nf-dec px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold transition">Red</button>
+          </div>`;
+        card.querySelector('.nf-acc').addEventListener('click', () => {
+          if (!friends.some(f => normRoom(f.id) === normRoom(req.id))) {
+            friends.unshift({ id: req.id, name: req.name, avatar: req.avatar, bio: req.bio || '' });
+            safeSave('nerd_real_friends', friends);
+          }
+          sendNet('friend_accept', { toId: req.id, by: { id: profile.id, name: profile.name, avatar: profile.avatar, bio: profile.bio } });
+          incomingRequests.splice(idx, 1);
+          renderIncomingRequests(); renderFriends(); renderProfileUI();
+          showToast(`${req.name} artık arkadaşın!`, 'success');
+        });
+        card.querySelector('.nf-dec').addEventListener('click', () => {
+          incomingRequests.splice(idx, 1);
+          renderIncomingRequests();
+        });
+        list.appendChild(card);
+      });
+
+      // 3. Outgoing Pending Bond Proposals (with Cancel + Refund)
+      outgoingBonds.forEach(pr => {
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl p-3 bg-slate-950/80 border border-amber-400/35 flex items-center justify-between gap-2';
+        card.innerHTML = `
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-amber-200 truncate">⏳ ${pr.type === 'cp' ? '💞 CP' : '🤝 Yakın Dost'} teklifin bekliyor</p>
+            <p class="text-[11px] text-slate-300 truncate">Alıcı: <b>${escapeHtml(pr.toName || pr.toId)}</b></p>
+          </div>
+          <button type="button" class="nb-cancel px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-rose-200 text-[10px] font-black shrink-0">İptal (İade)</button>`;
+        card.querySelector('.nb-cancel').addEventListener('click', () => respondBondProposal(pr.id, false));
+        list.appendChild(card);
+      });
+    }
+
+    async function openNotificationsModal() {
+      const m = document.getElementById('modal-notifications');
+      if (!m) return;
+      renderNotificationsModalContent();
+      m.classList.remove('hidden');
+      if (window.lucide) try { lucide.createIcons(); } catch {}
+      // Silently refresh latest proposals from server so offline/new proposals appear immediately
+      const _bt = getBondAuthToken();
+      if (_bt) {
+        try {
+          const res = await fetch('/api/auth/session', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: _bt })
+          });
+          const data = await res.json();
+          if (data && data.ok && data.profile) {
+            if ('cpBond' in data.profile) profile.cpBond = data.profile.cpBond;
+            if (Array.isArray(data.profile.closeFriends)) profile.closeFriends = data.profile.closeFriends;
+            if (Array.isArray(data.profile.bondProposals)) profile.bondProposals = data.profile.bondProposals;
+            if (typeof data.profile.gold === 'number') profile.gold = data.profile.gold;
+            safeSave('nerd_real_profile', profile);
+            renderIncomingRequests();
+            renderOwnProfileBonds();
+          }
+        } catch {}
+      }
+    }
+
+    function openBondProposeModal(targetObj) {
+      if (!targetObj || !targetObj.id) return;
+      _pendingBondProposeTarget = targetObj;
+      const sub = document.getElementById('bp-target-sub');
+      if (sub) sub.textContent = `${targetObj.name || 'Oyuncu'} (${targetObj.id})`;
+      const modal = document.getElementById('modal-bond-propose');
+      if (modal) modal.classList.remove('hidden');
+      if (window.lucide) try { lucide.createIcons(); } catch {}
+    }
+
+    let _sendingBondProposal = false;
+    async function sendBondProposal(type) {
+      if (_sendingBondProposal) return;
+      const _bt = getBondAuthToken();
+      if (!_pendingBondProposeTarget || !_pendingBondProposeTarget.id) {
+        showToast('Hedef oyuncu bulunamadı. Profili tekrar aç.', 'warn');
+        return;
+      }
+      if (!_bt) {
+        showToast('Önce hesabına giriş yapmalısın.', 'warn');
+        return;
+      }
+      _sendingBondProposal = true;
+      try {
+        const res = await fetch('/api/auth/bond-propose', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token: _bt, targetId: _pendingBondProposeTarget.id, type })
+        });
+        const data = await res.json();
+        if (!data || !data.ok) {
+          showToast((data && data.error) || 'Teklif gönderilemedi.', 'warn');
+          return;
+        }
+        profile.gold = data.gold;
+        profile.cpBond = data.cpBond;
+        profile.closeFriends = data.closeFriends;
+        _lastBondMutationAt = Date.now();
+        profile.bondProposals = data.bondProposals;
+        safeSave('nerd_real_profile', profile);
+        renderProfileUI();
+        renderOwnProfileBonds();
+        renderIncomingRequests();
+        const modal = document.getElementById('modal-bond-propose');
+        if (modal) modal.classList.add('hidden');
+        if (window.SoundFX && SoundFX.ping) SoundFX.ping();
+        showToast(`✅ ${_pendingBondProposeTarget.name || _pendingBondProposeTarget.id} oyuncusuna ${type === 'cp' ? '💞 CP (Eş)' : '🤝 Yakın Dost'} teklifi gönderildi!`, 'success');
+      } catch (err) {
+        showToast('Sunucu bağlantı hatası. Tekrar dene.', 'warn');
+      } finally {
+        _sendingBondProposal = false;
+      }
+    }
+
+    async function respondBondProposal(proposalId, accept) {
+      const _bt = getBondAuthToken();
+      if (!_bt || !proposalId) { showToast("Oturum bulunamadı, lütfen tekrar giriş yap.", "warn"); return; }
+      try {
+        const res = await fetch('/api/auth/bond-respond', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token: _bt, proposalId, accept })
+        });
+        const data = await res.json();
+        if (typeof data.gold === 'number') profile.gold = data.gold;
+        if ('cpBond' in data) profile.cpBond = data.cpBond;
+        if (Array.isArray(data.closeFriends)) profile.closeFriends = data.closeFriends;
+        _lastBondMutationAt = Date.now();
+        if (Array.isArray(data.bondProposals)) profile.bondProposals = data.bondProposals;
+        safeSave('nerd_real_profile', profile);
+        renderProfileUI();
+        renderOwnProfileBonds();
+        renderIncomingRequests();
+        renderFriends();
+        renderVoiceStage();
+        broadcastPresence();
+        const incModal = document.getElementById('modal-bond-incoming');
+        if (incModal) incModal.classList.add('hidden');
+        if (data.error) showToast(data.error, 'warn');
+        else if (data.status === 'accepted') showToast(data.type === 'cp' ? '💞 Tebrikler! Yeni CP bağın kuruldu!' : '🤝 Tebrikler! Yeni Yakın Dost bağın kuruldu!', 'success');
+        else showToast(data.refundedGold ? `Teklif iptal edildi. ${Number(data.refundedGold).toLocaleString('tr-TR')} Altın iade edildi.` : 'Teklif reddedildi, karşı tarafa altını iade edildi.', 'info');
+      } catch {
+        showToast('İşlem sırasında hata oluştu.', 'warn');
+      }
+    }
+
+    function openBreakBondConfirm(partnerId, type, partnerName) {
+      _pendingBondBreak = { partnerId, type, partnerName };
+      const desc = document.getElementById('bb-desc');
+      if (desc) desc.innerHTML = `<b>${escapeHtml(partnerName || partnerId)}</b> ile olan <b>${type === 'cp' ? '💞 CP (Eş)' : '🤝 Yakın Dost'}</b> bağını sonlandırmak istediğine emin misin?`;
+      const m = document.getElementById('modal-bond-break');
+      if (m) m.classList.remove('hidden');
+    }
+
+    async function confirmBreakBond() {
+      const _bt = getBondAuthToken();
+      if (!_pendingBondBreak || !_bt) { showToast("Oturum bulunamadı.", "warn"); return; }
+      try {
+        const res = await fetch('/api/auth/bond-break', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token: _bt, partnerId: _pendingBondBreak.partnerId, type: _pendingBondBreak.type })
+        });
+        const data = await res.json();
+        if (!data || !data.ok) { showToast((data && data.error) || 'Bağ sonlandırılamadı.', 'warn'); return; }
+        profile.cpBond = data.cpBond;
+        profile.closeFriends = data.closeFriends;
+        profile.bondProposals = data.bondProposals;
+        safeSave('nerd_real_profile', profile);
+        renderProfileUI();
+        renderFriends();
+        renderVoiceStage();
+        broadcastPresence();
+        const m = document.getElementById('modal-bond-break');
+        if (m) m.classList.add('hidden');
+        const up = document.getElementById('modal-user-profile');
+        if (up) up.classList.add('hidden');
+        showToast('💔 Bağ sonlandırıldı.', 'info');
+      } catch {
+        showToast('Bağlantı hatası.', 'warn');
+      }
+    }
+
+    function handleIncomingBondProposal(d) {
+      if (!d || !d.proposal) return;
+      if (Array.isArray(d.bondProposals)) {
+        profile.bondProposals = d.bondProposals;
+        safeSave('nerd_real_profile', profile);
+        renderOwnProfileBonds();
+      }
+      _activeIncomingProposal = d.proposal;
+      const pr = d.proposal;
+      const isCp = pr.type === 'cp';
+      const pill = document.getElementById('bi-type-pill');
+      const title = document.getElementById('bi-title');
+      const desc = document.getElementById('bi-desc');
+      if (pill) pill.textContent = isCp ? '💞 CP (EŞ) TEKLİFİ' : '🤝 YAKIN DOST TEKLİFİ';
+      if (title) title.textContent = `${pr.fromName || 'Bir oyuncu'} sana teklif gönderdi!`;
+      if (desc) desc.innerHTML = `<b>${escapeHtml(pr.fromName || 'Oyuncu')}</b> seninle <b>${isCp ? '💞 CP (Eş)' : '🤝 Yakın Dost'}</b> olmak istiyor! Reddedersen ödediği ${Number(pr.cost || 0).toLocaleString('tr-TR')} Altın anında iade edilir.`;
+      const m = document.getElementById('modal-bond-incoming');
+      if (m) m.classList.remove('hidden');
+      try { if (typeof renderIncomingRequests === "function") renderIncomingRequests(); } catch {}
+      showToast(`🔔 ${pr.fromName || 'Bir oyuncu'} sana ${isCp ? '💞 CP (Eş)' : '🤝 Yakın Dost'} teklifi gönderdi!`, 'success');
+      if (window.SoundFX && SoundFX.ping) SoundFX.ping();
+    }
+
+    function handleIncomingBondUpdate(d) {
+      if (!d) return;
+      if (typeof d.gold === 'number') profile.gold = d.gold;
+      if ('cpBond' in d) profile.cpBond = d.cpBond;
+      if (Array.isArray(d.closeFriends)) profile.closeFriends = d.closeFriends;
+      _lastBondMutationAt = Date.now();
+      if (Array.isArray(d.bondProposals)) profile.bondProposals = d.bondProposals;
+      safeSave('nerd_real_profile', profile);
+      renderProfileUI();
+      renderOwnProfileBonds();
+      renderIncomingRequests();
+      renderFriends();
+      renderVoiceStage();
+      broadcastPresence();
+      if (d.status === 'accepted') {
+        showToast(`💞 ${d.actorName || 'Arkadaşın'} ${d.type === 'cp' ? 'CP' : 'Yakın Dost'} teklifini kabul etti!`, 'success');
+        if (window.SoundFX && SoundFX.ping) SoundFX.ping();
+      } else if (d.status === 'rejected' && d.refundedGold > 0) {
+        showToast(`❌ ${d.actorName || 'Oyuncu'} teklifini reddetti. +${Number(d.refundedGold).toLocaleString('tr-TR')} Altın hesabına iade edildi!`, 'info');
+      } else if (d.status === 'broken') {
+        showToast(`💔 ${d.actorName || 'Oyuncu'} ${d.type === 'cp' ? 'CP' : 'Yakın Dost'} bağını sonlandırdı.`, 'warn');
+      } else if (d.status === 'xp' && d.leveledUp) {
+        showToast(`✨ Bağ Seviyesi Yükseldi! Yeni seviye: Lv.${d.newLevel}!`, 'success');
+      }
+    }
+
+    async function reportBondXp(partnerId, opts = {}) {
+      const _bt = getBondAuthToken();
+      if (!_bt || !partnerId) return;
+      try {
+        const res = await fetch('/api/auth/bond-xp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token: _bt, partnerId, ...opts })
+        });
+        const data = await res.json();
+        if (data && data.ok && data.bonded) {
+          if ('cpBond' in data) profile.cpBond = data.cpBond;
+          if (Array.isArray(data.closeFriends)) profile.closeFriends = data.closeFriends;
+          safeSave('nerd_real_profile', profile);
+          renderOwnProfileBonds();
+          if (data.leveledUp) {
+            showToast(`✨ ${data.type === 'cp' ? '💞 CP' : '🤝 Yakın Dost'} Bağ Seviyesi Lv.${data.newLevel} oldu!`, 'success');
+          }
+        }
+      } catch {}
+    }
+
+    function showCpCoupleEntranceBanner(d) {
+      if (!d || !d.name1 || !d.name2) return;
+      const host = document.getElementById('cp-couple-entrance-host');
+      if (!host) return;
+      const isFriend = (d.bondType === 'friend');
+      const lv = Math.max(3, Number(d.level || 3));
+      const wrap = document.createElement('div');
+      wrap.className = 'cp-entrance-banner';
+      const cardCls = isFriend
+        ? 'cf-showcase-panel cp-lv5-aura rounded-3xl px-4 py-3.5 text-center shadow-[0_20px_60px_rgba(56,189,248,0.55)]'
+        : 'cp-showcase-card cp-lv5-aura rounded-3xl px-4 py-3.5 text-center shadow-[0_20px_60px_rgba(244,63,94,0.6)]';
+      const topIconHtml = isFriend
+        ? '<span class="absolute -top-3.5 left-1/2 -translate-x-1/2 text-base drop-shadow">👑</span>'
+        : '<img src="/media/cp_ruby_heart_3d.webp" alt="❤️" class="absolute -top-3.5 left-1/2 -translate-x-1/2 w-5 h-5 object-contain drop-shadow" />';
+      const centerImg = isFriend ? '/media/friend_handshake_badge.webp' : '/media/cp_ruby_heart_3d.webp';
+      const ribbonGrad = isFriend
+        ? 'from-sky-600 via-cyan-500 to-amber-500 border-amber-300/90'
+        : 'from-rose-600 via-pink-500 to-fuchsia-600 border-amber-300/90';
+      const titleText = isFriend
+        ? `🤝 ${escapeHtml(d.name1)} &amp; ${escapeHtml(d.name2)} BİRLİKTE ODADA!`
+        : `❤️ ${escapeHtml(d.name1)} &amp; ${escapeHtml(d.name2)} BİRLİKTE ODADA!`;
+      const pillText = isFriend
+        ? `${lv >= 10 ? '👑 KAN KARDEŞİ • ' : ''}DOST LV.${lv}`
+        : `${lv >= 10 ? '❤️ KRALİYET ÇİFTİ • ' : ''}CP LV.${lv}`;
+
+      wrap.innerHTML = `
+        <div class="${cardCls}">
+          <div class="flex items-center justify-center gap-3">
+            <div class="relative">
+              ${topIconHtml}
+              <div class="${isFriend ? 'p-[3px] bg-gradient-to-br from-sky-400 via-cyan-300 to-amber-300 shadow-lg' : 'cp-avatar-frame'} w-14 h-14 rounded-full">
+                <div class="w-full h-full rounded-full bg-[#160a30] overflow-hidden flex items-center justify-center text-2xl">${buildBondAvatarInner(d.avatar1, d.photo1)}</div>
+              </div>
+            </div>
+            <img src="${centerImg}" alt="Bağ" class="w-14 h-14 object-contain cp-heart-float" />
+            <div class="relative">
+              ${topIconHtml}
+              <div class="${isFriend ? 'p-[3px] bg-gradient-to-br from-sky-400 via-cyan-300 to-amber-300 shadow-lg' : 'cp-avatar-frame'} w-14 h-14 rounded-full">
+                <div class="w-full h-full rounded-full bg-[#160a30] overflow-hidden flex items-center justify-center text-2xl">${buildBondAvatarInner(d.avatar2, d.photo2)}</div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-2 px-3 py-1 rounded-full bg-gradient-to-r ${ribbonGrad} border shadow-lg">
+            <p class="text-xs sm:text-sm font-black text-amber-100 tracking-wide uppercase truncate">${titleText}</p>
+          </div>
+          <div class="mt-1.5 flex justify-center">
+            <span class="px-3 py-0.5 rounded-full cp-ribbon-banner text-[10px] font-black">${pillText}</span>
+          </div>
+        </div>`;
+      host.innerHTML = '';
+      host.appendChild(wrap);
+      if (window.SoundFX && SoundFX.ping) SoundFX.ping();
+      try {
+        const chatBox = document.getElementById('voice-chat-messages');
+        if (chatBox) {
+          const line = document.createElement('div');
+          line.className = isFriend
+            ? 'my-1 px-3 py-1.5 rounded-2xl bg-gradient-to-r from-sky-600/35 via-cyan-600/30 to-amber-500/25 border border-sky-400/70 text-[11px] font-black text-sky-100 shadow-[0_0_16px_rgba(56,189,248,0.35)] flex items-center justify-between gap-2'
+            : 'my-1 px-3 py-1.5 rounded-2xl bg-gradient-to-r from-rose-600/35 via-pink-600/30 to-amber-500/25 border border-pink-400/70 text-[11px] font-black text-pink-100 shadow-[0_0_16px_rgba(244,63,94,0.35)] flex items-center justify-between gap-2';
+          line.innerHTML = `<span>${isFriend ? '🤝' : '❤️'} <b>${escapeHtml(d.name1)} &amp; ${escapeHtml(d.name2)}</b> odaya birlikte giriş yaptı!</span><span class="px-2 py-0.2 rounded-full ${isFriend ? 'bg-sky-500/50' : 'bg-rose-500/50'} border border-amber-300/70 text-amber-100 text-[9px] shrink-0">${isFriend ? 'DOST' : 'CP'} LV.${lv} ✨</span>`;
+          chatBox.appendChild(line);
+          chatBox.scrollTop = chatBox.scrollHeight;
+        }
+      } catch {}
+      setTimeout(() => { try { wrap.remove(); } catch {} }, 6600);
+    }
+
+    function checkAndTriggerCpRoomEntrance() {
+      if (!profile || !currentRoom) return;
+      const roomKey = normRoom(currentRoom);
+      const peers = (typeof getRoomPeers === 'function') ? getRoomPeers() : [];
+      const candidates = [];
+
+      // Candidate 1: CP (if Lv.3+ and in same room)
+      if (profile.cpBond && profile.cpBond.partnerId) {
+        const lvInfo = calcBondLevelClient(profile.cpBond.xp);
+        if (lvInfo.level >= 3) {
+          const cpId = normRoom(profile.cpBond.partnerId);
+          const peer = peers.find(p => p && normRoom(p.id) === cpId);
+          if (peer) {
+            candidates.push({ bondType: 'cp', bond: profile.cpBond, peer, xp: lvInfo.xp, level: lvInfo.level, tieBreak: 1 });
+          }
+        }
+      }
+
+      // Candidate 2..4: Close Friends (if Lv.3+ and in same room)
+      if (Array.isArray(profile.closeFriends)) {
+        profile.closeFriends.forEach(cf => {
+          if (!cf || !cf.partnerId) return;
+          const lvInfo = calcBondLevelClient(cf.xp);
+          if (lvInfo.level < 3) return;
+          const cfId = normRoom(cf.partnerId);
+          const peer = peers.find(p => p && normRoom(p.id) === cfId);
+          if (peer) {
+            candidates.push({ bondType: 'friend', bond: cf, peer, xp: lvInfo.xp, level: lvInfo.level, tieBreak: 0 });
+          }
+        });
+      }
+
+      if (candidates.length === 0) {
+        _cpAnnouncedRooms.delete(roomKey);
+        return;
+      }
+      if (_cpAnnouncedRooms.has(roomKey)) return;
+
+      // Pick the highest XP (and level) bond in the room! (Tie-break: CP wins)
+      candidates.sort((a, b) => (b.xp - a.xp) || (b.level - a.level) || (b.tieBreak - a.tieBreak));
+      const best = candidates[0];
+      _cpAnnouncedRooms.add(roomKey);
+
+      const payload = {
+        room: currentRoom,
+        bondType: best.bondType,
+        name1: profile.name || 'Oyuncu',
+        avatar1: profile.avatar || '🎮',
+        photo1: profile.avatarPhoto || '',
+        name2: best.peer.name || best.bond.partnerName || (best.bondType === 'cp' ? 'CP' : 'Dost'),
+        avatar2: best.peer.avatar || best.bond.partnerAvatar || '🎮',
+        photo2: best.peer.avatarPhoto || best.bond.partnerPhoto || '',
+        level: best.level
+      };
+      showCpCoupleEntranceBanner(payload);
+      if (socket && socket.connected) socket.emit('cp_room_entrance', payload);
+    }
+
+    (function initV151BondListeners() {
+      // Track already-seen incoming proposal IDs so background sync alerts on any newly arrived proposal
+      const _seenBondPropIds = new Set();
+      async function pollBondStateFromServer(initial = false) {
+        try {
+          if (!isAuthenticated || !profile || !profile.id) return;
+          if (!initial && (Date.now() - _lastBondMutationAt < 5000)) return;
+          const _bt = getBondAuthToken();
+          if (!_bt) return;
+          const res = await fetch('/api/auth/session', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: _bt })
+          });
+          const data = await res.json();
+          if (!data || !data.ok || !data.profile) return;
+          if (!initial && (Date.now() - _lastBondMutationAt < 5000)) return;
+          const myId = normRoom(profile.id);
+          const srvProps = Array.isArray(data.profile.bondProposals) ? data.profile.bondProposals : [];
+          const prevCpId = (profile.cpBond && profile.cpBond.partnerId) ? normRoom(profile.cpBond.partnerId) : '';
+          const newCpId = (data.profile.cpBond && data.profile.cpBond.partnerId) ? normRoom(data.profile.cpBond.partnerId) : '';
+
+          // Monotonic XP merge: never drop bond XP/level backward on poll
+          const nextCp = data.profile.cpBond ? { ...data.profile.cpBond } : null;
+          if (nextCp && profile.cpBond && normRoom(nextCp.partnerId) === prevCpId) {
+            nextCp.xp = Math.max(Number(nextCp.xp || 0), Number(profile.cpBond.xp || 0));
+            nextCp.voiceSeconds = Math.max(Number(nextCp.voiceSeconds || 0), Number(profile.cpBond.voiceSeconds || 0));
+            nextCp.gameSeconds = Math.max(Number(nextCp.gameSeconds || 0), Number(profile.cpBond.gameSeconds || 0));
+          }
+          const prevCfMap = new Map((Array.isArray(profile.closeFriends) ? profile.closeFriends : []).map(x => [normRoom(x.partnerId), x]));
+          const nextCfs = (Array.isArray(data.profile.closeFriends) ? data.profile.closeFriends : []).map(cf => {
+            const old = prevCfMap.get(normRoom(cf.partnerId));
+            if (!old) return cf;
+            return {
+              ...cf,
+              xp: Math.max(Number(cf.xp || 0), Number(old.xp || 0)),
+              voiceSeconds: Math.max(Number(cf.voiceSeconds || 0), Number(old.voiceSeconds || 0)),
+              gameSeconds: Math.max(Number(cf.gameSeconds || 0), Number(old.gameSeconds || 0))
+            };
+          });
+
+          profile.cpBond = nextCp;
+          profile.closeFriends = nextCfs;
+          profile.bondProposals = srvProps;
+          if (typeof data.profile.gold === 'number') profile.gold = data.profile.gold;
+          if (typeof data.profile.xp === 'number') profile.xp = Math.max(Number(profile.xp || 0), Number(data.profile.xp || 0));
+          safeSave('nerd_real_profile', profile);
+
+          renderIncomingRequests();
+          renderOwnProfileBonds();
+          if (prevCpId !== newCpId) {
+            renderFriends();
+            renderVoiceStage();
+            broadcastPresence();
+          }
+
+          const incoming = srvProps.filter(pr => pr && normRoom(pr.toId) === myId);
+          incoming.forEach(pr => {
+            if (_seenBondPropIds.has(pr.id)) return;
+            _seenBondPropIds.add(pr.id);
+            if (!initial) {
+              handleIncomingBondProposal({ proposal: pr, bondProposals: srvProps });
+            }
+          });
+        } catch {}
+      }
+      window.pollBondStateFromServer = pollBondStateFromServer;
+      setTimeout(() => pollBondStateFromServer(true), 1500);
+      setInterval(() => pollBondStateFromServer(false), 12000);
+
+      setInterval(() => {
+        try {
+          if (isAuthenticated && currentRoom) checkAndTriggerCpRoomEntrance();
+        } catch {}
+      }, 2500);
+
+      setInterval(() => {
+        try {
+          if (!isAuthenticated || !getBondAuthToken() || !profile) return;
+          const bondedIds = [];
+          if (profile.cpBond && profile.cpBond.partnerId) bondedIds.push(normRoom(profile.cpBond.partnerId));
+          if (Array.isArray(profile.closeFriends)) {
+            profile.closeFriends.forEach(f => { if (f && f.partnerId) bondedIds.push(normRoom(f.partnerId)); });
+          }
+          if (bondedIds.length === 0) return;
+
+          const peers = (typeof getRoomPeers === 'function') ? getRoomPeers() : [];
+          const peerIds = new Set(peers.map(p => normRoom(p.id)));
+          const inVoiceRoom = Boolean(currentRoom);
+          const gameScreens = ['screen-tavla', 'screen-domino', 'screen-okey', 'screen-ludo', 'screen-chess', 'screen-checkers', 'screen-billiards', 'screen-durak', 'screen-uno', 'screen-mafia', 'screen-xo', 'screen-kelime'];
+          const inActiveGame = gameScreens.some(sid => {
+            const el = document.getElementById(sid);
+            return el && !el.classList.contains('hidden');
+          });
+
+          bondedIds.forEach(pid => {
+            if (!peerIds.has(pid)) return;
+            if (normRoom(profile.id) > pid) return;
+            const opts = {};
+            if (inVoiceRoom) opts.addVoiceSeconds = 60;
+            if (inActiveGame) opts.addGameSeconds = 60;
+            if (opts.addVoiceSeconds || opts.addGameSeconds) reportBondXp(pid, opts);
+          });
+        } catch {}
+      }, 60000);
+    })();
+
   </script>
 
 
@@ -32443,6 +34246,29 @@
     <button id="btn-vgeb-leave" type="button" class="px-3 py-1.5 rounded-xl bg-violet-500/30 hover:bg-violet-500/50 border border-violet-300/50 text-violet-100 text-[11px] font-black transition">🚪 Oyundan Çık</button>
     <button id="btn-vgeb-close" type="button" class="px-3 py-1.5 rounded-xl bg-rose-500/30 hover:bg-rose-500/50 border border-rose-400/55 text-rose-100 text-[11px] font-black transition">✕ Oyunu Kapat</button>
   </div>
+
+
+  <!-- ================= LUXURY 7 GÜNLÜK GİRİŞ SERİSİ POPUP MODAL ================= -->
+  <div id="modal-daily-streak" class="hidden fixed inset-0 z-[95] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="relative w-full max-w-md rounded-3xl overflow-hidden border-2 border-amber-400/60 bg-gradient-to-b from-[#1e1042] via-[#120829] to-[#0a0518] shadow-[0_0_60px_rgba(251,191,36,0.28)] my-auto">
+      <div class="absolute -top-20 left-1/2 -translate-x-1/2 w-72 h-40 rounded-full bg-amber-400/20 blur-3xl pointer-events-none"></div>
+      <div class="relative p-4 sm:p-5 space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-200 text-[10px] font-black tracking-wider uppercase">✨ GÜNLÜK ÖDÜL SERİSİ</span>
+            <h2 class="text-lg sm:text-xl font-black text-white mt-1 tracking-tight">7 Günlük Giriş Serisi</h2>
+            <p class="text-[11px] text-violet-200/80">Her gün giriş yap, 7. günde <strong class="text-amber-300">1 Günlük VIP 3 + 100 Elmas</strong> kazan!</p>
+          </div>
+          <button type="button" id="btn-close-daily-streak" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 font-black text-sm flex items-center justify-center shrink-0 transition" title="Kapat">✕</button>
+        </div>
+
+        <div id="modal-daily-streak-body"></div>
+      </div>
+    </div>
+  </div>
+
+
+
 
 </body>
 </html>
