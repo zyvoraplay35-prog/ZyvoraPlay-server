@@ -4096,6 +4096,12 @@ const activeDamaStates = new Map();
     socket.on('cp_room_entrance', (d) => {
       if (!d || !d.room) return;
       const rm = String(d.room || '').trim().toUpperCase();
+      const pairKey = rm + '|' + String(d.bondType || 'cp') + '|' + [String(d.name1 || '').trim().toLowerCase(), String(d.name2 || '').trim().toLowerCase()].sort().join(':');
+      if (!global.__zyCpEntranceDedup) global.__zyCpEntranceDedup = new Map();
+      const lastAt = global.__zyCpEntranceDedup.get(pairKey) || 0;
+      const nowMs = Date.now();
+      if (nowMs - lastAt < 10000) return;
+      global.__zyCpEntranceDedup.set(pairKey, nowMs);
       for (const [sid, u] of onlineUsers.entries()) {
         if (sid === socket.id) continue;
         if (String(u.room || '').trim().toUpperCase() === rm || String(u.listenRoom || '').trim().toUpperCase() === rm) {
@@ -4347,6 +4353,9 @@ const activeDamaStates = new Map();
         fs.readFile(path.join(PUBLIC_DIR, 'index.html'), (err2, idxData) => {
           if (err2) { res.statusCode = 404; res.end('Not Found'); return; }
           res.setHeader('Content-Type', 'text/html; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+          res.setHeader('Pragma', 'no-cache');
+          res.setHeader('Expires', '0');
           res.end(idxData);
         });
         return;
@@ -4356,8 +4365,12 @@ const activeDamaStates = new Map();
       const total = stat.size;
       res.setHeader('Content-Type', contentType);
       res.setHeader('Accept-Ranges', 'bytes');
-      if (relPath.startsWith('/media/')) {
-        res.setHeader('Cache-Control', 'public, max-age=86400');
+      if (ext === '.html') {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+        res.setHeader('Pragma', 'no-cache');
+        res.setHeader('Expires', '0');
+      } else if (relPath.startsWith('/media/')) {
+        res.setHeader('Cache-Control', 'public, max-age=3600');
       }
       const rangeHeader = req.headers.range;
       if (rangeHeader && /^bytes=/.test(rangeHeader)) {
