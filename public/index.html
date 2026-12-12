@@ -2638,10 +2638,10 @@
       box-shadow: inset 0 0 70px rgba(0,0,0,0.65);
       transition: box-shadow 0.4s ease, border-color 0.4s ease;
     }
-    .uno-table-stage[data-color="red"]    { box-shadow: inset 0 0 90px rgba(239,68,68,0.30); border-color: rgba(248,113,113,0.75) !important; }
-    .uno-table-stage[data-color="yellow"] { box-shadow: inset 0 0 90px rgba(250,204,21,0.28); border-color: rgba(250,204,21,0.75) !important; }
-    .uno-table-stage[data-color="green"]  { box-shadow: inset 0 0 90px rgba(34,197,94,0.30); border-color: rgba(74,222,128,0.75) !important; }
-    .uno-table-stage[data-color="blue"]   { box-shadow: inset 0 0 90px rgba(59,130,246,0.32); border-color: rgba(96,165,250,0.75) !important; }
+    .uno-table-stage[data-color="red"]    { box-shadow: inset 0 0 28px rgba(239,68,68,0.26); border-color: rgba(248,113,113,0.75) !important; }
+    .uno-table-stage[data-color="yellow"] { box-shadow: inset 0 0 28px rgba(250,204,21,0.24); border-color: rgba(250,204,21,0.75) !important; }
+    .uno-table-stage[data-color="green"]  { box-shadow: inset 0 0 28px rgba(34,197,94,0.26); border-color: rgba(74,222,128,0.75) !important; }
+    .uno-table-stage[data-color="blue"]   { box-shadow: inset 0 0 28px rgba(59,130,246,0.28); border-color: rgba(96,165,250,0.75) !important; }
 
     @keyframes unoSpinCW  { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
     @keyframes unoSpinCCW { from { transform: translate(-50%, -50%) rotate(360deg); } to { transform: translate(-50%, -50%) rotate(0deg); } }
@@ -2677,12 +2677,12 @@
     @media (min-width: 640px) {
       .uno-dir-ring { width: 230px; height: 230px; }
     }
-    .uno-dir-ring.cw  { animation: unoSpinCW 16s linear infinite; }
-    .uno-dir-ring.ccw { animation: unoSpinCCW 16s linear infinite; }
-    .uno-dir-ring[data-color="red"]    { border-color: rgba(248,113,113,0.8); box-shadow: 0 0 34px rgba(239,68,68,0.35), inset 0 0 28px rgba(239,68,68,0.18); }
-    .uno-dir-ring[data-color="yellow"] { border-color: rgba(253,224,71,0.85); box-shadow: 0 0 34px rgba(250,204,21,0.35), inset 0 0 28px rgba(250,204,21,0.18); }
-    .uno-dir-ring[data-color="green"]  { border-color: rgba(74,222,128,0.85); box-shadow: 0 0 34px rgba(34,197,94,0.35), inset 0 0 28px rgba(34,197,94,0.18); }
-    .uno-dir-ring[data-color="blue"]   { border-color: rgba(96,165,250,0.88); box-shadow: 0 0 34px rgba(59,130,246,0.38), inset 0 0 28px rgba(59,130,246,0.18); }
+    .uno-dir-ring.cw  { animation: unoSpinCW 18s linear infinite; will-change: transform; contain: layout style; }
+    .uno-dir-ring.ccw { animation: unoSpinCCW 18s linear infinite; will-change: transform; contain: layout style; }
+    .uno-dir-ring[data-color="red"]    { border-color: rgba(248,113,113,0.85); }
+    .uno-dir-ring[data-color="yellow"] { border-color: rgba(253,224,71,0.88); }
+    .uno-dir-ring[data-color="green"]  { border-color: rgba(74,222,128,0.88); }
+    .uno-dir-ring[data-color="blue"]   { border-color: rgba(96,165,250,0.90); }
 
     .uno-shockwave {
       position: absolute;
@@ -2701,18 +2701,15 @@
       height: 102px;
       border-radius: 13px;
       border: 3px solid #ffffff;
-      box-shadow:
-        0 10px 22px rgba(0, 0, 0, 0.65),
-        0 2px 5px rgba(0, 0, 0, 0.45),
-        inset 0 2px 3px rgba(255, 255, 255, 0.45),
-        inset 0 -3px 6px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 900;
       color: #ffffff;
       user-select: none;
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, opacity 0.18s ease;
+      transition: transform 0.14s ease-out, opacity 0.14s ease-out;
+      contain: layout style paint;
       overflow: hidden;
       flex-shrink: 0;
     }
@@ -2757,7 +2754,7 @@
       box-shadow: 0 20px 32px rgba(0,0,0,0.8), 0 0 0 3px #fde047, 0 0 26px rgba(250,204,21,0.75);
       z-index: 25 !important;
     }
-    .uno-card.unplayable { opacity: 0.44; cursor: not-allowed; filter: saturate(0.62) brightness(0.84); }
+    .uno-card.unplayable { opacity: 0.46; cursor: not-allowed; }
     .uno-card-corner-tl { position: absolute; top: 4px; left: 6px; font-size: 12px; font-weight: 900; line-height: 1; z-index: 3; text-shadow: 0 1px 3px rgba(0,0,0,0.7); }
     .uno-card-corner-br { position: absolute; bottom: 4px; right: 6px; font-size: 12px; font-weight: 900; line-height: 1; z-index: 3; transform: rotate(180deg); text-shadow: 0 1px 3px rgba(0,0,0,0.7); }
     .uno-card-center {
@@ -2900,6 +2897,28 @@
     .vip-cb-gem-bl, .vip-cb-gem-br { position:absolute; bottom:-4px; width:8px; height:8px; transform:rotate(45deg); border-radius:2px; z-index:4; pointer-events:none; }
     .vip-cb-gem-bl { left:-3px; }
     .vip-cb-gem-br { right:-3px; }
+
+    /* V143: Global & In-Game Mobile Anti-Lag GPU Compositing Optimization */
+    #screen-uno, #screen-dama, #screen-domino, #screen-mafia {
+      contain: layout style;
+    }
+    @media (max-width: 900px) {
+      #screen-uno [class*="backdrop-blur"],
+      #screen-dama [class*="backdrop-blur"],
+      #screen-domino [class*="backdrop-blur"],
+      #screen-mafia [class*="backdrop-blur"],
+      #nard-landscape-stage [class*="backdrop-blur"] {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+      }
+      .uno-luxury-round-stage {
+        box-shadow: 0 10px 24px rgba(0,0,0,0.68), 0 0 0 2px rgba(250,204,21,0.45) !important;
+      }
+      .uno-card.playable {
+        box-shadow: 0 8px 16px rgba(0,0,0,0.58), 0 0 0 2.5px rgba(253,224,71,0.88) !important;
+        will-change: transform;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -9743,7 +9762,7 @@
         if (window.SoundFX && SoundFX.win) SoundFX.win();
         const g = data.granted || {};
         if (g.productId === 'starter_vip3_pack') {
-          showToast('🌟 Yeni Oyuncuya Özel Avantajlı Paket alındı! +3.000 Elmas, +9.000 Altın ve 30 Günlük VIP 3 hesabına tanımlandı!', 'success');
+          showToast('🌟 Yeni Oyuncuya Özel Avantajlı Paket alındı! +3.000 Elmas, +9.000 Altın ve 30 Günlük VIP 10 hesabına tanımlandı!', 'success');
         } else {
           showToast(`💎 +${Number(g.diamonds || 0).toLocaleString('tr-TR')} Elmas ve 🪙 +${Number(g.bonusGold || 0).toLocaleString('tr-TR')} Ekstra Altın hesabına eklendi!`, 'success');
         }
@@ -9795,7 +9814,7 @@
           </div>`;
         grid.appendChild(banner);
 
-        // Yeni Oyuncuya Özel Avantajlı Paket (Tek Seferlik — 3.000 Elmas + 9.000 Altın + Otomatik VIP 3 — 14.99 AZN)
+        // Yeni Oyuncuya Özel Avantajlı Paket (Tek Seferlik — 3.000 Elmas + 9.000 Altın + Otomatik VIP 10 — 14.99 AZN)
         const starterClaimed = Boolean(profile.starterPackClaimed);
         const starterCard = document.createElement('div');
         starterCard.className = 'sm:col-span-2 rounded-2xl p-4 bg-gradient-to-br from-amber-600/35 via-fuchsia-900/55 to-[#110826] border-2 flex flex-col justify-between gap-3 transition relative overflow-hidden';
@@ -9818,14 +9837,14 @@
               </div>
               <div class="rounded-xl px-3 py-2 bg-fuchsia-500/20 border border-fuchsia-400/55 flex items-center justify-between">
                 <span class="text-[11px] font-extrabold text-fuchsia-200">👑 Otomatik VIP</span>
-                <span class="text-xs font-black text-amber-200">VIP 3 (30 Gün)</span>
+                <span class="text-xs font-black text-amber-200">VIP 10 (30 Gün)</span>
               </div>
             </div>
-            <p class="text-[11px] text-amber-100/90 leading-snug">Bu paketi satın aldığında <strong>3.000 Elmas</strong>, <strong>9.000 Altın</strong> ve <strong>VIP 3 (Gümüş VIP)</strong> hesabına otomatik olarak tanımlanır. Yalnızca yeni başlayan oyuncular için <strong>1 kez</strong> satın alınabilir. Tüm VIP'ler <strong>30 günlüktür</strong>; 30 gün sonunda VIP ve tüm avantajları hesaptan otomatik kaldırılır.</p>
+            <p class="text-[11px] text-amber-100/90 leading-snug">Bu paketi satın aldığında <strong>3.000 Elmas</strong>, <strong>9.000 Altın</strong> ve <strong>VIP 10 (Elmas VIP)</strong> hesabına otomatik olarak tanımlanır. Yalnızca yeni başlayan oyuncular için <strong>1 kez</strong> satın alınabilir. Tüm VIP'ler <strong>30 günlüktür</strong>; 30 gün sonunda VIP ve tüm avantajları hesaptan otomatik kaldırılır.</p>
           </div>
           ${starterClaimed
             ? `<button type="button" disabled class="w-full py-2.5 rounded-xl bg-slate-800/90 border border-slate-600/50 text-slate-400 text-xs font-black cursor-not-allowed">✓ Bu Tek Seferlik Paket Zaten Satın Alındı (Tekrar Alınamaz)</button>`
-            : `<button type="button" id="btn-buy-starter-pack" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-cyan-300 hover:brightness-110 text-slate-950 text-xs font-black transition shadow-lg flex items-center justify-center gap-2"><span>🌟 Yeni Oyuncu Paketini Al (VIP 3 Dahil)</span><span class="px-2 py-0.5 rounded-lg bg-slate-950/20 text-[11px]">14.99 AZN</span></button>`}`;
+            : `<button type="button" id="btn-buy-starter-pack" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-cyan-300 hover:brightness-110 text-slate-950 text-xs font-black transition shadow-lg flex items-center justify-center gap-2"><span>🌟 Yeni Oyuncu Paketini Al (VIP 10 Dahil)</span><span class="px-2 py-0.5 rounded-lg bg-slate-950/20 text-[11px]">14.99 AZN</span></button>`}`;
         const starterBtn = starterCard.querySelector('#btn-buy-starter-pack');
         if (starterBtn) {
           const liveStarterPrice = (window.ZYVORA_PLAY_PRICES && window.ZYVORA_PLAY_PRICES['starter_vip3_pack']) || '14.99 AZN';
@@ -15123,6 +15142,15 @@
         } else if (currentScreen === 'domino' && !isSpectatingLiveGame && dominoState) {
           sendNet('domino_sync', { room: currentRoom, game: 'domino', state: dominoState });
           broadcastRoomGameActivity('domino', domRuleMode || '101');
+        } else if (currentScreen === 'uno' && !isSpectatingLiveGame && typeof unoState !== 'undefined' && unoState) {
+          sendNet('uno_sync', { room: currentRoom, syncType: 'state', state: unoState, senderId: profile.id });
+          broadcastRoomGameActivity('uno', 'classic');
+        } else if (currentScreen === 'dama' && !isSpectatingLiveGame && typeof damaState !== 'undefined' && damaState) {
+          sendNet('dama_sync', { room: currentRoom, syncType: 'state', state: damaState, senderId: profile.id });
+          broadcastRoomGameActivity('dama', 'classic');
+        } else if (currentScreen === 'mafia' && !isSpectatingLiveGame && typeof mafiaState !== 'undefined' && mafiaState) {
+          sendNet('mafia_sync', { room: currentRoom, state: mafiaState, senderId: profile.id });
+          broadcastRoomGameActivity('mafia', 'classic');
         }
         return;
       }
@@ -15586,6 +15614,9 @@
         socket.on('domino-hand-ready', (d) => handleIncomingNet({ type: 'domino_hand_ready', room: currentRoom, ...d }));
         socket.on('game-invite', (d) => handleIncomingNet({ type: 'game_invite', room: currentRoom, ...d }));
         socket.on('game-forfeit', (d) => handleIncomingNet({ type: 'game_forfeit', room: currentRoom, ...d }));
+        socket.on('spectate-request', (d) => handleIncomingNet({ type: 'spectate_request', room: (d && d.room) ? d.room : currentRoom, ...d }));
+        socket.on('presence-leave', (d) => handleIncomingNet({ type: 'presence_leave', ...d }));
+        socket.on('presence-ping', (d) => handleIncomingNet({ type: 'presence_ping', ...d }));
         socket.on('room-invite', (d) => handleIncomingNet({ type: 'room_invite', toId: profile.id, ...d }));
         socket.on('private-dm', (d) => handleIncomingNet({ type: 'private_dm', toId: profile.id, ...d }));
         socket.on('support-msg', (d) => handleIncomingNet({ type: 'support_msg', ...d }));
@@ -15674,7 +15705,7 @@
         if (raCnt) raCnt.textContent = String(visibleTotalOnline);
       }
       const rightList = document.getElementById('right-online-members');
-      if (rightList) {
+      if (rightList && rightList.offsetParent !== null) {
         rightList.innerHTML = '';
         if (!_amStealthNow) {
           const myVt = getVipTier(profile.vipLevel || 0);
@@ -15699,20 +15730,26 @@
         });
       }
 
-      const opp = getRoomPeers()[0] || null;
-      if (gameMode === 'local') {
-        document.getElementById('domino-p2-name').textContent = 'Oyuncu 2';
-        document.getElementById('domino-p2-avatar').textContent = '♟️';
-      } else if (opp) {
-        document.getElementById('domino-p2-name').textContent = opp.name;
-        document.getElementById('domino-p2-avatar').textContent = opp.avatar;
-      } else {
-        document.getElementById('domino-p2-name').textContent = 'Rakip Bekleniyor...';
-        document.getElementById('domino-p2-avatar').textContent = '👤';
+      if (typeof currentScreen !== 'undefined' && currentScreen === 'domino') {
+        const opp = getRoomPeers()[0] || null;
+        if (gameMode === 'local') {
+          document.getElementById('domino-p2-name').textContent = 'Oyuncu 2';
+          document.getElementById('domino-p2-avatar').textContent = '♟️';
+        } else if (opp) {
+          document.getElementById('domino-p2-name').textContent = opp.name;
+          document.getElementById('domino-p2-avatar').textContent = opp.avatar;
+        } else {
+          document.getElementById('domino-p2-name').textContent = 'Rakip Bekleniyor...';
+          document.getElementById('domino-p2-avatar').textContent = '👤';
+        }
       }
-      renderVoiceStage(); renderFriends();
-      const sv = document.getElementById('live-user-search').value;
-      if (sv.trim()) renderLiveSearch(sv);
+      if (typeof currentScreen !== 'undefined') {
+        if (currentScreen === 'voice') renderVoiceStage();
+        else if (currentScreen === 'chat') renderFriends();
+      }
+      const searchEl = document.getElementById('live-user-search');
+      const sv = searchEl ? searchEl.value : '';
+      if (sv.trim() && searchEl && searchEl.offsetParent !== null) renderLiveSearch(sv);
     }
 
     // =========================================================
@@ -24506,6 +24543,7 @@
       // Live Room Session Timer
       let roomEnteredAt = Date.now();
       setInterval(() => {
+        if (typeof currentScreen !== 'undefined' && currentScreen !== 'voice') return;
         const el = document.getElementById('voice-room-timer');
         if (!el) return;
         const sec = Math.max(0, Math.floor((Date.now() - roomEnteredAt) / 1000));
@@ -26772,6 +26810,9 @@
         if (typeof unoState !== 'undefined' && unoState && normRoom(unoState.room) === rc) unoState = null;
         if (typeof damaState !== 'undefined' && damaState && normRoom(damaState.room) === rc) damaState = null;
         if (typeof mafiaState !== 'undefined' && mafiaState && normRoom(mafiaRoomCode) === rc) mafiaState = null;
+        ['domino-round-overlay', 'nard-victory-overlay', 'uno-victory-overlay', 'dama-victory-overlay'].forEach(oid => {
+          document.getElementById(oid)?.classList.add('hidden');
+        });
       } catch {}
       if (returnToVoice && activeVoiceRoomCode) {
         setRoomCode(activeVoiceRoomCode, { bypassPassword: true, keepVoiceAlive: true });
@@ -26786,6 +26827,14 @@
       });
       document.getElementById('btn-vgeb-leave')?.addEventListener('click', (e) => {
         e.stopPropagation();
+        try {
+          if (!isSpectatingLiveGame && typeof socket !== 'undefined' && socket && socket.connected) {
+            socket.emit('game_lobby_leave');
+          }
+          ['domino-round-overlay', 'nard-victory-overlay', 'uno-victory-overlay', 'dama-victory-overlay'].forEach(oid => {
+            document.getElementById(oid)?.classList.add('hidden');
+          });
+        } catch {}
         if (activeVoiceRoomCode) {
           setRoomCode(activeVoiceRoomCode, { bypassPassword: true, keepVoiceAlive: true });
           showScreen('voice');
@@ -26796,7 +26845,7 @@
         e.stopPropagation();
         closeVoiceRoomLiveGame(true);
       });
-      setInterval(updateVoiceGameExitBar, 500);
+      setInterval(updateVoiceGameExitBar, 1500);
     });
     function recordRoomLiveGame(roomCode, gameType, ruleMode, playerId, playerName) {
       const rc = normRoom(roomCode);
@@ -29300,6 +29349,8 @@
 
     function unoStartTimers() {
       if (unoTickTimer) clearInterval(unoTickTimer);
+      let lastMSec = -1;
+      let lastTSec = -1;
       unoTickTimer = setInterval(() => {
         if (!unoState || unoState.ended || currentScreen !== 'uno') {
           if (!unoState || unoState.ended) { clearInterval(unoTickTimer); unoTickTimer = null; }
@@ -29309,25 +29360,33 @@
         const mRemMs = Math.max(0, (unoState.matchEndsAt || (now + UNO_MATCH_DURATION_MS)) - now);
         const tRemMs = Math.max(0, (unoState.turnEndsAt || (now + UNO_TURN_DURATION_MS)) - now);
 
-        const mEl = document.getElementById('uno-match-timer-pill');
-        if (mEl) {
-          const mSec = Math.ceil(mRemMs / 1000);
-          const mm = String(Math.floor(mSec / 60)).padStart(2, '0');
-          const ss = String(mSec % 60).padStart(2, '0');
-          mEl.textContent = `🕒 ${mm}:${ss}`;
-          mEl.className = mSec <= 30
-            ? 'px-2 py-0.5 rounded-full bg-rose-600/35 border border-rose-400/65 text-rose-100 text-[10px] font-mono font-black animate-pulse'
-            : 'px-2 py-0.5 rounded-full bg-indigo-500/25 border border-indigo-400/50 text-indigo-200 text-[10px] font-mono font-black';
+        const mSec = Math.ceil(mRemMs / 1000);
+        if (mSec !== lastMSec) {
+          lastMSec = mSec;
+          const mEl = document.getElementById('uno-match-timer-pill');
+          if (mEl) {
+            const mm = String(Math.floor(mSec / 60)).padStart(2, '0');
+            const ss = String(mSec % 60).padStart(2, '0');
+            mEl.textContent = `🕒 ${mm}:${ss}`;
+            const nextCls = mSec <= 30
+              ? 'px-2 py-0.5 rounded-full bg-rose-600/35 border border-rose-400/65 text-rose-100 text-[10px] font-mono font-black animate-pulse'
+              : 'px-2 py-0.5 rounded-full bg-indigo-500/25 border border-indigo-400/50 text-indigo-200 text-[10px] font-mono font-black';
+            if (mEl.className !== nextCls) mEl.className = nextCls;
+          }
         }
-        const tEl = document.getElementById('uno-turn-timer-pill');
-        if (tEl) {
-          const tSec = Math.ceil(tRemMs / 1000);
-          tEl.textContent = `⏱ ${tSec} sn`;
-          tEl.className = tSec <= 4
-            ? 'px-2 py-0.5 rounded-full bg-rose-600/40 border border-rose-400/75 text-rose-100 text-[10px] font-mono font-black animate-pulse'
-            : (tSec <= 7
-                ? 'px-2 py-0.5 rounded-full bg-amber-500/30 border border-amber-400/60 text-amber-100 text-[10px] font-mono font-black'
-                : 'px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-[10px] font-mono font-black');
+        const tSec = Math.ceil(tRemMs / 1000);
+        if (tSec !== lastTSec) {
+          lastTSec = tSec;
+          const tEl = document.getElementById('uno-turn-timer-pill');
+          if (tEl) {
+            tEl.textContent = `⏱ ${tSec} sn`;
+            const nextCls = tSec <= 4
+              ? 'px-2 py-0.5 rounded-full bg-rose-600/40 border border-rose-400/75 text-rose-100 text-[10px] font-mono font-black animate-pulse'
+              : (tSec <= 7
+                  ? 'px-2 py-0.5 rounded-full bg-amber-500/30 border border-amber-400/60 text-amber-100 text-[10px] font-mono font-black'
+                  : 'px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-[10px] font-mono font-black');
+            if (tEl.className !== nextCls) tEl.className = nextCls;
+          }
         }
 
         // Only host (seat 0) or active player triggers timeout transitions to avoid duplicate broadcasts
@@ -29342,7 +29401,7 @@
           const canTriggerTurnTimeout = (activeIdx === myIdx) || (myIdx === 0 && activePlayer && activePlayer.isBot) || (myIdx === 0 && (now - unoState.turnEndsAt) > 1500);
           if (canTriggerTurnTimeout) unoHandleTurnTimeout(activeIdx);
         }
-      }, 250);
+      }, 450);
     }
 
     function unoHandleTurnTimeout(seatIdx) {
@@ -29608,7 +29667,7 @@
         });
       }
     }
-    setInterval(ensureOpenGameTablesHook, 1500);
+    const _openTablesHookTimer = setInterval(() => { ensureOpenGameTablesHook(); if (typeof socket !== 'undefined' && socket && socket._openGameTablesHooked) clearInterval(_openTablesHookTimer); }, 1500);
 
     function findWaitingTableForGame(game, ruleMode = '') {
       const myId = normRoom(profile.id || '');
@@ -30505,11 +30564,12 @@
         }
         const handEl = document.getElementById('uno-my-hand');
         if (handEl) {
-          handEl.innerHTML = '';
+          const frag = document.createDocumentFragment();
           me.hand.forEach(card => {
             const playable = isMyTurn && unoCanPlayCard(card, unoState);
-            handEl.appendChild(buildUnoCardEl(card, playable, () => unoPlayCard(myIdx, card.uid)));
+            frag.appendChild(buildUnoCardEl(card, playable, () => unoPlayCard(myIdx, card.uid)));
           });
+          handEl.replaceChildren(frag);
         }
       }
     }
@@ -30546,9 +30606,13 @@
       }, { passive: true });
       document.querySelectorAll('.uno-stake-btn').forEach(b => {
         b.addEventListener('click', () => {
-          unoLobbyConfig.stake = cleanUnoStake(b.dataset.unoStake);
+          const chosen = cleanUnoStake(b.dataset.unoStake);
+          unoLobbyConfig.stake = chosen;
           renderUnoLobby();
-          unoBroadcastLobby();
+          unoBroadcastLobby(true);
+          if ((profile.gold || 0) < chosen) {
+            showToast(`🪙 ${chosen.toLocaleString('tr-TR')} Altın seçildi (Başlamak için en az ${chosen.toLocaleString('tr-TR')} Altın gerekir).`, 'warn');
+          }
         });
       });
       document.getElementById('btn-uno-copy-room')?.addEventListener('click', () => {
@@ -30565,14 +30629,21 @@
         document.getElementById('uno-lobby-panel')?.classList.remove('hidden');
         renderUnoLobby();
       });
-      document.getElementById('btn-uno-mode-solo')?.addEventListener('click', () => { unoLobbyConfig.mode = 'solo'; renderUnoLobby(); unoBroadcastLobby(); });
-      document.getElementById('btn-uno-mode-team')?.addEventListener('click', () => { unoLobbyConfig.mode = 'team'; unoLobbyConfig.maxPlayers = 4; renderUnoLobby(); unoBroadcastLobby(); });
+      document.getElementById('btn-uno-mode-solo')?.addEventListener('click', () => { unoLobbyConfig.mode = 'solo'; renderUnoLobby(); unoBroadcastLobby(true); });
+      document.getElementById('btn-uno-mode-team')?.addEventListener('click', () => { unoLobbyConfig.mode = 'team'; unoLobbyConfig.maxPlayers = 4; renderUnoLobby(); unoBroadcastLobby(true); });
       document.querySelectorAll('.uno-size-btn').forEach(b => {
         b.addEventListener('click', () => {
-          if (unoLobbyConfig.mode === 'team') return;
-          unoLobbyConfig.maxPlayers = Number(b.dataset.size) || 4;
+          if (unoLobbyConfig.mode === 'team') {
+            unoLobbyConfig.mode = 'solo';
+          }
+          const targetSize = Math.max(2, Math.min(4, Number(b.dataset.size) || 4));
+          unoLobbyConfig.maxPlayers = targetSize;
+          if (Array.isArray(unoLobbyConfig.seats) && unoLobbyConfig.seats.length > targetSize) {
+            const realOnly = unoLobbyConfig.seats.filter(s => !s.isBot);
+            unoLobbyConfig.seats = realOnly.slice(0, Math.max(targetSize, realOnly.length));
+          }
           renderUnoLobby();
-          unoBroadcastLobby();
+          unoBroadcastLobby(true);
         });
       });
       document.getElementById('btn-uno-join-code')?.addEventListener('click', () => {
@@ -30616,7 +30687,8 @@
           }
         }
       }, 3000);
-      setInterval(() => {
+      const _unoHookTimer = setInterval(() => {
+        if (typeof socket !== 'undefined' && socket && socket._unoHooked) { clearInterval(_unoHookTimer); return; }
         if (typeof socket !== 'undefined' && socket && !socket._unoHooked) {
           socket._unoHooked = true;
           socket.on('connect', () => {
@@ -31756,13 +31828,13 @@
         document.getElementById('dama-lobby-panel')?.classList.remove('hidden');
         renderDamaLobby();
       });
-      document.getElementById('btn-dama-var-classic')?.addEventListener('click', () => { damaLobbyConfig.variant = 'classic'; renderDamaLobby(); damaBroadcastLobby(); });
-      document.getElementById('btn-dama-var-turkish')?.addEventListener('click', () => { damaLobbyConfig.variant = 'turkish'; renderDamaLobby(); damaBroadcastLobby(); });
+      document.getElementById('btn-dama-var-classic')?.addEventListener('click', () => { damaLobbyConfig.variant = 'classic'; renderDamaLobby(); damaBroadcastLobby(true); });
+      document.getElementById('btn-dama-var-turkish')?.addEventListener('click', () => { damaLobbyConfig.variant = 'turkish'; renderDamaLobby(); damaBroadcastLobby(true); });
       document.querySelectorAll('.dama-stake-btn').forEach(b => {
         b.addEventListener('click', () => {
           damaLobbyConfig.stake = cleanDamaStake(b.dataset.damaStake);
           renderDamaLobby();
-          damaBroadcastLobby();
+          damaBroadcastLobby(true);
         });
       });
       document.getElementById('btn-dama-join-code')?.addEventListener('click', () => {
@@ -31800,7 +31872,8 @@
           }
         }
       }, 3000);
-      setInterval(() => {
+      const _damaHookTimer = setInterval(() => {
+        if (typeof socket !== 'undefined' && socket && socket._damaHooked) { clearInterval(_damaHookTimer); return; }
         if (typeof socket !== 'undefined' && socket && !socket._damaHooked) {
           socket._damaHooked = true;
           socket.on('connect', () => {
