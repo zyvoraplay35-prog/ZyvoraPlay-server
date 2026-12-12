@@ -1935,8 +1935,13 @@ function normPlayerIdUpper(id) {
 async function findUserRecordByPlayerId(playerId) {
   const target = normPlayerIdUpper(playerId);
   if (!target) return null;
+  const targetBare = target.replace(/^AZ-?/, '');
   const all = await storeGetAllUsers();
-  return all.find(u => u && u.profile && normPlayerIdUpper(u.profile.id) === target) || null;
+  return all.find(u => {
+    if (!u || !u.profile || !u.profile.id) return false;
+    const uid = normPlayerIdUpper(u.profile.id);
+    return uid === target || (targetBare && uid.replace(/^AZ-?/, '') === targetBare);
+  }) || null;
 }
 
 function findMatchingBondInProfile(p, partnerId) {
