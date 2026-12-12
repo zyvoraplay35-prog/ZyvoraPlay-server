@@ -3384,10 +3384,13 @@ const supportTicketStates = new Map();
   };
   function findSocketsByUserId(userId, excludeSocketId = null, targetNetId = null) {
     const out = [];
+    const want = normId(userId);
+    const wantBare = want.replace(/^AZ-?/, '');
     for (const [sid, u] of onlineUsers.entries()) {
       if (excludeSocketId && sid === excludeSocketId) continue;
       if (targetNetId && u.netId && u.netId === targetNetId) return [sid];
-      if (u.id === userId) out.push(sid);
+      const uid = normId(u.id);
+      if (uid === want || (wantBare && uid.replace(/^AZ-?/, '') === wantBare)) out.push(sid);
     }
     return out;
   }
