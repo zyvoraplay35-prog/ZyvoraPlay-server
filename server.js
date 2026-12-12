@@ -3230,15 +3230,26 @@ const activeDamaStates = new Map();
         if (saved) { roomMetas.set(rc, saved); io.emit('room-meta', saved); }
       }
     });
-    socket.on('room_xp', (d) => {
-      if (!d || !d.room) return;
-      const rc = normId(d.room);
+    if (!global._seenServerRoomXpIds) global._seenServerRoomXpIds = new Set();
+    const applyServerRoomXp = (rc, rawAmt, clientTotal, eventId, d) => {
       if (!rc || isTemporaryGameRoomServer(rc, d)) return;
-      const amt = Math.max(0, Math.floor(Number(d.amount) || 0));
-      const clientTotal = Math.max(0, Math.floor(Number(d.totalXp) || 0));
+      const evKey = String(eventId || '').trim();
+      let amt = Math.max(0, Math.floor(Number(rawAmt) || 0));
+      if (evKey) {
+        if (global._seenServerRoomXpIds.has(evKey)) {
+          amt = 0;
+        } else {
+          global._seenServerRoomXpIds.add(evKey);
+          if (global._seenServerRoomXpIds.size > 2000) {
+            const fk = global._seenServerRoomXpIds.values().next().value;
+            if (fk) global._seenServerRoomXpIds.delete(fk);
+          }
+        }
+      }
       const existing = roomMetas.get(rc) || (serverRoomsDb.rooms && serverRoomsDb.rooms[rc]);
       const prevXp = Number(existing && existing.meta && existing.meta.xp) || 0;
-      const nextXp = Math.max(prevXp + amt, clientTotal);
+      const nextXp = Math.max(prevXp + amt, Math.max(0, Math.floor(Number(clientTotal) || 0)));
+      if (nextXp <= prevXp && amt <= 0) return;
       if (existing && existing.meta) {
         existing.meta.xp = nextXp;
         existing.meta.updatedAt = Date.now();
@@ -3252,7 +3263,7 @@ const activeDamaStates = new Map();
         const saved = upsertPersistentRoom(rc, {
           room: rc,
           action: 'xp_sync',
-          meta: { code: rc, name: d.roomName || `Oda ${rc}`, xp: nextXp, isPrivateVip: Boolean(d.isPrivateVip), ownerId: d.ownerId || '', isSystemRoom: Boolean(d.isSystemRoom), updatedAt: Date.now() }
+          meta: { code: rc, name: (d && d.roomName) || `Oda ${rc}`, xp: nextXp, isPrivateVip: Boolean(d && d.isPrivateVip), ownerId: (d && d.ownerId) || '', isSystemRoom: Boolean(d && d.isSystemRoom), updatedAt: Date.now() }
         });
         if (saved) roomMetas.set(rc, saved);
       }
@@ -3261,11 +3272,16 @@ const activeDamaStates = new Map();
         room: rc,
         amount: amt,
         totalXp: nextXp,
-        giftEventId: d.giftEventId || '',
-        _senderSid: d._senderSid || '',
-        _senderId: d._senderId || '',
+        giftEventId: evKey,
+        _senderSid: (d && d._senderSid) || '',
+        _senderId: (d && d._senderId) || '',
         ts: Date.now()
       });
+    };
+    socket.on('room_xp', (d) => {
+      if (!d || !d.room) return;
+      const rc = normId(d.room);
+      applyServerRoomXp(rc, d.amount, d.totalXp, d.giftEventId || '', d);
     });
     socket.on('close_private_game_room', (d) => {
       const rc = normId(d && d.room);
@@ -3280,7 +3296,17 @@ const activeDamaStates = new Map();
         io.emit('private-room-closed', { room: rc, ts: Date.now() });
       }
     });
-    socket.on('room_gift', (d) => { if (d && d.room) socket.to(d.room).emit('room-gift', d); });
+    socket.on('room_gift', (d) => {
+      if (!d || !d.room) return;
+      const rc = normId(d.room);
+      const giftRoomXp = Number(d.roomXpGain) > 0
+        ? Math.floor(Number(d.roomXpGain))
+        : (!d.silentBanner && Number(d.rawGiftXp) > 0 ? Math.max(1, Math.round(Number(d.rawGiftXp) * 0.50)) : 0);
+      if (giftRoomXp > 0) {
+        applyServerRoomXp(rc, giftRoomXp, 0, d.batchGiftXpId || d.id || '', d);
+      }
+      socket.to(d.room).emit('room-gift', d);
+    });
     socket.on('room_entrance', (d) => { if (d && d.room) socket.to(d.room).emit('room-entrance', d); });
     socket.on('vip_room_entry', (d) => { if (d && d.room) socket.to(d.room).emit('vip-room-entry', d); });
     socket.on('global_vip_upgrade', (d) => { if (d) io.emit('global-vip-upgrade', d); });
