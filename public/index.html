@@ -5258,7 +5258,14 @@
     </section>
 
     <!-- VIEW 5: PROFİLİM (ULTRA PRO MAX — GENİŞ & FERAH) -->
-    <section id="screen-profile" class="hidden max-w-3xl mx-auto px-1 sm:px-2">
+    <section id="screen-profile" class="hidden max-w-3xl mx-auto px-1 sm:px-2 space-y-3">
+      <!-- Top Action Bar: Profili Düzenle -->
+      <div class="flex items-center justify-between gap-2 px-1">
+        <span class="text-xs font-black uppercase tracking-wider text-violet-200/80 flex items-center gap-1.5">👤 Profilim</span>
+        <button id="btn-open-profile-edit" type="button" class="px-4 py-2 rounded-2xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-amber-500 hover:brightness-110 active:scale-95 text-white text-xs font-black shadow-[0_6px_20px_rgba(139,92,246,0.45)] border border-white/20 flex items-center gap-1.5 transition cursor-pointer">
+          <span>✏️</span><span>Profili Düzenle</span>
+        </button>
+      </div>
       <div id="profile-main-card" class="glass-card ultra-profile-shell rounded-3xl p-5 sm:p-7 space-y-5 border border-violet-400/45 shadow-[0_24px_70px_rgba(88,28,135,0.45)] transition-all duration-300 relative overflow-hidden">
         <!-- Cosmic Ultra Hero Banner (Always-On Luxury Cover + VIP 8+ Custom Photo Overlay) -->
         <div class="ultra-hero-banner -mx-5 -mt-5 sm:-mx-7 sm:-mt-7 mb-1 h-40 sm:h-52 w-[calc(100%+2.5rem)] sm:w-[calc(100%+3.5rem)] overflow-hidden rounded-t-3xl border-b border-violet-400/35 relative">
@@ -5430,85 +5437,7 @@
           <div id="profile-badges-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
         </div>
 
-        <form id="profile-form" class="space-y-3.5 pt-2 border-t border-slate-800 relative z-10">
-          <!-- Profil Fotoğrafı Yükleme (Herkes için) -->
-          <div class="rounded-2xl p-3 bg-[#0c0820]/85 border border-violet-500/25 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <label class="text-xs font-extrabold text-violet-200 flex items-center gap-1.5">📷 Profil Fotoğrafı</label>
-              <span class="text-[10px] text-emerald-300 font-bold">Herkes için açık</span>
-            </div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <label id="btn-upload-profile-photo" class="relative overflow-hidden inline-flex items-center cursor-pointer select-none px-3 py-1.5 rounded-xl bg-violet-600/35 hover:bg-violet-600/55 border border-violet-400/50 text-violet-100 text-xs font-extrabold transition">📷 Fotoğraf Yükle<input id="profile-photo-input" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" /></label>
-              <button type="button" id="btn-edit-profile-photo" class="hidden px-2.5 py-1.5 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/45 text-amber-200 text-xs font-extrabold transition">✂️ Düzenle / Kırp</button>
-              <button type="button" id="btn-remove-profile-photo" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 text-xs font-bold transition">🗑️ Kaldır</button>
-            </div>
-          </div>
-
-          <!-- Profil Arka Fotoğrafı / Kapak (Sadece VIP 8 ve Üzeri) -->
-          <div id="profile-cover-box" class="rounded-2xl p-3 bg-[#0c0820]/85 border border-fuchsia-500/30 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <label class="text-xs font-extrabold text-fuchsia-200 flex items-center gap-1.5">🖼️ Profil Arka Fotoğrafı</label>
-              <span id="profile-cover-vip-badge" class="px-2 py-0.5 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/45 text-fuchsia-200 text-[10px] font-black">🔒 VIP 8+ Özel</span>
-            </div>
-            <div id="profile-cover-unlocked" class="hidden space-y-2">
-              <div class="flex items-center gap-2 flex-wrap">
-                <label id="btn-upload-profile-cover" class="relative overflow-hidden inline-flex items-center cursor-pointer select-none px-3 py-1.5 rounded-xl bg-fuchsia-600/35 hover:bg-fuchsia-600/55 border border-fuchsia-400/50 text-fuchsia-100 text-xs font-extrabold transition">🖼️ Arka Fotoğraf Seç<input id="profile-cover-input" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" /></label>
-                <button type="button" id="btn-edit-profile-cover" class="hidden px-2.5 py-1.5 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/45 text-amber-200 text-xs font-extrabold transition">✂️ Düzenle / Kırp</button>
-                <button type="button" id="btn-remove-profile-cover" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 text-xs font-bold transition">🗑️ Kaldır</button>
-              </div>
-              <div id="profile-cover-preview" class="hidden aspect-[12/5] w-full rounded-xl overflow-hidden border border-fuchsia-400/45 bg-[#090518]"><img id="profile-cover-preview-img" src="" alt="" class="w-full h-full object-cover" /></div>
-            </div>
-            <div id="profile-cover-locked" class="flex items-center justify-between gap-2 text-[11px] text-slate-300">
-              <span>Profil arka planına kendi fotoğrafını koymak için <strong>VIP 8</strong> ve üzeri olmalısın.</span>
-              <button type="button" class="btn-goto-vip-shop shrink-0 px-2.5 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-200 text-[10px] font-black transition">👑 VIP Al</button>
-            </div>
-          </div>
-
-          <!-- Özel İsim Rengi (Sadece VIP 10 ve Üzeri) -->
-          <div id="profile-namecolor-box" class="rounded-2xl p-3 bg-[#0c0820]/85 border border-cyan-500/30 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <label class="text-xs font-extrabold text-cyan-200 flex items-center gap-1.5">🎨 Özel İsim Rengi</label>
-              <span id="profile-namecolor-vip-badge" class="px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/45 text-cyan-200 text-[10px] font-black">🔒 VIP 10+ Özel</span>
-            </div>
-            <div id="profile-namecolor-unlocked" class="hidden space-y-2">
-              <div class="flex items-center gap-2.5 flex-wrap">
-                <input id="profile-name-color-input" type="color" value="#fde047" class="w-10 h-9 rounded-xl bg-transparent border border-cyan-400/50 cursor-pointer p-0.5" title="İstediğin rengi seç" />
-                <div id="profile-color-swatches" class="flex items-center gap-1.5 flex-wrap">
-                  <button type="button" data-color="#fde047" class="w-6 h-6 rounded-full border border-white/40 transition hover:scale-110" style="background:#fde047" title="Altın"></button>
-                  <button type="button" data-color="#38bdf8" class="w-6 h-6 rounded-full border border-white/40 transition hover:scale-110" style="background:#38bdf8" title="Elmas Mavi"></button>
-                  <button type="button" data-color="#fb7185" class="w-6 h-6 rounded-full border border-white/40 transition hover:scale-110" style="background:#fb7185" title="Yakut"></button>
-                  <button type="button" data-color="#34d399" class="w-6 h-6 rounded-full border border-white/40 transition hover:scale-110" style="background:#34d399" title="Zümrüt"></button>
-                  <button type="button" data-color="#e879f9" class="w-6 h-6 rounded-full border border-white/40 transition hover:scale-110" style="background:#e879f9" title="Neon Pembe"></button>
-                  <button type="button" data-color="#fb923c" class="w-6 h-6 rounded-full border border-white/40 transition hover:scale-110" style="background:#fb923c" title="Alev Turuncu"></button>
-                  <button type="button" data-color="#a78bfa" class="w-6 h-6 rounded-full border border-white/40 transition hover:scale-110" style="background:#a78bfa" title="Ametist"></button>
-                  <button type="button" data-color="#ffffff" class="w-6 h-6 rounded-full border border-white/40 transition hover:scale-110" style="background:#ffffff" title="Saf Beyaz"></button>
-                </div>
-                <button type="button" id="btn-reset-name-color" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-bold transition">↺ Varsayılan</button>
-              </div>
-              <p class="text-[11px] text-slate-300">Önizleme: <span id="profile-namecolor-preview" class="font-black">Oyuncu</span></p>
-            </div>
-            <div id="profile-namecolor-locked" class="flex items-center justify-between gap-2 text-[11px] text-slate-300">
-              <span>İsmini istediğin özel renge boyamak için <strong>VIP 10</strong> ve üzeri olmalısın.</span>
-              <button type="button" class="btn-goto-vip-shop shrink-0 px-2.5 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-200 text-[10px] font-black transition">👑 VIP Al</button>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs text-slate-400 mb-1.5">Emoji Avatar Seç (Fotoğraf yoksa görünür)</label>
-            <div id="avatar-picker" class="flex flex-wrap gap-2"></div>
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Kullanıcı Adı</label>
-            <input id="profile-name-input" type="text" maxlength="20" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Hakkında / Durum</label>
-            <input id="profile-bio-input" type="text" maxlength="50" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500" />
-          </div>
-          <button type="submit" class="w-full py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition">
-            Profili Güncelle
-          </button>
-        </form>
+        <!-- Profili Düzenle formu artık üstteki Profili Düzenle penceresinde bölünmüş menü olarak açılır -->
 
         <!-- V77: PRIVATE BAG / ÇANTAM (Strictly visible ONLY to the profile owner!) -->
         <div id="profile-bag-section" class="relative z-10 rounded-2xl p-3.5 bg-gradient-to-br from-[#120a2c]/95 via-[#0d0722]/95 to-[#160b34]/95 border border-amber-400/35 space-y-3 shadow-lg">
@@ -5676,8 +5605,8 @@
       <button class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-slate-400 hover:text-slate-200" data-screen="chat">
         <i data-lucide="message-circle" class="w-5 h-5"></i><span class="text-[10px] font-semibold">Mesajlar</span>
       </button>
-      <button class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-slate-400 hover:text-slate-200" data-screen="support">
-        <i data-lucide="headphones" class="w-5 h-5"></i><span class="text-[10px] font-semibold">Destek</span>
+      <button class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-slate-400 hover:text-slate-200" data-screen="profile">
+        <i data-lucide="user" class="w-5 h-5"></i><span class="text-[10px] font-semibold">Profilim</span>
       </button>
     </div>
   </nav>
@@ -7213,6 +7142,181 @@
   </div>
 
   <!-- MODAL: Interactive Photo Cropper & Editor (Profile Photo & VIP 8+ Background Photo) -->
+  <!-- V144: PROFILI DUZENLE (CLEAN ROW-LIST + DEDICATED SUB-PANELS) -->
+  <div id="profile-edit-modal" class="fixed inset-0 z-[75] hidden bg-[#090517] flex flex-col">
+    <!-- Top Header -->
+    <div class="shrink-0 flex items-center justify-between gap-2 px-4 py-3.5 bg-[#0f0924]/95 border-b border-violet-500/25">
+      <button id="btn-profile-edit-back" type="button" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-white text-lg font-black transition cursor-pointer" aria-label="Geri">‹</button>
+      <div class="text-center min-w-0 flex-1">
+        <h3 id="profile-edit-title" class="text-base font-black text-white truncate">Profili Düzenle</h3>
+        <p id="profile-edit-subtitle" class="text-[11px] text-violet-300/80 font-semibold truncate">Düzenlemek istediğin bölümü seç</p>
+      </div>
+      <button id="btn-profile-edit-close" type="button" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-rose-500/20 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white text-sm font-black transition cursor-pointer" aria-label="Kapat">✕</button>
+    </div>
+
+    <!-- Scrollable Body -->
+    <div class="flex-1 overflow-y-auto px-3.5 py-4 max-w-xl w-full mx-auto">
+      <!-- MAIN LIST VIEW (Row-by-row clean menu) -->
+      <div id="profile-edit-list-view" class="rounded-3xl bg-[#110a28]/95 border border-violet-500/25 divide-y divide-violet-500/15 overflow-hidden shadow-2xl">
+        <button type="button" data-pe-open="photo" class="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-violet-500/10 active:bg-violet-500/20 transition text-left">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-violet-600/25 border border-violet-400/35 flex items-center justify-center text-base shrink-0">📷</span>
+            <span class="text-sm font-extrabold text-white truncate">Profil Fotoğrafı</span>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <div id="pe-preview-photo" class="w-10 h-10 rounded-full bg-slate-900 border border-violet-400/50 flex items-center justify-center text-lg overflow-hidden">🦁</div>
+            <span class="text-slate-400 text-lg font-bold">›</span>
+          </div>
+        </button>
+
+        <button type="button" data-pe-open="cover" class="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-violet-500/10 active:bg-violet-500/20 transition text-left">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-fuchsia-600/25 border border-fuchsia-400/35 flex items-center justify-center text-base shrink-0">🖼️</span>
+            <span class="text-sm font-extrabold text-white truncate">Profil Arka Fotoğrafı</span>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span id="pe-preview-cover" class="text-xs font-bold text-fuchsia-200/85">VIP 8+</span>
+            <span class="text-slate-400 text-lg font-bold">›</span>
+          </div>
+        </button>
+
+        <button type="button" data-pe-open="namecolor" class="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-violet-500/10 active:bg-violet-500/20 transition text-left">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-cyan-600/25 border border-cyan-400/35 flex items-center justify-center text-base shrink-0">🎨</span>
+            <span class="text-sm font-extrabold text-white truncate">Özel İsim Rengi</span>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span id="pe-preview-namecolor" class="text-xs font-bold text-cyan-200/85">Varsayılan</span>
+            <span class="text-slate-400 text-lg font-bold">›</span>
+          </div>
+        </button>
+
+        <button type="button" data-pe-open="emoji" class="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-violet-500/10 active:bg-violet-500/20 transition text-left">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/35 flex items-center justify-center text-base shrink-0">😀</span>
+            <span class="text-sm font-extrabold text-white truncate">Emoji Avatar</span>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span id="pe-preview-emoji" class="text-xl leading-none">🦁</span>
+            <span class="text-slate-400 text-lg font-bold">›</span>
+          </div>
+        </button>
+
+        <button type="button" data-pe-open="name" class="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-violet-500/10 active:bg-violet-500/20 transition text-left">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/35 flex items-center justify-center text-base shrink-0">✏️</span>
+            <span class="text-sm font-extrabold text-white truncate">Kullanıcı Adı</span>
+          </div>
+          <div class="flex items-center gap-2.5 min-w-0 max-w-[46%]">
+            <span id="pe-preview-name" class="text-xs font-bold text-slate-200 truncate">Oyuncu</span>
+            <span class="text-slate-400 text-lg font-bold shrink-0">›</span>
+          </div>
+        </button>
+
+        <button type="button" data-pe-open="bio" class="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-violet-500/10 active:bg-violet-500/20 transition text-left">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/35 flex items-center justify-center text-base shrink-0">💬</span>
+            <span class="text-sm font-extrabold text-white truncate">Hakkında / Durum</span>
+          </div>
+          <div class="flex items-center gap-2.5 min-w-0 max-w-[46%]">
+            <span id="pe-preview-bio" class="text-xs font-semibold text-slate-300 truncate">:)</span>
+            <span class="text-slate-400 text-lg font-bold shrink-0">›</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- DEDICATED SUB-PANELS INSIDE #profile-form (All original IDs preserved!) -->
+      <form id="profile-form" class="hidden space-y-4">
+        <!-- 1. Profil Fotoğrafı -->
+        <div id="pe-panel-photo" class="pe-subpanel hidden rounded-3xl p-4 bg-[#110a28]/95 border border-violet-500/30 space-y-4 shadow-xl">
+          <div class="flex flex-col items-center gap-2 py-2">
+            <div id="pe-big-photo-preview" class="w-24 h-24 rounded-full bg-slate-900 border-2 border-violet-400/60 flex items-center justify-center text-5xl overflow-hidden shadow-lg">🦁</div>
+            <span class="text-[11px] text-emerald-300 font-bold">Herkes için açık • Profil fotoğrafını yükle veya kırp</span>
+          </div>
+          <div class="flex items-center justify-center gap-2 flex-wrap">
+            <label id="btn-upload-profile-photo" class="relative overflow-hidden inline-flex items-center cursor-pointer select-none px-4 py-2.5 rounded-2xl bg-violet-600/45 hover:bg-violet-600/65 border border-violet-400/55 text-violet-100 text-xs font-extrabold transition">📷 Fotoğraf Yükle<input id="profile-photo-input" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" /></label>
+            <button type="button" id="btn-edit-profile-photo" class="hidden px-3.5 py-2.5 rounded-2xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/45 text-amber-200 text-xs font-extrabold transition">✂️ Düzenle / Kırp</button>
+            <button type="button" id="btn-remove-profile-photo" class="hidden px-3.5 py-2.5 rounded-2xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 text-xs font-bold transition">🗑️ Kaldır</button>
+          </div>
+        </div>
+
+        <!-- 2. Profil Arka Fotoğrafı -->
+        <div id="pe-panel-cover" class="pe-subpanel hidden">
+          <div id="profile-cover-box" class="rounded-3xl p-4 bg-[#110a28]/95 border border-fuchsia-500/35 space-y-3 shadow-xl">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-sm font-extrabold text-fuchsia-200 flex items-center gap-1.5">🖼️ Profil Arka Fotoğrafı</label>
+              <span id="profile-cover-vip-badge" class="px-2.5 py-0.5 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/45 text-fuchsia-200 text-[10px] font-black">🔒 VIP 8+ Özel</span>
+            </div>
+            <div id="profile-cover-unlocked" class="hidden space-y-3">
+              <div class="flex items-center gap-2 flex-wrap">
+                <label id="btn-upload-profile-cover" class="relative overflow-hidden inline-flex items-center cursor-pointer select-none px-4 py-2 rounded-2xl bg-fuchsia-600/40 hover:bg-fuchsia-600/60 border border-fuchsia-400/50 text-fuchsia-100 text-xs font-extrabold transition">🖼️ Arka Fotoğraf Seç<input id="profile-cover-input" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" /></label>
+                <button type="button" id="btn-edit-profile-cover" class="hidden px-3 py-2 rounded-2xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/45 text-amber-200 text-xs font-extrabold transition">✂️ Düzenle / Kırp</button>
+                <button type="button" id="btn-remove-profile-cover" class="hidden px-3 py-2 rounded-2xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 text-xs font-bold transition">🗑️ Kaldır</button>
+              </div>
+              <div id="profile-cover-preview" class="hidden aspect-[12/5] w-full rounded-2xl overflow-hidden border border-fuchsia-400/45 bg-[#090518]"><img id="profile-cover-preview-img" src="" alt="" class="w-full h-full object-cover" /></div>
+            </div>
+            <div id="profile-cover-locked" class="flex items-center justify-between gap-2 text-xs text-slate-300">
+              <span>Profil arka planına kendi fotoğrafını koymak için <strong>VIP 8</strong> ve üzeri olmalısın.</span>
+              <button type="button" class="btn-goto-vip-shop shrink-0 px-3 py-1.5 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-200 text-[11px] font-black transition">👑 VIP Al</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Özel İsim Rengi -->
+        <div id="pe-panel-namecolor" class="pe-subpanel hidden">
+          <div id="profile-namecolor-box" class="rounded-3xl p-4 bg-[#110a28]/95 border border-cyan-500/35 space-y-3 shadow-xl">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-sm font-extrabold text-cyan-200 flex items-center gap-1.5">🎨 Özel İsim Rengi</label>
+              <span id="profile-namecolor-vip-badge" class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/45 text-cyan-200 text-[10px] font-black">🔒 VIP 10+ Özel</span>
+            </div>
+            <div id="profile-namecolor-unlocked" class="hidden space-y-3">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <input id="profile-name-color-input" type="color" value="#fde047" class="w-11 h-10 rounded-xl bg-transparent border border-cyan-400/50 cursor-pointer p-0.5" title="İstediğin rengi seç" />
+                <div id="profile-color-swatches" class="flex items-center gap-2 flex-wrap">
+                  <button type="button" data-color="#fde047" class="w-7 h-7 rounded-full border border-white/40 transition hover:scale-110" style="background:#fde047" title="Altın"></button>
+                  <button type="button" data-color="#38bdf8" class="w-7 h-7 rounded-full border border-white/40 transition hover:scale-110" style="background:#38bdf8" title="Elmas Mavi"></button>
+                  <button type="button" data-color="#fb7185" class="w-7 h-7 rounded-full border border-white/40 transition hover:scale-110" style="background:#fb7185" title="Yakut"></button>
+                  <button type="button" data-color="#34d399" class="w-7 h-7 rounded-full border border-white/40 transition hover:scale-110" style="background:#34d399" title="Zümrüt"></button>
+                  <button type="button" data-color="#e879f9" class="w-7 h-7 rounded-full border border-white/40 transition hover:scale-110" style="background:#e879f9" title="Neon Pembe"></button>
+                  <button type="button" data-color="#fb923c" class="w-7 h-7 rounded-full border border-white/40 transition hover:scale-110" style="background:#fb923c" title="Alev Turuncu"></button>
+                  <button type="button" data-color="#a78bfa" class="w-7 h-7 rounded-full border border-white/40 transition hover:scale-110" style="background:#a78bfa" title="Ametist"></button>
+                  <button type="button" data-color="#ffffff" class="w-7 h-7 rounded-full border border-white/40 transition hover:scale-110" style="background:#ffffff" title="Saf Beyaz"></button>
+                </div>
+                <button type="button" id="btn-reset-name-color" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">↺ Varsayılan</button>
+              </div>
+              <p class="text-xs text-slate-300">Önizleme: <span id="profile-namecolor-preview" class="font-black">Oyuncu</span></p>
+            </div>
+            <div id="profile-namecolor-locked" class="flex items-center justify-between gap-2 text-xs text-slate-300">
+              <span>İsmini istediğin özel renge boyamak için <strong>VIP 10</strong> ve üzeri olmalısın.</span>
+              <button type="button" class="btn-goto-vip-shop shrink-0 px-3 py-1.5 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-200 text-[11px] font-black transition">👑 VIP Al</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Emoji Avatar -->
+        <div id="pe-panel-emoji" class="pe-subpanel hidden rounded-3xl p-4 bg-[#110a28]/95 border border-amber-400/30 space-y-3 shadow-xl">
+          <label class="block text-xs font-bold text-amber-200">Emoji Avatar Seç (Profil fotoğrafı yoksa görünür)</label>
+          <div id="avatar-picker" class="flex flex-wrap gap-2.5"></div>
+          <button type="button" class="btn-pe-done w-full py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition">✓ Tamam</button>
+        </div>
+
+        <!-- 5. Kullanıcı Adı -->
+        <div id="pe-panel-name" class="pe-subpanel hidden rounded-3xl p-4 bg-[#110a28]/95 border border-emerald-400/30 space-y-3 shadow-xl">
+          <label class="block text-xs font-bold text-emerald-200">Kullanıcı Adı</label>
+          <input id="profile-name-input" type="text" maxlength="20" required class="w-full bg-slate-950 border border-slate-700 rounded-2xl px-3.5 py-3 text-sm text-white focus:outline-none focus:border-amber-500" />
+          <button type="submit" class="w-full py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition">✓ Kullanıcı Adını Kaydet</button>
+        </div>
+
+        <!-- 6. Hakkında / Durum -->
+        <div id="pe-panel-bio" class="pe-subpanel hidden rounded-3xl p-4 bg-[#110a28]/95 border border-sky-400/30 space-y-3 shadow-xl">
+          <label class="block text-xs font-bold text-sky-200">Hakkında / Durum</label>
+          <input id="profile-bio-input" type="text" maxlength="50" class="w-full bg-slate-950 border border-slate-700 rounded-2xl px-3.5 py-3 text-sm text-white focus:outline-none focus:border-amber-500" placeholder="Kısa bir durum veya imza yaz..." />
+          <button type="submit" class="w-full py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition">✓ Durumu Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="modal-photo-cropper" class="fixed inset-0 z-[98] hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
     <div class="np-panel rounded-3xl max-w-md w-full p-4 sm:p-5 shadow-2xl border border-violet-400/50 space-y-3.5 max-h-[92vh] overflow-y-auto custom-scroll">
       <div class="flex items-center justify-between gap-2">
@@ -19389,6 +19493,7 @@
       if (typeof renderProfileBag === 'function') renderProfileBag();
       document.getElementById('profile-display-name').textContent = profile.name;
       document.getElementById('profile-display-bio').textContent = profile.bio || 'Oyuncu';
+      if (typeof updateProfileEditPreviews === 'function') updateProfileEditPreviews();
       document.getElementById('stat-tag').textContent = profile.id;
       document.getElementById('stat-wins').textContent = profile.wins;
       document.getElementById('stat-losses').textContent = profile.losses;
@@ -23830,12 +23935,123 @@
       document.getElementById('btn-home-room').addEventListener('click', () => { document.getElementById('room-code-input').value = currentRoom; document.getElementById('modal-room').classList.remove('hidden'); });
       document.getElementById('btn-join-room-modal').addEventListener('click', () => { document.getElementById('room-code-input').value = currentRoom; document.getElementById('modal-room').classList.remove('hidden'); });
       document.querySelectorAll('.close-modal').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.target).classList.add('hidden')));
+      const PROFILE_EDIT_TITLES = {
+        photo: 'Profil Fotoğrafı',
+        cover: 'Profil Arka Fotoğrafı',
+        namecolor: 'Özel İsim Rengi',
+        emoji: 'Emoji Avatar',
+        name: 'Kullanıcı Adı',
+        bio: 'Hakkında / Durum'
+      };
+      let _activeProfileEditSection = null;
+
+      window.updateProfileEditPreviews = function() {
+        const avHtml = renderAvatarInnerHtml(profile.avatar || '🦁', profile.avatarPhoto || '', 'rounded-full');
+        const pPhoto = document.getElementById('pe-preview-photo');
+        if (pPhoto) pPhoto.innerHTML = avHtml;
+        const pBigPhoto = document.getElementById('pe-big-photo-preview');
+        if (pBigPhoto) pBigPhoto.innerHTML = avHtml;
+
+        const pCover = document.getElementById('pe-preview-cover');
+        if (pCover) {
+          if (profile.coverPhoto && (profile.vipLevel || 0) >= 8) {
+            pCover.innerHTML = `<img src="${escapeHtml(profile.coverPhoto)}" alt="" class="w-14 h-8 rounded-lg object-cover border border-fuchsia-400/50" />`;
+          } else if ((profile.vipLevel || 0) >= 8) {
+            pCover.textContent = 'Seçilmedi';
+          } else {
+            pCover.textContent = '🔒 VIP 8+';
+          }
+        }
+
+        const pColor = document.getElementById('pe-preview-namecolor');
+        if (pColor) {
+          if ((profile.vipLevel || 0) < 10) {
+            pColor.textContent = '🔒 VIP 10+';
+          } else if (profile.nameColor) {
+            pColor.innerHTML = `<span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded-full border border-white/50 inline-block" style="background:${escapeHtml(profile.nameColor)}"></span><span style="color:${escapeHtml(profile.nameColor)}">${escapeHtml(profile.name || 'Oyuncu')}</span></span>`;
+          } else {
+            pColor.textContent = 'Varsayılan';
+          }
+        }
+
+        const pEmoji = document.getElementById('pe-preview-emoji');
+        if (pEmoji) pEmoji.textContent = profile.avatar || '🦁';
+
+        const pName = document.getElementById('pe-preview-name');
+        if (pName) pName.innerHTML = formatVipNameSpan(profile.name || 'Oyuncu', profile.vipLevel || 0, profile.nameColor || '');
+
+        const pBio = document.getElementById('pe-preview-bio');
+        if (pBio) pBio.textContent = profile.bio || 'Ayarlanmadı';
+      };
+
+      function showProfileEditListView() {
+        _activeProfileEditSection = null;
+        document.getElementById('profile-edit-list-view')?.classList.remove('hidden');
+        document.getElementById('profile-form')?.classList.add('hidden');
+        document.querySelectorAll('.pe-subpanel').forEach(p => p.classList.add('hidden'));
+        const t = document.getElementById('profile-edit-title');
+        const sub = document.getElementById('profile-edit-subtitle');
+        if (t) t.textContent = 'Profili Düzenle';
+        if (sub) sub.textContent = 'Düzenlemek istediğin bölümü seç';
+        updateProfileEditPreviews();
+      }
+
+      function openProfileEditSection(sectionKey) {
+        _activeProfileEditSection = sectionKey;
+        document.getElementById('profile-edit-list-view')?.classList.add('hidden');
+        document.getElementById('profile-form')?.classList.remove('hidden');
+        document.querySelectorAll('.pe-subpanel').forEach(p => p.classList.add('hidden'));
+        document.getElementById('pe-panel-' + sectionKey)?.classList.remove('hidden');
+        const t = document.getElementById('profile-edit-title');
+        const sub = document.getElementById('profile-edit-subtitle');
+        if (t) t.textContent = PROFILE_EDIT_TITLES[sectionKey] || 'Profili Düzenle';
+        if (sub) sub.textContent = 'Profili Düzenle';
+        updateProfileEditPreviews();
+        if (sectionKey === 'name') {
+          const inp = document.getElementById('profile-name-input');
+          if (inp) { inp.value = profile.name || ''; setTimeout(() => inp.focus(), 60); }
+        } else if (sectionKey === 'bio') {
+          const inp = document.getElementById('profile-bio-input');
+          if (inp) { inp.value = profile.bio || ''; setTimeout(() => inp.focus(), 60); }
+        }
+      }
+
+      function openProfileEditModal() {
+        const modal = document.getElementById('profile-edit-modal');
+        if (!modal) return;
+        renderProfileUI();
+        showProfileEditListView();
+        modal.classList.remove('hidden');
+      }
+
+      function closeProfileEditModal() {
+        document.getElementById('profile-edit-modal')?.classList.add('hidden');
+        _activeProfileEditSection = null;
+      }
+
+      document.getElementById('btn-open-profile-edit')?.addEventListener('click', openProfileEditModal);
+      document.getElementById('btn-profile-edit-close')?.addEventListener('click', closeProfileEditModal);
+      document.getElementById('btn-profile-edit-back')?.addEventListener('click', () => {
+        if (_activeProfileEditSection) showProfileEditListView();
+        else closeProfileEditModal();
+      });
+      document.querySelectorAll('[data-pe-open]').forEach(btn => {
+        btn.addEventListener('click', () => openProfileEditSection(btn.dataset.peOpen));
+      });
+      document.querySelectorAll('.btn-pe-done').forEach(btn => {
+        btn.addEventListener('click', () => {
+          showProfileEditListView();
+          showToast('Profil güncellendi!', 'success');
+        });
+      });
+
       document.getElementById('profile-form').addEventListener('submit', (e) => {
         e.preventDefault();
         profile.name = document.getElementById('profile-name-input').value.trim() || 'Oyuncu';
         profile.bio = document.getElementById('profile-bio-input').value.trim();
         safeSave('nerd_real_profile', profile);
         renderProfileUI(); renderVoiceStage(); updateOnlineUI(); broadcastPresence(true); showToast('Profil güncellendi!', 'success');
+        if (_activeProfileEditSection) showProfileEditListView();
       });
       // Interactive Photo Cropper & Editor Engine (Avatar 1:1 & VIP 8+ Background 16:9)
       let _lastRawAvatarSrc = '';
@@ -24213,7 +24429,7 @@
         showToast('Varsayılan VIP isim rengine dönüldü.', 'info');
       });
       document.querySelectorAll('.btn-goto-vip-shop').forEach(btn => {
-        btn.addEventListener('click', () => openEntranceShop('vip'));
+        btn.addEventListener('click', () => { document.getElementById('profile-edit-modal')?.classList.add('hidden'); openEntranceShop('vip'); });
       });
       function generateRandomRoomCode() {
         const prefixes = ['BAKU', 'NARD', 'AZER', 'DOST', 'VIP'];
