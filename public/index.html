@@ -4557,7 +4557,7 @@
           <button id="btn-mafia-ai-host-toggle" type="button" title="Sesli Yapay Zeka Spikeri Aç/Kapat" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/55 text-amber-200 text-[11px] font-black flex items-center gap-1 transition">
             <span>🎙️</span><span id="mafia-ai-host-lbl">Spiker: Açık</span>
           </button>
-          <button id="btn-mafia-ai-host-lang" type="button" title="Spiker Dili (Türkçe / Azərbaycanca)" class="px-2 py-1.5 rounded-xl bg-violet-950/85 hover:bg-violet-900 border border-violet-400/50 text-violet-200 text-[11px] font-black transition">TR</button>
+
         </div>
         <div class="flex items-center gap-1.5 flex-wrap">
           <span id="mafia-hud-pot" class="px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/55 text-amber-200 text-xs font-black">💰 Havuz: 0 Altın</span>
@@ -18136,16 +18136,23 @@
           return;
         }
       }
-      if (!micActive && myVoiceSeat === -1 && (currentScreen === 'voice' || activeVoiceRoomCode)) {
+      if (!micActive && currentScreen !== 'mafia' && myVoiceSeat === -1 && (currentScreen === 'voice' || activeVoiceRoomCode)) {
         showToast('Konuşmak için önce odada boş bir koltuğa otur!', 'warn');
         return;
       }
-      if (!micActive && myVoiceSeat >= 0 && isSeatMuted(myVoiceSeat, currentRoom) && (currentScreen === 'voice' || activeVoiceRoomCode)) {
+      if (!micActive && currentScreen !== 'mafia' && myVoiceSeat >= 0 && isSeatMuted(myVoiceSeat, currentRoom) && (currentScreen === 'voice' || activeVoiceRoomCode)) {
         showToast('🔇 Bu koltuk susturulmuş! Ses açamazsın ama sohbetten yazı yazabilirsin.', 'warn');
         return;
       }
       if (!micActive) {
         try {
+          // Ensure LiveKit voice is connected to the active Mafia room before publishing mic!
+          if (currentScreen === 'mafia' && typeof mafiaRoomCode !== 'undefined' && mafiaRoomCode && typeof connectLiveKitVoice === 'function') {
+            const lkCurName = (lkRoom && lkRoom.name) ? normRoom(lkRoom.name) : '';
+            if (!lkConnected || lkCurName !== normRoom(mafiaRoomCode)) {
+              try { await connectLiveKitVoice(mafiaRoomCode); } catch {}
+            }
+          }
           let lkOk = false;
           if (lkConnected && lkRoom && lkRoom.localParticipant) {
             lkOk = await syncLiveKitMicState(true);
@@ -18206,6 +18213,17 @@
         if (bar) bar.style.width = '0%';
         showToast('Mikrofon kapatıldı.', 'info');
       }
+      const mbtn = document.getElementById('btn-mafia-mic');
+      if (mbtn) {
+        mbtn.className = micActive
+          ? 'px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 border border-emerald-200/75 text-slate-950 text-xs font-black flex items-center gap-1 shadow-[0_0_16px_rgba(34,197,94,0.6)] transition'
+          : 'px-2.5 py-1.5 rounded-xl bg-[#160f33] hover:bg-violet-600/40 border border-violet-400/45 text-slate-100 text-xs font-extrabold flex items-center gap-1 transition';
+        mbtn.innerHTML = micActive
+          ? '<i data-lucide="mic" class="w-3.5 h-3.5 text-slate-950"></i><span id="mafia-mic-label" class="hidden sm:inline">Mikrofon Açık</span>'
+          : '<i data-lucide="mic-off" class="w-3.5 h-3.5 text-rose-400"></i><span id="mafia-mic-label" class="hidden sm:inline">Mikrofon</span>';
+        try { if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons(); } catch {}
+      }
+      try { if (currentScreen === 'mafia' && typeof syncMafiaNightVoiceIsolation === 'function') syncMafiaNightVoiceIsolation(); } catch {}
       if (btn) {
         btn.className = micActive
           ? 'w-12 h-12 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center shrink-0 shadow-[0_0_22px_rgba(34,197,94,0.65)] border-2 border-emerald-200/70 transition active:scale-95'
@@ -28983,7 +29001,7 @@
       }
 
       mafiaRoomCode = rc;
-      setRoomCode(rc, { bypassPassword: true, keepVoiceAlive: !!activeVoiceRoomCode });
+      setRoomCode(rc, { bypassPassword: true, keepVoiceAlive: false });
       if (opts.matchedOpponent && opts.matchedOpponent.id && !isSelfUser(opts.matchedOpponent)) {
         const oppK = getPlayerNetKey(opts.matchedOpponent);
         if (oppK) onlinePlayers.set(oppK, { ...opts.matchedOpponent, room: rc, lastSeen: Date.now() });
@@ -35809,8 +35827,7 @@ ${shareUrl}`;
       <div id="zyvora-ai-host-orb" class="zyv-host-orb">🎙️</div>
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-1.5">
-          <span class="text-[10px] font-black tracking-wider uppercase text-amber-300">ZYVORA AI SPİKER</span>
-          <span id="zyvora-ai-host-lang-pill" class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-[9px] font-black text-amber-200">TR</span>
+          <span class="text-[10px] font-black tracking-wider uppercase text-amber-300">ZYVORA MAFİA SPİKERİ</span>
         </div>
         <div id="zyvora-ai-host-text" class="text-[12.5px] leading-snug font-bold text-white mt-0.5"></div>
       </div>
@@ -35822,28 +35839,23 @@ ${shareUrl}`;
 
   <script>
     // =========================================================================
-    // V169: ZYVORA AI VOICE HOST (SESLİ YAPAY ZEKA SPİKER & MAFİA SUNUCUSU)
-    // Bilingual TR / AZ • WebAudio Cinematic Stingers • Zero-Error Fallback
+    // V172: ZYVORA MAFİA SPİKERİ — GERÇEKÇİ TÜRKÇE ERKEK SESİ (STÜDYO BARİTON DSP)
     // =========================================================================
     (function initZyvoraVoiceHost() {
       const LS_ENABLED = 'zyvora_ai_host_enabled';
-      const LS_LANG = 'zyvora_ai_host_lang';
-
       let enabled = true;
-      let lang = 'tr';
       try {
         const savedEn = localStorage.getItem(LS_ENABLED);
         if (savedEn === '0' || savedEn === 'false') enabled = false;
-        const savedLang = localStorage.getItem(LS_LANG);
-        if (savedLang === 'az' || savedLang === 'tr') lang = savedLang;
       } catch {}
 
       let audioCtx = null;
-      let cachedVoices = [];
+      let activeSourceNode = null;
       let bannerTimer = null;
       let lastMafiaKey = '';
-      let lastNardKey = '';
-      let lastDominoKey = '';
+      let audioUnlocked = false;
+      const decodedBufferCache = new Map();
+      const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
       function ensureAudioCtx() {
         try {
@@ -35858,22 +35870,6 @@ ${shareUrl}`;
         return audioCtx;
       }
 
-      function loadVoices() {
-        try {
-          if (window.speechSynthesis && typeof window.speechSynthesis.getVoices === 'function') {
-            cachedVoices = window.speechSynthesis.getVoices() || [];
-          }
-        } catch {}
-      }
-      loadVoices();
-      try {
-        if (window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {
-          window.speechSynthesis.onvoiceschanged = loadVoices;
-        }
-      } catch {}
-
-      let audioUnlocked = false;
-      const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
       function getHostAudioEl() {
         let el = document.getElementById('zyvora-ai-host-audio');
         if (!el) {
@@ -35887,12 +35883,11 @@ ${shareUrl}`;
         return el;
       }
 
-      // Unlock both WebAudio and HTMLAudio cleanly on first touch/click (Android APK WebView & iOS Safari)
+      // Unlock WebAudio + HTMLAudio on first tap (Android APK WebView & iOS Safari)
       function unlockOnce() {
         if (audioUnlocked) return;
         audioUnlocked = true;
         ensureAudioCtx();
-        loadVoices();
         try {
           const a = getHostAudioEl();
           if (!a.src) {
@@ -35914,21 +35909,6 @@ ${shareUrl}`;
       window.addEventListener('click', unlockOnce, true);
       window.addEventListener('keydown', unlockOnce, true);
 
-      function pickVoice(targetLang) {
-        if (!cachedVoices.length) loadVoices();
-        if (!cachedVoices.length) return null;
-        const lower = (v) => String((v && v.lang) || '').toLowerCase();
-        const nameL = (v) => String((v && v.name) || '').toLowerCase();
-        if (targetLang === 'az') {
-          const azExact = cachedVoices.find(v => lower(v).startsWith('az'));
-          if (azExact) return azExact;
-        }
-        const trGoogle = cachedVoices.find(v => lower(v).startsWith('tr') && (nameL(v).includes('google') || nameL(v).includes('natural') || nameL(v).includes('online')));
-        if (trGoogle) return trGoogle;
-        const trAny = cachedVoices.find(v => lower(v).startsWith('tr'));
-        return trAny || null;
-      }
-
       function playCinematicStinger(mood) {
         const ctx = ensureAudioCtx();
         if (!ctx) return;
@@ -35936,31 +35916,30 @@ ${shareUrl}`;
           const now = ctx.currentTime;
           const master = ctx.createGain();
           master.gain.setValueAtTime(0.0001, now);
-          master.gain.exponentialRampToValueAtTime(0.18, now + 0.05);
-          master.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+          master.gain.exponentialRampToValueAtTime(0.14, now + 0.05);
+          master.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
           master.connect(ctx.destination);
 
           const chords = {
-            night:  [110, 130.81, 164.81],       // Deep nocturnal Am gong
-            day:    [261.63, 329.63, 392.00],    // Warm dawn C major swell
-            vote:   [146.83, 220.00, 293.66],    // Dramatic courtroom D5
-            danger: [116.54, 155.56, 233.08],    // Tense Bbm suspense
-            win:    [261.63, 329.63, 392.00, 523.25], // Royal victory fanfare
-            gold:   [392.00, 493.88, 587.33, 783.99]  // Golden dice sparkle
+            night:  [98.00, 123.47, 146.83],
+            day:    [220.00, 277.18, 329.63],
+            vote:   [130.81, 196.00, 261.63],
+            danger: [110.00, 146.83, 220.00],
+            win:    [261.63, 329.63, 392.00, 523.25]
           };
           const freqs = chords[mood] || chords.day;
           freqs.forEach((f, i) => {
             const osc = ctx.createOscillator();
             const g = ctx.createGain();
             osc.type = (mood === 'night' || mood === 'danger') ? 'triangle' : 'sine';
-            osc.frequency.setValueAtTime(f, now + i * 0.045);
-            g.gain.setValueAtTime(0.0001, now + i * 0.045);
-            g.gain.exponentialRampToValueAtTime(0.32 / freqs.length, now + i * 0.045 + 0.06);
-            g.gain.exponentialRampToValueAtTime(0.0001, now + 1.25);
+            osc.frequency.setValueAtTime(f, now + i * 0.04);
+            g.gain.setValueAtTime(0.0001, now + i * 0.04);
+            g.gain.exponentialRampToValueAtTime(0.28 / freqs.length, now + i * 0.04 + 0.05);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
             osc.connect(g);
             g.connect(master);
-            osc.start(now + i * 0.045);
-            osc.stop(now + 1.32);
+            osc.start(now + i * 0.04);
+            osc.stop(now + 1.15);
           });
         } catch {}
       }
@@ -35970,41 +35949,32 @@ ${shareUrl}`;
         const card = document.getElementById('zyvora-ai-host-card');
         const orb = document.getElementById('zyvora-ai-host-orb');
         const txt = document.getElementById('zyvora-ai-host-text');
-        const pill = document.getElementById('zyvora-ai-host-lang-pill');
         if (!wrap || !card || !txt) return;
 
         card.classList.remove('mood-night', 'mood-danger', 'mood-win');
         if (mood === 'night') card.classList.add('mood-night');
         else if (mood === 'danger' || mood === 'vote') card.classList.add('mood-danger');
-        else if (mood === 'win' || mood === 'gold') card.classList.add('mood-win');
+        else if (mood === 'win') card.classList.add('mood-win');
 
         if (orb) orb.textContent = icon || '🎙️';
-        if (pill) pill.textContent = lang.toUpperCase();
         txt.textContent = text;
 
         wrap.classList.add('show');
         if (bannerTimer) clearTimeout(bannerTimer);
         bannerTimer = setTimeout(() => {
           wrap.classList.remove('show');
-        }, Math.max(3200, durationMs || 4600));
-      }
-
-      function fallbackWebSpeech(text, mood) {
-        try {
-          if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== 'function') return;
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(text);
-          const v = pickVoice(lang);
-          if (v) u.voice = v;
-          u.lang = (lang === 'az' && v && String(v.lang).toLowerCase().startsWith('az')) ? 'az-AZ' : 'tr-TR';
-          u.rate = (mood === 'night' || mood === 'danger') ? 0.92 : 0.98;
-          u.pitch = (mood === 'night' || mood === 'danger') ? 0.88 : 0.96;
-          u.volume = 1.0;
-          window.speechSynthesis.speak(u);
-        } catch {}
+        }, Math.max(3800, durationMs || 5400));
       }
 
       function stopHostAudio() {
+        try {
+          if (activeSourceNode) {
+            activeSourceNode.onended = null;
+            activeSourceNode.stop();
+            activeSourceNode.disconnect();
+            activeSourceNode = null;
+          }
+        } catch {}
         try {
           const a = document.getElementById('zyvora-ai-host-audio');
           if (a) { a.pause(); a.currentTime = 0; }
@@ -36014,56 +35984,140 @@ ${shareUrl}`;
         if (wrap) wrap.classList.remove('show');
       }
 
-      function speak(text, opts = {}) {
-        if (!enabled || !text) return;
-        const mood = opts.mood || 'day';
-        const icon = opts.icon || '🎙️';
-        const estMs = Math.min(9000, Math.max(4200, text.length * 80));
-        showBanner(text, mood, icon, estMs);
-        playCinematicStinger(mood);
+      function hideBannerSoon() {
+        if (bannerTimer) clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(() => {
+          const wrap = document.getElementById('zyvora-ai-host-banner');
+          if (wrap) wrap.classList.remove('show');
+        }, 650);
+      }
 
-        // Primary: Real server-proxied MP3 voice (works 100% on Android APK WebView, iOS, Chrome, Desktop!)
+      // Studio Baritone Male Voice DSP Chain (shifts vocal tract formants & fundamental into a natural deep Turkish male narrator)
+      function playDecodedMaleBaritone(ctx, audioBuffer, mood) {
         try {
-          const a = getHostAudioEl();
-          const base = (window.location && /^https?:$/i.test(window.location.protocol))
-            ? ''
-            : 'https://zyvoraplay-server-production.up.railway.app';
-          const ttsUrl = `${base}/api/tts?lang=${encodeURIComponent(lang)}&text=${encodeURIComponent(text)}`;
-          a.pause();
-          a.muted = false;
-          a.volume = 1.0;
-          a.src = ttsUrl;
-          a.onended = () => {
-            if (bannerTimer) clearTimeout(bannerTimer);
-            bannerTimer = setTimeout(() => {
-              const wrap = document.getElementById('zyvora-ai-host-banner');
-              if (wrap) wrap.classList.remove('show');
-            }, 600);
-          };
-          a.onerror = () => {
-            fallbackWebSpeech(text, mood);
-          };
-          const playPromise = a.play();
-          if (playPromise && typeof playPromise.catch === 'function') {
-            playPromise.catch(() => {
-              fallbackWebSpeech(text, mood);
-            });
+          if (activeSourceNode) {
+            try { activeSourceNode.stop(); activeSourceNode.disconnect(); } catch {}
+            activeSourceNode = null;
           }
+          const src = ctx.createBufferSource();
+          src.buffer = audioBuffer;
+          // 0.79-0.81 playbackRate shifts pitch & formants down ~3.8 semitones -> natural deep Turkish male baritone!
+          src.playbackRate.value = (mood === 'night' || mood === 'danger') ? 0.79 : 0.81;
+
+          // 1) Warm male chest resonance boost
+          const lowShelf = ctx.createBiquadFilter();
+          lowShelf.type = 'lowshelf';
+          lowShelf.frequency.value = 145;
+          lowShelf.gain.value = 5.0;
+
+          // 2) Remove thin/nasal midrange
+          const midCut = ctx.createBiquadFilter();
+          midCut.type = 'peaking';
+          midCut.frequency.value = 1250;
+          midCut.Q.value = 1.3;
+          midCut.gain.value = -2.4;
+
+          // 3) Crisp broadcast announcer consonant clarity
+          const presence = ctx.createBiquadFilter();
+          presence.type = 'peaking';
+          presence.frequency.value = 3100;
+          presence.Q.value = 1.1;
+          presence.gain.value = 3.2;
+
+          // 4) Radio/cinema vocal compressor
+          const comp = ctx.createDynamicsCompressor();
+          comp.threshold.value = -18;
+          comp.knee.value = 18;
+          comp.ratio.value = 4.5;
+          comp.attack.value = 0.005;
+          comp.release.value = 0.14;
+
+          const outGain = ctx.createGain();
+          outGain.gain.value = 1.25;
+
+          src.connect(lowShelf);
+          lowShelf.connect(midCut);
+          midCut.connect(presence);
+          presence.connect(comp);
+          comp.connect(outGain);
+          outGain.connect(ctx.destination);
+
+          activeSourceNode = src;
+          src.onended = () => {
+            if (activeSourceNode === src) activeSourceNode = null;
+            hideBannerSoon();
+          };
+          src.start(0);
+          return true;
         } catch {
-          fallbackWebSpeech(text, mood);
+          return false;
         }
       }
 
+      function playHtmlAudioMaleFallback(ttsUrl) {
+        try {
+          const a = getHostAudioEl();
+          a.pause();
+          a.muted = false;
+          a.volume = 1.0;
+          // Disable pitch preservation so playbackRate=0.81 lowers pitch into a deep male voice natively!
+          try {
+            a.preservesPitch = false;
+            a.mozPreservesPitch = false;
+            a.webkitPreservesPitch = false;
+            a.playbackRate = 0.81;
+          } catch {}
+          a.src = ttsUrl;
+          a.onended = hideBannerSoon;
+          const p = a.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch {}
+      }
+
+      async function speak(text, opts = {}) {
+        if (!enabled || !text) return;
+        const mood = opts.mood || 'day';
+        const icon = opts.icon || '🎙️';
+        const estMs = Math.min(10500, Math.max(4600, text.length * 95));
+        showBanner(text, mood, icon, estMs);
+        playCinematicStinger(mood);
+
+        const base = (window.location && /^https?:$/i.test(window.location.protocol))
+          ? ''
+          : 'https://zyvoraplay-server-production.up.railway.app';
+        const ttsUrl = `${base}/api/tts?lang=tr&text=${encodeURIComponent(text)}`;
+
+        const ctx = ensureAudioCtx();
+        if (ctx) {
+          try {
+            let decoded = decodedBufferCache.get(text);
+            if (!decoded) {
+              const resp = await fetch(ttsUrl);
+              if (resp.ok) {
+                const ab = await resp.arrayBuffer();
+                decoded = await ctx.decodeAudioData(ab.slice(0));
+                if (decodedBufferCache.size > 40) {
+                  const firstKey = decodedBufferCache.keys().next().value;
+                  if (firstKey) decodedBufferCache.delete(firstKey);
+                }
+                decodedBufferCache.set(text, decoded);
+              }
+            }
+            if (decoded && playDecodedMaleBaritone(ctx, decoded, mood)) {
+              return;
+            }
+          } catch {}
+        }
+        playHtmlAudioMaleFallback(ttsUrl);
+      }
+
       function buildMafiaScript(st) {
-        const isAz = (lang === 'az');
         const dayN = Number(st.dayNum || 1);
         const phase = st.phase;
         if (phase === 'intro') {
           return {
             mood: 'night', icon: '🎭',
-            text: isAz
-              ? 'Rollar paylandı! Hər kəs gizli kimliyini diqqətlə yoxlasın.'
-              : 'Roller dağıtıldı! Herkes gizli kimliğini dikkatle kontrol etsin.'
+            text: 'Roller dağıtıldı... Herkes gizli kimliğini dikkatle kontrol etsin. Oyun başlıyor.'
           };
         }
         if (phase === 'night') {
@@ -36071,40 +36125,14 @@ ${shareUrl}`;
           let prefix = '';
           if (fd && fd.name && Number(fd.dayNum || 0) === (dayN - 1)) {
             if (fd.result === 'eliminated') {
-              prefix = isAz
-                ? `Qərar verildi! ${fd.name} səsvermə ilə oyundan çıxarıldı! `
-                : `Karar verildi! ${fd.name} oylamayla elendi! `;
+              prefix = `Karar verildi... ${fd.name} oylamayla elendi. `;
             } else if (fd.result === 'spared') {
-              prefix = isAz
-                ? `Qərar verildi! ${fd.name} bağışlandı və oyuna davam edir! `
-                : `Karar verildi! ${fd.name} affedildi ve oyuna devam ediyor! `;
+              prefix = `Karar verildi... ${fd.name} affedildi ve oyuna devam ediyor. `;
             }
           }
           return {
             mood: 'night', icon: '🌙',
-            text: isAz
-              ? `${prefix}Gecə ${dayN} çökdü, şəhər yatır... Mafiya öz hədəfini seçir!`
-              : `${prefix}Gece ${dayN} çöktü, şehir uyuyor... Mafya hedefini seçiyor!`
-          };
-        }
-        if (phase === 'defense') {
-          const accP = Array.isArray(st.players) ? st.players.find(p => p.id === st.accusedId) : null;
-          const accName = accP ? accP.name : (isAz ? 'Oyunçu' : 'Oyuncu');
-          return {
-            mood: 'vote', icon: '🛡️',
-            text: isAz
-              ? `${accName} ən çox səs aldı! İndi 35 saniyəlik müdafiə vaxtı başlayır. Yalnız ${accName} danışa bilər!`
-              : `${accName} en çok oyu aldı! Şimdi 35 saniyelik savunma hakkı başlıyor. Sadece ${accName} konuşabilir!`
-          };
-        }
-        if (phase === 'final_vote') {
-          const accP = Array.isArray(st.players) ? st.players.find(p => p.id === st.accusedId) : null;
-          const accName = accP ? accP.name : (isAz ? 'Oyunçu' : 'Oyuncu');
-          return {
-            mood: 'danger', icon: '⚖️',
-            text: isAz
-              ? `Müdafiə bitdi! İndi tale səsverməsi: ${accName} getsin, yoxsa qalsın? Səsinizi verin!`
-              : `Savunma bitti! Şimdi kader oylaması: ${accName} gitsin mi, kalsın mı? Oyunuzu verin!`
+            text: `${prefix}Gece ${dayN} çöktü... Şehir derin bir uykuda. Mafya, karanlıkta hedefini seçiyor.`
           };
         }
         if (phase === 'day') {
@@ -36114,60 +36142,57 @@ ${shareUrl}`;
             const names = mKilled[1].trim();
             return {
               mood: 'danger', icon: '☀️',
-              text: isAz
-                ? `Səhər açıldı! Gecə ${names} oyundan çıxdı. İndi müzakirə vaxtıdır!`
-                : `Sabah oldu! Gece ${names} şehirden ayrıldı. Şimdi savunma zamanı!`
+              text: `Sabah oldu... Gece ${names} şehirden ayrıldı. Şimdi savunma ve tartışma zamanı.`
             };
           }
           if (rep.includes('Doktor') && rep.includes('kurtarış')) {
             return {
               mood: 'day', icon: '🩺',
-              text: isAz
-                ? 'Səhər açıldı! Həkim gecə möhtəşəm qurtarış etdi, heç kim ölmədi!'
-                : 'Sabah oldu! Doktor gece harika bir kurtarış yaptı, kimse elenmedi!'
+              text: 'Sabah oldu... Doktor gece harika bir kurtarış yaptı, kimse elenmedi.'
             };
           }
           return {
             mood: 'day', icon: '☀️',
-            text: isAz
-              ? `Səhər açıldı! Gecə sakit keçdi, heç kim ölmədi. Gündüz ${dayN} müzakirəsi başlayır!`
-              : `Sabah oldu! Gece sakin geçti, kimse elenmedi. Gündüz ${dayN} tartışması başlıyor!`
+            text: `Sabah oldu... Gece sakin geçti, kimse elenmedi. Gündüz ${dayN} tartışması başlıyor.`
           };
         }
         if (phase === 'vote') {
           return {
             mood: 'vote', icon: '⚖️',
-            text: isAz
-              ? 'Səsvermə başladı! Ən çox şübhələndiyiniz oyunçuya səs verin.'
-              : 'Oylama başladı! En çok şüphelendiğiniz oyuncuyu seçin.'
+            text: 'Oylama başladı... En çok şüphelendiğiniz oyuncuyu seçin.'
+          };
+        }
+        if (phase === 'defense') {
+          const accP = Array.isArray(st.players) ? st.players.find(p => p.id === st.accusedId) : null;
+          const accName = accP ? accP.name : 'Oyuncu';
+          return {
+            mood: 'vote', icon: '🛡️',
+            text: `${accName} en çok oyu aldı... Şimdi 35 saniyelik savunma hakkı başlıyor. Sadece ${accName} konuşabilir.`
+          };
+        }
+        if (phase === 'final_vote') {
+          const accP = Array.isArray(st.players) ? st.players.find(p => p.id === st.accusedId) : null;
+          const accName = accP ? accP.name : 'Oyuncu';
+          return {
+            mood: 'danger', icon: '⚖️',
+            text: `Savunma bitti... Şimdi kader oylaması. ${accName} gitsin mi, kalsın mı? Oyunuzu verin.`
           };
         }
         if (phase === 'hunter_revenge') {
           return {
             mood: 'danger', icon: '🎯',
-            text: isAz
-              ? 'Avçı vuruldu! Son nəfəsində yanında bir nəfəri də aparır!'
-              : 'Avcı vuruldu! Son nefesinde yanında bir kişiyi daha götürüyor!'
+            text: 'Avcı vuruldu... Son nefesinde yanında bir kişiyi daha götürüyor.'
           };
         }
         if (phase === 'gameover') {
           const wt = st.winnerTeam || '';
           if (wt === 'mafia') {
-            return {
-              mood: 'danger', icon: '🕶️',
-              text: isAz ? 'Oyun bitdi! Mafiya şəhəri ələ keçirdi!' : 'Oyun bitti! Mafya şehri ele geçirdi!'
-            };
+            return { mood: 'danger', icon: '🕶️', text: 'Oyun bitti... Mafya şehri ele geçirdi.' };
           }
           if (wt === 'serial') {
-            return {
-              mood: 'danger', icon: '🔪',
-              text: isAz ? 'Oyun bitdi! Seri qatil tək başına qalib gəldi!' : 'Oyun bitti! Seri Katil tek başına kazandı!'
-            };
+            return { mood: 'danger', icon: '🔪', text: 'Oyun bitti... Seri Katil tek başına kazandı.' };
           }
-          return {
-            mood: 'win', icon: '🏆',
-            text: isAz ? 'Oyun bitdi! Şəhər qalib gəldi, təbriklər!' : 'Oyun bitti! Şehir kazandı, tebrikler!'
-          };
+          return { mood: 'win', icon: '🏆', text: 'Oyun bitti... Şehir kazandı, tebrikler.' };
         }
         return null;
       }
@@ -36175,19 +36200,16 @@ ${shareUrl}`;
       function syncHudButtons() {
         const lbl = document.getElementById('mafia-ai-host-lbl');
         const btn = document.getElementById('btn-mafia-ai-host-toggle');
-        const langBtn = document.getElementById('btn-mafia-ai-host-lang');
         if (lbl) lbl.textContent = enabled ? 'Spiker: Açık' : 'Spiker: Kapalı';
         if (btn) {
           btn.classList.toggle('opacity-60', !enabled);
           btn.classList.toggle('border-amber-400/55', enabled);
           btn.classList.toggle('border-slate-500/45', !enabled);
         }
-        if (langBtn) langBtn.textContent = lang.toUpperCase();
       }
 
       function bindHudButtons() {
         const toggleBtn = document.getElementById('btn-mafia-ai-host-toggle');
-        const langBtn = document.getElementById('btn-mafia-ai-host-lang');
         if (toggleBtn && !toggleBtn.dataset.boundAiHost) {
           toggleBtn.dataset.boundAiHost = '1';
           toggleBtn.addEventListener('click', () => {
@@ -36195,22 +36217,9 @@ ${shareUrl}`;
             try { localStorage.setItem(LS_ENABLED, enabled ? '1' : '0'); } catch {}
             syncHudButtons();
             if (enabled) {
-              speak(lang === 'az' ? 'Zyvora səsli spiker aktivdir!' : 'Zyvora sesli spiker aktif!', { mood: 'gold', icon: '🎙️' });
+              speak('Zyvora Mafia spikeri aktif... Herkese iyi oyunlar.', { mood: 'day', icon: '🎙️' });
             } else {
-              try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch {}
-              const wrap = document.getElementById('zyvora-ai-host-banner');
-              if (wrap) wrap.classList.remove('show');
-            }
-          });
-        }
-        if (langBtn && !langBtn.dataset.boundAiHost) {
-          langBtn.dataset.boundAiHost = '1';
-          langBtn.addEventListener('click', () => {
-            lang = (lang === 'tr') ? 'az' : 'tr';
-            try { localStorage.setItem(LS_LANG, lang); } catch {}
-            syncHudButtons();
-            if (enabled) {
-              speak(lang === 'az' ? 'Spiker dili Azərbaycanca seçildi.' : 'Spiker dili Türkçe seçildi.', { mood: 'day', icon: '🌐' });
+              stopHostAudio();
             }
           });
         }
@@ -36224,7 +36233,6 @@ ${shareUrl}`;
         speak,
         stop: stopHostAudio,
         isEnabled: () => enabled,
-        getLang: () => lang,
         onMafiaState(st) {
           if (!st) return;
           bindHudButtons();
