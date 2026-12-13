@@ -3523,7 +3523,7 @@
       function isCdnAssetPath(raw) {
         if (!raw || typeof raw !== 'string') return false;
         if (!raw.startsWith('/')) return false;
-        if (raw.startsWith('/frames/cp_') || raw.startsWith('/frames/friend_')) return false;
+        if (raw.startsWith('/frames/cp_') || raw.startsWith('/frames/friend_') || raw.startsWith('/audio/spiker/')) return false;
         return ASSET_PREFIXES.some(p => raw.startsWith(p));
       }
 
@@ -16811,6 +16811,8 @@
         socket.on('mafia-vote', (d) => handleIncomingNet({ type: 'mafia_vote', ...d }));
         socket.on('mafia-hunter-shot', (d) => handleIncomingNet({ type: 'mafia_hunter_shot', ...d }));
         socket.on('mafia-chat', (d) => handleIncomingNet({ type: 'mafia_chat', ...d }));
+        socket.on('mafia-player-left', (d) => handleIncomingNet({ type: 'mafia_player_left', ...d }));
+        socket.on('mafia-room-closed', (d) => handleIncomingNet({ type: 'mafia_room_closed', ...d }));
         socket.on('private-room-closed', (d) => handleIncomingNet({ type: 'private_room_closed', ...d }));
       } catch {}
     }
@@ -29737,6 +29739,35 @@
       renderMafiaUI();
     }
 
+    function ensureMafiaHostContinuation(replacedPlayerId) {
+      if (!mafiaState || !mafiaIsHost()) return;
+      if (mafiaState.phase === 'lobby' || mafiaState.phase === 'gameover') return;
+      if (!mafiaTimerInterval) startMafiaHostTicker();
+      if (mafiaState.phase === 'night') {
+        scheduleBotNightActions();
+      } else if (mafiaState.phase === 'vote') {
+        scheduleBotVotes();
+      } else if (mafiaState.phase === 'final_vote') {
+        scheduleBotFinalVotes();
+      } else if (mafiaState.phase === 'defense' && replacedPlayerId && mafiaState.accusedId === replacedPlayerId) {
+        const defP = mafiaState.players.find(p => p.id === replacedPlayerId);
+        if (defP && defP.isBot) {
+          setTimeout(() => {
+            if (!mafiaState || !mafiaIsHost() || mafiaState.phase !== 'defense' || mafiaState.accusedId !== replacedPlayerId) return;
+            mafiaPushChat('all', defP.name, 'Ben masumum arkadaşlar, beni elemeyin! Gerçek mafya aramızda!');
+            broadcastMafiaSync();
+            renderMafiaUI();
+          }, 1500);
+        }
+      } else if (mafiaState.phase === 'hunter_revenge' && replacedPlayerId && mafiaState.pendingHunterId === replacedPlayerId) {
+        setTimeout(() => {
+          if (!mafiaState || !mafiaIsHost() || mafiaState.phase !== 'hunter_revenge') return;
+          const alive = mafiaState.players.filter(p => p.alive && p.id !== replacedPlayerId);
+          if (alive.length > 0) resolveHunterShot(alive[Math.floor(Math.random() * alive.length)].id);
+        }, 1800);
+      }
+    }
+
     function handleIncomingMafiaNet(msg) {
       if (!msg || !mafiaRoomCode || normRoom(msg.room) !== mafiaRoomCode) return;
       if (msg.type === 'mafia_roster' && Array.isArray(msg.players) && mafiaState && mafiaState.phase === 'lobby') {
@@ -29763,9 +29794,77 @@
         renderMafiaUI();
         return;
       }
+      if (msg.type === 'mafia_room_closed') {
+        if (isPacketFromMe(msg)) return;
+        const byName = msg.byName || 'Oda sahibi';
+        try { showToast(`🚪 ${byName} özel Mafia odasını kapattı.`, 'warn'); } catch {}
+        exitMafiaPermanently({ skipNotify: true, silent: true });
+        return;
+      }
+      if (msg.type === 'mafia_player_left' && mafiaState) {
+        if (isPacketFromMe(msg)) return;
+        const lpId = formatAzPlayerId(msg.playerId || '');
+        if (!lpId) return;
+        const myId = formatAzPlayerId(profile.id);
+        const isPrivRoom = !!(mafiaState.isPrivate || /^PMAF-/.test(normRoom(mafiaRoomCode)));
+        // ONLY in a Private Room: if the owner/host exits or disconnects, disband the room
+        if (isPrivRoom && mafiaState.hostId === lpId) {
+          try { showToast(`🚪 Oda sahibi (${msg.playerName || 'Kurucu'}) özel Mafia odasından çıktı, oda kapatıldı.`, 'warn'); } catch {}
+          exitMafiaPermanently({ skipNotify: true, silent: true });
+          return;
+        }
+        // If incoming message already carries an authoritative updated state, apply it if newer
+        if (msg.state && typeof msg.state === 'object') {
+          const curMSeq = Number(mafiaState.stateSeq || 0);
+          const incMSeq = Number(msg.state.stateSeq || 0);
+          if (incMSeq >= curMSeq) {
+            mafiaState = msg.state;
+          }
+        }
+        const leavingP = (mafiaState.players || []).find(p => p.id === lpId);
+        if (mafiaState.phase === 'lobby') {
+          if (leavingP) {
+            mafiaState.players = mafiaState.players.filter(p => p.id !== lpId);
+            mafiaState.pot = mafiaState.players.length * MAFIA_ENTRY_FEE;
+          }
+          const realLeft = mafiaState.players.filter(p => !p.isBot).sort((a, b) => a.id.localeCompare(b.id));
+          if (realLeft.length > 0 && (!mafiaState.players.some(p => p.id === mafiaState.hostId && !p.isBot))) {
+            mafiaState.hostId = realLeft[0].id;
+          }
+          renderMafiaUI();
+          return;
+        }
+        if (mafiaState.phase !== 'gameover') {
+          // Seamless Bot Takeover in-place: game NEVER pauses or disbands!
+          if (leavingP && !leavingP.isBot) {
+            const origName = leavingP.name || msg.playerName || 'Oyuncu';
+            leavingP.isBot = true;
+            if (!/\(Bot\)$/i.test(leavingP.name || '')) leavingP.name = `${origName} (Bot)`;
+            mafiaPushChat('system', '🤖 Bot Devraldı', `${origName} oyundan ayrıldı — yerine Bot geçti, oyun kesintisiz devam ediyor!`);
+          }
+          // Deterministic Host Migration to next remaining real player if host left
+          const currentHostValid = mafiaState.players.some(p => p.id === mafiaState.hostId && !p.isBot);
+          if (!currentHostValid) {
+            const realCandidates = mafiaState.players.filter(p => !p.isBot).sort((a, b) => a.id.localeCompare(b.id));
+            if (msg.newHostId && realCandidates.some(p => p.id === msg.newHostId)) {
+              mafiaState.hostId = msg.newHostId;
+            } else if (realCandidates.length > 0) {
+              mafiaState.hostId = realCandidates[0].id;
+            }
+          }
+          if (mafiaState.hostId === myId) {
+            ensureMafiaHostContinuation(lpId);
+            broadcastMafiaSync();
+          }
+          renderMafiaUI();
+        }
+        return;
+      }
       if (msg.type === 'mafia_sync' && msg.state) {
         if (isPacketFromMe(msg)) return;
-        if (!mafiaIsHost()) {
+        const myId = formatAzPlayerId(profile.id);
+        const becomingHost = (msg.state.hostId === myId && !mafiaIsHost());
+        if (!mafiaIsHost() || becomingHost) {
           const curMSeq = mafiaState ? Number(mafiaState.stateSeq || 0) : 0;
           const incMSeq = Number(msg.state.stateSeq || 0);
           if (mafiaState && incMSeq > 0 && curMSeq > 0 && incMSeq < curMSeq && msg.state.phase !== 'lobby') return;
@@ -29776,6 +29875,9 @@
               mafiaSpeechBubbles[cm.sender] = { text: String(cm.text).slice(0, 75), expiresAt: (cm.ts || now) + 6500 };
             }
           });
+          if (becomingHost && mafiaState.phase !== 'lobby' && mafiaState.phase !== 'gameover') {
+            ensureMafiaHostContinuation('');
+          }
           if (mafiaState.phase === 'gameover') creditMafiaWinnerIfEligible();
           renderMafiaUI();
         }
@@ -30582,6 +30684,55 @@
 
     function exitMafiaPermanently(opts = {}) {
       const closingCode = mafiaRoomCode;
+      const snapState = mafiaState;
+      const myId = formatAzPlayerId(profile.id);
+      const myName = profile.name || 'Oyuncu';
+      const isPrivRoom = !!(snapState && (snapState.isPrivate || /^PMAF-/.test(normRoom(closingCode))));
+      const wasHost = !!(snapState && snapState.hostId === myId);
+      const otherRealPlayers = snapState && Array.isArray(snapState.players)
+        ? snapState.players.filter(p => !p.isBot && p.id !== myId).sort((a, b) => a.id.localeCompare(b.id))
+        : [];
+      let shouldCloseRoomOnServer = false;
+
+      if (!opts.skipNotify && closingCode && snapState) {
+        if (isPrivRoom && wasHost) {
+          // Private room creator/host exited -> disband private room for everyone
+          shouldCloseRoomOnServer = true;
+          try {
+            sendNet('mafia_room_closed', { room: closingCode, byId: myId, byName: myName, reason: 'host_left' });
+          } catch {}
+        } else if (otherRealPlayers.length > 0) {
+          // Quick Match / Public room (or non-host in Private): DO NOT close/pause game!
+          // Convert leaving player into a Bot in-place & transfer host if needed.
+          shouldCloseRoomOnServer = false;
+          try {
+            const meInGame = snapState.players.find(p => p.id === myId);
+            const nextHostId = wasHost ? otherRealPlayers[0].id : snapState.hostId;
+            if (snapState.phase !== 'lobby' && snapState.phase !== 'gameover') {
+              if (meInGame && !meInGame.isBot) {
+                meInGame.isBot = true;
+                if (!/\(Bot\)$/i.test(meInGame.name || '')) meInGame.name = `${myName} (Bot)`;
+                mafiaPushChat('system', '🤖 Bot Devraldı', `${myName} oyundan ayrıldı — yerine Bot geçti, oyun kesintisiz devam ediyor!`);
+              }
+              if (wasHost) snapState.hostId = nextHostId;
+              snapState.stateSeq = Number(snapState.stateSeq || 0) + 1;
+              sendNet('mafia_sync', { room: closingCode, state: snapState });
+              sendNet('mafia_player_left', { room: closingCode, playerId: myId, playerName: myName, newHostId: nextHostId, state: snapState });
+            } else {
+              snapState.players = snapState.players.filter(p => p.id !== myId);
+              snapState.pot = snapState.players.length * MAFIA_ENTRY_FEE;
+              if (wasHost) snapState.hostId = nextHostId;
+              sendNet('mafia_player_left', { room: closingCode, playerId: myId, playerName: myName, newHostId: nextHostId });
+            }
+          } catch {}
+        } else {
+          // Last real player leaving -> clean up empty room
+          shouldCloseRoomOnServer = true;
+        }
+      } else if (!opts.skipNotify && closingCode && !snapState) {
+        shouldCloseRoomOnServer = true;
+      }
+
       try { if (mafiaTimerInterval) { clearInterval(mafiaTimerInterval); mafiaTimerInterval = null; } } catch {}
       try { document.getElementById('mafia-intro-overlay')?.classList.add('hidden'); } catch {}
       try { document.getElementById('mafia-defense-panel')?.classList.add('hidden'); } catch {}
@@ -30597,7 +30748,7 @@
           socket.emit('mafia_leave', { room: closingCode });
         }
       } catch {}
-      try { if (closingCode) closePrivateGameRoomIfOwned(closingCode); } catch {}
+      try { if (closingCode && shouldCloseRoomOnServer) closePrivateGameRoomIfOwned(closingCode); } catch {}
       try {
         if (closingCode && normRoom(currentRoom) === normRoom(closingCode)) {
           currentRoom = activeVoiceRoomCode || '';
@@ -30612,7 +30763,12 @@
         try { showScreen('home'); } catch (e) { console.error('[Mafia Exit] showScreen error:', e); }
       }
       if (!opts.silent) {
-        try { showToast('🚪 Mafia odasından çıkış yapıldı.', 'info'); } catch {}
+        try {
+          const msg = (isPrivRoom && wasHost)
+            ? '🚪 Özel Mafia odası kapatıldı.'
+            : (otherRealPlayers.length > 0 ? '🚪 Odadan çıktın — yerine Bot devam ediyor.' : '🚪 Mafia odasından çıkış yapıldı.');
+          showToast(msg, 'info');
+        } catch {}
       }
     }
     document.getElementById('btn-mafia-leave-permanent')?.addEventListener('click', () => exitMafiaPermanently());
@@ -35839,10 +35995,11 @@ ${shareUrl}`;
 
   <script>
     // =========================================================================
-    // V172: ZYVORA MAFİA SPİKERİ — GERÇEKÇİ TÜRKÇE ERKEK SESİ (STÜDYO BARİTON DSP)
+    // V173: ZYVORA MAFİA SPİKERİ — STÜDYO KALİTESİ GERÇEK TÜRKÇE ERKEK SESİ (1.0x)
     // =========================================================================
     (function initZyvoraVoiceHost() {
       const LS_ENABLED = 'zyvora_ai_host_enabled';
+      const SPIKER_VER = 'v=173';
       let enabled = true;
       try {
         const savedEn = localStorage.getItem(LS_ENABLED);
@@ -35850,12 +36007,18 @@ ${shareUrl}`;
       } catch {}
 
       let audioCtx = null;
-      let activeSourceNode = null;
       let bannerTimer = null;
       let lastMafiaKey = '';
       let audioUnlocked = false;
-      const decodedBufferCache = new Map();
+      let playQueue = [];
+      let playSeqId = 0;
       const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+
+      function getAssetBase() {
+        return (window.location && /^https?:$/i.test(window.location.protocol))
+          ? ''
+          : 'https://zyvoraplay-server-production.up.railway.app';
+      }
 
       function ensureAudioCtx() {
         try {
@@ -35883,7 +36046,6 @@ ${shareUrl}`;
         return el;
       }
 
-      // Unlock WebAudio + HTMLAudio on first tap (Android APK WebView & iOS Safari)
       function unlockOnce() {
         if (audioUnlocked) return;
         audioUnlocked = true;
@@ -35916,8 +36078,8 @@ ${shareUrl}`;
           const now = ctx.currentTime;
           const master = ctx.createGain();
           master.gain.setValueAtTime(0.0001, now);
-          master.gain.exponentialRampToValueAtTime(0.14, now + 0.05);
-          master.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+          master.gain.exponentialRampToValueAtTime(0.09, now + 0.04);
+          master.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
           master.connect(ctx.destination);
 
           const chords = {
@@ -35932,14 +36094,14 @@ ${shareUrl}`;
             const osc = ctx.createOscillator();
             const g = ctx.createGain();
             osc.type = (mood === 'night' || mood === 'danger') ? 'triangle' : 'sine';
-            osc.frequency.setValueAtTime(f, now + i * 0.04);
-            g.gain.setValueAtTime(0.0001, now + i * 0.04);
-            g.gain.exponentialRampToValueAtTime(0.28 / freqs.length, now + i * 0.04 + 0.05);
-            g.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
+            osc.frequency.setValueAtTime(f, now + i * 0.035);
+            g.gain.setValueAtTime(0.0001, now + i * 0.035);
+            g.gain.exponentialRampToValueAtTime(0.24 / freqs.length, now + i * 0.035 + 0.04);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
             osc.connect(g);
             g.connect(master);
-            osc.start(now + i * 0.04);
-            osc.stop(now + 1.15);
+            osc.start(now + i * 0.035);
+            osc.stop(now + 0.9);
           });
         } catch {}
       }
@@ -35963,25 +36125,7 @@ ${shareUrl}`;
         if (bannerTimer) clearTimeout(bannerTimer);
         bannerTimer = setTimeout(() => {
           wrap.classList.remove('show');
-        }, Math.max(3800, durationMs || 5400));
-      }
-
-      function stopHostAudio() {
-        try {
-          if (activeSourceNode) {
-            activeSourceNode.onended = null;
-            activeSourceNode.stop();
-            activeSourceNode.disconnect();
-            activeSourceNode = null;
-          }
-        } catch {}
-        try {
-          const a = document.getElementById('zyvora-ai-host-audio');
-          if (a) { a.pause(); a.currentTime = 0; }
-        } catch {}
-        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch {}
-        const wrap = document.getElementById('zyvora-ai-host-banner');
-        if (wrap) wrap.classList.remove('show');
+        }, Math.max(4200, durationMs || 6500));
       }
 
       function hideBannerSoon() {
@@ -35989,150 +36133,101 @@ ${shareUrl}`;
         bannerTimer = setTimeout(() => {
           const wrap = document.getElementById('zyvora-ai-host-banner');
           if (wrap) wrap.classList.remove('show');
-        }, 650);
+        }, 700);
       }
 
-      // Studio Baritone Male Voice DSP Chain (shifts vocal tract formants & fundamental into a natural deep Turkish male narrator)
-      function playDecodedMaleBaritone(ctx, audioBuffer, mood) {
+      function stopHostAudio() {
+        playSeqId++;
+        playQueue = [];
         try {
-          if (activeSourceNode) {
-            try { activeSourceNode.stop(); activeSourceNode.disconnect(); } catch {}
-            activeSourceNode = null;
+          const a = document.getElementById('zyvora-ai-host-audio');
+          if (a) {
+            a.onended = null;
+            a.onerror = null;
+            a.pause();
+            a.currentTime = 0;
           }
-          const src = ctx.createBufferSource();
-          src.buffer = audioBuffer;
-          // 0.79-0.81 playbackRate shifts pitch & formants down ~3.8 semitones -> natural deep Turkish male baritone!
-          src.playbackRate.value = (mood === 'night' || mood === 'danger') ? 0.79 : 0.81;
-
-          // 1) Warm male chest resonance boost
-          const lowShelf = ctx.createBiquadFilter();
-          lowShelf.type = 'lowshelf';
-          lowShelf.frequency.value = 145;
-          lowShelf.gain.value = 5.0;
-
-          // 2) Remove thin/nasal midrange
-          const midCut = ctx.createBiquadFilter();
-          midCut.type = 'peaking';
-          midCut.frequency.value = 1250;
-          midCut.Q.value = 1.3;
-          midCut.gain.value = -2.4;
-
-          // 3) Crisp broadcast announcer consonant clarity
-          const presence = ctx.createBiquadFilter();
-          presence.type = 'peaking';
-          presence.frequency.value = 3100;
-          presence.Q.value = 1.1;
-          presence.gain.value = 3.2;
-
-          // 4) Radio/cinema vocal compressor
-          const comp = ctx.createDynamicsCompressor();
-          comp.threshold.value = -18;
-          comp.knee.value = 18;
-          comp.ratio.value = 4.5;
-          comp.attack.value = 0.005;
-          comp.release.value = 0.14;
-
-          const outGain = ctx.createGain();
-          outGain.gain.value = 1.25;
-
-          src.connect(lowShelf);
-          lowShelf.connect(midCut);
-          midCut.connect(presence);
-          presence.connect(comp);
-          comp.connect(outGain);
-          outGain.connect(ctx.destination);
-
-          activeSourceNode = src;
-          src.onended = () => {
-            if (activeSourceNode === src) activeSourceNode = null;
-            hideBannerSoon();
-          };
-          src.start(0);
-          return true;
-        } catch {
-          return false;
-        }
+        } catch {}
+        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch {}
+        const wrap = document.getElementById('zyvora-ai-host-banner');
+        if (wrap) wrap.classList.remove('show');
       }
 
-      function playHtmlAudioMaleFallback(ttsUrl) {
+      function playNextInQueue(mySeq) {
+        if (mySeq !== playSeqId) return;
+        if (!playQueue.length) {
+          hideBannerSoon();
+          return;
+        }
+        const clipName = playQueue.shift();
+        const url = `${getAssetBase()}/audio/spiker/${clipName}.mp3?${SPIKER_VER}`;
         try {
           const a = getHostAudioEl();
+          a.onended = null;
+          a.onerror = null;
           a.pause();
           a.muted = false;
           a.volume = 1.0;
-          // Disable pitch preservation so playbackRate=0.81 lowers pitch into a deep male voice natively!
+          // Studio-mastered natural Turkish male voice at crisp 1.0x speed (zero distortion!)
           try {
-            a.preservesPitch = false;
-            a.mozPreservesPitch = false;
-            a.webkitPreservesPitch = false;
-            a.playbackRate = 0.81;
+            a.preservesPitch = true;
+            a.playbackRate = 1.0;
           } catch {}
-          a.src = ttsUrl;
-          a.onended = hideBannerSoon;
+          a.src = url;
+          a.onended = () => playNextInQueue(mySeq);
+          a.onerror = () => playNextInQueue(mySeq);
           const p = a.play();
-          if (p && typeof p.catch === 'function') p.catch(() => {});
-        } catch {}
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => playNextInQueue(mySeq));
+          }
+        } catch {
+          playNextInQueue(mySeq);
+        }
       }
 
-      async function speak(text, opts = {}) {
-        if (!enabled || !text) return;
+      function announce(clips, text, opts = {}) {
+        if (!enabled) return;
+        const list = Array.isArray(clips) ? clips.filter(Boolean) : (clips ? [clips] : []);
         const mood = opts.mood || 'day';
         const icon = opts.icon || '🎙️';
-        const estMs = Math.min(10500, Math.max(4600, text.length * 95));
-        showBanner(text, mood, icon, estMs);
+        const estMs = Math.min(13000, Math.max(4800, list.length * 5200));
+        if (text) showBanner(text, mood, icon, estMs);
         playCinematicStinger(mood);
-
-        const base = (window.location && /^https?:$/i.test(window.location.protocol))
-          ? ''
-          : 'https://zyvoraplay-server-production.up.railway.app';
-        const ttsUrl = `${base}/api/tts?lang=tr&text=${encodeURIComponent(text)}`;
-
-        const ctx = ensureAudioCtx();
-        if (ctx) {
-          try {
-            let decoded = decodedBufferCache.get(text);
-            if (!decoded) {
-              const resp = await fetch(ttsUrl);
-              if (resp.ok) {
-                const ab = await resp.arrayBuffer();
-                decoded = await ctx.decodeAudioData(ab.slice(0));
-                if (decodedBufferCache.size > 40) {
-                  const firstKey = decodedBufferCache.keys().next().value;
-                  if (firstKey) decodedBufferCache.delete(firstKey);
-                }
-                decodedBufferCache.set(text, decoded);
-              }
-            }
-            if (decoded && playDecodedMaleBaritone(ctx, decoded, mood)) {
-              return;
-            }
-          } catch {}
-        }
-        playHtmlAudioMaleFallback(ttsUrl);
+        if (!list.length) return;
+        playSeqId++;
+        const mySeq = playSeqId;
+        playQueue = list.slice();
+        playNextInQueue(mySeq);
       }
 
-      function buildMafiaScript(st) {
+      function buildMafiaCue(st) {
         const dayN = Number(st.dayNum || 1);
         const phase = st.phase;
         if (phase === 'intro') {
           return {
+            clips: ['spiker_intro'],
             mood: 'night', icon: '🎭',
-            text: 'Roller dağıtıldı... Herkes gizli kimliğini dikkatle kontrol etsin. Oyun başlıyor.'
+            text: 'Roller dağıtıldı! Herkes gizli kimliğini dikkatle kontrol etsin. Oyun başlıyor!'
           };
         }
         if (phase === 'night') {
           const fd = st.finalDecision;
+          const clips = [];
           let prefix = '';
           if (fd && fd.name && Number(fd.dayNum || 0) === (dayN - 1)) {
             if (fd.result === 'eliminated') {
-              prefix = `Karar verildi... ${fd.name} oylamayla elendi. `;
+              clips.push('spiker_eliminated');
+              prefix = `Karar verildi! ${fd.name} oylamayla elendi. `;
             } else if (fd.result === 'spared') {
-              prefix = `Karar verildi... ${fd.name} affedildi ve oyuna devam ediyor. `;
+              clips.push('spiker_spared');
+              prefix = `Karar verildi! ${fd.name} affedildi ve oyuna devam ediyor. `;
             }
           }
+          clips.push('spiker_night');
           return {
+            clips,
             mood: 'night', icon: '🌙',
-            text: `${prefix}Gece ${dayN} çöktü... Şehir derin bir uykuda. Mafya, karanlıkta hedefini seçiyor.`
+            text: `${prefix}Gece ${dayN} çöktü... Şehir derin bir uykuda. Mafya karanlıkta hedefini seçiyor.`
           };
         }
         if (phase === 'day') {
@@ -36141,58 +36236,65 @@ ${shareUrl}`;
           if (mKilled && mKilled[1]) {
             const names = mKilled[1].trim();
             return {
+              clips: ['spiker_day_killed'],
               mood: 'danger', icon: '☀️',
-              text: `Sabah oldu... Gece ${names} şehirden ayrıldı. Şimdi savunma ve tartışma zamanı.`
+              text: `Sabah oldu! Gece ${names} şehirden ayrıldı. Şimdi tartışma zamanı!`
             };
           }
           if (rep.includes('Doktor') && rep.includes('kurtarış')) {
             return {
+              clips: ['spiker_day_saved'],
               mood: 'day', icon: '🩺',
-              text: 'Sabah oldu... Doktor gece harika bir kurtarış yaptı, kimse elenmedi.'
+              text: 'Sabah oldu! Doktor gece harika bir kurtarış yaptı, kimse elenmedi!'
             };
           }
           return {
+            clips: ['spiker_day_calm'],
             mood: 'day', icon: '☀️',
-            text: `Sabah oldu... Gece sakin geçti, kimse elenmedi. Gündüz ${dayN} tartışması başlıyor.`
+            text: `Sabah oldu! Gece sakin geçti, kimse elenmedi. Gündüz ${dayN} tartışması başlıyor.`
           };
         }
         if (phase === 'vote') {
           return {
+            clips: ['spiker_vote'],
             mood: 'vote', icon: '⚖️',
-            text: 'Oylama başladı... En çok şüphelendiğiniz oyuncuyu seçin.'
+            text: 'Oylama başladı! En çok şüphelendiğiniz oyuncuyu seçin.'
           };
         }
         if (phase === 'defense') {
           const accP = Array.isArray(st.players) ? st.players.find(p => p.id === st.accusedId) : null;
           const accName = accP ? accP.name : 'Oyuncu';
           return {
+            clips: ['spiker_defense'],
             mood: 'vote', icon: '🛡️',
-            text: `${accName} en çok oyu aldı... Şimdi 35 saniyelik savunma hakkı başlıyor. Sadece ${accName} konuşabilir.`
+            text: `${accName} en çok oyu aldı! 35 saniyelik savunma hakkı başladı — sadece ${accName} konuşabilir.`
           };
         }
         if (phase === 'final_vote') {
           const accP = Array.isArray(st.players) ? st.players.find(p => p.id === st.accusedId) : null;
           const accName = accP ? accP.name : 'Oyuncu';
           return {
+            clips: ['spiker_final_vote'],
             mood: 'danger', icon: '⚖️',
-            text: `Savunma bitti... Şimdi kader oylaması. ${accName} gitsin mi, kalsın mı? Oyunuzu verin.`
+            text: `Savunma bitti! Kader oylaması: ${accName} GİTSİN mi, KALSIN mı?`
           };
         }
         if (phase === 'hunter_revenge') {
           return {
+            clips: ['spiker_hunter'],
             mood: 'danger', icon: '🎯',
-            text: 'Avcı vuruldu... Son nefesinde yanında bir kişiyi daha götürüyor.'
+            text: 'Avcı vuruldu! Son nefesinde yanında bir kişiyi daha götürüyor!'
           };
         }
         if (phase === 'gameover') {
           const wt = st.winnerTeam || '';
           if (wt === 'mafia') {
-            return { mood: 'danger', icon: '🕶️', text: 'Oyun bitti... Mafya şehri ele geçirdi.' };
+            return { clips: ['spiker_win_mafia'], mood: 'danger', icon: '🕶️', text: 'Oyun bitti! Mafya şehri ele geçirdi!' };
           }
           if (wt === 'serial') {
-            return { mood: 'danger', icon: '🔪', text: 'Oyun bitti... Seri Katil tek başına kazandı.' };
+            return { clips: ['spiker_win_serial'], mood: 'danger', icon: '🔪', text: 'Oyun bitti! Seri Katil tek başına kazandı!' };
           }
-          return { mood: 'win', icon: '🏆', text: 'Oyun bitti... Şehir kazandı, tebrikler.' };
+          return { clips: ['spiker_win_citizen'], mood: 'win', icon: '🏆', text: 'Oyun bitti! Şehir kazandı, tebrikler!' };
         }
         return null;
       }
@@ -36217,7 +36319,7 @@ ${shareUrl}`;
             try { localStorage.setItem(LS_ENABLED, enabled ? '1' : '0'); } catch {}
             syncHudButtons();
             if (enabled) {
-              speak('Zyvora Mafia spikeri aktif... Herkese iyi oyunlar.', { mood: 'day', icon: '🎙️' });
+              announce(['spiker_active'], 'Zyvora Mafia spikeri aktif! Herkese iyi oyunlar.', { mood: 'day', icon: '🎙️' });
             } else {
               stopHostAudio();
             }
@@ -36230,7 +36332,8 @@ ${shareUrl}`;
       else bindHudButtons();
 
       window.ZyvoraVoiceHost = {
-        speak,
+        announce,
+        speak: (text, opts = {}) => announce([opts.clip || 'spiker_active'], text, opts),
         stop: stopHostAudio,
         isEnabled: () => enabled,
         onMafiaState(st) {
@@ -36244,8 +36347,8 @@ ${shareUrl}`;
           if (key === lastMafiaKey) return;
           lastMafiaKey = key;
           if (!enabled) return;
-          const script = buildMafiaScript(st);
-          if (script) speak(script.text, { mood: script.mood, icon: script.icon });
+          const cue = buildMafiaCue(st);
+          if (cue) announce(cue.clips, cue.text, { mood: cue.mood, icon: cue.icon });
         }
       };
     })();
