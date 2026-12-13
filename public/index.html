@@ -3141,15 +3141,88 @@
       z-index: 34;
       pointer-events: none;
       transform: translate(-50%, -50%);
-      width: 138px;
-      height: 54px;
+      width: 64px;
+      height: 44px;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: visible;
     }
     @media (min-width: 640px) {
-      .bond-elec-bridge { width: 172px; height: 60px; }
+      .bond-elec-bridge { width: 88px; height: 52px; }
+    }
+    /* === V163 LEVEL-EVOLVING LUXURY PROFILE BACKGROUNDS (Lv.1 -> Lv.50) === */
+    @keyframes bondRoyalShimmer {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .cp-showcase-card { position: relative; overflow: hidden; }
+    .cp-tier-1 {
+      background: radial-gradient(circle at 50% 0%, rgba(190,24,93,0.34) 0%, rgba(30,12,54,0.95) 55%, rgba(12,6,28,0.98) 100%) !important;
+      border: 1.5px solid rgba(244,114,182,0.55) !important;
+      box-shadow: 0 12px 34px rgba(190,24,93,0.25), inset 0 1px 0 rgba(254,205,211,0.22) !important;
+    }
+    .cp-tier-2 {
+      background: radial-gradient(circle at 50% -10%, rgba(236,72,153,0.44) 0%, rgba(76,29,149,0.55) 42%, rgba(16,8,36,0.98) 100%) !important;
+      border: 2px solid rgba(244,114,182,0.75) !important;
+      box-shadow: 0 16px 42px rgba(236,72,153,0.34), inset 0 0 24px rgba(244,114,182,0.18) !important;
+    }
+    .cp-tier-3 {
+      background: radial-gradient(circle at 50% 0%, rgba(251,191,36,0.34) 0%, rgba(219,39,119,0.42) 38%, rgba(36,12,66,0.96) 75%, rgba(12,6,26,0.99) 100%) !important;
+      border: 2px solid rgba(253,224,71,0.82) !important;
+      box-shadow: 0 18px 50px rgba(244,63,94,0.42), 0 0 24px rgba(251,191,36,0.28), inset 0 0 30px rgba(253,224,71,0.16) !important;
+    }
+    .cp-tier-4 {
+      background:
+        radial-gradient(circle at 18% 15%, rgba(244,63,94,0.38) 0%, transparent 45%),
+        radial-gradient(circle at 82% 15%, rgba(251,191,36,0.34) 0%, transparent 45%),
+        radial-gradient(circle at 50% 100%, rgba(168,85,247,0.38) 0%, transparent 55%),
+        linear-gradient(145deg, #2a0a3d 0%, #3b0764 45%, #19072e 100%) !important;
+      border: 2px solid #fde047 !important;
+      box-shadow: 0 20px 58px rgba(244,63,94,0.50), 0 0 32px rgba(251,191,36,0.38), inset 0 0 36px rgba(244,114,182,0.24) !important;
+    }
+    .cp-tier-5 {
+      background:
+        radial-gradient(circle at 50% 20%, rgba(254,240,138,0.32) 0%, transparent 48%),
+        radial-gradient(circle at 15% 80%, rgba(244,63,94,0.42) 0%, transparent 52%),
+        radial-gradient(circle at 85% 80%, rgba(236,72,153,0.40) 0%, transparent 52%),
+        linear-gradient(135deg, #3b0726 0%, #4c0b4f 35%, #2a0a4a 70%, #3b1c0a 100%) !important;
+      background-size: 200% 200% !important;
+      border: 2.5px solid #fef08a !important;
+      box-shadow: 0 22px 68px rgba(244,63,94,0.58), 0 0 40px rgba(251,191,36,0.52), inset 0 0 44px rgba(254,240,138,0.22) !important;
+      animation: royalGoldPulse 2.8s ease-in-out infinite, bondRoyalShimmer 8s ease infinite !important;
+    }
+    .cf-tier-1 {
+      background: linear-gradient(180deg, rgba(14,116,144,0.28) 0%, rgba(12,18,46,0.95) 60%, rgba(8,10,28,0.98) 100%) !important;
+      border: 1.5px solid rgba(56,189,248,0.48) !important;
+    }
+    .cf-tier-2 {
+      background: radial-gradient(circle at 50% 0%, rgba(56,189,248,0.36) 0%, rgba(15,23,62,0.95) 60%, rgba(8,11,30,0.99) 100%) !important;
+      border: 2px solid rgba(56,189,248,0.75) !important;
+      box-shadow: 0 12px 30px rgba(14,165,233,0.28), inset 0 0 20px rgba(56,189,248,0.16) !important;
+    }
+    .cf-tier-3 {
+      background: radial-gradient(circle at 50% 0%, rgba(251,191,36,0.30) 0%, rgba(14,116,144,0.42) 45%, rgba(11,15,38,0.98) 100%) !important;
+      border: 2px solid rgba(253,224,71,0.82) !important;
+      box-shadow: 0 14px 36px rgba(56,189,248,0.36), 0 0 20px rgba(251,191,36,0.26) !important;
+    }
+    .cf-tier-4 {
+      background:
+        radial-gradient(circle at 20% 10%, rgba(56,189,248,0.40) 0%, transparent 50%),
+        radial-gradient(circle at 80% 15%, rgba(251,191,36,0.35) 0%, transparent 50%),
+        linear-gradient(160deg, #0c2748 0%, #172554 50%, #0b1026 100%) !important;
+      border: 2px solid #fde047 !important;
+      box-shadow: 0 16px 42px rgba(56,189,248,0.45), 0 0 26px rgba(251,191,36,0.38) !important;
+    }
+    .cf-tier-5 {
+      background:
+        radial-gradient(circle at 50% 12%, rgba(254,240,138,0.34) 0%, transparent 50%),
+        radial-gradient(circle at 50% 95%, rgba(56,189,248,0.42) 0%, transparent 55%),
+        linear-gradient(155deg, #102a52 0%, #1e1b4b 45%, #3b2508 100%) !important;
+      border: 2.5px solid #fef08a !important;
+      box-shadow: 0 18px 48px rgba(56,189,248,0.52), 0 0 34px rgba(251,191,36,0.52), inset 0 0 28px rgba(254,240,138,0.22) !important;
+      animation: royalGoldPulse 2.6s ease-in-out infinite !important;
     }
     .bond-elec-svg {
       position: absolute;
@@ -33881,18 +33954,18 @@ ${shareUrl}`;
         const glowRgba = isCpPair ? `rgba(244,63,94,${glowOpacity})` : `rgba(56,189,248,${glowOpacity})`;
         const glowRgba2 = isCpPair ? `rgba(236,72,153,${Math.min(1, 0.45 + p * 0.55).toFixed(2)})` : `rgba(251,191,36,${Math.min(1, 0.35 + p * 0.65).toFixed(2)})`;
 
-        // Left & right wavy heartbeat-lightning arcs converging into the center 3D heart/emblem
-        const leftArc = 'M 4,27 L 20,27 L 28,13 L 35,39 L 43,17 L 50,27 L 68,27';
-        const rightArc = 'M 102,27 L 120,27 L 127,17 L 135,39 L 142,13 L 150,27 L 166,27';
+        // V163: Compact wavy heartbeat-lightning arcs strictly in the gap between both rims (never covering faces!)
+        const leftArc = 'M 2,27 L 14,27 L 22,12 L 30,40 L 39,16 L 47,27 L 64,27';
+        const rightArc = 'M 106,27 L 123,27 L 131,16 L 140,40 L 148,12 L 156,27 L 168,27';
         const secondaryWaves = lv >= 6 ? `
-          <path d="M 8,27 Q 22,19 36,27 T 66,27" stroke="url(#${uid}g)" stroke-width="${(1.1 + p * 1.0).toFixed(2)}" fill="none" opacity="${(0.35 + p * 0.50).toFixed(2)}" class="bond-elec-core-rev"/>
-          <path d="M 104,27 Q 118,35 134,27 T 162,27" stroke="url(#${uid}g)" stroke-width="${(1.1 + p * 1.0).toFixed(2)}" fill="none" opacity="${(0.35 + p * 0.50).toFixed(2)}" class="bond-elec-core-rev"/>` : '';
+          <path d="M 6,27 Q 20,17 34,27 T 62,27" stroke="url(#${uid}g)" stroke-width="${(1.1 + p * 0.9).toFixed(2)}" fill="none" opacity="${(0.35 + p * 0.50).toFixed(2)}" class="bond-elec-core-rev"/>
+          <path d="M 108,27 Q 122,37 136,27 T 164,27" stroke="url(#${uid}g)" stroke-width="${(1.1 + p * 0.9).toFixed(2)}" fill="none" opacity="${(0.35 + p * 0.50).toFixed(2)}" class="bond-elec-core-rev"/>` : '';
         const electricSparks = lv >= 4 ? `
-          <circle cx="28" cy="12" r="${(1.6 + p * 1.3).toFixed(1)}" fill="${c3}" class="bond-spark-dot"/>
-          <circle cx="142" cy="12" r="${(1.6 + p * 1.3).toFixed(1)}" fill="${c3}" class="bond-spark-dot" style="animation-delay:.45s"/>
-          <circle cx="35" cy="40" r="${(1.4 + p * 1.1).toFixed(1)}" fill="#ffffff" class="bond-spark-dot" style="animation-delay:.85s"/>
-          <circle cx="135" cy="40" r="${(1.4 + p * 1.1).toFixed(1)}" fill="#ffffff" class="bond-spark-dot" style="animation-delay:1.15s"/>` : '';
-        const lv8Halo = lv >= 15 ? `<circle cx="85" cy="27" r="${Math.round(16 + p * 7)}" fill="none" stroke="url(#${uid}g)" stroke-width="${(1.4 + p * 0.8).toFixed(1)}" stroke-dasharray="5 4" opacity="0.88" class="bond-elec-glow-wave"/>` : '';
+          <circle cx="22" cy="11" r="${(1.7 + p * 1.3).toFixed(1)}" fill="${c3}" class="bond-spark-dot"/>
+          <circle cx="148" cy="11" r="${(1.7 + p * 1.3).toFixed(1)}" fill="${c3}" class="bond-spark-dot" style="animation-delay:.45s"/>
+          <circle cx="30" cy="41" r="${(1.5 + p * 1.1).toFixed(1)}" fill="#ffffff" class="bond-spark-dot" style="animation-delay:.85s"/>
+          <circle cx="140" cy="41" r="${(1.5 + p * 1.1).toFixed(1)}" fill="#ffffff" class="bond-spark-dot" style="animation-delay:1.15s"/>` : '';
+        const lv8Halo = lv >= 15 ? `<circle cx="85" cy="27" r="${Math.round(16 + p * 6)}" fill="none" stroke="url(#${uid}g)" stroke-width="${(1.4 + p * 0.8).toFixed(1)}" stroke-dasharray="5 4" opacity="0.88" class="bond-elec-glow-wave"/>` : '';
 
         const emblem = document.createElement('div');
         emblem.className = `bond-elec-bridge ${isCpPair ? 'cp-adjacent-heart' : 'dost-adjacent-emblem'}`;
@@ -33904,8 +33977,8 @@ ${shareUrl}`;
 
         const imgShadow = `drop-shadow(0 0 ${glowBlur}px ${glowRgba}) drop-shadow(0 0 ${Math.round(glowBlur * 1.4)}px ${glowRgba2})`;
         const centerImgHtml = isCpPair
-          ? `<img src="/media/cp_ruby_heart_3d.webp?v=158" alt="❤️" class="relative z-10 w-9 h-9 sm:w-11 sm:h-11 object-contain" style="filter:${imgShadow}" />`
-          : `<img src="/media/friend_handshake_badge.webp?v=158" alt="🤝" class="relative z-10 w-9 h-9 sm:w-11 sm:h-11 object-contain" style="filter:${imgShadow}" />`;
+          ? `<img src="/media/cp_ruby_heart_3d.webp?v=158" alt="❤️" class="relative z-10 w-7 h-7 sm:w-9 sm:h-9 object-contain" style="filter:${imgShadow}" />`
+          : `<img src="/media/friend_handshake_badge.webp?v=158" alt="🤝" class="relative z-10 w-7 h-7 sm:w-9 sm:h-9 object-contain" style="filter:${imgShadow}" />`;
 
         emblem.innerHTML = `
           <svg viewBox="0 0 170 54" class="bond-elec-svg" style="filter:drop-shadow(0 0 ${glowBlur}px ${glowRgba}) drop-shadow(0 0 ${Math.round(glowBlur * 1.35)}px ${glowRgba2})">
@@ -33983,9 +34056,10 @@ ${shareUrl}`;
 
       if (cpBond) {
         const lv = calcBondLevelClient(cpBond.xp);
+        const lvNum = Math.max(1, Math.min(50, Number(lv.level) || 1));
+        const pNorm = (lvNum - 1) / 49;
+        const cpTierCls = lvNum >= 40 ? 'cp-tier-5' : (lvNum >= 25 ? 'cp-tier-4' : (lvNum >= 10 ? 'cp-tier-3' : (lvNum >= 5 ? 'cp-tier-2' : 'cp-tier-1')));
         const days = calcDaysTogether(cpBond.createdAt);
-        const isLv5 = lv.level >= 5;
-        const isLv10 = lv.level >= 10;
         const canBreak = isOwnProfile || (normRoom(cpBond.partnerId) === normRoom(profile.id));
         const livePartner = onlinePlayers.get(cpBond.partnerId) || onlinePlayers.get(normRoom(cpBond.partnerId)) || {};
         const pName = livePartner.name || cpBond.partnerName || 'CP Eş';
@@ -33994,42 +34068,102 @@ ${shareUrl}`;
         const pIdEsc = escapeHtml(cpBond.partnerId || '');
         const pNameEsc = escapeHtml(pName);
         const pAvatarEsc = escapeHtml(pAvatar);
+        const cpUid = 'profCp_' + lvNum + '_' + Math.floor(Math.random() * 9999);
+        const eGlow = Math.round(6 + pNorm * 20);
+        const eStroke = (2.1 + pNorm * 1.8).toFixed(2);
+        const eSpd = Math.max(0.55, 1.55 - pNorm * 0.95).toFixed(2) + 's';
+        const bgFiligreeOpacity = (0.10 + pNorm * 0.24).toFixed(2);
+        const bgStarsHtml = lvNum >= 5 ? `
+          <div class="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl">
+            <svg viewBox="0 0 420 260" preserveAspectRatio="none" class="w-full h-full" style="opacity:${bgFiligreeOpacity}">
+              <defs>
+                <radialGradient id="${cpUid}rad" cx="50%" cy="35%" r="60%">
+                  <stop offset="0%" stop-color="#fef08a" stop-opacity="0.55"/>
+                  <stop offset="55%" stop-color="#f43f5e" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <rect width="420" height="260" fill="url(#${cpUid}rad)"/>
+              ${lvNum >= 10 ? '<path d="M12,48 Q12,12 48,12 M408,48 Q408,12 372,12 M12,212 Q12,248 48,248 M408,212 Q408,248 372,248" stroke="#fde047" stroke-width="2" fill="none" stroke-linecap="round"/>' : ''}
+              ${lvNum >= 25 ? '<circle cx="210" cy="112" r="78" stroke="#fde047" stroke-width="1" stroke-dasharray="6 6" fill="none" opacity="0.65"/><circle cx="210" cy="112" r="96" stroke="#f472b6" stroke-width="0.9" stroke-dasharray="3 7" fill="none" opacity="0.5"/>' : ''}
+              <circle cx="42" cy="40" r="2.2" fill="#fef08a" class="bond-spark-dot"/>
+              <circle cx="378" cy="44" r="2.2" fill="#fef08a" class="bond-spark-dot" style="animation-delay:.4s"/>
+              <circle cx="72" cy="192" r="1.8" fill="#fda4af" class="bond-spark-dot" style="animation-delay:.8s"/>
+              <circle cx="348" cy="186" r="1.8" fill="#fda4af" class="bond-spark-dot" style="animation-delay:1.1s"/>
+              ${lvNum >= 40 ? '<circle cx="210" cy="22" r="2.6" fill="#ffffff" class="bond-spark-dot" style="animation-delay:.25s"/><circle cx="132" cy="64" r="1.9" fill="#fef08a" class="bond-spark-dot" style="animation-delay:.65s"/><circle cx="288" cy="64" r="1.9" fill="#fef08a" class="bond-spark-dot" style="animation-delay:1.05s"/>' : ''}
+            </svg>
+          </div>` : '';
+        const cpTitleText = lvNum >= 50 ? '🌟 EFSANEVİ ÇİFT (MAX)' : (lvNum >= 40 ? '🔥 MİTİK KRALİYET ÇİFTİ' : (lvNum >= 25 ? '💎 İMPARATORLUK ÇİFTİ' : (lvNum >= 10 ? '👑 KRALİYET ÇİFTİ' : (lvNum >= 5 ? '✨ PARLAYAN ÇİFT' : '💞 YENİ AŞK BAĞI'))));
 
         html += `
-          <div class="cp-showcase-card ${isLv5 ? 'cp-lv5-aura' : ''} rounded-3xl p-4 sm:p-5 space-y-3.5">
-            <div class="flex items-center justify-between gap-2">
+          <div class="cp-showcase-card ${cpTierCls} rounded-3xl p-4 sm:p-5 space-y-3.5" style="--elec-spd:${eSpd}">
+            ${bgStarsHtml}
+            <div class="relative z-10 flex items-center justify-between gap-2">
               <span class="px-3.5 py-1 rounded-full cp-ribbon-banner text-[11px] font-black tracking-wide uppercase inline-flex items-center gap-1.5">💍 CP EŞİM 💍</span>
               <div class="flex items-center gap-1.5">
-                <span class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-pink-500 to-fuchsia-600 text-white text-[11px] font-black shadow border border-amber-200/70">Lv.${lv.level}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-pink-500 to-fuchsia-600 text-white text-[11px] font-black shadow border border-amber-200/70">Lv.${lvNum}</span>
                 <span class="px-2 py-0.5 rounded-full bg-black/50 border border-pink-400/40 text-pink-100 text-[10px] font-bold">📅 ${days} Gündür</span>
               </div>
             </div>
 
-            ${lv.level >= 10 ? `<div class="text-center"><span class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-gradient-to-r from-amber-500/35 via-yellow-400/35 to-pink-500/35 border border-amber-300 text-amber-200 text-[11px] font-black shadow"><img src="/media/cp_ruby_heart_3d.webp?v=158" alt="❤️" class="w-4 h-4 object-contain inline-block" /> ${lv.level >= 50 ? '🌟 EFSANEVİ ÇİFT (MAX)' : (lv.level >= 25 ? '💎 İMPARATORLUK ÇİFTİ' : '👑 KRALİYET ÇİFTİ')}</span></div>` : ''}
+            <div class="relative z-10 text-center">
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-0.5 rounded-full bg-gradient-to-r from-amber-500/35 via-rose-500/35 to-pink-500/35 border border-amber-300/80 text-amber-100 text-[11px] font-black shadow-[0_0_16px_rgba(251,191,36,0.35)]">
+                <img src="/media/cp_ruby_heart_3d.webp?v=158" alt="❤️" class="w-4 h-4 object-contain inline-block" /> ${cpTitleText}
+              </span>
+            </div>
 
-            <div class="relative flex items-center justify-center gap-3 sm:gap-5 py-1">
-              <div class="cp-energy-beam"></div>
-              <div class="flex flex-col items-center gap-1.5 w-24 sm:w-28">
-                <div class="cp-avatar-frame w-16 h-16 sm:w-20 sm:h-20 rounded-2xl">
+            <!-- Aligned CP Avatars with Wavy Electric Lightning Strictly in the Gap (Zero Face Overlap) -->
+            <div class="relative z-10 flex items-start justify-center gap-1 sm:gap-2 py-1">
+              <div class="flex flex-col items-center gap-1.5 w-[84px] sm:w-[96px] shrink-0">
+                <div class="cp-avatar-frame w-16 h-16 sm:w-20 sm:h-20 rounded-2xl relative" style="box-shadow:0 0 ${Math.round(10 + pNorm * 18)}px rgba(244,63,94,${(0.45 + pNorm * 0.5).toFixed(2)})">
                   <div class="w-full h-full rounded-[13px] bg-[#140a2b] overflow-hidden flex items-center justify-center text-3xl">${buildBondAvatarInner(ownerObj.avatar, ownerObj.avatarPhoto)}</div>
                 </div>
                 <p class="text-xs font-black text-amber-100 truncate w-full text-center">${escapeHtml(ownerObj.name || 'Oyuncu')}</p>
               </div>
 
-              <div class="flex flex-col items-center justify-center shrink-0">
-                <img src="/media/cp_ruby_heart_3d.webp?v=158" alt="💞" class="w-14 h-14 sm:w-16 sm:h-16 object-contain cp-heart-float" />
+              <!-- Center Wavy Electric Lightning + 3D Ruby Heart -->
+              <div class="flex-1 max-w-[148px] h-16 sm:h-20 flex items-center justify-center relative shrink-0">
+                <svg viewBox="0 0 160 54" class="absolute inset-0 w-full h-full overflow-visible pointer-events-none" style="filter:drop-shadow(0 0 ${eGlow}px rgba(244,63,94,0.95)) drop-shadow(0 0 ${Math.round(eGlow * 1.3)}px rgba(251,191,36,0.65))">
+                  <defs>
+                    <linearGradient id="${cpUid}eg" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#ff4fd8" stop-opacity="0.35"/>
+                      <stop offset="30%" stop-color="#ff4fd8"/>
+                      <stop offset="50%" stop-color="#fef08a"/>
+                      <stop offset="70%" stop-color="#f43f5e"/>
+                      <stop offset="100%" stop-color="#ff4fd8" stop-opacity="0.35"/>
+                    </linearGradient>
+                  </defs>
+                  <g class="bond-elec-glow-wave">
+                    <path d="M 2,27 L 14,27 L 22,12 L 30,41 L 39,16 L 47,27 L 60,27" stroke="url(#${cpUid}eg)" stroke-width="${(Number(eStroke) + 2).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.4"/>
+                    <path d="M 100,27 L 113,27 L 121,16 L 130,41 L 138,12 L 146,27 L 158,27" stroke="url(#${cpUid}eg)" stroke-width="${(Number(eStroke) + 2).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.4"/>
+                    <path d="M 2,27 L 14,27 L 22,12 L 30,41 L 39,16 L 47,27 L 60,27" stroke="url(#${cpUid}eg)" stroke-width="${eStroke}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                    <path d="M 100,27 L 113,27 L 121,16 L 130,41 L 138,12 L 146,27 L 158,27" stroke="url(#${cpUid}eg)" stroke-width="${eStroke}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                  </g>
+                  <path d="M 2,27 L 14,27 L 22,12 L 30,41 L 39,16 L 47,27 L 60,27" stroke="#ffffff" stroke-width="${(1.0 + pNorm * 0.7).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" fill="none" class="bond-elec-core"/>
+                  <path d="M 100,27 L 113,27 L 121,16 L 130,41 L 138,12 L 146,27 L 158,27" stroke="#ffffff" stroke-width="${(1.0 + pNorm * 0.7).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" fill="none" class="bond-elec-core"/>
+                  ${lvNum >= 10 ? '<circle cx="22" cy="11" r="2.2" fill="#fef08a" class="bond-spark-dot"/><circle cx="138" cy="11" r="2.2" fill="#fef08a" class="bond-spark-dot" style="animation-delay:.5s"/>' : ''}
+                </svg>
+                <img src="/media/cp_ruby_heart_3d.webp?v=158" alt="💞" class="relative z-10 w-12 h-12 sm:w-14 sm:h-14 object-contain cp-heart-float" style="filter:drop-shadow(0 0 ${eGlow}px rgba(244,63,94,0.95))" />
               </div>
 
-              <div role="button" tabindex="0" title="Profili Gör" onclick="openPlayerProfileById('${pIdEsc}', { id: '${pIdEsc}', name: '${pNameEsc}', avatar: '${pAvatarEsc}' })" class="flex flex-col items-center gap-1.5 w-24 sm:w-28 cursor-pointer group transition-transform hover:scale-[1.05] active:scale-[0.98]">
-                <div class="cp-avatar-frame w-16 h-16 sm:w-20 sm:h-20 rounded-2xl ring-2 ring-transparent group-hover:ring-amber-300/80 transition">
+              <div role="button" tabindex="0" title="Profili Gör" onclick="openPlayerProfileById('${pIdEsc}', { id: '${pIdEsc}', name: '${pNameEsc}', avatar: '${pAvatarEsc}' })" class="flex flex-col items-center gap-1.5 w-[84px] sm:w-[96px] shrink-0 cursor-pointer group transition-transform hover:scale-[1.05] active:scale-[0.98]">
+                <div class="cp-avatar-frame w-16 h-16 sm:w-20 sm:h-20 rounded-2xl ring-2 ring-transparent group-hover:ring-amber-300/80 transition" style="box-shadow:0 0 ${Math.round(10 + pNorm * 18)}px rgba(244,63,94,${(0.45 + pNorm * 0.5).toFixed(2)})">
                   <div class="w-full h-full rounded-[13px] bg-[#140a2b] overflow-hidden flex items-center justify-center text-3xl">${buildBondAvatarInner(pAvatar, pPhoto)}</div>
                 </div>
                 <p class="text-xs font-black text-amber-100 group-hover:text-amber-300 truncate w-full text-center transition">${pNameEsc}</p>
-                <span class="text-[9px] font-bold text-pink-200/85 bg-black/40 px-2 py-0.5 rounded-full border border-pink-400/35 group-hover:border-amber-300/70">Profili Gör ›</span>
+                <span class="text-[9px] font-bold text-pink-200/90 bg-black/45 px-2 py-0.5 rounded-full border border-pink-400/40 group-hover:border-amber-300/75">Profili Gör ›</span>
               </div>
             </div>
 
-            <div class="space-y-1.5">
+            <!-- Prestige Milestone Progress Pills -->
+            <div class="relative z-10 grid grid-cols-4 gap-1 text-[9px] font-black text-center">
+              <span class="py-0.5 rounded-lg border ${lvNum >= 1 ? 'bg-pink-500/25 border-pink-400/60 text-pink-100' : 'bg-black/35 border-white/10 text-slate-400'}">Lv.1 ❤️</span>
+              <span class="py-0.5 rounded-lg border ${lvNum >= 10 ? 'bg-amber-500/25 border-amber-300/70 text-amber-200' : 'bg-black/35 border-white/10 text-slate-400'}">Lv.10 👑</span>
+              <span class="py-0.5 rounded-lg border ${lvNum >= 25 ? 'bg-fuchsia-500/30 border-fuchsia-300/75 text-fuchsia-100' : 'bg-black/35 border-white/10 text-slate-400'}">Lv.25 💎</span>
+              <span class="py-0.5 rounded-lg border ${lvNum >= 50 ? 'bg-gradient-to-r from-amber-400/35 to-rose-500/35 border-yellow-200 text-yellow-100 shadow' : 'bg-black/35 border-white/10 text-slate-400'}">Lv.50 🌟</span>
+            </div>
+
+            <div class="relative z-10 space-y-1.5">
               <div class="flex items-center justify-between text-[10px] font-black">
                 <span class="text-pink-100">BOND XP: ${lv.inLevel.toLocaleString('tr-TR')} / ${lv.nextXp.toLocaleString('tr-TR')}</span>
                 <span class="text-amber-300">Toplam: ${lv.xp.toLocaleString('tr-TR')} XP</span>
@@ -34039,7 +34173,7 @@ ${shareUrl}`;
               </div>
             </div>
 
-            <div class="flex items-center justify-between gap-2 flex-wrap pt-0.5">
+            <div class="relative z-10 flex items-center justify-between gap-2 flex-wrap pt-0.5">
               <div class="flex items-center gap-1.5 flex-wrap text-[10px] font-extrabold">
                 <span class="px-2 py-1 rounded-xl bg-black/45 border border-violet-400/35 text-violet-200">🎙️ Sesli Oda: ${formatBondDuration(cpBond.voiceSeconds)}</span>
                 <span class="px-2 py-1 rounded-xl bg-black/45 border border-cyan-400/35 text-cyan-200">🎮 Oyun: ${formatBondDuration(cpBond.gameSeconds)}</span>
@@ -34087,7 +34221,7 @@ ${shareUrl}`;
             const canBreak = isOwnProfile || (normRoom(cf.partnerId) === normRoom(profile.id));
             const isLv10 = lv.level >= 10;
             const isLv5 = lv.level >= 5 && !isLv10;
-            const cardTierCls = isLv10 ? 'cf-card-lv10' : (isLv5 ? 'cf-card-lv5' : '');
+            const cardTierCls = lv.level >= 40 ? 'cf-tier-5' : (lv.level >= 25 ? 'cf-tier-4' : (lv.level >= 10 ? 'cf-tier-3' : (lv.level >= 5 ? 'cf-tier-2' : 'cf-tier-1')));
             const ringGrad = isLv10 ? 'from-amber-300 via-yellow-200 to-amber-500' : (isLv5 ? 'from-pink-400 via-fuchsia-400 to-amber-300' : 'from-sky-400 via-cyan-300 to-amber-300');
             const lvPillGrad = isLv10 ? 'from-amber-400 via-yellow-300 to-amber-500 text-slate-950' : (isLv5 ? 'from-pink-500 to-amber-400 text-white' : 'from-sky-500 to-cyan-300 text-slate-950');
             html += `
