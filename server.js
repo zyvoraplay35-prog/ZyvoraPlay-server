@@ -1888,7 +1888,7 @@ const BOND_COST_CP = 100000;
 const BOND_COST_FRIEND = 50000;
 const BOND_MAX_FRIENDS = 3;
 const BOND_XP_PER_LEVEL = 10000;
-const BOND_MAX_LEVEL = 10;
+const BOND_MAX_LEVEL = 50;
 const BOND_GIFT_XP_RATIO = 0.30;
 const BOND_HOUR_XP = 20;
 
@@ -1943,8 +1943,25 @@ async function withUserLocks(rawKeys, fn) {
   }
 }
 
-// V160: In-memory tombstone set so a resolved/cancelled bond proposal can NEVER be refunded or accepted twice
+// V160/V162: Bounded in-memory tombstone set so a resolved/cancelled bond proposal can NEVER be refunded or accepted twice
 const processedBondProposalIds = new Set();
+function markBondProposalProcessed(id) {
+  if (!id) return;
+  processedBondProposalIds.add(id);
+  if (processedBondProposalIds.size > 2000) {
+    const first = processedBondProposalIds.values().next().value;
+    if (first) processedBondProposalIds.delete(first);
+  }
+}
+// V162: Periodic cleanup for expired pending registrations & stale caches (keeps server RAM flat)
+setInterval(() => {
+  const now = Date.now();
+  try {
+    for (const [k, v] of pendingRegistrations.entries()) {
+      if (!v || now > Number(v.expiresAt || 0) + 60000) pendingRegistrations.delete(k);
+    }
+  } catch {}
+}, 300000).unref();
 
 function ensureProfileBonds(p) {
   if (!p || typeof p !== 'object') return;
@@ -2791,7 +2808,7 @@ async function handleAuthApi(pathname, req, res) {
       }
 
       // Immediately mark proposalId as permanently processed before any async DB write
-      processedBondProposalIds.add(proposalId);
+      markBondProposalProcessed(proposalId);
       rec.profile.closedBondProposalIds.push(proposalId);
       rec.profile.closedBondProposalIds = Array.from(new Set(rec.profile.closedBondProposalIds)).slice(-80);
       rec.profile.bondProposals = rec.profile.bondProposals.filter(pr => pr.id !== proposalId);
@@ -3884,14 +3901,28 @@ const activeDamaStates = new Map();
           else socket.emit('staff-action', m);
         }
       }
-      roomMetas.forEach((rm) => socket.emit('room-meta', rm));
-      if (nextTargetRoom) {
-        const activeYt = roomYoutubes.get(normId(nextTargetRoom));
-        if (activeYt && activeYt.active) socket.emit('youtube-state', activeYt);
+      // V162 Performance: Only push full roomMetas & open-game-tables on first connect or room switch
+      const _roomChanged = !socket._hasSentInitialMeta || (socket._lastPresRoom !== (nextTargetRoom || ''));
+      if (_roomChanged) {
+        socket._hasSentInitialMeta = true;
+        socket._lastPresRoom = nextTargetRoom || '';
+        roomMetas.forEach((rm) => socket.emit('room-meta', rm));
+        socket.emit('open-game-tables', getOpenGameTablesList());
+        if (nextTargetRoom) {
+          const activeYt = roomYoutubes.get(normId(nextTargetRoom));
+          if (activeYt && activeYt.active) socket.emit('youtube-state', activeYt);
+        }
       }
-      const _dedupDir = Array.from(new Map(Array.from(onlineUsers.values()).filter(u => u && !u.invisible).map(u => [formatAzPlayerId(u.id || u.netId || ''), u])).values());
-      io.emit('online-directory', _dedupDir);
-      socket.emit('open-game-tables', getOpenGameTablesList());
+      // V162 Performance: Broadcast online-directory immediately on state change, otherwise throttle heartbeats
+      const _uSig = `${user.id}|${user.name}|${user.room}|${user.voiceSeat}|${user.mic?1:0}|${user.vipLevel||0}|${user.invisible?1:0}|${user.cpPartnerId||''}|${user.cpLevel||0}|${(user.closeFriendIds||[]).join(',')}`;
+      const _sigChanged = (socket._lastPresSig !== _uSig);
+      socket._lastPresSig = _uSig;
+      const _nowDir = Date.now();
+      if (_sigChanged || !global._lastOnlineDirBroadcastAt || (_nowDir - global._lastOnlineDirBroadcastAt) >= 4000) {
+        global._lastOnlineDirBroadcastAt = _nowDir;
+        const _dedupDir = Array.from(new Map(Array.from(onlineUsers.values()).filter(u => u && !u.invisible).map(u => [formatAzPlayerId(u.id || u.netId || ''), u])).values());
+        io.emit('online-directory', _dedupDir);
+      }
       if (user && user.room) {
         const lg = roomLiveGamesServer.get(normId(user.room));
         if (lg && (Date.now() - (lg.updatedAt || 0) < 180000)) {
