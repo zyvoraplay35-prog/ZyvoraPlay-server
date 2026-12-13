@@ -1889,6 +1889,21 @@ const BOND_COST_FRIEND = 50000;
 const BOND_MAX_FRIENDS = 3;
 const BOND_XP_PER_LEVEL = 10000;
 const BOND_MAX_LEVEL = 50;
+const BOND_FRAME_TIERS = [1, 10, 20, 30, 40, 50];
+function getBondFrameTierForLevel(levelRaw) {
+  const lv = Math.max(1, Math.min(BOND_MAX_LEVEL, Math.floor(Number(levelRaw) || 1)));
+  if (lv >= 50) return 50;
+  if (lv >= 40) return 40;
+  if (lv >= 30) return 30;
+  if (lv >= 20) return 20;
+  if (lv >= 10) return 10;
+  return 1;
+}
+function getUnlockedBondFrameTiers(levelRaw) {
+  const lv = Math.max(0, Math.min(BOND_MAX_LEVEL, Math.floor(Number(levelRaw) || 0)));
+  if (lv <= 0) return [];
+  return BOND_FRAME_TIERS.filter(t => lv >= t);
+}
 const BOND_GIFT_XP_RATIO = 0.30;
 const BOND_HOUR_XP = 20;
 
@@ -1968,6 +1983,31 @@ function ensureProfileBonds(p) {
   p.cpBond = sanitizeBondEntry(p.cpBond);
   if (!Array.isArray(p.closeFriends)) p.closeFriends = [];
   p.closeFriends = p.closeFriends.map(sanitizeBondEntry).filter(Boolean).slice(0, BOND_MAX_FRIENDS);
+  // V164: Server-authoritative CP & Dostluk frame validation + automatic revocation when bond ends
+  if (!p.cpBond) {
+    p.cpFrameSelection = null;
+  } else {
+    const cpLv = calcBondLevelInfo(p.cpBond.xp).level;
+    const rawCpSel = p.cpFrameSelection;
+    if (rawCpSel === 'auto' || rawCpSel === null || rawCpSel === undefined || rawCpSel === '') {
+      p.cpFrameSelection = 'auto';
+    } else {
+      const n = Math.floor(Number(rawCpSel) || 0);
+      p.cpFrameSelection = (BOND_FRAME_TIERS.includes(n) && n <= cpLv) ? n : 'auto';
+    }
+  }
+  if (!p.closeFriends || p.closeFriends.length === 0) {
+    p.friendFrameSelection = null;
+  } else {
+    const maxFrLv = p.closeFriends.reduce((mx, f) => Math.max(mx, calcBondLevelInfo(f.xp).level), 1);
+    const rawFrSel = p.friendFrameSelection;
+    if (rawFrSel === 'auto' || rawFrSel === null || rawFrSel === undefined || rawFrSel === '') {
+      p.friendFrameSelection = 'auto';
+    } else {
+      const n = Math.floor(Number(rawFrSel) || 0);
+      p.friendFrameSelection = (BOND_FRAME_TIERS.includes(n) && n <= maxFrLv) ? n : 'auto';
+    }
+  }
   if (!Array.isArray(p.closedBondProposalIds)) p.closedBondProposalIds = [];
   p.closedBondProposalIds = Array.from(new Set(
     p.closedBondProposalIds.map(id => String(id || '').trim()).filter(Boolean)
@@ -2478,6 +2518,8 @@ async function handleAuthApi(pathname, req, res) {
       rec.profile.xp = Math.max(Number(prevProfile.xp || 0), Number(rec.profile.xp || 0));
       rec.profile.cpBond = prevProfile.cpBond;
       rec.profile.closeFriends = prevProfile.closeFriends;
+      rec.profile.cpFrameSelection = prevProfile.cpFrameSelection;
+      rec.profile.friendFrameSelection = prevProfile.friendFrameSelection;
       rec.profile.closedBondProposalIds = prevProfile.closedBondProposalIds;
       rec.profile.bondProposals = prevProfile.bondProposals;
       rec.profile.pendingFriendRequests = prevProfile.pendingFriendRequests;
@@ -3160,6 +3202,95 @@ async function handleAuthApi(pathname, req, res) {
     });
   }
 
+  // V164: Server-validated CP & Dostluk Frame Selection (cannot spoof level or equip locked frames)
+  if (pathname === '/api/auth/bond-frame-select') {
+    const token = String(body.token || '').trim();
+    const type = String(body.type || '').trim().toLowerCase();
+    const rawTier = body.tier;
+    if (!token) return sendJson(res, 401, { ok: false, error: 'Oturum bulunamadı.' });
+    if (type !== 'cp' && type !== 'friend') {
+      return sendJson(res, 400, { ok: false, error: 'Geçersiz çerçeve kategorisi.' });
+    }
+    const peekRec = await storeGetUserByToken(token);
+    if (!peekRec || !peekRec.profile) return sendJson(res, 401, { ok: false, error: 'Geçersiz oturum.' });
+    const lockKey = peekRec.email || peekRec.profile.id || token;
+    return withUserLocks([lockKey], async () => {
+      const rec = await storeGetUserByToken(token);
+      if (!rec || !rec.profile) return sendJson(res, 401, { ok: false, error: 'Geçersiz oturum.' });
+      ensureProfileBonds(rec.profile);
+
+      if (type === 'cp') {
+        if (!rec.profile.cpBond) {
+          return sendJson(res, 403, { ok: false, error: 'Aktif bir CP bağın olmadan CP çerçevesi seçemezsin.' });
+        }
+        const cpLv = calcBondLevelInfo(rec.profile.cpBond.xp).level;
+        const unlocked = getUnlockedBondFrameTiers(cpLv);
+        if (rawTier === 'auto' || rawTier === null || rawTier === undefined || rawTier === '') {
+          rec.profile.cpFrameSelection = 'auto';
+        } else {
+          const tierNum = Math.floor(Number(rawTier) || 0);
+          if (!BOND_FRAME_TIERS.includes(tierNum) || tierNum > cpLv) {
+            return sendJson(res, 403, { ok: false, error: `Bu CP çerçevesi Lv.${tierNum} seviyesinde açılır (Mevcut: Lv.${cpLv}).` });
+          }
+          rec.profile.cpFrameSelection = tierNum;
+        }
+        rec.updatedAt = Date.now();
+        await storeUpsertUser(rec);
+        const activeTier = rec.profile.cpFrameSelection === 'auto' ? getBondFrameTierForLevel(cpLv) : rec.profile.cpFrameSelection;
+        if (globalOnlineUsersRef) {
+          for (const u of globalOnlineUsersRef.values()) {
+            if (u && normPlayerIdUpper(u.id) === normPlayerIdUpper(rec.profile.id)) {
+              u.cpFrameSelection = rec.profile.cpFrameSelection;
+            }
+          }
+        }
+        return sendJson(res, 200, {
+          ok: true,
+          type: 'cp',
+          level: cpLv,
+          unlockedTiers: unlocked,
+          cpFrameSelection: rec.profile.cpFrameSelection,
+          friendFrameSelection: rec.profile.friendFrameSelection,
+          activeTier
+        });
+      } else {
+        if (!rec.profile.closeFriends || rec.profile.closeFriends.length === 0) {
+          return sendJson(res, 403, { ok: false, error: 'Aktif bir Yakın Dost bağın olmadan Dostluk çerçevesi seçemezsin.' });
+        }
+        const maxFrLv = rec.profile.closeFriends.reduce((mx, f) => Math.max(mx, calcBondLevelInfo(f.xp).level), 1);
+        const unlocked = getUnlockedBondFrameTiers(maxFrLv);
+        if (rawTier === 'auto' || rawTier === null || rawTier === undefined || rawTier === '') {
+          rec.profile.friendFrameSelection = 'auto';
+        } else {
+          const tierNum = Math.floor(Number(rawTier) || 0);
+          if (!BOND_FRAME_TIERS.includes(tierNum) || tierNum > maxFrLv) {
+            return sendJson(res, 403, { ok: false, error: `Bu Dostluk çerçevesi Lv.${tierNum} seviyesinde açılır (Mevcut: Lv.${maxFrLv}).` });
+          }
+          rec.profile.friendFrameSelection = tierNum;
+        }
+        rec.updatedAt = Date.now();
+        await storeUpsertUser(rec);
+        const activeTier = rec.profile.friendFrameSelection === 'auto' ? getBondFrameTierForLevel(maxFrLv) : rec.profile.friendFrameSelection;
+        if (globalOnlineUsersRef) {
+          for (const u of globalOnlineUsersRef.values()) {
+            if (u && normPlayerIdUpper(u.id) === normPlayerIdUpper(rec.profile.id)) {
+              u.friendFrameSelection = rec.profile.friendFrameSelection;
+            }
+          }
+        }
+        return sendJson(res, 200, {
+          ok: true,
+          type: 'friend',
+          level: maxFrLv,
+          unlockedTiers: unlocked,
+          cpFrameSelection: rec.profile.cpFrameSelection,
+          friendFrameSelection: rec.profile.friendFrameSelection,
+          activeTier
+        });
+      }
+    });
+  }
+
   // V160: Full Live Public Profile (for clicking CP / Close Friends / any player even when offline)
   if (pathname === '/api/auth/public-profile') {
     const playerId = normPlayerIdUpper(body.playerId);
@@ -3211,6 +3342,8 @@ async function handleAuthApi(pathname, req, res) {
         giftSenders: (tp.giftSenders && typeof tp.giftSenders === 'object') ? tp.giftSenders : {},
         cpBond: enrichBondPublic(tp.cpBond, userMap),
         closeFriends: tp.closeFriends.map(f => enrichBondPublic(f, userMap)),
+        cpFrameSelection: tp.cpFrameSelection ?? null,
+        friendFrameSelection: tp.friendFrameSelection ?? null,
         isOnline: Boolean(liveMatch),
         room: (liveMatch && liveMatch.room) ? liveMatch.room : ''
       }
