@@ -4094,7 +4094,7 @@ const activeDamaStates = new Map();
     socket.on('friend_accept', ({ toId, toNetId, by, _senderSid }) => { findSocketsByUserId(toId, socket.id, toNetId).forEach(sid => io.to(sid).emit('friend-accepted', { byProfile: by, _senderSid })); });
     socket.on('private_dm', ({ toId, toNetId, from, text, gift, ts, _senderSid }) => { findSocketsByUserId(toId, socket.id, toNetId).forEach(sid => io.to(sid).emit('private-dm', { from, text, gift, ts, _senderSid })); });
     socket.on('room_invite', ({ toId, toNetId, room, game, from, _senderSid }) => { findSocketsByUserId(toId, socket.id, toNetId).forEach(sid => io.to(sid).emit('room-invite', { room, game, from, _senderSid })); });
-    socket.on('nard_sync', ({ room, state }) => { if (room) { socket.join(room); socket.to(room).emit('game-sync', { game: 'nard', state }); } });
+    socket.on('nard_sync', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('game-sync', { game: 'nard', room: d.room, state: d.state, _senderId: d._senderId, _senderSid: d._senderSid, _mid: d._mid }); } });
     socket.on('mafia_join', (d) => {
       if (!d || !d.room) return;
       socket.join(d.room);
@@ -4187,7 +4187,7 @@ const activeDamaStates = new Map();
       if (!rc) return;
       purgeClosedGameRoomEverywhere(rc);
     });
-    socket.on('domino_sync', ({ room, state }) => { if (room) { socket.join(room); socket.to(room).emit('game-sync', { game: 'domino', state }); } });
+    socket.on('domino_sync', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('game-sync', { game: 'domino', room: d.room, state: d.state, _senderId: d._senderId, _senderSid: d._senderSid, _mid: d._mid }); } });
     const relaySyncedGamePacket = (emitEvt, d, cacheMap) => {
       if (!d || !d.room) return;
       const room = String(d.room).trim().toUpperCase();
