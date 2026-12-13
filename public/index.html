@@ -17486,13 +17486,7 @@
               ? '<img src="/media/cp_ruby_heart_3d.webp?v=158" alt="❤️" class="absolute -top-3.5 left-1/2 -translate-x-1/2 z-30 w-5 h-5 object-contain pointer-events-none drop-shadow-[0_0_8px_rgba(244,63,94,0.95)]" />'
               : (_seatIsLv10 ? '<span class="absolute -top-3 left-1/2 -translate-x-1/2 z-30 text-sm drop-shadow-[0_0_8px_rgba(251,191,36,0.98)] pointer-events-none">👑</span>' : ''))
             : '';
-          const _seatBondBadge = _seatRel
-            ? (_seatRel.type === 'cp'
-              ? `<span class="mt-0.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-gradient-to-r ${_seatIsLv10 ? 'from-rose-600 via-pink-500 to-amber-400 text-white' : 'from-pink-600 via-rose-500 to-amber-400 text-white'} text-[9px] font-black shadow-[0_0_12px_rgba(244,63,94,0.85)] border border-amber-200/80"><img src="/media/cp_ruby_heart_3d.webp?v=158" alt="❤️" class="w-3 h-3 object-contain" /><span>CP${_seatRel.level ? ' Lv.' + _seatRel.level : ''}</span></span>`
-              : (_seatIsLv10
-                ? `<span class="mt-0.5 inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 text-slate-950 text-[9px] font-black shadow-[0_0_12px_rgba(251,191,36,0.9)] border border-yellow-100">👑 DOST Lv.${_seatBondLv}</span>`
-                : `<span class="mt-0.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-gradient-to-r from-sky-400 to-cyan-300 text-slate-950 text-[9px] font-black shadow-[0_0_10px_rgba(56,189,248,0.8)] border border-cyan-100/70">🤝 DOST${_seatRel.level ? ' Lv.' + _seatRel.level : ''}</span>`))
-            : '';
+          const _seatBondBadge = '';
 
           if (isHostSeat) {
             card.className = `flex flex-col items-center text-center gap-1 transition hover:scale-[1.03] cursor-pointer`;
@@ -33867,7 +33861,7 @@ ${shareUrl}`;
       const pad = t < 10 ? ('0' + t) : String(t);
       const folder = bondType === 'cp' ? 'cp' : 'friend';
       const prefix = bondType === 'cp' ? 'cp_' : 'friend_';
-      return `/assets/frames/${folder}/${prefix}${pad}.png?v=164`;
+      return `/frames/${prefix}${pad}.png?v=164`;
     }
 
     function resolveEffectiveBondFrameTier(bondType, levelRaw, selectionRaw) {
