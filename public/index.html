@@ -16001,7 +16001,7 @@
       const stealth = (typeof isStaffMode !== 'undefined' && isStaffMode && typeof isStaffInvisible !== 'undefined' && isStaffInvisible);
       const payload = stealth
         ? { id: profile.id, netId: MY_SESSION_ID, name: profile.name, avatar: profile.avatar, bio: profile.bio, wins: profile.wins || 0, losses: profile.losses || 0, xp: profile.xp || 0, receivedGifts: profile.receivedGifts || {}, room: '', listenRoom: currentRoom, mic: false, voiceSeat: -1, invisible: true, lastSeen: now }
-        : { id: profile.id, netId: MY_SESSION_ID, name: profile.name, avatar: profile.avatar, avatarPhoto: profile.avatarPhoto || '', coverPhoto: (profile.vipLevel >= 8 ? (profile.coverPhoto || '') : ''), nameColor: (profile.vipLevel >= 10 ? (profile.nameColor || '') : ''), bio: profile.bio, wins: profile.wins || 0, losses: profile.losses || 0, xp: profile.xp || 0, vipLevel: profile.vipLevel || 0, equippedVipFrame: (profile.equippedVipFrame !== undefined ? profile.equippedVipFrame : (profile.vipLevel || 0)), equippedVipIcon: getEffectiveVipIcon(profile.vipLevel || 0, profile.equippedVipIcon), equippedChatBubble: getEffectiveChatBubbleKey(profile.vipLevel || 0, profile.equippedChatBubble), specialFrames: Array.isArray(profile.specialFrames) ? profile.specialFrames : [], founderBadgeActive: !!(typeof isStaffMode !== 'undefined' && isStaffMode && typeof isFounderBadgeActive !== 'undefined' && isFounderBadgeActive), cpPartnerId: (profile.cpBond && profile.cpBond.partnerId) ? profile.cpBond.partnerId : '', cpLevel: (profile.cpBond ? calcBondLevelClient(profile.cpBond.xp).level : 0), closeFriendIds: Array.isArray(profile.closeFriends) ? profile.closeFriends.map(x => x.partnerId) : [], closeFriendLevels: Array.isArray(profile.closeFriends) ? Object.fromEntries(profile.closeFriends.map(x => [normRoom(x.partnerId), calcBondLevelClient(x.xp).level])) : {}, receivedGifts: profile.receivedGifts || {}, giftLastSenders: profile.giftLastSenders || {}, giftSenders: profile.giftSenders || {}, room: currentRoom, listenRoom: currentRoom, mic: micActive, voiceSeat: myVoiceSeat, invisible: false, lastSeen: now };
+        : { id: profile.id, netId: MY_SESSION_ID, name: profile.name, avatar: profile.avatar, avatarPhoto: profile.avatarPhoto || '', coverPhoto: (profile.vipLevel >= 8 ? (profile.coverPhoto || '') : ''), nameColor: (profile.vipLevel >= 10 ? (profile.nameColor || '') : ''), bio: profile.bio, wins: profile.wins || 0, losses: profile.losses || 0, xp: profile.xp || 0, vipLevel: profile.vipLevel || 0, equippedVipFrame: (profile.equippedVipFrame !== undefined ? profile.equippedVipFrame : (profile.vipLevel || 0)), equippedVipIcon: getEffectiveVipIcon(profile.vipLevel || 0, profile.equippedVipIcon), equippedChatBubble: getEffectiveChatBubbleKey(profile.vipLevel || 0, profile.equippedChatBubble), specialFrames: Array.isArray(profile.specialFrames) ? profile.specialFrames : [], founderBadgeActive: !!(typeof isStaffMode !== 'undefined' && isStaffMode && typeof isFounderBadgeActive !== 'undefined' && isFounderBadgeActive), cpPartnerId: (profile.cpBond && profile.cpBond.partnerId) ? profile.cpBond.partnerId : '', cpLevel: (profile.cpBond ? calcBondLevelClient(profile.cpBond.xp).level : 0), cpFrameSelection: (profile.cpFrameSelection ?? 'auto'), friendFrameSelection: (profile.friendFrameSelection ?? 'auto'), closeFriendIds: Array.isArray(profile.closeFriends) ? profile.closeFriends.map(x => x.partnerId) : [], closeFriendLevels: Array.isArray(profile.closeFriends) ? Object.fromEntries(profile.closeFriends.map(x => [normRoom(x.partnerId), calcBondLevelClient(x.xp).level])) : {}, receivedGifts: profile.receivedGifts || {}, giftLastSenders: profile.giftLastSenders || {}, giftSenders: profile.giftSenders || {}, room: currentRoom, listenRoom: currentRoom, mic: micActive, voiceSeat: myVoiceSeat, invisible: false, lastSeen: now };
       const pkt = { type: 'presence', user: payload, room: stealth ? '' : currentRoom, _senderId: profile.id, _senderSid: MY_SESSION_ID, _mid: makeMsgId() };
       if (socket && socket.connected) socket.emit('register-user', payload);
       if (!stealth) {
@@ -17531,8 +17531,11 @@
           const _seatAvFitCls = _seatAutoBondFrameHtml
             ? (_seatRel.type === 'cp' ? ' bond-av-fit-cp' : ' bond-av-fit-friend')
             : '';
+          const _seatEffectiveTier = (_seatRel && typeof resolveEffectiveBondFrameTier === 'function')
+            ? resolveEffectiveBondFrameTier(_seatRel.type, _seatBondLv, _seatSelTier)
+            : _seatBondLv;
           const _seatNameHtml = (_seatRel && typeof formatBondLevelNameSpan === 'function')
-            ? formatBondLevelNameSpan(p.name, _seatRel.type, _seatBondLv)
+            ? formatBondLevelNameSpan(p.name, _seatRel.type, _seatEffectiveTier)
             : formatVipNameSpan(p.name, pVip ? pVip.level : 0, p.nameColor || '');
           const _seatBondBadge = '';
 
@@ -33916,7 +33919,7 @@ ${shareUrl}`;
       const pad = t < 10 ? ('0' + t) : String(t);
       const folder = bondType === 'cp' ? 'cp' : 'friend';
       const prefix = bondType === 'cp' ? 'cp_' : 'friend_';
-      return `/frames/${prefix}${pad}.png?v=164`;
+      return `/frames/${prefix}${pad}.png?v=166`;
     }
 
     function resolveEffectiveBondFrameTier(bondType, levelRaw, selectionRaw) {
@@ -35153,6 +35156,40 @@ ${shareUrl}`;
     window._bondFramesPreviewTier = 1;
     window._bondFramesBusy = false;
 
+    // V166: Live room-wide real-time sync when any player changes their CP or Dostluk frame
+    (function attachBondFrameSocketSync() {
+      const bind = () => {
+        if (typeof socket === 'undefined' || !socket || socket._v166BondFrameBound) return false;
+        socket._v166BondFrameBound = true;
+        socket.on('bond-frame-updated', (d) => {
+          if (!d || !d.playerId) return;
+          const targetId = (typeof normRoom === 'function') ? normRoom(d.playerId) : String(d.playerId).trim().toUpperCase();
+          if (typeof profile !== 'undefined' && profile && ((typeof normRoom === 'function' ? normRoom(profile.id) : String(profile.id || '').toUpperCase()) === targetId)) {
+            if (d.cpFrameSelection !== undefined) profile.cpFrameSelection = d.cpFrameSelection;
+            if (d.friendFrameSelection !== undefined) profile.friendFrameSelection = d.friendFrameSelection;
+          }
+          if (typeof onlinePlayers !== 'undefined' && onlinePlayers && typeof onlinePlayers.forEach === 'function') {
+            onlinePlayers.forEach((u) => {
+              if (!u) return;
+              const uid = (typeof normRoom === 'function') ? normRoom(u.id) : String(u.id || '').toUpperCase();
+              if (uid === targetId) {
+                if (d.cpFrameSelection !== undefined) u.cpFrameSelection = d.cpFrameSelection;
+                if (d.friendFrameSelection !== undefined) u.friendFrameSelection = d.friendFrameSelection;
+              }
+            });
+          }
+          window._lastVoiceStageAutoSig = '';
+          if (typeof renderVoiceStage === 'function') { try { renderVoiceStage(); } catch {} }
+          if (typeof renderOwnProfileBonds === 'function') { try { renderOwnProfileBonds(); } catch {} }
+        });
+        return true;
+      };
+      if (!bind()) {
+        const iv = setInterval(() => { if (bind()) clearInterval(iv); }, 800);
+        setTimeout(() => clearInterval(iv), 30000);
+      }
+    })();
+
     function openBondFramesModal(initialTab, previewTier) {
       preloadBondFrameAssets();
       window._bondFramesTab = (initialTab === 'friend') ? 'friend' : 'cp';
@@ -35234,7 +35271,10 @@ ${shareUrl}`;
           else profile.friendFrameSelection = tierVal;
         }
         if (tierVal !== 'auto') window._bondFramesPreviewTier = Number(tierVal);
+        window._lastVoiceStageAutoSig = '';
         if (typeof safeSave === 'function') safeSave(true);
+        if (typeof sendPresence === 'function') { try { sendPresence(true); } catch {} }
+        if (typeof broadcastPresence === 'function') { try { broadcastPresence(true); } catch {} }
         if (typeof renderOwnProfileBonds === 'function') renderOwnProfileBonds();
         if (typeof renderVoiceStage === 'function') {
           try { renderVoiceStage(); } catch {}
