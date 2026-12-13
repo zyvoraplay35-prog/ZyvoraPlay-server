@@ -7995,7 +7995,7 @@
 
     function safeLoad(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } }
     let authSyncTimer = null;
-    function safeSave(k, v) {
+    function safeSave(k, v, skipSync = false) {
       const payload = JSON.stringify(v);
       try {
         localStorage.setItem(k, payload);
@@ -8018,7 +8018,7 @@
           } catch {}
         }
       }
-      if (k === 'nerd_real_profile' && typeof scheduleAccountProfileSync === 'function') {
+      if (!skipSync && k === 'nerd_real_profile' && typeof scheduleAccountProfileSync === 'function') {
         scheduleAccountProfileSync();
       }
     }
@@ -13897,10 +13897,42 @@
       }
     }
 
-    function openUserProfileModal(playerObj) {
+    let _activeProfileFetchSeq = 0;
+    async function openPlayerProfileById(playerId, fallbackObj = null) {
+      const pid = String(playerId || '').trim().toUpperCase();
+      if (!pid) return;
+      if (profile && normRoom(pid) === normRoom(profile.id)) {
+        openUserProfileModal({ ...profile, isSelf: true }, false);
+        return;
+      }
+      const liveOnline = onlinePlayers.get(pid) || onlinePlayers.get(normRoom(pid)) || null;
+      const initialObj = liveOnline ? { ...fallbackObj, ...liveOnline, id: pid } : { ...(fallbackObj || {}), id: pid };
+      openUserProfileModal(initialObj, false);
+      const seq = ++_activeProfileFetchSeq;
+      try {
+        const res = await fetch('/api/auth/public-profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ playerId: pid })
+        });
+        const data = await res.json();
+        if (seq !== _activeProfileFetchSeq) return;
+        const modalEl = document.getElementById('modal-user-profile');
+        if (!modalEl || modalEl.classList.contains('hidden')) return;
+        if (data && data.ok && data.profile) {
+          const mergedLive = liveOnline
+            ? { ...data.profile, founderBadgeActive: Boolean(data.profile.founderBadgeActive || liveOnline.founderBadgeActive) }
+            : data.profile;
+          openUserProfileModal(mergedLive, true);
+        }
+      } catch {}
+    }
+    window.openPlayerProfileById = openPlayerProfileById;
+
+    function openUserProfileModal(playerObj, preloadedBonds = false) {
       if (!playerObj) return;
       const isSelf = playerObj.id && normRoom(playerObj.id) === normRoom(profile.id);
-      const live = isSelf ? profile : ((playerObj.id && onlinePlayers.get(playerObj.id)) || playerObj);
+      const live = isSelf ? profile : (preloadedBonds ? playerObj : ((playerObj.id && onlinePlayers.get(playerObj.id)) || playerObj));
       const vipLv = isSelf ? Number(profile.vipLevel || 0) : Number(live.vipLevel || playerObj.vipLevel || 0);
       const lv = getPlayerLevelInfo(live.xp || 0);
       const upAvatarEl = document.getElementById('up-avatar');
@@ -13957,7 +13989,7 @@
       };
       renderUpGifts();
       renderTopGiftersLeaderboard(document.getElementById('up-top-gifters-box'), live.giftSenders || {});
-      try { if (typeof renderOtherProfileBonds === 'function') renderOtherProfileBonds(live, isSelf); } catch {}
+      try { if (typeof renderOtherProfileBonds === 'function') renderOtherProfileBonds(live, isSelf, preloadedBonds); } catch {}
       document.getElementById('modal-user-profile').classList.remove('hidden');
       if (window.lucide) try { lucide.createIcons(); } catch {}
     }
@@ -16262,7 +16294,12 @@
           list.forEach(u => { if (!isSelfUser(u) && !u.invisible) onlinePlayers.set(getPlayerNetKey(u), { ...u, lastSeen: Date.now() }); });
           updateOnlineUI();
         });
-        socket.on('friend-request', (d) => handleIncomingNet({ type: 'friend_request', toId: profile.id, from: d.fromProfile }));
+        socket.on('friend-request', (d) => {
+          if (d && Array.isArray(d.pendingFriendRequests) && typeof syncServerFriendRequests === 'function') {
+            syncServerFriendRequests(d.pendingFriendRequests);
+          }
+          if (d && d.fromProfile) handleIncomingNet({ type: 'friend_request', toId: profile.id, from: d.fromProfile });
+        });
         socket.on('friend-accepted', (d) => handleIncomingNet({ type: 'friend_accept', toId: profile.id, by: d.byProfile }));
         socket.on('game-sync', (d) => handleIncomingNet({ type: d.game === 'nard' ? 'nard_sync' : 'domino_sync', room: currentRoom, state: d.state }));
         socket.on('chat-message', (d) => handleIncomingNet({ type: 'chat', room: currentRoom, sender: d.sender, senderId: d.senderId, text: d.text, vipLevel: d.vipLevel || 0 }));
@@ -16435,12 +16472,77 @@
     // =========================================================
     // 3. REAL-TIME FRIENDS & VOICE STAGE
     // =========================================================
-    function sendFriendRequestToRealPlayer(target) {
+    function syncServerFriendRequests(serverList) {
+      if (!Array.isArray(serverList)) return;
+      const friendIds = new Set((Array.isArray(friends) ? friends : []).map(f => normRoom(f.id)));
+      const mergedMap = new Map();
+      serverList.forEach(r => {
+        if (!r || !r.id) return;
+        const k = normRoom(r.id);
+        if (!k || friendIds.has(k) || (typeof isUserBlocked === 'function' && isUserBlocked(r.id))) return;
+        mergedMap.set(k, r);
+      });
+      incomingRequests.forEach(r => {
+        if (!r || !r.id) return;
+        const k = normRoom(r.id);
+        if (!k || friendIds.has(k) || (typeof isUserBlocked === 'function' && isUserBlocked(r.id))) return;
+        if (!mergedMap.has(k)) mergedMap.set(k, r);
+      });
+      incomingRequests.length = 0;
+      mergedMap.forEach(v => incomingRequests.push(v));
+      if (profile) profile.pendingFriendRequests = Array.from(mergedMap.values());
+    }
+
+    async function respondFriendRequest(req, accept) {
+      if (!req || !req.id) return;
+      const targetKey = normRoom(req.id);
+      if (accept) {
+        if (!friends.some(f => normRoom(f.id) === targetKey)) {
+          friends.unshift({ id: req.id, name: req.name, avatar: req.avatar || '🎮', bio: req.bio || '' });
+          safeSave('nerd_real_friends', friends);
+        }
+        sendNet('friend_accept', { toId: req.id, by: { id: profile.id, name: profile.name, avatar: profile.avatar, bio: profile.bio } });
+      }
+      for (let i = incomingRequests.length - 1; i >= 0; i--) {
+        if (incomingRequests[i] && normRoom(incomingRequests[i].id) === targetKey) incomingRequests.splice(i, 1);
+      }
+      if (profile && Array.isArray(profile.pendingFriendRequests)) {
+        profile.pendingFriendRequests = profile.pendingFriendRequests.filter(r => normRoom(r.id) !== targetKey);
+        safeSave('nerd_real_profile', profile, true);
+      }
+      renderIncomingRequests(); renderFriends(); renderProfileUI();
+      if (accept) showToast(`${req.name} artık arkadaşın!`, 'success');
+      else showToast('Arkadaşlık isteği reddedildi.', 'info');
+      const _bt = (typeof getBondAuthToken === 'function') ? getBondAuthToken() : '';
+      if (_bt) {
+        try {
+          await fetch('/api/auth/friend-respond', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: _bt, fromId: req.id, accept: Boolean(accept) })
+          });
+        } catch {}
+      }
+    }
+
+    async function sendFriendRequestToRealPlayer(target) {
+      if (!target || !target.id) return;
       if (isSelfUser(target)) { showToast('Kendine istek gönderemezsin.', 'warn'); return; }
-      if (friends.some(f => f.id === target.id)) { showToast(`${target.name} zaten arkadaşın.`, 'info'); return; }
-      if (typeof trackDailyQuest === 'function') trackDailyQuest('send_dm_or_friend', 1); sendNet('friend_request', { toId: target.id, from: { id: profile.id, name: profile.name, avatar: profile.avatar, bio: profile.bio } });
+      if (friends.some(f => normRoom(f.id) === normRoom(target.id))) { showToast(`${target.name} zaten arkadaşın.`, 'info'); return; }
+      if (typeof trackDailyQuest === 'function') trackDailyQuest('send_dm_or_friend', 1);
+      sendNet('friend_request', { toId: target.id, from: { id: profile.id, name: profile.name, avatar: profile.avatar, bio: profile.bio } });
+      const _bt = (typeof getBondAuthToken === 'function') ? getBondAuthToken() : '';
+      if (_bt) {
+        try {
+          await fetch('/api/auth/friend-request', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: _bt, targetId: target.id })
+          });
+        } catch {}
+      }
       SoundFX.ping();
-      showToast(`${target.name} (${target.id}) oyuncusuna istek gönderildi!`, 'success');
+      showToast(`${target.name} (${target.id}) oyuncusuna arkadaşlık isteği gönderildi!`, 'success');
     }
 
     function renderIncomingRequests() {
@@ -16461,26 +16563,20 @@
         sideBadge.classList.toggle('hidden', totalNotifCount === 0);
       }
       try { if (typeof renderNotificationsModalContent === 'function') renderNotificationsModalContent(); } catch {}
+      if (!box) return;
       if (incomingRequests.length === 0) { box.classList.add('hidden'); box.innerHTML = ''; return; }
       box.classList.remove('hidden'); box.innerHTML = '';
-      incomingRequests.forEach((req, idx) => {
+      incomingRequests.forEach((req) => {
         const div = document.createElement('div');
         div.className = 'bg-indigo-950/70 border border-indigo-500/40 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2';
         div.innerHTML = `
-          <div class="flex items-center gap-2 text-xs"><span class="text-base">${req.avatar}</span><span class="text-indigo-100 font-semibold">${req.name} <span class="font-mono text-amber-300">(${req.id})</span> arkadaş olmak istiyor!</span></div>
+          <div class="flex items-center gap-2 text-xs cursor-pointer" onclick="openPlayerProfileById('${escapeHtml(req.id)}', { id: '${escapeHtml(req.id)}', name: '${escapeHtml(req.name || 'Oyuncu')}', avatar: '${escapeHtml(req.avatar || '🎮')}' })"><span class="text-base">${req.avatar || '🎮'}</span><span class="text-indigo-100 font-semibold">${escapeHtml(req.name || 'Oyuncu')} <span class="font-mono text-amber-300">(${escapeHtml(req.id)})</span> arkadaş olmak istiyor!</span></div>
           <div class="flex items-center gap-1.5">
             <button class="acc-btn px-3 py-1 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">Kabul Et</button>
             <button class="dec-btn px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold">Reddet</button>
           </div>`;
-        div.querySelector('.acc-btn').addEventListener('click', () => {
-          friends.unshift({ id: req.id, name: req.name, avatar: req.avatar, bio: req.bio || '' });
-          safeSave('nerd_real_friends', friends);
-          sendNet('friend_accept', { toId: req.id, by: { id: profile.id, name: profile.name, avatar: profile.avatar, bio: profile.bio } });
-          incomingRequests.splice(idx, 1);
-          renderIncomingRequests(); renderFriends(); renderProfileUI();
-          showToast(`${req.name} artık arkadaşın!`, 'success');
-        });
-        div.querySelector('.dec-btn').addEventListener('click', () => { incomingRequests.splice(idx, 1); renderIncomingRequests(); });
+        div.querySelector('.acc-btn').addEventListener('click', () => respondFriendRequest(req, true));
+        div.querySelector('.dec-btn').addEventListener('click', () => respondFriendRequest(req, false));
         box.appendChild(div);
       });
     }
@@ -23249,7 +23345,7 @@
           receivedGifts: {}, giftLastSenders: {}, giftSenders: {},
           ownedEntrances: [], activeEntrance: '',
           avatarPhoto: '', coverPhoto: '', nameColor: '',
-          cpBond: null, closeFriends: [], bondProposals: []
+          cpBond: null, closeFriends: [], bondProposals: [], pendingFriendRequests: []
         };
         const merged = { ...defaults, ...nextProfile, email: email || nextProfile.email || '' };
         merged.vipLevel = Math.max(0, Math.min(15, Math.floor(Number(merged.vipLevel) || 0)));
@@ -23263,10 +23359,14 @@
       isAuthenticated = true;
       saveAuthSession({ token, email }, remember);
       try { localStorage.setItem('nerd_real_profile', JSON.stringify(profile)); } catch {}
+      try { if (typeof syncServerFriendRequests === 'function' && Array.isArray(profile.pendingFriendRequests)) syncServerFriendRequests(profile.pendingFriendRequests); } catch {}
       try { renderProfileUI(); } catch {}
+      try { if (typeof renderOwnProfileBonds === 'function') renderOwnProfileBonds(); } catch {}
+      try { if (typeof renderIncomingRequests === 'function') renderIncomingRequests(); } catch {}
       try { renderVoiceStage(); } catch {}
       try { renderFriends(); } catch {}
       try { broadcastPresence(true); } catch {}
+      try { if (typeof pollBondStateFromServer === 'function') setTimeout(() => pollBondStateFromServer(true), 600); } catch {}
       const authModal = document.getElementById('modal-auth');
       if (authModal) authModal.classList.add('hidden');
       const onbModal = document.getElementById('modal-onboarding');
@@ -33583,23 +33683,31 @@ ${shareUrl}`;
         const outgoing = pendingProposals.filter(pr => normRoom(pr.fromId) === myId);
         incoming.forEach(pr => {
           const isCp = pr.type === 'cp';
+          const pidEsc = escapeHtml(pr.id);
+          const fromIdEsc = escapeHtml(pr.fromId || '');
+          const fromNameEsc = escapeHtml(pr.fromName || 'Oyuncu');
+          const fromAvEsc = escapeHtml(pr.fromAvatar || '🎮');
           html += `
             <div class="rounded-2xl p-3 bg-gradient-to-r from-pink-600/35 via-fuchsia-600/30 to-amber-500/25 border border-pink-400/70 shadow-lg flex items-center justify-between gap-2 flex-wrap">
-              <div class="min-w-0">
+              <div class="min-w-0 cursor-pointer" onclick="openPlayerProfileById('${fromIdEsc}', { id: '${fromIdEsc}', name: '${fromNameEsc}', avatar: '${fromAvEsc}' })">
                 <p class="text-xs font-black text-white">${isCp ? '💞 Yeni CP Teklifi!' : '🤝 Yeni Yakın Dost Teklifi!'}</p>
-                <p class="text-[11px] text-pink-100/90 truncate"><b>${escapeHtml(pr.fromName)}</b> seninle bağ kurmak istiyor (${Number(pr.cost || 0).toLocaleString('tr-TR')} Altın)</p>
+                <p class="text-[11px] text-pink-100/90 truncate"><b class="underline decoration-amber-300/70">${fromNameEsc}</b> seninle bağ kurmak istiyor (${Number(pr.cost || 0).toLocaleString('tr-TR')} Altın)</p>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="respondBondProposal('${escapeHtml(pr.id)}', true)" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-500 to-amber-400 text-white text-[11px] font-black shadow">Kabul Et</button>
-                <button type="button" onclick="respondBondProposal('${escapeHtml(pr.id)}', false)" class="px-2.5 py-1.5 rounded-xl bg-slate-900/80 border border-white/15 text-slate-200 text-[11px] font-bold">Reddet</button>
+                <button type="button" data-bond-prop-id="${pidEsc}" onclick="respondBondProposal('${pidEsc}', true)" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-500 to-amber-400 text-white text-[11px] font-black shadow disabled:opacity-50">Kabul Et</button>
+                <button type="button" data-bond-prop-id="${pidEsc}" onclick="respondBondProposal('${pidEsc}', false)" class="px-2.5 py-1.5 rounded-xl bg-slate-900/80 border border-white/15 text-slate-200 text-[11px] font-bold disabled:opacity-50">Reddet</button>
               </div>
             </div>`;
         });
         outgoing.forEach(pr => {
+          const pidEsc = escapeHtml(pr.id);
+          const toIdEsc = escapeHtml(pr.toId || '');
+          const toNameEsc = escapeHtml(pr.toName || pr.toId || 'Oyuncu');
+          const toAvEsc = escapeHtml(pr.toAvatar || '🎮');
           html += `
             <div class="rounded-2xl p-2.5 bg-slate-950/75 border border-amber-400/40 flex items-center justify-between gap-2">
-              <p class="text-[11px] text-amber-200 truncate">⏳ <b>${escapeHtml(pr.toName)}</b> için ${pr.type === 'cp' ? '💞 CP' : '🤝 Yakın Dost'} teklifin onay bekliyor...</p>
-              <button type="button" onclick="respondBondProposal('${escapeHtml(pr.id)}', false)" class="px-2.5 py-1 rounded-lg bg-rose-500/25 border border-rose-400/45 text-rose-200 text-[10px] font-black shrink-0">İptal (İade)</button>
+              <p class="text-[11px] text-amber-200 truncate cursor-pointer" onclick="openPlayerProfileById('${toIdEsc}', { id: '${toIdEsc}', name: '${toNameEsc}', avatar: '${toAvEsc}' })">⏳ <b class="underline decoration-amber-300/60">${toNameEsc}</b> için ${pr.type === 'cp' ? '💞 CP' : '🤝 Yakın Dost'} teklifin onay bekliyor...</p>
+              <button type="button" data-bond-prop-id="${pidEsc}" onclick="respondBondProposal('${pidEsc}', false)" class="px-2.5 py-1 rounded-lg bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/45 text-rose-200 text-[10px] font-black shrink-0 disabled:opacity-50">İptal (İade)</button>
             </div>`;
         });
       }
@@ -33610,10 +33718,13 @@ ${shareUrl}`;
         const isLv5 = lv.level >= 5;
         const isLv10 = lv.level >= 10;
         const canBreak = isOwnProfile || (normRoom(cpBond.partnerId) === normRoom(profile.id));
-        const livePartner = onlinePlayers.get(cpBond.partnerId) || {};
+        const livePartner = onlinePlayers.get(cpBond.partnerId) || onlinePlayers.get(normRoom(cpBond.partnerId)) || {};
         const pName = livePartner.name || cpBond.partnerName || 'CP Eş';
         const pAvatar = livePartner.avatar || cpBond.partnerAvatar || '🎮';
         const pPhoto = livePartner.avatarPhoto || cpBond.partnerPhoto || '';
+        const pIdEsc = escapeHtml(cpBond.partnerId || '');
+        const pNameEsc = escapeHtml(pName);
+        const pAvatarEsc = escapeHtml(pAvatar);
 
         html += `
           <div class="cp-showcase-card ${isLv5 ? 'cp-lv5-aura' : ''} rounded-3xl p-4 sm:p-5 space-y-3.5">
@@ -33640,11 +33751,12 @@ ${shareUrl}`;
                 <img src="/media/cp_ruby_heart_3d.webp?v=158" alt="💞" class="w-14 h-14 sm:w-16 sm:h-16 object-contain cp-heart-float" />
               </div>
 
-              <div class="flex flex-col items-center gap-1.5 w-24 sm:w-28">
-                <div class="cp-avatar-frame w-16 h-16 sm:w-20 sm:h-20 rounded-2xl">
+              <div role="button" tabindex="0" title="Profili Gör" onclick="openPlayerProfileById('${pIdEsc}', { id: '${pIdEsc}', name: '${pNameEsc}', avatar: '${pAvatarEsc}' })" class="flex flex-col items-center gap-1.5 w-24 sm:w-28 cursor-pointer group transition-transform hover:scale-[1.05] active:scale-[0.98]">
+                <div class="cp-avatar-frame w-16 h-16 sm:w-20 sm:h-20 rounded-2xl ring-2 ring-transparent group-hover:ring-amber-300/80 transition">
                   <div class="w-full h-full rounded-[13px] bg-[#140a2b] overflow-hidden flex items-center justify-center text-3xl">${buildBondAvatarInner(pAvatar, pPhoto)}</div>
                 </div>
-                <p class="text-xs font-black text-amber-100 truncate w-full text-center">${escapeHtml(pName)}</p>
+                <p class="text-xs font-black text-amber-100 group-hover:text-amber-300 truncate w-full text-center transition">${pNameEsc}</p>
+                <span class="text-[9px] font-bold text-pink-200/85 bg-black/40 px-2 py-0.5 rounded-full border border-pink-400/35 group-hover:border-amber-300/70">Profili Gör ›</span>
               </div>
             </div>
 
@@ -33663,7 +33775,7 @@ ${shareUrl}`;
                 <span class="px-2 py-1 rounded-xl bg-black/45 border border-violet-400/35 text-violet-200">🎙️ Sesli Oda: ${formatBondDuration(cpBond.voiceSeconds)}</span>
                 <span class="px-2 py-1 rounded-xl bg-black/45 border border-cyan-400/35 text-cyan-200">🎮 Oyun: ${formatBondDuration(cpBond.gameSeconds)}</span>
               </div>
-              ${canBreak ? `<button type="button" onclick="openBreakBondConfirm('${escapeHtml(cpBond.partnerId)}', 'cp', '${escapeHtml(pName)}')" class="px-2.5 py-1 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-rose-200 text-[10px] font-black transition">💔 Ayrıl</button>` : ''}
+              ${canBreak ? `<button type="button" onclick="event.stopPropagation(); openBreakBondConfirm('${pIdEsc}', 'cp', '${pNameEsc}')" class="px-2.5 py-1 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-rose-200 text-[10px] font-black transition">💔 Ayrıl</button>` : ''}
             </div>
           </div>`;
       } else if (isOwnProfile) {
@@ -33696,10 +33808,13 @@ ${shareUrl}`;
           cfArr.forEach(cf => {
             const lv = calcBondLevelClient(cf.xp);
             const days = calcDaysTogether(cf.createdAt);
-            const liveF = onlinePlayers.get(cf.partnerId) || {};
+            const liveF = onlinePlayers.get(cf.partnerId) || onlinePlayers.get(normRoom(cf.partnerId)) || {};
             const fName = liveF.name || cf.partnerName || 'Dost';
             const fAvatar = liveF.avatar || cf.partnerAvatar || '🎮';
             const fPhoto = liveF.avatarPhoto || cf.partnerPhoto || '';
+            const fIdEsc = escapeHtml(cf.partnerId || '');
+            const fNameEsc = escapeHtml(fName);
+            const fAvatarEsc = escapeHtml(fAvatar);
             const canBreak = isOwnProfile || (normRoom(cf.partnerId) === normRoom(profile.id));
             const isLv10 = lv.level >= 10;
             const isLv5 = lv.level >= 5 && !isLv10;
@@ -33707,13 +33822,13 @@ ${shareUrl}`;
             const ringGrad = isLv10 ? 'from-amber-300 via-yellow-200 to-amber-500' : (isLv5 ? 'from-pink-400 via-fuchsia-400 to-amber-300' : 'from-sky-400 via-cyan-300 to-amber-300');
             const lvPillGrad = isLv10 ? 'from-amber-400 via-yellow-300 to-amber-500 text-slate-950' : (isLv5 ? 'from-pink-500 to-amber-400 text-white' : 'from-sky-500 to-cyan-300 text-slate-950');
             html += `
-              <div class="cp-friend-card ${cardTierCls} rounded-2xl p-3.5 pt-4 flex flex-col items-center text-center gap-1.5 relative">
+              <div role="button" tabindex="0" title="Profili Gör" onclick="openPlayerProfileById('${fIdEsc}', { id: '${fIdEsc}', name: '${fNameEsc}', avatar: '${fAvatarEsc}' })" class="cp-friend-card ${cardTierCls} rounded-2xl p-3.5 pt-4 flex flex-col items-center text-center gap-1.5 relative cursor-pointer transition-transform hover:scale-[1.03] active:scale-[0.98] hover:border-sky-300/80">
                 ${isLv10 ? '<span class="absolute -top-3.5 left-1/2 -translate-x-1/2 text-lg drop-shadow-[0_0_10px_rgba(251,191,36,0.95)]">👑</span>' : '<span class="absolute top-2 right-2 text-xs opacity-90">🤝</span>'}
                 <div class="w-16 h-16 rounded-2xl p-[2.5px] bg-gradient-to-br ${ringGrad} shadow-lg">
                   <div class="w-full h-full rounded-[13px] bg-[#0b132b] overflow-hidden flex items-center justify-center text-3xl">${buildBondAvatarInner(fAvatar, fPhoto)}</div>
                 </div>
                 <span class="px-2.5 py-0.5 rounded-full bg-gradient-to-r ${lvPillGrad} text-[10px] font-black -mt-3 relative z-10 shadow border border-white/40">Lv.${lv.level}</span>
-                <p class="text-xs font-black text-white truncate w-full mt-0.5">${escapeHtml(fName)}</p>
+                <p class="text-xs font-black text-white truncate w-full mt-0.5">${fNameEsc}</p>
                 ${isLv10 ? `<span class="px-2.5 py-0.5 rounded-full cp-ribbon-banner text-[9px] font-black tracking-wide">👑 KAN KARDEŞİ</span>` : ''}
                 <p class="text-[10px] text-sky-200/95 font-bold">${days} Gündür</p>
                 <div class="w-full space-y-1">
@@ -33723,7 +33838,10 @@ ${shareUrl}`;
                   <p class="text-[9px] text-amber-200/90 font-bold">${isLv10 ? 'MAX • 10.000 / 10.000 XP' : `${lv.inLevel.toLocaleString('tr-TR')} / 10.000 XP`}</p>
                 </div>
                 <p class="text-[9px] text-slate-200/90 font-semibold bg-black/35 px-2 py-0.5 rounded-lg border border-white/10">🎙️ ${formatBondDuration(cf.voiceSeconds)} • 🎮 ${formatBondDuration(cf.gameSeconds)}</p>
-                ${canBreak ? `<button type="button" onclick="openBreakBondConfirm('${escapeHtml(cf.partnerId)}', 'friend', '${escapeHtml(fName)}')" class="mt-0.5 px-2.5 py-0.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-rose-200 text-[9px] font-black transition">💔 Ayrıl</button>` : ''}
+                <div class="flex items-center justify-center gap-1.5 mt-0.5">
+                  <span class="px-2 py-0.5 rounded-lg bg-sky-500/20 border border-sky-400/35 text-sky-200 text-[9px] font-bold">Profili Gör ›</span>
+                  ${canBreak ? `<button type="button" onclick="event.stopPropagation(); openBreakBondConfirm('${fIdEsc}', 'friend', '${fNameEsc}')" class="px-2.5 py-0.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-rose-200 text-[9px] font-black transition">💔 Ayrıl</button>` : ''}
+                </div>
               </div>`;
           });
           html += `</div>`;
@@ -33740,7 +33858,7 @@ ${shareUrl}`;
       try { if (typeof renderIncomingRequests === "function") renderIncomingRequests(); } catch {}
     }
 
-    async function renderOtherProfileBonds(targetObj, isSelf) {
+    async function renderOtherProfileBonds(targetObj, isSelf, preloadedBonds = false) {
       const slot = document.getElementById('up-cp-showcase-slot');
       const actBar = document.getElementById('up-cp-action-bar');
       if (!slot || !actBar || !targetObj) return;
@@ -33765,6 +33883,11 @@ ${shareUrl}`;
         actBar.innerHTML = '';
       }
 
+      if (preloadedBonds && ('cpBond' in targetObj || Array.isArray(targetObj.closeFriends))) {
+        slot.innerHTML = renderBondShowcaseHtml(targetObj, targetObj.cpBond || null, targetObj.closeFriends || [], false, []);
+        return;
+      }
+
       slot.innerHTML = '<div class="text-center text-[11px] text-slate-400 py-2">Bağ bilgileri yükleniyor...</div>';
       try {
         const res = await fetch('/api/auth/bond-profile', {
@@ -33783,7 +33906,6 @@ ${shareUrl}`;
       }
     }
 
-
     function renderNotificationsModalContent() {
       const list = document.getElementById('notif-modal-list');
       const sub = document.getElementById('notif-modal-subtitle');
@@ -33793,7 +33915,7 @@ ${shareUrl}`;
       const incomingBonds = allProps.filter(pr => pr && normRoom(pr.toId) === myId);
       const outgoingBonds = allProps.filter(pr => pr && normRoom(pr.fromId) === myId);
       const total = incomingRequests.length + incomingBonds.length;
-      if (sub) sub.textContent = total > 0 ? `${total} bekleyen bildirim var` : 'Tüm bildirimlerin güncel';
+      if (sub) sub.textContent = total > 0 ? `${total} bekleyen bildirim var` : (outgoingBonds.length > 0 ? `${outgoingBonds.length} gönderilen teklif onay bekliyor` : 'Tüm bildirimlerin güncel');
 
       list.innerHTML = '';
       if (total === 0 && outgoingBonds.length === 0) {
@@ -33809,12 +33931,13 @@ ${shareUrl}`;
       // 1. Incoming CP / Yakın Dost Proposals
       incomingBonds.forEach(pr => {
         const isCp = pr.type === 'cp';
+        const pidEsc = escapeHtml(pr.id);
         const card = document.createElement('div');
         card.className = isCp
           ? 'cp-showcase-card rounded-2xl p-3.5 space-y-2.5'
           : 'cp-friend-card rounded-2xl p-3.5 space-y-2.5';
         card.innerHTML = `
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-3 cursor-pointer" onclick="document.getElementById('modal-notifications')?.classList.add('hidden'); openPlayerProfileById('${escapeHtml(pr.fromId || '')}', { id: '${escapeHtml(pr.fromId || '')}', name: '${escapeHtml(pr.fromName || 'Oyuncu')}', avatar: '${escapeHtml(pr.fromAvatar || '🎮')}' })">
             <div class="w-11 h-11 rounded-2xl overflow-hidden bg-[#120826] border-2 ${isCp ? 'border-pink-400/80' : 'border-sky-400/80'} flex items-center justify-center text-xl shrink-0">${buildBondAvatarInner(pr.fromAvatar, pr.fromPhoto)}</div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 flex-wrap">
@@ -33826,8 +33949,8 @@ ${shareUrl}`;
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" class="nb-rej py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-white/15 text-slate-200 text-xs font-bold transition">❌ Reddet (İade)</button>
-            <button type="button" class="nb-acc py-2 rounded-xl bg-gradient-to-r ${isCp ? 'from-pink-500 via-fuchsia-500 to-amber-400 text-white' : 'from-sky-400 to-amber-300 text-slate-950'} hover:brightness-110 text-xs font-black shadow transition">✅ Kabul Et</button>
+            <button type="button" data-bond-prop-id="${pidEsc}" class="nb-rej py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-white/15 text-slate-200 text-xs font-bold transition disabled:opacity-50">❌ Reddet (İade)</button>
+            <button type="button" data-bond-prop-id="${pidEsc}" class="nb-acc py-2 rounded-xl bg-gradient-to-r ${isCp ? 'from-pink-500 via-fuchsia-500 to-amber-400 text-white' : 'from-sky-400 to-amber-300 text-slate-950'} hover:brightness-110 text-xs font-black shadow transition disabled:opacity-50">✅ Kabul Et</button>
           </div>`;
         card.querySelector('.nb-acc').addEventListener('click', () => respondBondProposal(pr.id, true));
         card.querySelector('.nb-rej').addEventListener('click', () => respondBondProposal(pr.id, false));
@@ -33835,11 +33958,11 @@ ${shareUrl}`;
       });
 
       // 2. Incoming Friend Requests
-      incomingRequests.forEach((req, idx) => {
+      incomingRequests.forEach((req) => {
         const card = document.createElement('div');
         card.className = 'rounded-2xl p-3 bg-indigo-950/75 border border-indigo-400/45 flex items-center justify-between gap-2.5';
         card.innerHTML = `
-          <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" onclick="document.getElementById('modal-notifications')?.classList.add('hidden'); openPlayerProfileById('${escapeHtml(req.id || '')}', { id: '${escapeHtml(req.id || '')}', name: '${escapeHtml(req.name || 'Oyuncu')}', avatar: '${escapeHtml(req.avatar || '🎮')}' })">
             <span class="w-10 h-10 rounded-xl bg-slate-900 border border-indigo-400/40 flex items-center justify-center text-lg shrink-0">${req.avatar || '🎮'}</span>
             <div class="min-w-0">
               <p class="text-xs font-black text-white truncate">${escapeHtml(req.name || 'Oyuncu')} <span class="font-mono text-[10px] text-amber-300">${escapeHtml(req.id)}</span></p>
@@ -33850,33 +33973,22 @@ ${shareUrl}`;
             <button type="button" class="nf-acc px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-black transition">Kabul</button>
             <button type="button" class="nf-dec px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold transition">Red</button>
           </div>`;
-        card.querySelector('.nf-acc').addEventListener('click', () => {
-          if (!friends.some(f => normRoom(f.id) === normRoom(req.id))) {
-            friends.unshift({ id: req.id, name: req.name, avatar: req.avatar, bio: req.bio || '' });
-            safeSave('nerd_real_friends', friends);
-          }
-          sendNet('friend_accept', { toId: req.id, by: { id: profile.id, name: profile.name, avatar: profile.avatar, bio: profile.bio } });
-          incomingRequests.splice(idx, 1);
-          renderIncomingRequests(); renderFriends(); renderProfileUI();
-          showToast(`${req.name} artık arkadaşın!`, 'success');
-        });
-        card.querySelector('.nf-dec').addEventListener('click', () => {
-          incomingRequests.splice(idx, 1);
-          renderIncomingRequests();
-        });
+        card.querySelector('.nf-acc').addEventListener('click', () => respondFriendRequest(req, true));
+        card.querySelector('.nf-dec').addEventListener('click', () => respondFriendRequest(req, false));
         list.appendChild(card);
       });
 
       // 3. Outgoing Pending Bond Proposals (with Cancel + Refund)
       outgoingBonds.forEach(pr => {
+        const pidEsc = escapeHtml(pr.id);
         const card = document.createElement('div');
         card.className = 'rounded-2xl p-3 bg-slate-950/80 border border-amber-400/35 flex items-center justify-between gap-2';
         card.innerHTML = `
-          <div class="min-w-0">
+          <div class="min-w-0 cursor-pointer" onclick="document.getElementById('modal-notifications')?.classList.add('hidden'); openPlayerProfileById('${escapeHtml(pr.toId || '')}', { id: '${escapeHtml(pr.toId || '')}', name: '${escapeHtml(pr.toName || pr.toId || 'Oyuncu')}', avatar: '${escapeHtml(pr.toAvatar || '🎮')}' })">
             <p class="text-xs font-bold text-amber-200 truncate">⏳ ${pr.type === 'cp' ? '💞 CP' : '🤝 Yakın Dost'} teklifin bekliyor</p>
-            <p class="text-[11px] text-slate-300 truncate">Alıcı: <b>${escapeHtml(pr.toName || pr.toId)}</b></p>
+            <p class="text-[11px] text-slate-300 truncate">Alıcı: <b class="underline decoration-amber-300/60">${escapeHtml(pr.toName || pr.toId)}</b></p>
           </div>
-          <button type="button" class="nb-cancel px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-rose-200 text-[10px] font-black shrink-0">İptal (İade)</button>`;
+          <button type="button" data-bond-prop-id="${pidEsc}" class="nb-cancel px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-rose-200 text-[10px] font-black shrink-0 disabled:opacity-50">İptal (İade)</button>`;
         card.querySelector('.nb-cancel').addEventListener('click', () => respondBondProposal(pr.id, false));
         list.appendChild(card);
       });
@@ -33888,7 +34000,7 @@ ${shareUrl}`;
       renderNotificationsModalContent();
       m.classList.remove('hidden');
       if (window.lucide) try { lucide.createIcons(); } catch {}
-      // Silently refresh latest proposals from server so offline/new proposals appear immediately
+      // Silently refresh latest proposals & friend requests from server so offline/new items appear immediately
       const _bt = getBondAuthToken();
       if (_bt) {
         try {
@@ -33902,8 +34014,11 @@ ${shareUrl}`;
             if ('cpBond' in data.profile) profile.cpBond = data.profile.cpBond;
             if (Array.isArray(data.profile.closeFriends)) profile.closeFriends = data.profile.closeFriends;
             if (Array.isArray(data.profile.bondProposals)) profile.bondProposals = data.profile.bondProposals;
+            if (Array.isArray(data.profile.pendingFriendRequests) && typeof syncServerFriendRequests === 'function') {
+              syncServerFriendRequests(data.profile.pendingFriendRequests);
+            }
             if (typeof data.profile.gold === 'number') profile.gold = data.profile.gold;
-            safeSave('nerd_real_profile', profile);
+            safeSave('nerd_real_profile', profile, true);
             renderIncomingRequests();
             renderOwnProfileBonds();
           }
@@ -33933,6 +34048,7 @@ ${shareUrl}`;
         showToast('Önce hesabına giriş yapmalısın.', 'warn');
         return;
       }
+      if (authSyncTimer) { clearTimeout(authSyncTimer); authSyncTimer = null; }
       _sendingBondProposal = true;
       try {
         const res = await fetch('/api/auth/bond-propose', {
@@ -33950,7 +34066,7 @@ ${shareUrl}`;
         profile.closeFriends = data.closeFriends;
         _lastBondMutationAt = Date.now();
         profile.bondProposals = data.bondProposals;
-        safeSave('nerd_real_profile', profile);
+        safeSave('nerd_real_profile', profile, true);
         renderProfileUI();
         renderOwnProfileBonds();
         renderIncomingRequests();
@@ -33965,9 +34081,14 @@ ${shareUrl}`;
       }
     }
 
+    const _busyBondProposalIds = new Set();
     async function respondBondProposal(proposalId, accept) {
       const _bt = getBondAuthToken();
       if (!_bt || !proposalId) { showToast("Oturum bulunamadı, lütfen tekrar giriş yap.", "warn"); return; }
+      if (_busyBondProposalIds.has(proposalId)) return;
+      _busyBondProposalIds.add(proposalId);
+      if (authSyncTimer) { clearTimeout(authSyncTimer); authSyncTimer = null; }
+      document.querySelectorAll(`[data-bond-prop-id="${proposalId}"]`).forEach(btn => { btn.disabled = true; });
       try {
         const res = await fetch('/api/auth/bond-respond', {
           method: 'POST',
@@ -33979,8 +34100,12 @@ ${shareUrl}`;
         if ('cpBond' in data) profile.cpBond = data.cpBond;
         if (Array.isArray(data.closeFriends)) profile.closeFriends = data.closeFriends;
         _lastBondMutationAt = Date.now();
-        if (Array.isArray(data.bondProposals)) profile.bondProposals = data.bondProposals;
-        safeSave('nerd_real_profile', profile);
+        if (Array.isArray(data.bondProposals)) {
+          profile.bondProposals = data.bondProposals;
+        } else {
+          profile.bondProposals = (profile.bondProposals || []).filter(pr => pr && pr.id !== proposalId);
+        }
+        safeSave('nerd_real_profile', profile, true);
         renderProfileUI();
         renderOwnProfileBonds();
         renderIncomingRequests();
@@ -33994,6 +34119,9 @@ ${shareUrl}`;
         else showToast(data.refundedGold ? `Teklif iptal edildi. ${Number(data.refundedGold).toLocaleString('tr-TR')} Altın iade edildi.` : 'Teklif reddedildi, karşı tarafa altını iade edildi.', 'info');
       } catch {
         showToast('İşlem sırasında hata oluştu.', 'warn');
+      } finally {
+        _busyBondProposalIds.delete(proposalId);
+        document.querySelectorAll(`[data-bond-prop-id="${proposalId}"]`).forEach(btn => { btn.disabled = false; });
       }
     }
 
@@ -34005,9 +34133,13 @@ ${shareUrl}`;
       if (m) m.classList.remove('hidden');
     }
 
+    let _breakingBondBusy = false;
     async function confirmBreakBond() {
+      if (_breakingBondBusy) return;
       const _bt = getBondAuthToken();
       if (!_pendingBondBreak || !_bt) { showToast("Oturum bulunamadı.", "warn"); return; }
+      _breakingBondBusy = true;
+      if (authSyncTimer) { clearTimeout(authSyncTimer); authSyncTimer = null; }
       try {
         const res = await fetch('/api/auth/bond-break', {
           method: 'POST',
@@ -34019,8 +34151,11 @@ ${shareUrl}`;
         profile.cpBond = data.cpBond;
         profile.closeFriends = data.closeFriends;
         profile.bondProposals = data.bondProposals;
-        safeSave('nerd_real_profile', profile);
+        _lastBondMutationAt = Date.now();
+        safeSave('nerd_real_profile', profile, true);
         renderProfileUI();
+        renderOwnProfileBonds();
+        renderIncomingRequests();
         renderFriends();
         renderVoiceStage();
         broadcastPresence();
@@ -34031,6 +34166,8 @@ ${shareUrl}`;
         showToast('💔 Bağ sonlandırıldı.', 'info');
       } catch {
         showToast('Bağlantı hatası.', 'warn');
+      } finally {
+        _breakingBondBusy = false;
       }
     }
 
@@ -34038,7 +34175,7 @@ ${shareUrl}`;
       if (!d || !d.proposal) return;
       if (Array.isArray(d.bondProposals)) {
         profile.bondProposals = d.bondProposals;
-        safeSave('nerd_real_profile', profile);
+        safeSave('nerd_real_profile', profile, true);
         renderOwnProfileBonds();
       }
       _activeIncomingProposal = d.proposal;
@@ -34064,7 +34201,7 @@ ${shareUrl}`;
       if (Array.isArray(d.closeFriends)) profile.closeFriends = d.closeFriends;
       _lastBondMutationAt = Date.now();
       if (Array.isArray(d.bondProposals)) profile.bondProposals = d.bondProposals;
-      safeSave('nerd_real_profile', profile);
+      safeSave('nerd_real_profile', profile, true);
       renderProfileUI();
       renderOwnProfileBonds();
       renderIncomingRequests();
@@ -34074,6 +34211,8 @@ ${shareUrl}`;
       if (d.status === 'accepted') {
         showToast(`💞 ${d.actorName || 'Arkadaşın'} ${d.type === 'cp' ? 'CP' : 'Yakın Dost'} teklifini kabul etti!`, 'success');
         if (window.SoundFX && SoundFX.ping) SoundFX.ping();
+      } else if (d.status === 'cancelled') {
+        showToast(`ℹ️ ${d.actorName || 'Oyuncu'} bekleyen ${d.type === 'cp' ? 'CP' : 'Yakın Dost'} teklifini iptal etti.`, 'info');
       } else if (d.status === 'rejected' && d.refundedGold > 0) {
         showToast(`❌ ${d.actorName || 'Oyuncu'} teklifini reddetti. +${Number(d.refundedGold).toLocaleString('tr-TR')} Altın hesabına iade edildi!`, 'info');
       } else if (d.status === 'broken') {
@@ -34096,7 +34235,7 @@ ${shareUrl}`;
         if (data && data.ok && data.bonded) {
           if ('cpBond' in data) profile.cpBond = data.cpBond;
           if (Array.isArray(data.closeFriends)) profile.closeFriends = data.closeFriends;
-          safeSave('nerd_real_profile', profile);
+          safeSave('nerd_real_profile', profile, true);
           renderOwnProfileBonds();
           if (data.leveledUp) {
             showToast(`✨ ${data.type === 'cp' ? '💞 CP' : '🤝 Yakın Dost'} Bağ Seviyesi Lv.${data.newLevel} oldu!`, 'success');
@@ -34289,9 +34428,12 @@ ${shareUrl}`;
           profile.cpBond = nextCp;
           profile.closeFriends = nextCfs;
           profile.bondProposals = srvProps;
+          if (Array.isArray(data.profile.pendingFriendRequests) && typeof syncServerFriendRequests === 'function') {
+            syncServerFriendRequests(data.profile.pendingFriendRequests);
+          }
           if (typeof data.profile.gold === 'number') profile.gold = data.profile.gold;
           if (typeof data.profile.xp === 'number') profile.xp = Math.max(Number(profile.xp || 0), Number(data.profile.xp || 0));
-          safeSave('nerd_real_profile', profile);
+          safeSave('nerd_real_profile', profile, true);
 
           renderIncomingRequests();
           renderOwnProfileBonds();
@@ -34302,11 +34444,16 @@ ${shareUrl}`;
           }
 
           const incoming = srvProps.filter(pr => pr && normRoom(pr.toId) === myId);
+          let initialNotified = false;
           incoming.forEach(pr => {
             if (_seenBondPropIds.has(pr.id)) return;
             _seenBondPropIds.add(pr.id);
             if (!initial) {
               handleIncomingBondProposal({ proposal: pr, bondProposals: srvProps });
+            } else if (!initialNotified) {
+              initialNotified = true;
+              showToast(`🔔 ${incoming.length} bekleyen ${pr.type === 'cp' ? '💞 CP' : '🤝 Yakın Dost'} teklifin var! Lobideki 🔔 bildirimlerinden onaylayabilirsin.`, 'success');
+              if (window.SoundFX && SoundFX.ping) SoundFX.ping();
             }
           });
         } catch {}
