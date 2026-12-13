@@ -4013,13 +4013,27 @@ const activeDamaStates = new Map();
   }
   function removeSocketFromMafiaRooms(sockId) {
     for (const [rc, m] of mafiaRoomPlayers.entries()) {
-      let changed = false;
+      const removed = [];
       for (const [uid, p] of m.entries()) {
-        if (p.socketId === sockId) { m.delete(uid); changed = true; }
+        if (p.socketId === sockId) {
+          removed.push({ id: uid, name: p.name || 'Oyuncu' });
+          m.delete(uid);
+        }
       }
-      if (changed) {
-        if (m.size === 0) mafiaRoomPlayers.delete(rc);
-        else broadcastMafiaRoster(rc);
+      if (removed.length > 0) {
+        if (m.size === 0) {
+          mafiaRoomPlayers.delete(rc);
+        } else {
+          broadcastMafiaRoster(rc);
+          removed.forEach(rp => {
+            io.to(rc).emit('mafia-player-left', {
+              room: rc,
+              playerId: rp.id,
+              playerName: rp.name,
+              abrupt: true
+            });
+          });
+        }
       }
     }
   }
@@ -4229,6 +4243,8 @@ const activeDamaStates = new Map();
     socket.on('mafia_vote', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('mafia-vote', d); } });
     socket.on('mafia_hunter_shot', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('mafia-hunter-shot', d); } });
     socket.on('mafia_chat', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('mafia-chat', d); } });
+    socket.on('mafia_player_left', (d) => { if (d && d.room) { socket.to(d.room).emit('mafia-player-left', d); } });
+    socket.on('mafia_room_closed', (d) => { if (d && d.room) { socket.to(d.room).emit('mafia-room-closed', d); } });
     function purgeClosedGameRoomEverywhere(rc) {
       if (!rc) return;
       roomMetas.delete(rc);
