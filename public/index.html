@@ -30564,23 +30564,38 @@
 
     function exitMafiaPermanently(opts = {}) {
       const closingCode = mafiaRoomCode;
-      if (mafiaTimerInterval) { clearInterval(mafiaTimerInterval); mafiaTimerInterval = null; }
-      document.getElementById('mafia-intro-overlay')?.classList.add('hidden');
-      hideMafiaNightNotice();
-      if (activeMinimizedGame && activeMinimizedGame.type === 'mafia') {
-        activeMinimizedGame = null;
-      }
-      if (closingCode) closePrivateGameRoomIfOwned(closingCode);
-      if (closingCode && normRoom(currentRoom) === normRoom(closingCode)) {
-        currentRoom = activeVoiceRoomCode || '';
-        try { broadcastPresence(true); } catch {}
-      }
+      try { if (mafiaTimerInterval) { clearInterval(mafiaTimerInterval); mafiaTimerInterval = null; } } catch {}
+      try { document.getElementById('mafia-intro-overlay')?.classList.add('hidden'); } catch {}
+      try { document.getElementById('mafia-defense-panel')?.classList.add('hidden'); } catch {}
+      try { if (window.ZyvoraVoiceHost && typeof window.ZyvoraVoiceHost.stop === 'function') window.ZyvoraVoiceHost.stop(); } catch {}
+      try { hideMafiaNightNotice(); } catch {}
+      try {
+        if (activeMinimizedGame && activeMinimizedGame.type === 'mafia') {
+          activeMinimizedGame = null;
+        }
+      } catch {}
+      try {
+        if (closingCode && typeof socket !== 'undefined' && socket && socket.connected) {
+          socket.emit('mafia_leave', { room: closingCode });
+        }
+      } catch {}
+      try { if (closingCode) closePrivateGameRoomIfOwned(closingCode); } catch {}
+      try {
+        if (closingCode && normRoom(currentRoom) === normRoom(closingCode)) {
+          currentRoom = activeVoiceRoomCode || '';
+          broadcastPresence(true);
+        }
+      } catch {}
       mafiaState = null;
       mafiaRoomCode = '';
-      syncMafiaNightVoiceIsolation();
-      updateFloatingGameBubble();
-      if (!opts.skipNavigate) showScreen('home');
-      if (!opts.silent) showToast('🚪 Mafia odasından çıkış yapıldı ve oda kapatıldı.', 'info');
+      try { syncMafiaNightVoiceIsolation(); } catch {}
+      try { updateFloatingGameBubble(); } catch {}
+      if (!opts.skipNavigate) {
+        try { showScreen('home'); } catch (e) { console.error('[Mafia Exit] showScreen error:', e); }
+      }
+      if (!opts.silent) {
+        try { showToast('🚪 Mafia odasından çıkış yapıldı.', 'info'); } catch {}
+      }
     }
     document.getElementById('btn-mafia-leave-permanent')?.addEventListener('click', () => exitMafiaPermanently());
     document.getElementById('btn-mafia-exit-after-end')?.addEventListener('click', () => exitMafiaPermanently());
@@ -30732,7 +30747,7 @@
       // Mute/unmute all remote audio elements for non-Mafia players at night
       const remoteAudios = document.querySelectorAll('audio');
       remoteAudios.forEach(a => {
-        if (a.id === 'room-music-audio') return;
+        if (a.id === 'room-music-audio' || a.id === 'zyvora-ai-host-audio') return;
         if (inMafiaNight && !isLivingMafia) {
           if (!a.dataset.mafiaNightMuted) {
             a.dataset.mafiaPrevMuted = a.muted ? '1' : '0';
@@ -30747,8 +30762,8 @@
       });
 
       // Force-mute microphone if dead (ANY phase), non-Mafia during night, OR anyone except accused during 35s defense
-      const inDefenseBlocked = (mafiaState.phase === 'defense' && mafiaState.accusedId && myId !== mafiaState.accusedId);
-      const isAccusedSpeaking = (mafiaState.phase === 'defense' && mafiaState.accusedId && myId === mafiaState.accusedId);
+      const inDefenseBlocked = !!(inMafia && mafiaState.phase === 'defense' && mafiaState.accusedId && myId !== mafiaState.accusedId);
+      const isAccusedSpeaking = !!(inMafia && mafiaState.phase === 'defense' && mafiaState.accusedId && myId === mafiaState.accusedId);
       const micBlocked = isDead || (inMafiaNight && !isLivingMafia) || inDefenseBlocked;
       if (micBlocked && typeof micActive !== 'undefined' && micActive && typeof toggleMic === 'function') {
         try { toggleMic(); } catch {}
@@ -35787,7 +35802,8 @@ ${shareUrl}`;
     }
   </script>
 
-  <!-- V169 ZYVORA AI VOICE HOST CINEMATIC BANNER -->
+  <!-- V171 ZYVORA AI VOICE HOST REAL MP3 AUDIO & CINEMATIC BANNER -->
+  <audio id="zyvora-ai-host-audio" preload="auto" playsinline style="display:none"></audio>
   <div id="zyvora-ai-host-banner" aria-live="polite">
     <div id="zyvora-ai-host-card" class="zyv-host-card">
       <div id="zyvora-ai-host-orb" class="zyv-host-orb">🎙️</div>
@@ -35856,14 +35872,46 @@ ${shareUrl}`;
         }
       } catch {}
 
-      // Unlock audio cleanly on first touch/click (Android APK & iOS Safari)
+      let audioUnlocked = false;
+      const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+      function getHostAudioEl() {
+        let el = document.getElementById('zyvora-ai-host-audio');
+        if (!el) {
+          el = document.createElement('audio');
+          el.id = 'zyvora-ai-host-audio';
+          el.preload = 'auto';
+          el.setAttribute('playsinline', '');
+          el.style.display = 'none';
+          document.body.appendChild(el);
+        }
+        return el;
+      }
+
+      // Unlock both WebAudio and HTMLAudio cleanly on first touch/click (Android APK WebView & iOS Safari)
       function unlockOnce() {
+        if (audioUnlocked) return;
+        audioUnlocked = true;
         ensureAudioCtx();
         loadVoices();
+        try {
+          const a = getHostAudioEl();
+          if (!a.src) {
+            a.src = SILENT_WAV;
+            a.volume = 0.01;
+            const p = a.play();
+            if (p && typeof p.then === 'function') {
+              p.then(() => { try { a.pause(); a.volume = 1.0; } catch {} }).catch(() => {});
+            }
+          }
+        } catch {}
         window.removeEventListener('pointerdown', unlockOnce, true);
+        window.removeEventListener('touchstart', unlockOnce, true);
+        window.removeEventListener('click', unlockOnce, true);
         window.removeEventListener('keydown', unlockOnce, true);
       }
       window.addEventListener('pointerdown', unlockOnce, true);
+      window.addEventListener('touchstart', unlockOnce, true);
+      window.addEventListener('click', unlockOnce, true);
       window.addEventListener('keydown', unlockOnce, true);
 
       function pickVoice(targetLang) {
@@ -35941,14 +35989,7 @@ ${shareUrl}`;
         }, Math.max(3200, durationMs || 4600));
       }
 
-      function speak(text, opts = {}) {
-        if (!enabled || !text) return;
-        const mood = opts.mood || 'day';
-        const icon = opts.icon || '🎙️';
-        const estMs = Math.min(7200, Math.max(3600, text.length * 72));
-        showBanner(text, mood, icon, estMs);
-        playCinematicStinger(mood);
-
+      function fallbackWebSpeech(text, mood) {
         try {
           if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== 'function') return;
           window.speechSynthesis.cancel();
@@ -35959,15 +36000,58 @@ ${shareUrl}`;
           u.rate = (mood === 'night' || mood === 'danger') ? 0.92 : 0.98;
           u.pitch = (mood === 'night' || mood === 'danger') ? 0.88 : 0.96;
           u.volume = 1.0;
-          u.onend = () => {
+          window.speechSynthesis.speak(u);
+        } catch {}
+      }
+
+      function stopHostAudio() {
+        try {
+          const a = document.getElementById('zyvora-ai-host-audio');
+          if (a) { a.pause(); a.currentTime = 0; }
+        } catch {}
+        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch {}
+        const wrap = document.getElementById('zyvora-ai-host-banner');
+        if (wrap) wrap.classList.remove('show');
+      }
+
+      function speak(text, opts = {}) {
+        if (!enabled || !text) return;
+        const mood = opts.mood || 'day';
+        const icon = opts.icon || '🎙️';
+        const estMs = Math.min(9000, Math.max(4200, text.length * 80));
+        showBanner(text, mood, icon, estMs);
+        playCinematicStinger(mood);
+
+        // Primary: Real server-proxied MP3 voice (works 100% on Android APK WebView, iOS, Chrome, Desktop!)
+        try {
+          const a = getHostAudioEl();
+          const base = (window.location && /^https?:$/i.test(window.location.protocol))
+            ? ''
+            : 'https://zyvoraplay-server-production.up.railway.app';
+          const ttsUrl = `${base}/api/tts?lang=${encodeURIComponent(lang)}&text=${encodeURIComponent(text)}`;
+          a.pause();
+          a.muted = false;
+          a.volume = 1.0;
+          a.src = ttsUrl;
+          a.onended = () => {
             if (bannerTimer) clearTimeout(bannerTimer);
             bannerTimer = setTimeout(() => {
               const wrap = document.getElementById('zyvora-ai-host-banner');
               if (wrap) wrap.classList.remove('show');
-            }, 650);
+            }, 600);
           };
-          window.speechSynthesis.speak(u);
-        } catch {}
+          a.onerror = () => {
+            fallbackWebSpeech(text, mood);
+          };
+          const playPromise = a.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => {
+              fallbackWebSpeech(text, mood);
+            });
+          }
+        } catch {
+          fallbackWebSpeech(text, mood);
+        }
       }
 
       function buildMafiaScript(st) {
@@ -36138,6 +36222,7 @@ ${shareUrl}`;
 
       window.ZyvoraVoiceHost = {
         speak,
+        stop: stopHostAudio,
         isEnabled: () => enabled,
         getLang: () => lang,
         onMafiaState(st) {
