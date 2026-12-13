@@ -3285,14 +3285,14 @@
     }
     /* V165: Precision Circular Avatar Fit inside CP & Dost Frames (zero face cutoff) */
     .bond-png-frame-wrap.bond-fx-friend {
-      inset: -58%;
+      inset: -56%;
     }
     .bond-av-fit-cp {
-      transform: scale(0.86);
+      transform: scale(0.96);
       transform-origin: center center;
     }
     .bond-av-fit-friend {
-      transform: scale(0.84) translateY(3%);
+      transform: scale(0.96);
       transform-origin: center center;
     }
 
@@ -3447,6 +3447,7 @@
       function isCdnAssetPath(raw) {
         if (!raw || typeof raw !== 'string') return false;
         if (!raw.startsWith('/')) return false;
+        if (raw.startsWith('/frames/cp_') || raw.startsWith('/frames/friend_')) return false;
         return ASSET_PREFIXES.some(p => raw.startsWith(p));
       }
 
@@ -33919,7 +33920,7 @@ ${shareUrl}`;
       const pad = t < 10 ? ('0' + t) : String(t);
       const folder = bondType === 'cp' ? 'cp' : 'friend';
       const prefix = bondType === 'cp' ? 'cp_' : 'friend_';
-      return `/frames/${prefix}${pad}.png?v=166`;
+      return `/frames/${prefix}${pad}.png?v=167`;
     }
 
     function resolveEffectiveBondFrameTier(bondType, levelRaw, selectionRaw) {
@@ -33976,10 +33977,7 @@ ${shareUrl}`;
 
       return `<div class="bond-png-frame-wrap ${isCp ? 'bond-fx-cp' : 'bond-fx-friend'}${isEpic ? ' bond-fx-epic' : ''}" style="--bf-glow:${glow1};--bf-glow2:${glow2};" aria-hidden="true">
         ${epicAuraHtml}
-        <span class="bond-fx-wave"></span>
-        ${wave2Html}
         <img src="${imgUrl}" alt="" class="bond-png-frame-img" decoding="async" />
-        <span class="bond-fx-glint"></span>
         ${particlesHtml}
       </div>`;
     }
@@ -35373,7 +35371,7 @@ ${shareUrl}`;
               <div class="w-full h-full rounded-full overflow-hidden border border-white/15 bg-slate-900 flex items-center justify-center ${isCp ? 'bond-av-fit-cp' : 'bond-av-fit-friend'}">${avInner}</div>
               ${livePreviewOverlay}
             </div>
-            <div class="mt-8 text-center">
+            <div class="mt-10 text-center">
               <div class="text-sm font-black">${formatBondLevelNameSpan((profile && profile.name) ? profile.name : 'Oyuncu', tab, previewTier)}</div>
               <div class="text-xs font-black text-white/95 mt-0.5">${isCp ? 'CP' : 'DOST'} Lv.${previewTier} — ${meta.name}</div>
               <div class="text-[10px] text-slate-300/85 mt-0.5">${meta.desc}</div>
