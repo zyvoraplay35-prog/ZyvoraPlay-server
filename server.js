@@ -3241,9 +3241,22 @@ async function handleAuthApi(pathname, req, res) {
           for (const u of globalOnlineUsersRef.values()) {
             if (u && normPlayerIdUpper(u.id) === normPlayerIdUpper(rec.profile.id)) {
               u.cpFrameSelection = rec.profile.cpFrameSelection;
+              u.friendFrameSelection = rec.profile.friendFrameSelection;
             }
           }
         }
+        try {
+          if (globalSocketIoRef) {
+            globalSocketIoRef.emit('bond-frame-updated', {
+              playerId: normPlayerIdUpper(rec.profile.id),
+              type: 'cp',
+              cpFrameSelection: rec.profile.cpFrameSelection,
+              friendFrameSelection: rec.profile.friendFrameSelection,
+              activeTier,
+              level: cpLv
+            });
+          }
+        } catch {}
         return sendJson(res, 200, {
           ok: true,
           type: 'cp',
@@ -3274,10 +3287,23 @@ async function handleAuthApi(pathname, req, res) {
         if (globalOnlineUsersRef) {
           for (const u of globalOnlineUsersRef.values()) {
             if (u && normPlayerIdUpper(u.id) === normPlayerIdUpper(rec.profile.id)) {
+              u.cpFrameSelection = rec.profile.cpFrameSelection;
               u.friendFrameSelection = rec.profile.friendFrameSelection;
             }
           }
         }
+        try {
+          if (globalSocketIoRef) {
+            globalSocketIoRef.emit('bond-frame-updated', {
+              playerId: normPlayerIdUpper(rec.profile.id),
+              type: 'friend',
+              cpFrameSelection: rec.profile.cpFrameSelection,
+              friendFrameSelection: rec.profile.friendFrameSelection,
+              activeTier,
+              level: maxFrLv
+            });
+          }
+        } catch {}
         return sendJson(res, 200, {
           ok: true,
           type: 'friend',
