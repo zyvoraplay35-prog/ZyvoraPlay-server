@@ -3158,6 +3158,142 @@
       100% { background-position: 0% 50%; }
     }
     .cp-showcase-card { position: relative; overflow: hidden; }
+    /* V164: Premium Real-PNG CP & Dostluk Frame Animations (GPU-accelerated, Android 60fps) */
+    .bond-png-frame-wrap {
+      position: absolute;
+      inset: -54%;
+      pointer-events: none;
+      z-index: 16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+    }
+    .bond-png-frame-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      user-select: none;
+      position: relative;
+      z-index: 3;
+      will-change: transform, filter;
+    }
+    .bond-fx-cp .bond-png-frame-img {
+      animation: bondCpWingBreath 3.2s ease-in-out infinite;
+    }
+    .bond-fx-friend .bond-png-frame-img {
+      animation: bondFriendWingBreath 3.4s ease-in-out infinite;
+    }
+    @keyframes bondCpWingBreath {
+      0%, 100% { transform: scale(1) translateY(0px); filter: drop-shadow(0 0 var(--bf-glow, 10px) rgba(244,63,94,0.75)) drop-shadow(0 0 var(--bf-glow2, 16px) rgba(251,191,36,0.35)); }
+      50%      { transform: scale(1.028) translateY(-1px); filter: drop-shadow(0 0 calc(var(--bf-glow, 10px) + 6px) rgba(251,113,133,0.98)) drop-shadow(0 0 calc(var(--bf-glow2, 16px) + 8px) rgba(253,224,71,0.65)); }
+    }
+    @keyframes bondFriendWingBreath {
+      0%, 100% { transform: scale(1) translateY(0px); filter: drop-shadow(0 0 var(--bf-glow, 10px) rgba(56,189,248,0.78)) drop-shadow(0 0 var(--bf-glow2, 16px) rgba(251,191,36,0.35)); }
+      50%      { transform: scale(1.028) translateY(-1px); filter: drop-shadow(0 0 calc(var(--bf-glow, 10px) + 6px) rgba(96,165,250,0.98)) drop-shadow(0 0 calc(var(--bf-glow2, 16px) + 8px) rgba(253,224,71,0.68)); }
+    }
+    .bond-fx-wave {
+      position: absolute;
+      inset: 14%;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+    .bond-fx-cp .bond-fx-wave {
+      border: 2px solid rgba(251,113,133,0.75);
+      box-shadow: 0 0 14px rgba(244,63,94,0.7);
+      animation: bondEnergyWave 2.4s cubic-bezier(0.2,0.7,0.3,1) infinite;
+    }
+    .bond-fx-friend .bond-fx-wave {
+      border: 2px solid rgba(56,189,248,0.8);
+      box-shadow: 0 0 14px rgba(59,130,246,0.75);
+      animation: bondEnergyWave 2.4s cubic-bezier(0.2,0.7,0.3,1) infinite;
+    }
+    .bond-fx-wave.wave-2 { animation-delay: 1.2s; }
+    @keyframes bondEnergyWave {
+      0%   { transform: scale(0.76); opacity: 0.72; }
+      75%  { transform: scale(1.16); opacity: 0.14; }
+      100% { transform: scale(1.24); opacity: 0; }
+    }
+    .bond-fx-glint {
+      position: absolute;
+      top: 12%;
+      left: 50%;
+      width: 24%;
+      height: 24%;
+      transform: translateX(-50%);
+      border-radius: 9999px;
+      z-index: 4;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      animation: bondHeartCrystalGlint 2.1s ease-in-out infinite;
+    }
+    .bond-fx-cp .bond-fx-glint {
+      background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(251,113,133,0.65) 42%, transparent 72%);
+    }
+    .bond-fx-friend .bond-fx-glint {
+      background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(125,211,252,0.7) 42%, transparent 72%);
+    }
+    @keyframes bondHeartCrystalGlint {
+      0%, 100% { opacity: 0.22; transform: translateX(-50%) scale(0.72); }
+      50%      { opacity: 0.92; transform: translateX(-50%) scale(1.18); }
+    }
+    .bond-fx-particle {
+      position: absolute;
+      z-index: 5;
+      pointer-events: none;
+      font-size: 9px;
+      line-height: 1;
+      opacity: 0;
+      will-change: transform, opacity;
+      animation: bondParticleFloat 2.8s ease-in-out infinite;
+    }
+    .bond-fx-particle.p1 { left: 10%; top: 28%; animation-delay: 0s; }
+    .bond-fx-particle.p2 { right: 10%; top: 24%; animation-delay: 0.9s; }
+    .bond-fx-particle.p3 { left: 16%; bottom: 20%; animation-delay: 1.7s; }
+    .bond-fx-particle.p4 { right: 16%; bottom: 20%; animation-delay: 2.2s; }
+    @keyframes bondParticleFloat {
+      0%   { opacity: 0; transform: translateY(4px) scale(0.6); }
+      35%  { opacity: 0.95; transform: translateY(-4px) scale(1.08); }
+      100% { opacity: 0; transform: translateY(-12px) scale(0.5); }
+    }
+    /* Level 40 & 50 Mythic Golden/Diamond Aura */
+    .bond-fx-epic .bond-fx-epic-aura {
+      position: absolute;
+      inset: 4%;
+      border-radius: 9999px;
+      z-index: 2;
+      pointer-events: none;
+      -webkit-mask-image: radial-gradient(circle, transparent 54%, black 63%, black 100%);
+      mask-image: radial-gradient(circle, transparent 54%, black 63%, black 100%);
+      animation: bondEpicSpin 8s linear infinite;
+    }
+    .bond-fx-cp.bond-fx-epic .bond-fx-epic-aura {
+      background: conic-gradient(from 0deg, transparent 0%, rgba(253,224,71,0.45) 14%, transparent 28%, rgba(244,63,94,0.5) 50%, transparent 66%, rgba(254,240,138,0.5) 82%, transparent 100%);
+      filter: blur(5px);
+    }
+    .bond-fx-friend.bond-fx-epic .bond-fx-epic-aura {
+      background: conic-gradient(from 0deg, transparent 0%, rgba(125,211,252,0.5) 14%, transparent 28%, rgba(250,204,21,0.5) 50%, transparent 66%, rgba(56,189,248,0.52) 82%, transparent 100%);
+      filter: blur(5px);
+    }
+    @keyframes bondEpicSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    /* Profile Reward Strip Cards */
+    .bond-reward-tile {
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .bond-reward-tile:hover {
+      transform: translateY(-2px) scale(1.03);
+    }
+    .bond-reward-tile:active {
+      transform: scale(0.97);
+    }
+    
     .cp-tier-1 {
       background: radial-gradient(circle at 50% 0%, rgba(190,24,93,0.34) 0%, rgba(30,12,54,0.95) 55%, rgba(12,6,28,0.98) 100%) !important;
       border: 1.5px solid rgba(244,114,182,0.55) !important;
@@ -17334,8 +17470,11 @@
           const _seatBondLv = _seatRel ? Math.max(1, Math.min(50, Number(_seatRel.level || 1))) : 0;
           const _seatIsLv10 = _seatBondLv >= 10;
           const _seatVipFrame = getEffectiveVipFrameLevel(pLive.vipLevel || 0, pLive.equippedVipFrame, pLive.specialFrames || null);
+          const _seatSelTier = _seatRel
+            ? (_seatRel.type === 'cp' ? (pLive.cpFrameSelection ?? 'auto') : (pLive.friendFrameSelection ?? 'auto'))
+            : 'auto';
           const _seatAutoBondFrameHtml = (!_seatVipFrame && _seatRel && _seatRel.isAdjacent && typeof renderBondAutoFrameOverlayHtml === 'function')
-            ? renderBondAutoFrameOverlayHtml(_seatRel.type, _seatBondLv)
+            ? renderBondAutoFrameOverlayHtml(_seatRel.type, _seatBondLv, _seatSelTier)
             : '';
           const _seatRingExtra = _seatRel
             ? (_seatRel.type === 'cp'
@@ -33693,165 +33832,148 @@ ${shareUrl}`;
       return Array.isArray(friends) && friends.some(f => f && normRoom(f.id) === pid);
     }
 
-    function renderBondAutoFrameOverlayHtml(bondType, levelInput) {
+    const BOND_FRAME_TIERS = [1, 10, 20, 30, 40, 50];
+    const BOND_FRAME_META = {
+      cp: {
+        1:  { name: 'Kızıl Aşk Başlangıcı', short: 'Lv.1',  desc: 'Level 1–9 arası tüm CP çiftleri için' },
+        10: { name: 'Kanatlı Yakut Bağı',   short: 'Lv.10', desc: 'Level 10–19 arası açılır' },
+        20: { name: 'Kraliyet Aşk Tacı',    short: 'Lv.20', desc: 'Level 20–29 arası açılır' },
+        30: { name: 'Altın Alev Kalbi',     short: 'Lv.30', desc: 'Level 30–39 arası açılır' },
+        40: { name: 'İmparatorluk Kanatları', short: 'Lv.40', desc: 'Level 40–49 arası efsanevi aura' },
+        50: { name: 'Efsanevi Çift Tacı',   short: 'Lv.50', desc: 'Level 50 MAX özel tasarım' }
+      },
+      friend: {
+        1:  { name: 'Safir Dostluk Bağı',   short: 'Lv.1',  desc: 'Level 1–9 arası tüm Yakın Dostlar için' },
+        10: { name: 'Altın Taç Kardeşliği', short: 'Lv.10', desc: 'Level 10–19 arası açılır' },
+        20: { name: 'Işık Kanatlı Dost',    short: 'Lv.20', desc: 'Level 20–29 arası açılır' },
+        30: { name: 'Yıldırım Şövalyesi',   short: 'Lv.30', desc: 'Level 30–39 arası açılır' },
+        40: { name: 'İmparatorluk Dostu',   short: 'Lv.40', desc: 'Level 40–49 arası efsanevi aura' },
+        50: { name: 'Efsanevi Kan Kardeşi', short: 'Lv.50', desc: 'Level 50 MAX özel tasarım' }
+      }
+    };
+
+    function getBondFrameTierForLevel(levelRaw) {
+      const lv = Math.max(1, Math.min(50, Math.floor(Number(levelRaw) || 1)));
+      if (lv >= 50) return 50;
+      if (lv >= 40) return 40;
+      if (lv >= 30) return 30;
+      if (lv >= 20) return 20;
+      if (lv >= 10) return 10;
+      return 1;
+    }
+
+    function getBondFrameUrl(bondType, tierRaw) {
+      const t = BOND_FRAME_TIERS.includes(Number(tierRaw)) ? Number(tierRaw) : getBondFrameTierForLevel(tierRaw);
+      const pad = t < 10 ? ('0' + t) : String(t);
+      const folder = bondType === 'cp' ? 'cp' : 'friend';
+      const prefix = bondType === 'cp' ? 'cp_' : 'friend_';
+      return `/assets/frames/${folder}/${prefix}${pad}.png?v=164`;
+    }
+
+    function resolveEffectiveBondFrameTier(bondType, levelRaw, selectionRaw) {
+      const lv = Math.max(1, Math.min(50, Math.floor(Number(levelRaw) || 1)));
+      const autoTier = getBondFrameTierForLevel(lv);
+      if (selectionRaw && selectionRaw !== 'auto') {
+        const sel = Math.floor(Number(selectionRaw) || 0);
+        if (BOND_FRAME_TIERS.includes(sel) && sel <= lv) return sel;
+      }
+      return autoTier;
+    }
+
+    function preloadBondFrameAssets() {
+      if (window._bondFramesPreloaded) return;
+      window._bondFramesPreloaded = true;
+      window._bondFrameImageCache = window._bondFrameImageCache || {};
+      ['cp', 'friend'].forEach(cat => {
+        BOND_FRAME_TIERS.forEach(t => {
+          const url = getBondFrameUrl(cat, t);
+          const img = new Image();
+          img.decoding = 'async';
+          img.src = url;
+          window._bondFrameImageCache[url] = img;
+        });
+      });
+    }
+    try { setTimeout(preloadBondFrameAssets, 600); } catch {}
+
+    function renderBondAutoFrameOverlayHtml(bondType, levelInput, selectedTierInput) {
       const lv = typeof levelInput === 'boolean'
         ? (levelInput ? 50 : 1)
         : Math.max(1, Math.min(50, Math.floor(Number(levelInput) || 1)));
-      const p = (lv - 1) / 49; // 0.0 at Lv.1 -> 1.0 at Lv.50
-      const uid = (bondType === 'cp' ? 'cpV' : 'dfV') + lv + '_' + Math.floor(Math.random() * 99999);
-      const glowBlur = Math.round(7 + p * 26);
-      const glowAlpha = Math.min(1, (0.50 + p * 0.50)).toFixed(2);
-      const secondaryBlur = Math.round(12 + p * 32);
+      const tier = resolveEffectiveBondFrameTier(bondType, lv, selectedTierInput);
+      const imgUrl = getBondFrameUrl(bondType, tier);
+      const p = (lv - 1) / 49; // 0.0 -> 1.0 smooth intermediate level scaling
+      const isCp = (bondType === 'cp');
+      const isEpic = (lv >= 40 || tier >= 40);
+      const isMidPlus = (lv >= 10 || tier >= 10);
+      const glow1 = Math.round(7 + p * 15) + 'px';
+      const glow2 = Math.round(12 + p * 22) + 'px';
 
-      if (bondType === 'cp') {
-        const outerGlow = `drop-shadow(0 0 ${glowBlur}px rgba(244,63,94,${glowAlpha})) drop-shadow(0 0 ${secondaryBlur}px rgba(251,191,36,${(0.28 + p * 0.70).toFixed(2)}))`;
-        const haloRing = lv >= 4
-          ? `<circle cx="90" cy="90" r="69" stroke="url(#${uid}glow)" stroke-width="${(1.4 + p * 1.9).toFixed(1)}" stroke-dasharray="${lv >= 25 ? '12 4 3 4' : '8 6'}" opacity="${(0.46 + p * 0.54).toFixed(2)}" class="${lv >= 10 ? 'bond-frame-halo-spin' : ''}"/>`
-          : '';
-        const tier3Wings = lv >= 5 ? `
-          <path d="M25 88 C6 70, 5 40, 26 24 C19 42, 23 58, 36 68 C29 73, 27 80, 25 88 Z" fill="url(#${uid}wing)" stroke="#fef08a" stroke-width="1.2"/>
-          <path d="M155 88 C174 70, 175 40, 154 24 C161 42, 157 58, 144 68 C151 73, 153 80, 155 88 Z" fill="url(#${uid}wing)" stroke="#fef08a" stroke-width="1.2"/>` : '';
-        const tier5Crown = lv >= 10 ? `
-          <g>
-            <path d="M62 29 L71 12 L82 22 L90 7 L98 22 L109 12 L118 29 Q90 35 62 29 Z" fill="url(#${uid}gold)" stroke="#fff7ed" stroke-width="1.2"/>
-            <polygon points="90,13 95,21 90,27 85,21" fill="url(#${uid}gem)" stroke="#fef08a" stroke-width="0.9"/>
-            <circle cx="71" cy="12" r="2.3" fill="#fef08a"/><circle cx="109" cy="12" r="2.3" fill="#fef08a"/>
-          </g>` : `
-          <path d="M74 28 Q90 15 106 28 Q90 34 74 28 Z" fill="url(#${uid}gold)" stroke="#fef08a" stroke-width="1"/>
-          <polygon points="90,19 94,25 90,30 86,25" fill="url(#${uid}gem)"/>`;
-        const tier7Plumes = lv >= 25 ? `
-          <path d="M18 106 C3 94, 4 74, 21 64 C16 78, 19 88, 31 96 Z" fill="url(#${uid}gold)" opacity="0.95" stroke="#fde68a" stroke-width="0.9"/>
-          <path d="M162 106 C177 94, 176 74, 159 64 C164 78, 161 88, 149 96 Z" fill="url(#${uid}gold)" opacity="0.95" stroke="#fde68a" stroke-width="0.9"/>
-          <polygon points="24,90 31,84 36,90 31,96" fill="url(#${uid}gem)" stroke="#fef08a" stroke-width="0.9"/>
-          <polygon points="156,90 149,84 144,90 149,96" fill="url(#${uid}gem)" stroke="#fef08a" stroke-width="0.9"/>` : '';
-        const tier10Mythic = lv >= 40 ? `
-          <path d="M14 70 C2 48, 8 22, 34 14 C24 30, 24 46, 36 58 Z" fill="url(#${uid}gold)" stroke="#ffffff" stroke-width="1"/>
-          <path d="M166 70 C178 48, 172 22, 146 14 C156 30, 156 46, 144 58 Z" fill="url(#${uid}gold)" stroke="#ffffff" stroke-width="1"/>
-          <circle cx="90" cy="7" r="3.6" fill="#ffffff" class="bond-spark-dot"/>
-          <circle cx="34" cy="22" r="2.8" fill="#fef08a" class="bond-spark-dot" style="animation-delay:.4s"/>
-          <circle cx="146" cy="22" r="2.8" fill="#fef08a" class="bond-spark-dot" style="animation-delay:.8s"/>` : '';
-        const sparks = lv >= 4 ? `
-          <circle cx="28" cy="36" r="${lv >= 8 ? 2.6 : 2}" fill="#fef08a" class="bond-spark-dot"/>
-          <circle cx="152" cy="36" r="${lv >= 8 ? 2.6 : 2}" fill="#fef08a" class="bond-spark-dot" style="animation-delay:.55s"/>
-          <circle cx="32" cy="136" r="${lv >= 8 ? 2.4 : 1.8}" fill="#fda4af" class="bond-spark-dot" style="animation-delay:.9s"/>
-          <circle cx="148" cy="136" r="${lv >= 8 ? 2.4 : 1.8}" fill="#fda4af" class="bond-spark-dot" style="animation-delay:1.2s"/>` : '';
+      const particleSym1 = isCp ? '♥' : '✦';
+      const particleSym2 = isCp ? '✦' : '⚡';
+      const pColor1 = isCp ? '#fda4af' : '#7dd3fc';
+      const pColor2 = isCp ? '#fde047' : '#fde047';
 
-        return `<svg viewBox="0 0 180 180" class="pointer-events-none absolute -inset-[30%] w-[160%] h-[160%] z-20" style="filter:${outerGlow}" fill="none">
-          <defs>
-            <linearGradient id="${uid}gold" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#fff7ed"/>
-              <stop offset="28%" stop-color="#fde047"/>
-              <stop offset="62%" stop-color="#f59e0b"/>
-              <stop offset="100%" stop-color="#be123c"/>
-            </linearGradient>
-            <linearGradient id="${uid}wing" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#fef08a"/>
-              <stop offset="45%" stop-color="#fb7185"/>
-              <stop offset="82%" stop-color="#e11d48"/>
-              <stop offset="100%" stop-color="#881337"/>
-            </linearGradient>
-            <linearGradient id="${uid}gem" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#ffe4e6"/>
-              <stop offset="45%" stop-color="#fb7185"/>
-              <stop offset="100%" stop-color="#9f1239"/>
-            </linearGradient>
-            <linearGradient id="${uid}glow" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#fef08a"/>
-              <stop offset="50%" stop-color="#f43f5e"/>
-              <stop offset="100%" stop-color="#ec4899"/>
-            </linearGradient>
-          </defs>
-          ${haloRing}
-          <circle cx="90" cy="90" r="61" stroke="url(#${uid}gold)" stroke-width="${(4.2 + p * 2.4).toFixed(1)}"/>
-          <circle cx="90" cy="90" r="56.5" stroke="#fff1f2" stroke-width="1.1" opacity="0.72"/>
-          <circle cx="90" cy="90" r="64.5" stroke="url(#${uid}wing)" stroke-width="1.6" opacity="0.88"/>
-          <path d="M30 100 C16 90, 17 72, 31 62 C26 74, 28 84, 38 92 Z" fill="url(#${uid}wing)" stroke="#fef08a" stroke-width="1"/>
-          <path d="M150 100 C164 90, 163 72, 149 62 C154 74, 152 84, 142 92 Z" fill="url(#${uid}wing)" stroke="#fef08a" stroke-width="1"/>
-          <path d="M36 122 C24 114, 24 100, 36 94 C34 104, 37 112, 46 118 Z" fill="url(#${uid}gold)" opacity="0.92"/>
-          <path d="M144 122 C156 114, 156 100, 144 94 C146 104, 143 112, 134 118 Z" fill="url(#${uid}gold)" opacity="0.92"/>
-          ${tier3Wings}
-          ${tier7Plumes}
-          ${tier5Crown}
-          ${tier10Mythic}
-          <path d="M48 142 Q90 164 132 142" stroke="url(#${uid}gold)" stroke-width="4" stroke-linecap="round"/>
-          <polygon points="90,141 99,154 90,167 81,154" fill="url(#${uid}gem)" stroke="#fef08a" stroke-width="1.4"/>
-          ${sparks}
-        </svg>`;
-      }
+      const epicAuraHtml = isEpic ? `<span class="bond-fx-epic-aura"></span>` : '';
+      const wave2Html = (lv >= 20 || isEpic) ? `<span class="bond-fx-wave wave-2"></span>` : '';
+      const particlesHtml = isMidPlus ? `
+        <span class="bond-fx-particle p1" style="color:${pColor1};text-shadow:0 0 6px ${pColor1};">${particleSym1}</span>
+        <span class="bond-fx-particle p2" style="color:${pColor2};text-shadow:0 0 6px ${pColor2};">${particleSym2}</span>
+        ${isEpic ? `<span class="bond-fx-particle p3" style="color:${pColor2};text-shadow:0 0 8px ${pColor2};">${particleSym2}</span><span class="bond-fx-particle p4" style="color:${pColor1};text-shadow:0 0 8px ${pColor1};">${particleSym1}</span>` : ''}
+      ` : '';
 
-      // YAKIN DOST (Close Friend) — VIP-Grade Sapphire-Cyan-Platinum-Gold Crest
-      const outerGlow = `drop-shadow(0 0 ${glowBlur}px rgba(56,189,248,${glowAlpha})) drop-shadow(0 0 ${secondaryBlur}px rgba(251,191,36,${(0.24 + p * 0.72).toFixed(2)}))`;
-      const haloRing = lv >= 4
-        ? `<circle cx="90" cy="90" r="69" stroke="url(#${uid}glow)" stroke-width="${(1.4 + p * 1.9).toFixed(1)}" stroke-dasharray="${lv >= 25 ? '12 4 3 4' : '8 6'}" opacity="${(0.46 + p * 0.54).toFixed(2)}" class="${lv >= 10 ? 'bond-frame-halo-spin' : ''}"/>`
-        : '';
-      const tier3Wings = lv >= 5 ? `
-        <path d="M25 88 C6 68, 6 38, 28 24 C20 42, 24 58, 37 68 C30 74, 27 81, 25 88 Z" fill="url(#${uid}ice)" stroke="#e0f2fe" stroke-width="1.2"/>
-        <path d="M155 88 C174 68, 174 38, 152 24 C160 42, 156 58, 143 68 C150 74, 153 81, 155 88 Z" fill="url(#${uid}ice)" stroke="#e0f2fe" stroke-width="1.2"/>` : '';
-      const tier5Crown = lv >= 10 ? `
-        <g>
-          <path d="M62 29 L72 13 L82 22 L90 7 L98 22 L108 13 L118 29 Q90 35 62 29 Z" fill="url(#${uid}ice)" stroke="#fef08a" stroke-width="1.2"/>
-          <polygon points="90,13 95,21 90,27 85,21" fill="url(#${uid}gem)" stroke="#ffffff" stroke-width="0.9"/>
-          <circle cx="72" cy="13" r="2.2" fill="#e0f2fe"/><circle cx="108" cy="13" r="2.2" fill="#e0f2fe"/>
-        </g>` : `
-        <path d="M74 28 Q90 15 106 28 Q90 34 74 28 Z" fill="url(#${uid}ice)" stroke="#fef08a" stroke-width="1"/>
-        <polygon points="90,19 94,25 90,30 86,25" fill="url(#${uid}gem)"/>`;
-      const tier7Plumes = lv >= 25 ? `
-        <path d="M18 106 C3 94, 5 72, 22 62 C16 76, 19 88, 31 96 Z" fill="url(#${uid}gold)" opacity="0.95" stroke="#e0f2fe" stroke-width="0.9"/>
-        <path d="M162 106 C177 94, 175 72, 158 62 C164 76, 161 88, 149 96 Z" fill="url(#${uid}gold)" opacity="0.95" stroke="#e0f2fe" stroke-width="0.9"/>
-        <polygon points="24,90 31,84 36,90 31,96" fill="url(#${uid}gem)" stroke="#e0f2fe" stroke-width="0.9"/>
-        <polygon points="156,90 149,84 144,90 149,96" fill="url(#${uid}gem)" stroke="#e0f2fe" stroke-width="0.9"/>` : '';
-      const tier10Mythic = lv >= 40 ? `
-        <path d="M14 70 C2 48, 8 22, 34 14 C24 30, 24 46, 36 58 Z" fill="url(#${uid}gold)" stroke="#ffffff" stroke-width="1"/>
-        <path d="M166 70 C178 48, 172 22, 146 14 C156 30, 156 46, 144 58 Z" fill="url(#${uid}gold)" stroke="#ffffff" stroke-width="1"/>
-        <circle cx="90" cy="7" r="3.6" fill="#ffffff" class="bond-spark-dot"/>
-        <circle cx="34" cy="22" r="2.8" fill="#7dd3fc" class="bond-spark-dot" style="animation-delay:.4s"/>
-        <circle cx="146" cy="22" r="2.8" fill="#7dd3fc" class="bond-spark-dot" style="animation-delay:.8s"/>` : '';
-      const sparks = lv >= 4 ? `
-        <circle cx="28" cy="36" r="${lv >= 8 ? 2.6 : 2}" fill="#7dd3fc" class="bond-spark-dot"/>
-        <circle cx="152" cy="36" r="${lv >= 8 ? 2.6 : 2}" fill="#7dd3fc" class="bond-spark-dot" style="animation-delay:.55s"/>
-        <circle cx="32" cy="136" r="${lv >= 8 ? 2.4 : 1.8}" fill="#fde68a" class="bond-spark-dot" style="animation-delay:.9s"/>
-        <circle cx="148" cy="136" r="${lv >= 8 ? 2.4 : 1.8}" fill="#fde68a" class="bond-spark-dot" style="animation-delay:1.2s"/>` : '';
+      return `<div class="bond-png-frame-wrap ${isCp ? 'bond-fx-cp' : 'bond-fx-friend'}${isEpic ? ' bond-fx-epic' : ''}" style="--bf-glow:${glow1};--bf-glow2:${glow2};" aria-hidden="true">
+        ${epicAuraHtml}
+        <span class="bond-fx-wave"></span>
+        ${wave2Html}
+        <img src="${imgUrl}" alt="" class="bond-png-frame-img" decoding="async" />
+        <span class="bond-fx-glint"></span>
+        ${particlesHtml}
+      </div>`;
+    }
 
-      return `<svg viewBox="0 0 180 180" class="pointer-events-none absolute -inset-[30%] w-[160%] h-[160%] z-20" style="filter:${outerGlow}" fill="none">
-        <defs>
-          <linearGradient id="${uid}ice" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#f0f9ff"/>
-            <stop offset="32%" stop-color="#7dd3fc"/>
-            <stop offset="68%" stop-color="#0284c7"/>
-            <stop offset="100%" stop-color="#1e3a8a"/>
-          </linearGradient>
-          <linearGradient id="${uid}gold" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#fef9c3"/>
-            <stop offset="48%" stop-color="#38bdf8"/>
-            <stop offset="100%" stop-color="#f59e0b"/>
-          </linearGradient>
-          <linearGradient id="${uid}gem" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#e0f2fe"/>
-            <stop offset="45%" stop-color="#38bdf8"/>
-            <stop offset="100%" stop-color="#1d4ed8"/>
-          </linearGradient>
-          <linearGradient id="${uid}glow" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#fef08a"/>
-            <stop offset="50%" stop-color="#38bdf8"/>
-            <stop offset="100%" stop-color="#818cf8"/>
-          </linearGradient>
-        </defs>
-        ${haloRing}
-        <circle cx="90" cy="90" r="61" stroke="url(#${uid}ice)" stroke-width="${(4.2 + p * 2.4).toFixed(1)}"/>
-        <circle cx="90" cy="90" r="56.5" stroke="#e0f2fe" stroke-width="1.1" opacity="0.75"/>
-        <circle cx="90" cy="90" r="64.5" stroke="url(#${uid}gold)" stroke-width="1.6" opacity="0.88"/>
-        <path d="M30 100 C16 90, 17 72, 31 62 C26 74, 28 84, 38 92 Z" fill="url(#${uid}ice)" stroke="#fef08a" stroke-width="1"/>
-        <path d="M150 100 C164 90, 163 72, 149 62 C154 74, 152 84, 142 92 Z" fill="url(#${uid}ice)" stroke="#fef08a" stroke-width="1"/>
-        <path d="M36 122 C24 114, 24 100, 36 94 C34 104, 37 112, 46 118 Z" fill="url(#${uid}gold)" opacity="0.92"/>
-        <path d="M144 122 C156 114, 156 100, 144 94 C146 104, 143 112, 134 118 Z" fill="url(#${uid}gold)" opacity="0.92"/>
-        ${tier3Wings}
-        ${tier7Plumes}
-        ${tier5Crown}
-        ${tier10Mythic}
-        <path d="M48 142 Q90 164 132 142" stroke="url(#${uid}gold)" stroke-width="4" stroke-linecap="round"/>
-        <polygon points="90,141 99,154 90,167 81,154" fill="url(#${uid}gem)" stroke="#fef08a" stroke-width="1.4"/>
-        ${sparks}
-      </svg>`;
+    function renderBondFrameRewardStripHtml(bondType, currentLevel, activeSelection, isOwnProfile) {
+      const isCp = (bondType === 'cp');
+      const lv = Math.max(0, Math.min(50, Math.floor(Number(currentLevel) || 0)));
+      const effectiveTier = lv > 0 ? resolveEffectiveBondFrameTier(bondType, lv, activeSelection) : 0;
+      const accentBorder = isCp ? 'border-pink-400/35' : 'border-sky-400/35';
+      const titleColor = isCp ? 'text-pink-200' : 'text-sky-200';
+
+      const tiles = BOND_FRAME_TIERS.map(t => {
+        const unlocked = lv >= t;
+        const isEquipped = unlocked && (effectiveTier === t);
+        const url = getBondFrameUrl(bondType, t);
+        const ringCls = isEquipped
+          ? (isCp ? 'border-amber-300 bg-gradient-to-b from-rose-500/30 to-amber-500/20 shadow-[0_0_14px_rgba(251,191,36,0.45)]' : 'border-amber-300 bg-gradient-to-b from-sky-500/30 to-amber-500/20 shadow-[0_0_14px_rgba(56,189,248,0.45)]')
+          : (unlocked
+            ? (isCp ? 'border-pink-400/50 bg-black/35 hover:border-amber-300/80' : 'border-sky-400/50 bg-black/35 hover:border-amber-300/80')
+            : 'border-white/12 bg-black/45 opacity-75 hover:opacity-100');
+        const badgeHtml = isEquipped
+          ? `<span class="text-[8px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500/30 border border-emerald-300/70 text-emerald-100">AKTİF</span>`
+          : (unlocked
+            ? `<span class="text-[8px] font-black px-1.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-100">AÇIK</span>`
+            : `<span class="text-[8px] font-bold px-1.5 py-0.5 rounded-full bg-slate-900/80 border border-white/15 text-slate-300">🔒 Lv.${t}</span>`);
+
+        return `<button type="button" onclick="openBondFramesModal('${bondType}', ${t})" class="bond-reward-tile flex flex-col items-center gap-1 p-1.5 rounded-xl border ${ringCls} cursor-pointer">
+          <div class="relative w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center">
+            <img src="${url}" alt="Lv.${t}" class="w-full h-full object-contain ${unlocked ? '' : 'grayscale-[55%] brightness-75'}" loading="lazy" />
+          </div>
+          <span class="text-[9px] font-black text-white/95 leading-none">Lv.${t}</span>
+          ${badgeHtml}
+        </button>`;
+      }).join('');
+
+      return `<div class="relative z-10 mt-3 pt-2.5 border-t ${accentBorder}">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-[10px] sm:text-[11px] font-black ${titleColor} flex items-center gap-1">
+            <span>🖼️</span> Seviye Ödül Çerçeveleri <span class="text-white/55 font-semibold">(Önizle / Seç)</span>
+          </span>
+          <button type="button" onclick="openBondFramesModal('${bondType}', ${effectiveTier || 1})" class="px-2.5 py-1 rounded-full bg-gradient-to-r ${isCp ? 'from-rose-500/35 to-amber-500/35 border-amber-300/70 text-amber-100' : 'from-sky-500/35 to-amber-500/35 border-sky-300/70 text-sky-100'} border text-[10px] font-black hover:brightness-115 transition cursor-pointer">
+            Çerçeveler ▸
+          </button>
+        </div>
+        <div class="grid grid-cols-6 gap-1.5">${tiles}</div>
+      </div>`;
     }
 
     function getPairBondBetweenPlayers(pa, pb) {
@@ -34163,7 +34285,9 @@ ${shareUrl}`;
               <span class="py-0.5 rounded-lg border ${lvNum >= 50 ? 'bg-gradient-to-r from-amber-400/35 to-rose-500/35 border-yellow-200 text-yellow-100 shadow' : 'bg-black/35 border-white/10 text-slate-400'}">Lv.50 🌟</span>
             </div>
 
-            <div class="relative z-10 space-y-1.5">
+            ${renderBondFrameRewardStripHtml('cp', lvNum, isOwnProfile ? (profile.cpFrameSelection ?? 'auto') : (ownerObj.cpFrameSelection ?? 'auto'), isOwnProfile)}
+
+            <div class="relative z-10 space-y-1.5 mt-3">
               <div class="flex items-center justify-between text-[10px] font-black">
                 <span class="text-pink-100">BOND XP: ${lv.inLevel.toLocaleString('tr-TR')} / ${lv.nextXp.toLocaleString('tr-TR')}</span>
                 <span class="text-amber-300">Toplam: ${lv.xp.toLocaleString('tr-TR')} XP</span>
@@ -34203,7 +34327,9 @@ ${shareUrl}`;
                 <span class="text-xs sm:text-sm font-black tracking-wide text-amber-200 uppercase">YAKIN DOSTLAR (${cfArr.length}/3)</span>
               </div>
               <p class="text-[10px] font-bold text-sky-200/85">Bağlarınızı Güçlendirin • Seviye Ödülleri Aktif</p>
-            </div>`;
+            </div>
+            ${renderBondFrameRewardStripHtml('friend', cfArr.reduce((mx, f) => Math.max(mx, calcBondLevelClient(f.xp).level), 0), isOwnProfile ? (profile.friendFrameSelection ?? 'auto') : (ownerObj.friendFrameSelection ?? 'auto'), isOwnProfile)}
+            <div class="h-2"></div>`;
         if (cfArr.length === 0) {
           html += `<p class="text-[11px] text-slate-300/90 text-center py-2.5 bg-black/30 rounded-2xl border border-sky-400/20">Henüz Yakın Dostun yok. En fazla 3 arkadaşına <b>Yakın Dost Teklifi</b> (50k Altın) gönderebilirsin.</p>`;
         } else {
@@ -34946,6 +35072,243 @@ ${shareUrl}`;
 
 
 
+
+
+  <!-- V164: CP & DOSTLUK ÇERÇEVELER SEÇİM PANELİ -->
+  <div id="bond-frames-modal" class="fixed inset-0 z-[120] hidden items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-4" onclick="if(event.target===this) closeBondFramesModal()">
+    <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl border border-amber-300/35 bg-gradient-to-b from-[#1a1030] via-[#120b24] to-[#0a0716] shadow-[0_24px_80px_rgba(0,0,0,0.85)] p-4 sm:p-5 text-white relative">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🖼️</span>
+          <div>
+            <h3 class="text-sm sm:text-base font-black tracking-wide bg-gradient-to-r from-pink-200 via-amber-200 to-sky-200 bg-clip-text text-transparent">CP &amp; DOSTLUK ÇERÇEVELERİ</h3>
+            <p class="text-[10px] text-slate-300/80">Seviye yükseldikçe açılır • Önceki çerçeveler seçilebilir</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeBondFramesModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm font-bold text-slate-200 cursor-pointer">✕</button>
+      </div>
+
+      <!-- 2 Tabs: CP Çerçeveleri | Dostluk Çerçeveleri -->
+      <div class="grid grid-cols-2 gap-2 mt-3">
+        <button id="bf-tab-cp" type="button" onclick="switchBondFramesTab('cp')" class="py-2 rounded-2xl text-xs font-black border transition cursor-pointer">💞 CP Çerçeveleri</button>
+        <button id="bf-tab-friend" type="button" onclick="switchBondFramesTab('friend')" class="py-2 rounded-2xl text-xs font-black border transition cursor-pointer">🤝 Dostluk Çerçeveleri</button>
+      </div>
+
+      <!-- Dynamic Panel Content -->
+      <div id="bond-frames-modal-body" class="mt-3.5 space-y-3.5"></div>
+    </div>
+  </div>
+
+  <script>
+    window._bondFramesTab = 'cp';
+    window._bondFramesPreviewTier = 1;
+    window._bondFramesBusy = false;
+
+    function openBondFramesModal(initialTab, previewTier) {
+      preloadBondFrameAssets();
+      window._bondFramesTab = (initialTab === 'friend') ? 'friend' : 'cp';
+      const modal = document.getElementById('bond-frames-modal');
+      if (!modal) return;
+      if (previewTier && BOND_FRAME_TIERS.includes(Number(previewTier))) {
+        window._bondFramesPreviewTier = Number(previewTier);
+      } else {
+        const curLv = getCurrentUserBondLevelForTab(window._bondFramesTab);
+        window._bondFramesPreviewTier = curLv > 0 ? resolveEffectiveBondFrameTier(window._bondFramesTab, curLv, getCurrentUserBondSelectionForTab(window._bondFramesTab)) : 1;
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderBondFramesModalBody();
+    }
+
+    function closeBondFramesModal() {
+      const modal = document.getElementById('bond-frames-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchBondFramesTab(tab) {
+      window._bondFramesTab = (tab === 'friend') ? 'friend' : 'cp';
+      const curLv = getCurrentUserBondLevelForTab(window._bondFramesTab);
+      window._bondFramesPreviewTier = curLv > 0 ? resolveEffectiveBondFrameTier(window._bondFramesTab, curLv, getCurrentUserBondSelectionForTab(window._bondFramesTab)) : 1;
+      renderBondFramesModalBody();
+    }
+
+    function previewBondFrameTier(tier) {
+      window._bondFramesPreviewTier = Number(tier) || 1;
+      renderBondFramesModalBody();
+    }
+
+    function getCurrentUserBondLevelForTab(tab) {
+      if (tab === 'cp') {
+        return (profile && profile.cpBond) ? calcBondLevelClient(profile.cpBond.xp).level : 0;
+      }
+      const list = (profile && Array.isArray(profile.closeFriends)) ? profile.closeFriends : [];
+      return list.reduce((mx, f) => Math.max(mx, calcBondLevelClient(f.xp).level), 0);
+    }
+
+    function getCurrentUserBondSelectionForTab(tab) {
+      if (!profile) return 'auto';
+      return tab === 'cp' ? (profile.cpFrameSelection ?? 'auto') : (profile.friendFrameSelection ?? 'auto');
+    }
+
+    async function selectBondFrameTier(type, tierVal) {
+      if (window._bondFramesBusy) return;
+      const curLv = getCurrentUserBondLevelForTab(type);
+      if (curLv <= 0) {
+        if (typeof showToast === 'function') showToast(type === 'cp' ? 'Aktif CP bağın yok!' : 'Aktif Yakın Dost bağın yok!');
+        return;
+      }
+      if (tierVal !== 'auto' && Number(tierVal) > curLv) {
+        if (typeof showToast === 'function') showToast(`Bu çerçeve Lv.${tierVal} seviyesinde açılır.`);
+        return;
+      }
+      window._bondFramesBusy = true;
+      renderBondFramesModalBody();
+      try {
+        const token = typeof getBondAuthToken === 'function' ? getBondAuthToken() : '';
+        if (token) {
+          const r = await fetch('/api/auth/bond-frame-select', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token, type, tier: tierVal })
+          });
+          const data = await r.json();
+          if (!data || !data.ok) {
+            if (typeof showToast === 'function') showToast((data && data.error) || 'Çerçeve seçilemedi.');
+            return;
+          }
+          profile.cpFrameSelection = data.cpFrameSelection;
+          profile.friendFrameSelection = data.friendFrameSelection;
+        } else {
+          if (type === 'cp') profile.cpFrameSelection = tierVal;
+          else profile.friendFrameSelection = tierVal;
+        }
+        if (tierVal !== 'auto') window._bondFramesPreviewTier = Number(tierVal);
+        if (typeof safeSave === 'function') safeSave(true);
+        if (typeof renderOwnProfileBonds === 'function') renderOwnProfileBonds();
+        if (typeof renderVoiceStage === 'function') {
+          try { renderVoiceStage(); } catch {}
+        }
+        if (typeof showToast === 'function') {
+          showToast(tierVal === 'auto' ? '⚡ Otomatik seviye çerçevesi aktif!' : `✨ ${type === 'cp' ? 'CP' : 'Dostluk'} Lv.${tierVal} çerçevesi kullanılıyor!`);
+        }
+      } catch (err) {
+        if (typeof showToast === 'function') showToast('Bağlantı hatası, tekrar dene.');
+      } finally {
+        window._bondFramesBusy = false;
+        renderBondFramesModalBody();
+      }
+    }
+
+    function renderBondFramesModalBody() {
+      const tab = window._bondFramesTab || 'cp';
+      const isCp = (tab === 'cp');
+      const cpTabBtn = document.getElementById('bf-tab-cp');
+      const frTabBtn = document.getElementById('bf-tab-friend');
+      if (cpTabBtn && frTabBtn) {
+        cpTabBtn.className = isCp
+          ? 'py-2 rounded-2xl text-xs font-black border bg-gradient-to-r from-rose-500/45 to-amber-500/35 border-pink-300/80 text-white shadow-[0_0_16px_rgba(244,63,94,0.35)] cursor-pointer'
+          : 'py-2 rounded-2xl text-xs font-black border bg-white/5 border-white/10 text-slate-300 hover:bg-white/10 cursor-pointer';
+        frTabBtn.className = !isCp
+          ? 'py-2 rounded-2xl text-xs font-black border bg-gradient-to-r from-sky-500/45 to-amber-500/35 border-sky-300/80 text-white shadow-[0_0_16px_rgba(56,189,248,0.35)] cursor-pointer'
+          : 'py-2 rounded-2xl text-xs font-black border bg-white/5 border-white/10 text-slate-300 hover:bg-white/10 cursor-pointer';
+      }
+
+      const body = document.getElementById('bond-frames-modal-body');
+      if (!body) return;
+
+      const curLv = getCurrentUserBondLevelForTab(tab);
+      const hasBond = curLv > 0;
+      const curSel = getCurrentUserBondSelectionForTab(tab);
+      const activeTier = hasBond ? resolveEffectiveBondFrameTier(tab, curLv, curSel) : 0;
+      const previewTier = BOND_FRAME_TIERS.includes(window._bondFramesPreviewTier) ? window._bondFramesPreviewTier : (activeTier || 1);
+      const previewUnlocked = hasBond && curLv >= previewTier;
+      const previewIsActive = hasBond && activeTier === previewTier;
+      const meta = (BOND_FRAME_META[tab] && BOND_FRAME_META[tab][previewTier]) || { name: `Lv.${previewTier}`, desc: '' };
+
+      // Progress to next milestone tier
+      const nextTier = BOND_FRAME_TIERS.find(t => t > curLv) || 50;
+      const prevTier = [...BOND_FRAME_TIERS].reverse().find(t => t <= curLv) || 0;
+      const progPct = !hasBond ? 0 : (curLv >= 50 ? 100 : Math.max(6, Math.min(100, Math.round(((curLv - prevTier) / Math.max(1, nextTier - prevTier)) * 100))));
+      const progLabel = !hasBond
+        ? (isCp ? 'Aktif CP bağın yok • Bağ kurduğunda Lv.1 açılır' : 'Aktif Yakın Dostun yok • Bağ kurduğunda Lv.1 açılır')
+        : (curLv >= 50 ? '🌟 Maksimum Seviye (Lv.50) — Tüm Çerçeveler Açık!' : `Sonraki Çerçeve: Lv.${nextTier} (${nextTier - curLv} seviye kaldı)`);
+
+      const avInner = (typeof buildBondAvatarInner === 'function' && profile)
+        ? buildBondAvatarInner(profile.avatar || '🎮', profile.avatarPhoto || '')
+        : `<span class="text-2xl">🎮</span>`;
+
+      const livePreviewOverlay = renderBondAutoFrameOverlayHtml(tab, Math.max(curLv, previewTier), previewTier);
+
+      const actionBtnHtml = !hasBond
+        ? `<div class="px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-[11px] font-bold text-slate-300 text-center">${isCp ? 'CP bağı kurduğunda kullanım hakkı açılır' : 'Yakın Dost bağı kurduğunda kullanım hakkı açılır'}</div>`
+        : (previewUnlocked
+          ? `<div class="flex items-center gap-2">
+              <button type="button" ${window._bondFramesBusy ? 'disabled' : ''} onclick="selectBondFrameTier('${tab}', ${previewTier})" class="flex-1 py-2.5 rounded-2xl font-black text-xs transition cursor-pointer ${previewIsActive && curSel !== 'auto' ? 'bg-emerald-500/30 border border-emerald-300/70 text-emerald-100' : (isCp ? 'bg-gradient-to-r from-rose-500 to-amber-500 text-white shadow-lg hover:brightness-110' : 'bg-gradient-to-r from-sky-500 to-amber-500 text-white shadow-lg hover:brightness-110')}">
+                ${previewIsActive && curSel !== 'auto' ? '✓ Kullanılıyor' : `✨ Lv.${previewTier} Çerçevesini Kullan`}
+              </button>
+              <button type="button" ${window._bondFramesBusy ? 'disabled' : ''} onclick="selectBondFrameTier('${tab}', 'auto')" class="px-3 py-2.5 rounded-2xl font-black text-[11px] border transition cursor-pointer ${curSel === 'auto' ? 'bg-amber-400/25 border-amber-300 text-amber-100' : 'bg-white/5 border-white/15 text-slate-200 hover:bg-white/10'}">
+                ⚡ Oto
+              </button>
+            </div>`
+          : `<div class="px-3 py-2 rounded-xl bg-slate-900/80 border border-white/10 text-[11px] font-bold text-amber-200/90 text-center">🔒 Bu çerçeve <b>Lv.${previewTier}</b> seviyesinde açılır (Mevcut: Lv.${curLv})</div>`);
+
+      const cardsHtml = BOND_FRAME_TIERS.map(t => {
+        const unlocked = hasBond && curLv >= t;
+        const isSelectedPreview = (previewTier === t);
+        const isActiveCard = hasBond && (activeTier === t);
+        const url = getBondFrameUrl(tab, t);
+        const m = BOND_FRAME_META[tab][t];
+        return `<button type="button" onclick="previewBondFrameTier(${t})" class="relative flex flex-col items-center p-2.5 rounded-2xl border transition cursor-pointer ${isSelectedPreview ? (isCp ? 'border-amber-300 bg-rose-500/20 shadow-[0_0_18px_rgba(244,63,94,0.35)]' : 'border-amber-300 bg-sky-500/20 shadow-[0_0_18px_rgba(56,189,248,0.35)]') : 'border-white/12 bg-black/35 hover:border-white/30'}">
+          ${isActiveCard ? `<span class="absolute top-1.5 right-1.5 text-[8px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500/35 border border-emerald-300 text-emerald-100">AKTİF</span>` : (!unlocked ? `<span class="absolute top-1.5 right-1.5 text-[9px]">🔒</span>` : '')}
+          <div class="w-16 h-16 flex items-center justify-center">
+            <img src="${url}" alt="Lv.${t}" class="w-full h-full object-contain ${unlocked ? '' : 'grayscale-[60%] opacity-65'}" />
+          </div>
+          <span class="text-[11px] font-black text-white mt-1">${isCp ? 'CP' : 'DOST'} Lv.${t}</span>
+          <span class="text-[9px] text-slate-300/80 truncate max-w-full">${m.name}</span>
+          <span class="mt-1 text-[9px] font-extrabold px-2 py-0.5 rounded-full ${isActiveCard ? 'bg-emerald-500/25 text-emerald-200' : (unlocked ? 'bg-amber-400/20 text-amber-200' : 'bg-white/5 text-slate-400')}">${isActiveCard ? 'Kullanımda' : (unlocked ? 'Açıldı • Kullan' : `Lv.${t} Kilitli`)}</span>
+        </button>`;
+      }).join('');
+
+      body.innerHTML = `
+        <!-- Live Preview Banner -->
+        <div class="rounded-2xl p-4 border ${isCp ? 'border-pink-400/35 bg-gradient-to-br from-rose-950/70 via-[#1f0d2b] to-amber-950/40' : 'border-sky-400/35 bg-gradient-to-br from-sky-950/70 via-[#0e1730] to-amber-950/40'}">
+          <div class="flex items-center justify-between text-[11px] font-black mb-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-black/45 border border-white/15 text-amber-200">Mevcut Seviye: ${hasBond ? 'Lv.' + curLv : 'Bağ Yok'}</span>
+            <span class="px-2.5 py-0.5 rounded-full ${hasBond ? 'bg-emerald-500/25 border-emerald-300/60 text-emerald-100' : 'bg-white/10 border-white/15 text-slate-300'} border">Aktif: ${hasBond ? (curSel === 'auto' ? `Oto (Lv.${activeTier})` : `Lv.${activeTier}`) : 'Yok'}</span>
+          </div>
+
+          <div class="flex flex-col items-center py-4">
+            <div class="relative w-20 h-20 rounded-full">
+              <div class="w-full h-full rounded-full overflow-hidden border border-white/20 bg-slate-900 flex items-center justify-center">${avInner}</div>
+              ${livePreviewOverlay}
+            </div>
+            <div class="mt-7 text-center">
+              <div class="text-sm font-black text-white">${isCp ? 'CP' : 'DOST'} Lv.${previewTier} — ${meta.name}</div>
+              <div class="text-[10px] text-slate-300/85 mt-0.5">${meta.desc}</div>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="space-y-1 mb-3">
+            <div class="flex items-center justify-between text-[10px] font-bold text-slate-200/90">
+              <span>${progLabel}</span>
+              <span class="text-amber-200">${progPct}%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-black/50 overflow-hidden border border-white/10">
+              <div class="h-full rounded-full bg-gradient-to-r ${isCp ? 'from-pink-500 via-rose-400 to-amber-300' : 'from-sky-500 via-cyan-400 to-amber-300'}" style="width:${progPct}%"></div>
+            </div>
+          </div>
+
+          ${actionBtnHtml}
+        </div>
+
+        <!-- 6 Frame Grid -->
+        <div class="grid grid-cols-3 gap-2">${cardsHtml}</div>
+      `;
+    }
+  </script>
 
 </body>
 </html>
