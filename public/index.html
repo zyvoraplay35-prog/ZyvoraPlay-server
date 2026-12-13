@@ -95,6 +95,13 @@
     #nard-landscape-stage.active {
       display: flex;
     }
+    #nard-landscape-stage {
+      overscroll-behavior: none;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
     #nard-rotator {
       position: fixed;
       top: 50%;
@@ -108,6 +115,10 @@
       max-width: none;
       max-height: none;
       overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
       transform-origin: center center;
       will-change: transform;
     }
@@ -3094,14 +3105,78 @@
     }
     .cp-energy-beam {
       position: absolute;
-      left: 18%;
-      right: 18%;
+      left: 16%;
+      right: 16%;
       top: 50%;
-      height: 3px;
+      height: 4px;
       transform: translateY(-50%);
-      background: linear-gradient(90deg, transparent 0%, rgba(244,114,182,0.85) 30%, rgba(253,230,138,0.95) 50%, rgba(244,114,182,0.85) 70%, transparent 100%);
-      box-shadow: 0 0 14px rgba(244,114,182,0.9);
+      background: linear-gradient(90deg, transparent 0%, rgba(244,63,94,0.9) 25%, rgba(254,240,138,1) 50%, rgba(236,72,153,0.9) 75%, transparent 100%);
+      box-shadow: 0 0 18px rgba(244,114,182,0.95), 0 0 32px rgba(251,191,36,0.55);
+      animation: bondElecPulse 1.8s ease-in-out infinite;
       pointer-events: none;
+    }
+    /* === V161 VIP-GRADE CP & YAKIN DOST FRAMES + WAVY ELECTRIC BRIDGE === */
+    @keyframes bondElecFlow {
+      0% { stroke-dashoffset: 64; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes bondElecFlowRev {
+      0% { stroke-dashoffset: 0; }
+      100% { stroke-dashoffset: 64; }
+    }
+    @keyframes bondElecPulse {
+      0%, 100% { opacity: 0.78; filter: brightness(1); }
+      50% { opacity: 1; filter: brightness(1.32); }
+    }
+    @keyframes bondSparkTwinkle {
+      0%, 100% { opacity: 0.2; transform: scale(0.7); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+    @keyframes bondHaloSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .bond-elec-bridge {
+      position: absolute;
+      z-index: 34;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      width: 138px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+    }
+    @media (min-width: 640px) {
+      .bond-elec-bridge { width: 172px; height: 60px; }
+    }
+    .bond-elec-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .bond-elec-core {
+      stroke-dasharray: 18 14;
+      animation: bondElecFlow var(--elec-spd, 1.35s) linear infinite;
+    }
+    .bond-elec-core-rev {
+      stroke-dasharray: 12 20;
+      animation: bondElecFlowRev var(--elec-spd2, 1.8s) linear infinite;
+    }
+    .bond-elec-glow-wave {
+      animation: bondElecPulse var(--elec-pulse, 1.8s) ease-in-out infinite;
+    }
+    .bond-frame-halo-spin {
+      transform-origin: 90px 90px;
+      animation: bondHaloSpin 14s linear infinite;
+    }
+    .bond-spark-dot {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: bondSparkTwinkle 1.6s ease-in-out infinite;
     }
 
     .dost-pinned-friend-row {
@@ -6487,7 +6562,7 @@
             <span class="text-sm font-black text-white flex items-center gap-1.5">💞 CP (Eş) Teklifi</span>
             <span class="px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/70 text-amber-200 text-xs font-black">🪙 100.000 Altın</span>
           </div>
-          <p class="text-[11px] text-pink-100/90 mt-1.5 leading-relaxed">1 CP hakkı • Lv.1 profil kartı &amp; koltuk rozeti, yan yana koltukta ortada kristal kalp, Lv.3 özel çift giriş duyurusu, Lv.5 animasyonlu aura, Lv.10 👑 Kraliyet Çifti ünvanı.</p>
+          <p class="text-[11px] text-pink-100/90 mt-1.5 leading-relaxed">1 CP hakkı • Max Lv.50! Her seviyede güçlenen VIP çerçeve &amp; dalgalı elektrik, Lv.3 çift giriş duyurusu, Lv.5 aura, Lv.10 👑 Kraliyet, Lv.25 💎 İmparatorluk, Lv.50 🌟 Efsanevi Çift.</p>
         </button>
 
         <button id="btn-send-friend-proposal" type="button" onclick="sendBondProposal('friend')" class="w-full text-left p-3.5 rounded-2xl bg-gradient-to-r from-sky-600/30 via-cyan-600/25 to-amber-500/20 hover:brightness-110 border-2 border-sky-400/65 transition shadow-lg">
@@ -6495,7 +6570,7 @@
             <span class="text-sm font-black text-white flex items-center gap-1.5">🤝 Yakın Dost Teklifi</span>
             <span class="px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/70 text-amber-200 text-xs font-black">🪙 50.000 Altın</span>
           </div>
-          <p class="text-[11px] text-sky-100/90 mt-1.5 leading-relaxed">En fazla 3 Yakın Dost hakkı • Profilde özel Yakın Dost vitrini, sesli odada 🤝 DOST rozeti, Lv.5 parlak aura, Lv.10 👑 Kan Kardeşi ünvanı.</p>
+          <p class="text-[11px] text-sky-100/90 mt-1.5 leading-relaxed">En fazla 3 Yakın Dost • Max Lv.50! Her seviyede güçlenen VIP çerçeve &amp; mavi elektrik bağı, Lv.3 giriş duyurusu, Lv.10 👑 Kan Kardeşi, Lv.25 💎 İmparatorluk, Lv.50 🌟 Efsanevi Dost.</p>
         </button>
       </div>
 
@@ -16176,14 +16251,18 @@
           }
         }
         else if (msg.type === 'nard_roll') {
+          if (isPacketFromMe(msg)) return;
           gameMode = 'online';
           const ns = document.getElementById('nard-mode-select');
           if (ns) ns.value = 'online';
           if (nardState && typeof msg.d1 === 'number' && typeof msg.d2 === 'number') {
+            const incomingSeq = Number(msg.rollSeq || 0);
+            if (incomingSeq > 0 && incomingSeq === _lastAnimatedNardRollSeq) return;
             nardState.turn = msg.turn || nardState.turn;
             nardState.dice = [msg.d1, msg.d2];
             nardState.movesLeft = msg.d1 === msg.d2 ? [msg.d1, msg.d1, msg.d1, msg.d1] : [msg.d1, msg.d2];
-            nardState.rollSeq = msg.rollSeq || ((nardState.rollSeq || 0) + 1);
+            nardState.rollSeq = incomingSeq || ((nardState.rollSeq || 0) + 1);
+            _lastAnimatedNardRollSeq = nardState.rollSeq;
             SoundFX.diceRattle();
             syncDiceAnimsFromState(true);
             updateNardHud();
@@ -16202,8 +16281,10 @@
             nardState = msg.state;
             const newRollSeq = nardState ? (nardState.rollSeq || 0) : 0;
             const newDiceKey = (nardState && nardState.dice) ? nardState.dice.join('-') : '';
-            const isNewRoll = !!(nardState && nardState.dice && nardState.dice.length === 2 && (newRollSeq !== prevRollSeq || (newDiceKey !== '' && newDiceKey !== prevDiceKey)));
+            const alreadyAnimated = (newRollSeq > 0 && newRollSeq === _lastAnimatedNardRollSeq);
+            const isNewRoll = !alreadyAnimated && !!(nardState && nardState.dice && nardState.dice.length === 2 && (newRollSeq !== prevRollSeq || (newDiceKey !== '' && newDiceKey !== prevDiceKey)));
             if (isNewRoll) {
+              _lastAnimatedNardRollSeq = newRollSeq;
               SoundFX.diceRattle();
               syncDiceAnimsFromState(true);
               const rollerName = nardState.turn === 1 ? 'Beyaz' : 'Siyah';
@@ -16461,8 +16542,25 @@
         }
       }
       if (typeof currentScreen !== 'undefined') {
-        if (currentScreen === 'voice') renderVoiceStage();
-        else if (currentScreen === 'chat') renderFriends();
+        if (currentScreen === 'voice') {
+          // V162 Performance: Only rebuild voice stage DOM if seated players/mics/bonds actually changed (keeps 60fps smooth animations!)
+          const _vPeers = getRoomPeers();
+          const _vSig = [
+            currentRoom,
+            myVoiceSeat,
+            micActive ? 1 : 0,
+            profile.vipLevel || 0,
+            profile.cpBond ? (profile.cpBond.partnerId + ':' + calcBondLevelClient(profile.cpBond.xp).level) : '',
+            Array.isArray(profile.closeFriends) ? profile.closeFriends.map(x => x.partnerId + ':' + calcBondLevelClient(x.xp).level).join(',') : '',
+            ..._vPeers.map(p => `${p.id}:${p.voiceSeat}:${p.mic?1:0}:${p.vipLevel||0}:${p.cpPartnerId||''}:${p.cpLevel||0}`).sort()
+          ].join('|');
+          if (window._lastVoiceStageAutoSig !== _vSig) {
+            window._lastVoiceStageAutoSig = _vSig;
+            renderVoiceStage();
+          }
+        } else if (currentScreen === 'chat') {
+          renderFriends();
+        }
       }
       const searchEl = document.getElementById('live-user-search');
       const sv = searchEl ? searchEl.value : '';
@@ -17010,7 +17108,7 @@
               <div class="flex items-center gap-2.5 min-w-0">
                 <span class="w-9 h-9 rounded-xl overflow-hidden bg-slate-800 flex items-center justify-center text-base shrink-0">${renderAvatarInnerHtml(f.avatar || '🎮', (live && live.avatarPhoto) || f.avatarPhoto || '', 'rounded-xl')}</span>
                 <div class="min-w-0">
-                  <p class="text-xs font-bold text-white truncate flex items-center gap-1 flex-wrap">${escapeHtml(f.name)}${_fRel ? (_fRel.type === 'cp' ? `<span class="px-1.5 py-0.2 rounded-full bg-gradient-to-r from-pink-500 to-amber-400 text-white text-[9px] font-black shadow"><img src="/media/cp_ruby_heart_3d.webp?v=158" alt="❤️" class="w-3 h-3 object-contain inline-block mr-0.5" />CP Lv.${_fBondLv}${_fBondLv >= 10 ? ' • Kraliyet Çifti' : ''}</span>` : `<span class="px-1.5 py-0.2 rounded-full bg-gradient-to-r from-sky-500 to-amber-400 text-slate-950 text-[9px] font-black shadow">🤝 DOST Lv.${_fBondLv}${_fBondLv >= 10 ? ' • 👑 Kan Kardeşi' : ''}</span>`) : ''} <span class="text-[10px] text-amber-300 font-mono">${escapeHtml(f.id)}</span></p>
+                  <p class="text-xs font-bold text-white truncate flex items-center gap-1 flex-wrap">${escapeHtml(f.name)}${_fRel ? (_fRel.type === 'cp' ? `<span class="px-1.5 py-0.2 rounded-full bg-gradient-to-r from-pink-500 to-amber-400 text-white text-[9px] font-black shadow"><img src="/media/cp_ruby_heart_3d.webp?v=158" alt="❤️" class="w-3 h-3 object-contain inline-block mr-0.5" />CP Lv.${_fBondLv}${_fBondLv >= 50 ? ' • 🌟 Efsanevi Çift' : (_fBondLv >= 25 ? ' • 💎 İmparatorluk' : (_fBondLv >= 10 ? ' • 👑 Kraliyet Çifti' : ''))}</span>` : `<span class="px-1.5 py-0.2 rounded-full bg-gradient-to-r from-sky-500 to-amber-400 text-slate-950 text-[9px] font-black shadow">🤝 DOST Lv.${_fBondLv}${_fBondLv >= 50 ? ' • 🌟 Efsanevi Dost' : (_fBondLv >= 25 ? ' • 💎 İmparatorluk' : (_fBondLv >= 10 ? ' • 👑 Kan Kardeşi' : ''))}</span>`) : ''} <span class="text-[10px] text-amber-300 font-mono">${escapeHtml(f.id)}</span></p>
                   <p class="text-[10px] ${isOnline ? 'text-emerald-400' : 'text-slate-400'} truncate">${isOnline ? (live && live.room ? `● Çevrimiçi • Oda: ${escapeHtml(live.room)}` : '● Çevrimiçi') : '○ Çevrimdışı'}</p>
                 </div>
               </div>
@@ -17160,10 +17258,11 @@
               : (pVip ? '' : 'border-violet-300/80 shadow-[0_0_16px_rgba(168,85,247,0.45)]'));
           const vipBorderStyle = (pVip && !p.mic) ? `border-color:${pVip.color};box-shadow:0 0 18px ${pVip.glow};` : '';
           const _seatRel = (typeof getSeatBondInfo === 'function') ? getSeatBondInfo(p, pLive, seats, i) : null;
-          const _seatIsLv10 = !!(_seatRel && Number(_seatRel.level || 0) >= 10);
+          const _seatBondLv = _seatRel ? Math.max(1, Math.min(50, Number(_seatRel.level || 1))) : 0;
+          const _seatIsLv10 = _seatBondLv >= 10;
           const _seatVipFrame = getEffectiveVipFrameLevel(pLive.vipLevel || 0, pLive.equippedVipFrame, pLive.specialFrames || null);
           const _seatAutoBondFrameHtml = (!_seatVipFrame && _seatRel && _seatRel.isAdjacent && typeof renderBondAutoFrameOverlayHtml === 'function')
-            ? renderBondAutoFrameOverlayHtml(_seatRel.type, _seatIsLv10)
+            ? renderBondAutoFrameOverlayHtml(_seatRel.type, _seatBondLv)
             : '';
           const _seatRingExtra = _seatRel
             ? (_seatRel.type === 'cp'
@@ -17179,7 +17278,7 @@
             ? (_seatRel.type === 'cp'
               ? `<span class="mt-0.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-gradient-to-r ${_seatIsLv10 ? 'from-rose-600 via-pink-500 to-amber-400 text-white' : 'from-pink-600 via-rose-500 to-amber-400 text-white'} text-[9px] font-black shadow-[0_0_12px_rgba(244,63,94,0.85)] border border-amber-200/80"><img src="/media/cp_ruby_heart_3d.webp?v=158" alt="❤️" class="w-3 h-3 object-contain" /><span>CP${_seatRel.level ? ' Lv.' + _seatRel.level : ''}</span></span>`
               : (_seatIsLv10
-                ? `<span class="mt-0.5 inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 text-slate-950 text-[9px] font-black shadow-[0_0_12px_rgba(251,191,36,0.9)] border border-yellow-100">👑 DOST Lv.10</span>`
+                ? `<span class="mt-0.5 inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 text-slate-950 text-[9px] font-black shadow-[0_0_12px_rgba(251,191,36,0.9)] border border-yellow-100">👑 DOST Lv.${_seatBondLv}</span>`
                 : `<span class="mt-0.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-gradient-to-r from-sky-400 to-cyan-300 text-slate-950 text-[9px] font-black shadow-[0_0_10px_rgba(56,189,248,0.8)] border border-cyan-100/70">🤝 DOST${_seatRel.level ? ' Lv.' + _seatRel.level : ''}</span>`))
             : '';
 
@@ -18648,21 +18747,28 @@
       return Math.floor(Math.random() * 6) + 1;
     }
 
+    let _lastLocalNardRollAt = 0;
+    let _lastAnimatedNardRollSeq = -1;
     function rollNardDice() {
       if (typeof isSpectatingLiveGame !== 'undefined' && isSpectatingLiveGame) { showToast('👁️ Canlı izleyici modundasın — hamle yapamazsın.', 'info'); return; }
+      if (Date.now() - _lastLocalNardRollAt < 550) return;
       if (nardState.winner || nardState.movesLeft.length > 0 || checkerAnim || !isMyNardTurn()) return;
+      const nowPerf = performance.now();
+      if (Array.isArray(diceAnims) && diceAnims.some(da => (nowPerf - da.start) < da.dur)) return;
+      _lastLocalNardRollAt = Date.now();
       const d1 = trueRandomDie(), d2 = trueRandomDie();
       nardState.dice = [d1, d2];
       nardState.movesLeft = d1 === d2 ? [d1, d1, d1, d1] : [d1, d2];
       nardState.turnCount[nardState.turn]++;
       nardState.headMovedThisTurn = 0; nardState.history = [];
       nardState.rollSeq = (nardState.rollSeq || 0) + 1;
+      _lastAnimatedNardRollSeq = nardState.rollSeq;
 
       SoundFX.diceRattle();
       launchDicePhysics(d1, d2, nardState.turn);
       updateNardHud();
       if (gameMode === 'online') {
-        sendNet('nard_roll', { room: currentRoom, d1, d2, turn: nardState.turn, rollSeq: nardState.rollSeq, rollerName: profile.name });
+        sendNet('nard_roll', { room: currentRoom, d1, d2, turn: nardState.turn, rollSeq: nardState.rollSeq, rollerName: profile.name, senderId: profile.id, _netId: MY_SESSION_ID });
         sendNet('nard_sync', { room: currentRoom, game: 'nard', state: { ...nardState, history: [] } });
       }
 
@@ -18757,7 +18863,7 @@
 
     let _lastNardWinW = 0, _lastNardWinH = 0;
     function resizeNardLandscape(force = false) {
-      if (!force && _lastNardWinW && Math.abs(window.innerWidth - _lastNardWinW) < 6 && Math.abs(window.innerHeight - _lastNardWinH) < 6) return;
+      if (!force && _lastNardWinW && Math.abs(window.innerWidth - _lastNardWinW) < 22 && Math.abs(window.innerHeight - _lastNardWinH) < 22) return;
       _lastNardWinW = window.innerWidth; _lastNardWinH = window.innerHeight;
       const rotator = document.getElementById('nard-rotator');
       const isPortrait = window.innerHeight > window.innerWidth;
@@ -23721,7 +23827,17 @@
 
       ['header-room-code', 'sidebar-room-code', 'chat-room-label', 'nard-hud-room'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = currentRoom; });
       broadcastPresence();
-      setInterval(() => { broadcastPresence(); updateOnlineUI(); }, 2500);
+      // V162 Performance: 10s heartbeat (event-driven broadcastPresence(true) still fires instantly on changes) + pause in background
+      setInterval(() => {
+        if (document.hidden) return;
+        broadcastPresence();
+        updateOnlineUI();
+      }, 10000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && isAuthenticated) {
+          try { broadcastPresence(); updateOnlineUI(); } catch {}
+        }
+      });
       setTimeout(() => {
         try { connectHttpsGlobal(currentRoom); } catch {}
         try { connectGlobalCloud(); } catch {}
@@ -24228,7 +24344,7 @@
       document.getElementById('btn-open-friends-top').addEventListener('click', () => showScreen('chat'));
 
       // Nard Landscape Controls
-      document.getElementById('btn-nard-roll').addEventListener('click', rollNardDice);
+      document.getElementById('btn-nard-roll').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); try { e.currentTarget.blur(); } catch {} rollNardDice(); });
       document.getElementById('btn-nard-new').addEventListener('click', () => {
         if (!nardState || !nardState.winner) {
           showToast('🚫 Oyun devam ederken yeniden başlatılamaz! Oyun bittikten sonra yeni maç açabilirsin.', 'warn');
@@ -24487,7 +24603,7 @@
       document.getElementById('btn-invite-friend').addEventListener('click', openInviteFriendsModal);
       document.getElementById('btn-nard-invite').addEventListener('click', openInviteFriendsModal);
       document.getElementById('btn-domino-invite').addEventListener('click', openInviteFriendsModal);
-      document.getElementById('btn-nard-board-roll').addEventListener('click', (e) => { e.stopPropagation(); rollNardDice(); });
+      document.getElementById('btn-nard-board-roll').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); try { e.currentTarget.blur(); } catch {} rollNardDice(); });
       document.getElementById('btn-close-pa-modal').addEventListener('click', () => document.getElementById('modal-player-action').classList.add('hidden'));
       document.getElementById('btn-open-room-gift').addEventListener('click', () => openRoomGiftModal());
       document.getElementById('btn-confirm-send-gift').addEventListener('click', sendRoomGift);
@@ -33454,7 +33570,7 @@ ${shareUrl}`;
     }
 
     const BOND_XP_PER_LV = 10000;
-    const BOND_MAX_LV = 10;
+    const BOND_MAX_LV = 50;
     let _pendingBondProposeTarget = null;
     let _activeIncomingProposal = null;
     let _pendingBondBreak = null;
@@ -33504,58 +33620,164 @@ ${shareUrl}`;
       return Array.isArray(friends) && friends.some(f => f && normRoom(f.id) === pid);
     }
 
-    function renderBondAutoFrameOverlayHtml(bondType, isLv10) {
+    function renderBondAutoFrameOverlayHtml(bondType, levelInput) {
+      const lv = typeof levelInput === 'boolean'
+        ? (levelInput ? 50 : 1)
+        : Math.max(1, Math.min(50, Math.floor(Number(levelInput) || 1)));
+      const p = (lv - 1) / 49; // 0.0 at Lv.1 -> 1.0 at Lv.50
+      const uid = (bondType === 'cp' ? 'cpV' : 'dfV') + lv + '_' + Math.floor(Math.random() * 99999);
+      const glowBlur = Math.round(7 + p * 26);
+      const glowAlpha = Math.min(1, (0.50 + p * 0.50)).toFixed(2);
+      const secondaryBlur = Math.round(12 + p * 32);
+
       if (bondType === 'cp') {
-        const uid = 'cpF' + Math.floor(Math.random() * 99999);
-        return `<svg viewBox="0 0 140 140" class="pointer-events-none absolute -inset-[26%] w-[152%] h-[152%] z-20 drop-shadow-[0_0_14px_rgba(244,63,94,0.9)]" fill="none">
+        const outerGlow = `drop-shadow(0 0 ${glowBlur}px rgba(244,63,94,${glowAlpha})) drop-shadow(0 0 ${secondaryBlur}px rgba(251,191,36,${(0.28 + p * 0.70).toFixed(2)}))`;
+        const haloRing = lv >= 4
+          ? `<circle cx="90" cy="90" r="69" stroke="url(#${uid}glow)" stroke-width="${(1.4 + p * 1.9).toFixed(1)}" stroke-dasharray="${lv >= 25 ? '12 4 3 4' : '8 6'}" opacity="${(0.46 + p * 0.54).toFixed(2)}" class="${lv >= 10 ? 'bond-frame-halo-spin' : ''}"/>`
+          : '';
+        const tier3Wings = lv >= 5 ? `
+          <path d="M25 88 C6 70, 5 40, 26 24 C19 42, 23 58, 36 68 C29 73, 27 80, 25 88 Z" fill="url(#${uid}wing)" stroke="#fef08a" stroke-width="1.2"/>
+          <path d="M155 88 C174 70, 175 40, 154 24 C161 42, 157 58, 144 68 C151 73, 153 80, 155 88 Z" fill="url(#${uid}wing)" stroke="#fef08a" stroke-width="1.2"/>` : '';
+        const tier5Crown = lv >= 10 ? `
+          <g>
+            <path d="M62 29 L71 12 L82 22 L90 7 L98 22 L109 12 L118 29 Q90 35 62 29 Z" fill="url(#${uid}gold)" stroke="#fff7ed" stroke-width="1.2"/>
+            <polygon points="90,13 95,21 90,27 85,21" fill="url(#${uid}gem)" stroke="#fef08a" stroke-width="0.9"/>
+            <circle cx="71" cy="12" r="2.3" fill="#fef08a"/><circle cx="109" cy="12" r="2.3" fill="#fef08a"/>
+          </g>` : `
+          <path d="M74 28 Q90 15 106 28 Q90 34 74 28 Z" fill="url(#${uid}gold)" stroke="#fef08a" stroke-width="1"/>
+          <polygon points="90,19 94,25 90,30 86,25" fill="url(#${uid}gem)"/>`;
+        const tier7Plumes = lv >= 25 ? `
+          <path d="M18 106 C3 94, 4 74, 21 64 C16 78, 19 88, 31 96 Z" fill="url(#${uid}gold)" opacity="0.95" stroke="#fde68a" stroke-width="0.9"/>
+          <path d="M162 106 C177 94, 176 74, 159 64 C164 78, 161 88, 149 96 Z" fill="url(#${uid}gold)" opacity="0.95" stroke="#fde68a" stroke-width="0.9"/>
+          <polygon points="24,90 31,84 36,90 31,96" fill="url(#${uid}gem)" stroke="#fef08a" stroke-width="0.9"/>
+          <polygon points="156,90 149,84 144,90 149,96" fill="url(#${uid}gem)" stroke="#fef08a" stroke-width="0.9"/>` : '';
+        const tier10Mythic = lv >= 40 ? `
+          <path d="M14 70 C2 48, 8 22, 34 14 C24 30, 24 46, 36 58 Z" fill="url(#${uid}gold)" stroke="#ffffff" stroke-width="1"/>
+          <path d="M166 70 C178 48, 172 22, 146 14 C156 30, 156 46, 144 58 Z" fill="url(#${uid}gold)" stroke="#ffffff" stroke-width="1"/>
+          <circle cx="90" cy="7" r="3.6" fill="#ffffff" class="bond-spark-dot"/>
+          <circle cx="34" cy="22" r="2.8" fill="#fef08a" class="bond-spark-dot" style="animation-delay:.4s"/>
+          <circle cx="146" cy="22" r="2.8" fill="#fef08a" class="bond-spark-dot" style="animation-delay:.8s"/>` : '';
+        const sparks = lv >= 4 ? `
+          <circle cx="28" cy="36" r="${lv >= 8 ? 2.6 : 2}" fill="#fef08a" class="bond-spark-dot"/>
+          <circle cx="152" cy="36" r="${lv >= 8 ? 2.6 : 2}" fill="#fef08a" class="bond-spark-dot" style="animation-delay:.55s"/>
+          <circle cx="32" cy="136" r="${lv >= 8 ? 2.4 : 1.8}" fill="#fda4af" class="bond-spark-dot" style="animation-delay:.9s"/>
+          <circle cx="148" cy="136" r="${lv >= 8 ? 2.4 : 1.8}" fill="#fda4af" class="bond-spark-dot" style="animation-delay:1.2s"/>` : '';
+
+        return `<svg viewBox="0 0 180 180" class="pointer-events-none absolute -inset-[30%] w-[160%] h-[160%] z-20" style="filter:${outerGlow}" fill="none">
           <defs>
-            <linearGradient id="${uid}g" x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id="${uid}gold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fff7ed"/>
+              <stop offset="28%" stop-color="#fde047"/>
+              <stop offset="62%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#be123c"/>
+            </linearGradient>
+            <linearGradient id="${uid}wing" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#fef08a"/>
               <stop offset="45%" stop-color="#fb7185"/>
-              <stop offset="80%" stop-color="#f43f5e"/>
-              <stop offset="100%" stop-color="#f59e0b"/>
+              <stop offset="82%" stop-color="#e11d48"/>
+              <stop offset="100%" stop-color="#881337"/>
             </linearGradient>
-            <linearGradient id="${uid}w" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#fde68a"/>
-              <stop offset="55%" stop-color="#fda4af"/>
-              <stop offset="100%" stop-color="#f43f5e"/>
+            <linearGradient id="${uid}gem" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffe4e6"/>
+              <stop offset="45%" stop-color="#fb7185"/>
+              <stop offset="100%" stop-color="#9f1239"/>
+            </linearGradient>
+            <linearGradient id="${uid}glow" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="50%" stop-color="#f43f5e"/>
+              <stop offset="100%" stop-color="#ec4899"/>
             </linearGradient>
           </defs>
-          <circle cx="70" cy="70" r="50" stroke="url(#${uid}g)" stroke-width="4" />
-          <circle cx="70" cy="70" r="55" stroke="rgba(253,164,175,0.75)" stroke-width="1.5" stroke-dasharray="${isLv10 ? 'none' : '7 3'}"/>
-          <path d="M18 72 C4 58, 5 38, 22 30 C16 44, 18 54, 27 62 Z" fill="url(#${uid}w)" stroke="#fef08a" stroke-width="1"/>
-          <path d="M122 72 C136 58, 135 38, 118 30 C124 44, 122 54, 113 62 Z" fill="url(#${uid}w)" stroke="#fef08a" stroke-width="1"/>
-          <path d="M14 84 C4 74, 6 60, 19 54 C15 64, 17 72, 26 78 Z" fill="url(#${uid}g)" opacity="0.92"/>
-          <path d="M126 84 C136 74, 134 60, 121 54 C125 64, 123 72, 114 78 Z" fill="url(#${uid}g)" opacity="0.92"/>
-          <path d="M22 94 C13 88, 15 78, 24 74 C22 81, 24 86, 31 90 Z" fill="#fde68a" opacity="0.88"/>
-          <path d="M118 94 C127 88, 125 78, 116 74 C118 81, 116 86, 109 90 Z" fill="#fde68a" opacity="0.88"/>
-          <path d="M34 112 Q70 128 106 112" stroke="url(#${uid}g)" stroke-width="3.5" stroke-linecap="round"/>
-          <circle cx="24" cy="24" r="2.2" fill="#fef08a"/><circle cx="116" cy="24" r="2.2" fill="#fef08a"/>
+          ${haloRing}
+          <circle cx="90" cy="90" r="61" stroke="url(#${uid}gold)" stroke-width="${(4.2 + p * 2.4).toFixed(1)}"/>
+          <circle cx="90" cy="90" r="56.5" stroke="#fff1f2" stroke-width="1.1" opacity="0.72"/>
+          <circle cx="90" cy="90" r="64.5" stroke="url(#${uid}wing)" stroke-width="1.6" opacity="0.88"/>
+          <path d="M30 100 C16 90, 17 72, 31 62 C26 74, 28 84, 38 92 Z" fill="url(#${uid}wing)" stroke="#fef08a" stroke-width="1"/>
+          <path d="M150 100 C164 90, 163 72, 149 62 C154 74, 152 84, 142 92 Z" fill="url(#${uid}wing)" stroke="#fef08a" stroke-width="1"/>
+          <path d="M36 122 C24 114, 24 100, 36 94 C34 104, 37 112, 46 118 Z" fill="url(#${uid}gold)" opacity="0.92"/>
+          <path d="M144 122 C156 114, 156 100, 144 94 C146 104, 143 112, 134 118 Z" fill="url(#${uid}gold)" opacity="0.92"/>
+          ${tier3Wings}
+          ${tier7Plumes}
+          ${tier5Crown}
+          ${tier10Mythic}
+          <path d="M48 142 Q90 164 132 142" stroke="url(#${uid}gold)" stroke-width="4" stroke-linecap="round"/>
+          <polygon points="90,141 99,154 90,167 81,154" fill="url(#${uid}gem)" stroke="#fef08a" stroke-width="1.4"/>
+          ${sparks}
         </svg>`;
       }
-      const uid = 'dfF' + Math.floor(Math.random() * 99999);
-      return `<svg viewBox="0 0 140 140" class="pointer-events-none absolute -inset-[26%] w-[152%] h-[152%] z-20 drop-shadow-[0_0_14px_rgba(56,189,248,0.9)]" fill="none">
+
+      // YAKIN DOST (Close Friend) — VIP-Grade Sapphire-Cyan-Platinum-Gold Crest
+      const outerGlow = `drop-shadow(0 0 ${glowBlur}px rgba(56,189,248,${glowAlpha})) drop-shadow(0 0 ${secondaryBlur}px rgba(251,191,36,${(0.24 + p * 0.72).toFixed(2)}))`;
+      const haloRing = lv >= 4
+        ? `<circle cx="90" cy="90" r="69" stroke="url(#${uid}glow)" stroke-width="${(1.4 + p * 1.9).toFixed(1)}" stroke-dasharray="${lv >= 25 ? '12 4 3 4' : '8 6'}" opacity="${(0.46 + p * 0.54).toFixed(2)}" class="${lv >= 10 ? 'bond-frame-halo-spin' : ''}"/>`
+        : '';
+      const tier3Wings = lv >= 5 ? `
+        <path d="M25 88 C6 68, 6 38, 28 24 C20 42, 24 58, 37 68 C30 74, 27 81, 25 88 Z" fill="url(#${uid}ice)" stroke="#e0f2fe" stroke-width="1.2"/>
+        <path d="M155 88 C174 68, 174 38, 152 24 C160 42, 156 58, 143 68 C150 74, 153 81, 155 88 Z" fill="url(#${uid}ice)" stroke="#e0f2fe" stroke-width="1.2"/>` : '';
+      const tier5Crown = lv >= 10 ? `
+        <g>
+          <path d="M62 29 L72 13 L82 22 L90 7 L98 22 L108 13 L118 29 Q90 35 62 29 Z" fill="url(#${uid}ice)" stroke="#fef08a" stroke-width="1.2"/>
+          <polygon points="90,13 95,21 90,27 85,21" fill="url(#${uid}gem)" stroke="#ffffff" stroke-width="0.9"/>
+          <circle cx="72" cy="13" r="2.2" fill="#e0f2fe"/><circle cx="108" cy="13" r="2.2" fill="#e0f2fe"/>
+        </g>` : `
+        <path d="M74 28 Q90 15 106 28 Q90 34 74 28 Z" fill="url(#${uid}ice)" stroke="#fef08a" stroke-width="1"/>
+        <polygon points="90,19 94,25 90,30 86,25" fill="url(#${uid}gem)"/>`;
+      const tier7Plumes = lv >= 25 ? `
+        <path d="M18 106 C3 94, 5 72, 22 62 C16 76, 19 88, 31 96 Z" fill="url(#${uid}gold)" opacity="0.95" stroke="#e0f2fe" stroke-width="0.9"/>
+        <path d="M162 106 C177 94, 175 72, 158 62 C164 76, 161 88, 149 96 Z" fill="url(#${uid}gold)" opacity="0.95" stroke="#e0f2fe" stroke-width="0.9"/>
+        <polygon points="24,90 31,84 36,90 31,96" fill="url(#${uid}gem)" stroke="#e0f2fe" stroke-width="0.9"/>
+        <polygon points="156,90 149,84 144,90 149,96" fill="url(#${uid}gem)" stroke="#e0f2fe" stroke-width="0.9"/>` : '';
+      const tier10Mythic = lv >= 40 ? `
+        <path d="M14 70 C2 48, 8 22, 34 14 C24 30, 24 46, 36 58 Z" fill="url(#${uid}gold)" stroke="#ffffff" stroke-width="1"/>
+        <path d="M166 70 C178 48, 172 22, 146 14 C156 30, 156 46, 144 58 Z" fill="url(#${uid}gold)" stroke="#ffffff" stroke-width="1"/>
+        <circle cx="90" cy="7" r="3.6" fill="#ffffff" class="bond-spark-dot"/>
+        <circle cx="34" cy="22" r="2.8" fill="#7dd3fc" class="bond-spark-dot" style="animation-delay:.4s"/>
+        <circle cx="146" cy="22" r="2.8" fill="#7dd3fc" class="bond-spark-dot" style="animation-delay:.8s"/>` : '';
+      const sparks = lv >= 4 ? `
+        <circle cx="28" cy="36" r="${lv >= 8 ? 2.6 : 2}" fill="#7dd3fc" class="bond-spark-dot"/>
+        <circle cx="152" cy="36" r="${lv >= 8 ? 2.6 : 2}" fill="#7dd3fc" class="bond-spark-dot" style="animation-delay:.55s"/>
+        <circle cx="32" cy="136" r="${lv >= 8 ? 2.4 : 1.8}" fill="#fde68a" class="bond-spark-dot" style="animation-delay:.9s"/>
+        <circle cx="148" cy="136" r="${lv >= 8 ? 2.4 : 1.8}" fill="#fde68a" class="bond-spark-dot" style="animation-delay:1.2s"/>` : '';
+
+      return `<svg viewBox="0 0 180 180" class="pointer-events-none absolute -inset-[30%] w-[160%] h-[160%] z-20" style="filter:${outerGlow}" fill="none">
         <defs>
-          <linearGradient id="${uid}g" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#fef08a"/>
+          <linearGradient id="${uid}ice" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f0f9ff"/>
+            <stop offset="32%" stop-color="#7dd3fc"/>
+            <stop offset="68%" stop-color="#0284c7"/>
+            <stop offset="100%" stop-color="#1e3a8a"/>
+          </linearGradient>
+          <linearGradient id="${uid}gold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fef9c3"/>
             <stop offset="48%" stop-color="#38bdf8"/>
             <stop offset="100%" stop-color="#f59e0b"/>
           </linearGradient>
-          <linearGradient id="${uid}w" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#fde68a"/>
-            <stop offset="55%" stop-color="#7dd3fc"/>
-            <stop offset="100%" stop-color="#0284c7"/>
+          <linearGradient id="${uid}gem" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e0f2fe"/>
+            <stop offset="45%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#1d4ed8"/>
+          </linearGradient>
+          <linearGradient id="${uid}glow" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fef08a"/>
+            <stop offset="50%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#818cf8"/>
           </linearGradient>
         </defs>
-        <circle cx="70" cy="70" r="50" stroke="url(#${uid}g)" stroke-width="4"/>
-        <circle cx="70" cy="70" r="55" stroke="rgba(125,211,252,0.75)" stroke-width="1.5"/>
-        <path d="M18 72 C4 58, 5 38, 22 30 C16 44, 18 54, 27 62 Z" fill="url(#${uid}w)" stroke="#fef08a" stroke-width="1"/>
-        <path d="M122 72 C136 58, 135 38, 118 30 C124 44, 122 54, 113 62 Z" fill="url(#${uid}w)" stroke="#fef08a" stroke-width="1"/>
-        <path d="M14 84 C4 74, 6 60, 19 54 C15 64, 17 72, 26 78 Z" fill="url(#${uid}g)" opacity="0.92"/>
-        <path d="M126 84 C136 74, 134 60, 121 54 C125 64, 123 72, 114 78 Z" fill="url(#${uid}g)" opacity="0.92"/>
-        <polygon points="70,8 77,18 70,25 63,18" fill="${isLv10 ? '#fde047' : '#38bdf8'}" stroke="#fef08a" stroke-width="1.4"/>
-        <path d="M34 112 Q70 128 106 112" stroke="url(#${uid}g)" stroke-width="3.5" stroke-linecap="round"/>
-        <circle cx="24" cy="24" r="2.2" fill="#7dd3fc"/><circle cx="116" cy="24" r="2.2" fill="#7dd3fc"/>
+        ${haloRing}
+        <circle cx="90" cy="90" r="61" stroke="url(#${uid}ice)" stroke-width="${(4.2 + p * 2.4).toFixed(1)}"/>
+        <circle cx="90" cy="90" r="56.5" stroke="#e0f2fe" stroke-width="1.1" opacity="0.75"/>
+        <circle cx="90" cy="90" r="64.5" stroke="url(#${uid}gold)" stroke-width="1.6" opacity="0.88"/>
+        <path d="M30 100 C16 90, 17 72, 31 62 C26 74, 28 84, 38 92 Z" fill="url(#${uid}ice)" stroke="#fef08a" stroke-width="1"/>
+        <path d="M150 100 C164 90, 163 72, 149 62 C154 74, 152 84, 142 92 Z" fill="url(#${uid}ice)" stroke="#fef08a" stroke-width="1"/>
+        <path d="M36 122 C24 114, 24 100, 36 94 C34 104, 37 112, 46 118 Z" fill="url(#${uid}gold)" opacity="0.92"/>
+        <path d="M144 122 C156 114, 156 100, 144 94 C146 104, 143 112, 134 118 Z" fill="url(#${uid}gold)" opacity="0.92"/>
+        ${tier3Wings}
+        ${tier7Plumes}
+        ${tier5Crown}
+        ${tier10Mythic}
+        <path d="M48 142 Q90 164 132 142" stroke="url(#${uid}gold)" stroke-width="4" stroke-linecap="round"/>
+        <polygon points="90,141 99,154 90,167 81,154" fill="url(#${uid}gem)" stroke="#fef08a" stroke-width="1.4"/>
+        ${sparks}
       </svg>`;
     }
 
@@ -33626,42 +33848,89 @@ ${shareUrl}`;
 
     function renderAdjacentCpHearts(grid, seats) {
       if (!grid || !Array.isArray(seats)) return;
-      grid.querySelectorAll('.cp-adjacent-heart, .dost-adjacent-emblem').forEach(el => el.remove());
+      grid.querySelectorAll('.cp-adjacent-heart, .dost-adjacent-emblem, .bond-elec-bridge').forEach(el => el.remove());
       const pairs = [[1, 2], [2, 3], [3, 4], [5, 6], [6, 7], [7, 8]];
       pairs.forEach(([a, b]) => {
         const pa = seats[a];
         const pb = seats[b];
         if (!pa || !pb) return;
-        const idA = normRoom(pa.id);
-        const idB = normRoom(pb.id);
-        const liveA = pa.isSelf ? profile : (onlinePlayers.get(pa.id) || pa);
-        const liveB = pb.isSelf ? profile : (onlinePlayers.get(pb.id) || pb);
+        const rel = (typeof getPairBondBetweenPlayers === 'function') ? getPairBondBetweenPlayers(pa, pb) : null;
+        if (!rel) return;
 
-        const cpA = pa.isSelf ? (profile.cpBond ? normRoom(profile.cpBond.partnerId) : '') : normRoom(liveA.cpPartnerId || '');
-        const cpB = pb.isSelf ? (profile.cpBond ? normRoom(profile.cpBond.partnerId) : '') : normRoom(liveB.cpPartnerId || '');
-        const isCpPair = (cpA && cpA === idB) || (cpB && cpB === idA);
-
-        const cfA = pa.isSelf
-          ? (Array.isArray(profile.closeFriends) ? profile.closeFriends.map(x => normRoom(x.partnerId)) : [])
-          : (Array.isArray(liveA.closeFriendIds) ? liveA.closeFriendIds.map(normRoom) : []);
-        const cfB = pb.isSelf
-          ? (Array.isArray(profile.closeFriends) ? profile.closeFriends.map(x => normRoom(x.partnerId)) : [])
-          : (Array.isArray(liveB.closeFriendIds) ? liveB.closeFriendIds.map(normRoom) : []);
-        const isFriendPair = !isCpPair && (cfA.includes(idB) || cfB.includes(idA));
-
-        if (!isCpPair && !isFriendPair) return;
+        const isCpPair = rel.type === 'cp';
+        const lv = Math.max(1, Math.min(50, Math.floor(Number(rel.level) || 1)));
+        const p = (lv - 1) / 49; // Smooth 0.0 -> 1.0 scaling across Lv.1 -> Lv.50
         const rowIdx = a <= 4 ? 0 : 1;
         const leftCol = (a <= 4 ? a - 1 : a - 5);
         const leftPct = (leftCol + 1) * 25;
         const topPct = rowIdx === 0 ? 22 : 72;
 
+        // Level-scaled electric intensity (Lv.1 -> Lv.50)
+        const uid = (isCpPair ? 'elCp' : 'elDf') + a + '_' + b + '_' + lv;
+        const glowBlur = Math.round(5 + p * 23);
+        const mainStroke = (1.9 + p * 2.0).toFixed(2);
+        const coreStroke = (0.95 + p * 0.95).toFixed(2);
+        const glowOpacity = Math.min(1, 0.56 + p * 0.44).toFixed(2);
+        const spd = Math.max(0.55, 1.65 - p * 1.05).toFixed(2) + 's';
+        const spd2 = Math.max(0.75, 2.2 - p * 1.3).toFixed(2) + 's';
+        const pulseSpd = Math.max(0.9, 2.2 - p * 1.2).toFixed(2) + 's';
+
+        const c1 = isCpPair ? '#ff4fd8' : '#38bdf8';
+        const c2 = isCpPair ? '#f43f5e' : '#22d3ee';
+        const c3 = isCpPair ? '#fde047' : '#fef08a';
+        const glowRgba = isCpPair ? `rgba(244,63,94,${glowOpacity})` : `rgba(56,189,248,${glowOpacity})`;
+        const glowRgba2 = isCpPair ? `rgba(236,72,153,${Math.min(1, 0.45 + p * 0.55).toFixed(2)})` : `rgba(251,191,36,${Math.min(1, 0.35 + p * 0.65).toFixed(2)})`;
+
+        // Left & right wavy heartbeat-lightning arcs converging into the center 3D heart/emblem
+        const leftArc = 'M 4,27 L 20,27 L 28,13 L 35,39 L 43,17 L 50,27 L 68,27';
+        const rightArc = 'M 102,27 L 120,27 L 127,17 L 135,39 L 142,13 L 150,27 L 166,27';
+        const secondaryWaves = lv >= 6 ? `
+          <path d="M 8,27 Q 22,19 36,27 T 66,27" stroke="url(#${uid}g)" stroke-width="${(1.1 + p * 1.0).toFixed(2)}" fill="none" opacity="${(0.35 + p * 0.50).toFixed(2)}" class="bond-elec-core-rev"/>
+          <path d="M 104,27 Q 118,35 134,27 T 162,27" stroke="url(#${uid}g)" stroke-width="${(1.1 + p * 1.0).toFixed(2)}" fill="none" opacity="${(0.35 + p * 0.50).toFixed(2)}" class="bond-elec-core-rev"/>` : '';
+        const electricSparks = lv >= 4 ? `
+          <circle cx="28" cy="12" r="${(1.6 + p * 1.3).toFixed(1)}" fill="${c3}" class="bond-spark-dot"/>
+          <circle cx="142" cy="12" r="${(1.6 + p * 1.3).toFixed(1)}" fill="${c3}" class="bond-spark-dot" style="animation-delay:.45s"/>
+          <circle cx="35" cy="40" r="${(1.4 + p * 1.1).toFixed(1)}" fill="#ffffff" class="bond-spark-dot" style="animation-delay:.85s"/>
+          <circle cx="135" cy="40" r="${(1.4 + p * 1.1).toFixed(1)}" fill="#ffffff" class="bond-spark-dot" style="animation-delay:1.15s"/>` : '';
+        const lv8Halo = lv >= 15 ? `<circle cx="85" cy="27" r="${Math.round(16 + p * 7)}" fill="none" stroke="url(#${uid}g)" stroke-width="${(1.4 + p * 0.8).toFixed(1)}" stroke-dasharray="5 4" opacity="0.88" class="bond-elec-glow-wave"/>` : '';
+
         const emblem = document.createElement('div');
-        emblem.className = isCpPair ? 'cp-adjacent-heart' : 'dost-adjacent-emblem';
+        emblem.className = `bond-elec-bridge ${isCpPair ? 'cp-adjacent-heart' : 'dost-adjacent-emblem'}`;
         emblem.style.left = `${leftPct}%`;
         emblem.style.top = `${topPct}%`;
-        emblem.innerHTML = isCpPair
-          ? `<img src="/media/cp_ruby_heart_3d.webp?v=158" alt="❤️" class="w-10 h-10 sm:w-12 sm:h-12 object-contain drop-shadow-[0_0_16px_rgba(244,63,94,0.95)]" />`
-          : `<img src="/media/friend_handshake_badge.webp?v=158" alt="🤝" class="w-10 h-10 sm:w-12 sm:h-12 object-contain" />`;
+        emblem.style.setProperty('--elec-spd', spd);
+        emblem.style.setProperty('--elec-spd2', spd2);
+        emblem.style.setProperty('--elec-pulse', pulseSpd);
+
+        const imgShadow = `drop-shadow(0 0 ${glowBlur}px ${glowRgba}) drop-shadow(0 0 ${Math.round(glowBlur * 1.4)}px ${glowRgba2})`;
+        const centerImgHtml = isCpPair
+          ? `<img src="/media/cp_ruby_heart_3d.webp?v=158" alt="❤️" class="relative z-10 w-9 h-9 sm:w-11 sm:h-11 object-contain" style="filter:${imgShadow}" />`
+          : `<img src="/media/friend_handshake_badge.webp?v=158" alt="🤝" class="relative z-10 w-9 h-9 sm:w-11 sm:h-11 object-contain" style="filter:${imgShadow}" />`;
+
+        emblem.innerHTML = `
+          <svg viewBox="0 0 170 54" class="bond-elec-svg" style="filter:drop-shadow(0 0 ${glowBlur}px ${glowRgba}) drop-shadow(0 0 ${Math.round(glowBlur * 1.35)}px ${glowRgba2})">
+            <defs>
+              <linearGradient id="${uid}g" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="${c1}" stop-opacity="0.2"/>
+                <stop offset="28%" stop-color="${c1}"/>
+                <stop offset="50%" stop-color="${c3}"/>
+                <stop offset="72%" stop-color="${c2}"/>
+                <stop offset="100%" stop-color="${c1}" stop-opacity="0.2"/>
+              </linearGradient>
+            </defs>
+            <g class="bond-elec-glow-wave">
+              <path d="${leftArc}" stroke="url(#${uid}g)" stroke-width="${(Number(mainStroke) + 2.4).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.42"/>
+              <path d="${rightArc}" stroke="url(#${uid}g)" stroke-width="${(Number(mainStroke) + 2.4).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.42"/>
+              <path d="${leftArc}" stroke="url(#${uid}g)" stroke-width="${mainStroke}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <path d="${rightArc}" stroke="url(#${uid}g)" stroke-width="${mainStroke}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </g>
+            <path d="${leftArc}" stroke="#ffffff" stroke-width="${coreStroke}" stroke-linecap="round" stroke-linejoin="round" fill="none" class="bond-elec-core" opacity="${Math.min(1, 0.72 + lv * 0.03).toFixed(2)}"/>
+            <path d="${rightArc}" stroke="#ffffff" stroke-width="${coreStroke}" stroke-linecap="round" stroke-linejoin="round" fill="none" class="bond-elec-core" opacity="${Math.min(1, 0.72 + lv * 0.03).toFixed(2)}"/>
+            ${secondaryWaves}
+            ${lv8Halo}
+            ${electricSparks}
+          </svg>
+          ${centerImgHtml}`;
         grid.appendChild(emblem);
       });
     }
@@ -33736,7 +34005,7 @@ ${shareUrl}`;
               </div>
             </div>
 
-            ${isLv10 ? `<div class="text-center"><span class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-gradient-to-r from-amber-500/35 via-yellow-400/35 to-pink-500/35 border border-amber-300 text-amber-200 text-[11px] font-black shadow"><img src="/media/cp_ruby_heart_3d.webp?v=158" alt="❤️" class="w-4 h-4 object-contain inline-block" /> KRALİYET ÇİFTİ</span></div>` : ''}
+            ${lv.level >= 10 ? `<div class="text-center"><span class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-gradient-to-r from-amber-500/35 via-yellow-400/35 to-pink-500/35 border border-amber-300 text-amber-200 text-[11px] font-black shadow"><img src="/media/cp_ruby_heart_3d.webp?v=158" alt="❤️" class="w-4 h-4 object-contain inline-block" /> ${lv.level >= 50 ? '🌟 EFSANEVİ ÇİFT (MAX)' : (lv.level >= 25 ? '💎 İMPARATORLUK ÇİFTİ' : '👑 KRALİYET ÇİFTİ')}</span></div>` : ''}
 
             <div class="relative flex items-center justify-center gap-3 sm:gap-5 py-1">
               <div class="cp-energy-beam"></div>
@@ -33829,13 +34098,13 @@ ${shareUrl}`;
                 </div>
                 <span class="px-2.5 py-0.5 rounded-full bg-gradient-to-r ${lvPillGrad} text-[10px] font-black -mt-3 relative z-10 shadow border border-white/40">Lv.${lv.level}</span>
                 <p class="text-xs font-black text-white truncate w-full mt-0.5">${fNameEsc}</p>
-                ${isLv10 ? `<span class="px-2.5 py-0.5 rounded-full cp-ribbon-banner text-[9px] font-black tracking-wide">👑 KAN KARDEŞİ</span>` : ''}
+                ${isLv10 ? `<span class="px-2.5 py-0.5 rounded-full cp-ribbon-banner text-[9px] font-black tracking-wide">${lv.level >= 50 ? '🌟 EFSANEVİ DOST' : (lv.level >= 25 ? '💎 İMPARATORLUK DOSTU' : '👑 KAN KARDEŞİ')}</span>` : ''}
                 <p class="text-[10px] text-sky-200/95 font-bold">${days} Gündür</p>
                 <div class="w-full space-y-1">
                   <div class="w-full h-1.5 rounded-full bg-black/55 border border-white/10 overflow-hidden">
                     <div class="h-full bg-gradient-to-r ${isLv10 ? 'from-amber-400 to-yellow-200' : (isLv5 ? 'from-pink-500 to-amber-300' : 'from-sky-400 to-amber-300')}" style="width:${lv.pct}%"></div>
                   </div>
-                  <p class="text-[9px] text-amber-200/90 font-bold">${isLv10 ? 'MAX • 10.000 / 10.000 XP' : `${lv.inLevel.toLocaleString('tr-TR')} / 10.000 XP`}</p>
+                  <p class="text-[9px] text-amber-200/90 font-bold">${lv.level >= BOND_MAX_LV ? 'MAX Lv.50 • 10.000 / 10.000 XP' : `${lv.inLevel.toLocaleString('tr-TR')} / 10.000 XP`}</p>
                 </div>
                 <p class="text-[9px] text-slate-200/90 font-semibold bg-black/35 px-2 py-0.5 rounded-lg border border-white/10">🎙️ ${formatBondDuration(cf.voiceSeconds)} • 🎮 ${formatBondDuration(cf.gameSeconds)}</p>
                 <div class="flex items-center justify-center gap-1.5 mt-0.5">
@@ -34460,7 +34729,7 @@ ${shareUrl}`;
       }
       window.pollBondStateFromServer = pollBondStateFromServer;
       setTimeout(() => pollBondStateFromServer(true), 1500);
-      setInterval(() => pollBondStateFromServer(false), 12000);
+      setInterval(() => { if (!document.hidden) pollBondStateFromServer(false); }, 20000);
 
       setInterval(() => {
         try {
