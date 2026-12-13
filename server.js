@@ -1918,15 +1918,76 @@ function sanitizeBondEntry(b) {
   };
 }
 
+// V160: Per-user async mutex lock to prevent /api/auth/sync from racing with bond/friend writes
+const _userOpLocks = new Map();
+async function withUserLocks(rawKeys, fn) {
+  const keys = Array.from(new Set(
+    (Array.isArray(rawKeys) ? rawKeys : [rawKeys])
+      .map(k => String(k || '').trim().toLowerCase())
+      .filter(Boolean)
+  )).sort();
+  if (keys.length === 0) return fn();
+  const prevChains = keys.map(k => _userOpLocks.get(k) || Promise.resolve());
+  let release;
+  const gate = new Promise(res => { release = res; });
+  const nextTail = Promise.all(prevChains).catch(() => {}).then(() => gate);
+  keys.forEach(k => _userOpLocks.set(k, nextTail));
+  await Promise.all(prevChains).catch(() => {});
+  try {
+    return await fn();
+  } finally {
+    release();
+    keys.forEach(k => {
+      if (_userOpLocks.get(k) === nextTail) _userOpLocks.delete(k);
+    });
+  }
+}
+
+// V160: In-memory tombstone set so a resolved/cancelled bond proposal can NEVER be refunded or accepted twice
+const processedBondProposalIds = new Set();
+
 function ensureProfileBonds(p) {
   if (!p || typeof p !== 'object') return;
   p.cpBond = sanitizeBondEntry(p.cpBond);
   if (!Array.isArray(p.closeFriends)) p.closeFriends = [];
   p.closeFriends = p.closeFriends.map(sanitizeBondEntry).filter(Boolean).slice(0, BOND_MAX_FRIENDS);
+  if (!Array.isArray(p.closedBondProposalIds)) p.closedBondProposalIds = [];
+  p.closedBondProposalIds = Array.from(new Set(
+    p.closedBondProposalIds.map(id => String(id || '').trim()).filter(Boolean)
+  )).slice(-80);
+  const closedSet = new Set(p.closedBondProposalIds);
   if (!Array.isArray(p.bondProposals)) p.bondProposals = [];
+  const seenPropIds = new Set();
   p.bondProposals = p.bondProposals
-    .filter(pr => pr && typeof pr === 'object' && pr.id && pr.fromId && pr.toId && (pr.type === 'cp' || pr.type === 'friend'))
+    .filter(pr => {
+      if (!pr || typeof pr !== 'object' || !pr.id || !pr.fromId || !pr.toId) return false;
+      if (pr.type !== 'cp' && pr.type !== 'friend') return false;
+      const pid = String(pr.id).trim();
+      if (closedSet.has(pid) || processedBondProposalIds.has(pid)) return false;
+      if (seenPropIds.has(pid)) return false;
+      seenPropIds.add(pid);
+      return true;
+    })
     .slice(-20);
+  if (!Array.isArray(p.pendingFriendRequests)) p.pendingFriendRequests = [];
+  const seenFrIds = new Set();
+  p.pendingFriendRequests = p.pendingFriendRequests
+    .filter(fr => {
+      if (!fr || typeof fr !== 'object' || !fr.id) return false;
+      const fid = normPlayerIdUpper(fr.id);
+      if (!fid || seenFrIds.has(fid)) return false;
+      seenFrIds.add(fid);
+      return true;
+    })
+    .map(fr => ({
+      id: normPlayerIdUpper(fr.id),
+      name: String(fr.name || 'Oyuncu').slice(0, 40),
+      avatar: String(fr.avatar || '🎮').slice(0, 12),
+      avatarPhoto: String(fr.avatarPhoto || '').slice(0, 350000),
+      bio: String(fr.bio || '').slice(0, 140),
+      createdAt: Number(fr.createdAt) || Date.now()
+    }))
+    .slice(-30);
 }
 
 function normPlayerIdUpper(id) {
@@ -2347,6 +2408,7 @@ async function handleAuthApi(pathname, req, res) {
     ensureProfileReferralAndStreak(rec.profile, rec.email);
     enforceServerVipExpiration(rec.profile);
     rec.token = generateSessionToken();
+    ensureProfileBonds(rec.profile);
     rec.lastLoginAt = Date.now();
     await storeUpsertUser(rec);
     await storeAppendLoginLog('GIRIS', rec.email, rec.profile);
@@ -2361,6 +2423,7 @@ async function handleAuthApi(pathname, req, res) {
     if (isAccountPermanentlyDeleted(entry.email, entry.profile && entry.profile.id)) {
       return sendJson(res, 403, { ok: false, error: '🚫 Bu hesap yetkili tarafından kalıcı olarak silinmiştir.' });
     }
+    ensureProfileBonds(entry.profile);
     const refChanged = ensureProfileReferralAndStreak(entry.profile, entry.email);
     if (enforceServerVipExpiration(entry.profile) || refChanged) {
       entry.updatedAt = Date.now();
@@ -2372,33 +2435,41 @@ async function handleAuthApi(pathname, req, res) {
   if (pathname === '/api/auth/sync') {
     const token = String(body.token || '').trim();
     if (!token) return sendJson(res, 401, { ok: false, error: 'Oturum bulunamadı.' });
-    const rec = await storeGetUserByToken(token);
-    if (!rec) return sendJson(res, 401, { ok: false, error: 'Geçersiz oturum.' });
-    if (isAccountPermanentlyDeleted(rec.email, rec.profile && rec.profile.id)) {
-      return sendJson(res, 403, { ok: false, error: '🚫 Bu hesap kalıcı olarak silinmiştir.' });
-    }
-    const prevProfile = rec.profile || {};
-    ensureProfileReferralAndStreak(prevProfile, rec.email);
-    const prevStarterClaimed = Boolean(prevProfile.starterPackClaimed);
-    rec.profile = sanitizeIncomingProfile(body.profile, prevProfile.name, prevProfile.avatar, prevProfile.bio, prevProfile.id, rec.email);
-    if (prevStarterClaimed) rec.profile.starterPackClaimed = true;
-    // Server-authoritative referral & streak fields (never allow stale client sync to overwrite!)
-    rec.profile.referralCode = prevProfile.referralCode || rec.profile.referralCode;
-    rec.profile.referredBy = prevProfile.referredBy || rec.profile.referredBy || '';
-    rec.profile.referredByCode = prevProfile.referredByCode || rec.profile.referredByCode || '';
-    rec.profile.referralStats = prevProfile.referralStats || rec.profile.referralStats;
-    rec.profile.referralProgress = prevProfile.referralProgress || rec.profile.referralProgress;
-    rec.profile.loginStreak = prevProfile.loginStreak || rec.profile.loginStreak;
-    ensureProfileBonds(prevProfile);
-    // Monotonic XP guard: player XP never drops due to stale client sync
-    rec.profile.xp = Math.max(Number(prevProfile.xp || 0), Number(rec.profile.xp || 0));
-    rec.profile.cpBond = prevProfile.cpBond;
-    rec.profile.closeFriends = prevProfile.closeFriends;
-    rec.profile.bondProposals = prevProfile.bondProposals;
-    enforceServerVipExpiration(rec.profile);
-    rec.updatedAt = Date.now();
-    await storeUpsertUser(rec);
-    return sendJson(res, 200, { ok: true });
+    const peekRec = await storeGetUserByToken(token);
+    if (!peekRec) return sendJson(res, 401, { ok: false, error: 'Geçersiz oturum.' });
+    const lockKey = peekRec.email || (peekRec.profile && peekRec.profile.id) || token;
+    return withUserLocks([lockKey], async () => {
+      const rec = await storeGetUserByToken(token);
+      if (!rec) return sendJson(res, 401, { ok: false, error: 'Geçersiz oturum.' });
+      if (isAccountPermanentlyDeleted(rec.email, rec.profile && rec.profile.id)) {
+        return sendJson(res, 403, { ok: false, error: '🚫 Bu hesap kalıcı olarak silinmiştir.' });
+      }
+      const prevProfile = rec.profile || {};
+      ensureProfileReferralAndStreak(prevProfile, rec.email);
+      const prevStarterClaimed = Boolean(prevProfile.starterPackClaimed);
+      rec.profile = sanitizeIncomingProfile(body.profile, prevProfile.name, prevProfile.avatar, prevProfile.bio, prevProfile.id, rec.email);
+      if (prevStarterClaimed) rec.profile.starterPackClaimed = true;
+      // Server-authoritative referral, streak, bond & friend-request fields (never allow stale client sync to overwrite!)
+      rec.profile.referralCode = prevProfile.referralCode || rec.profile.referralCode;
+      rec.profile.referredBy = prevProfile.referredBy || rec.profile.referredBy || '';
+      rec.profile.referredByCode = prevProfile.referredByCode || rec.profile.referredByCode || '';
+      rec.profile.referralStats = prevProfile.referralStats || rec.profile.referralStats;
+      rec.profile.referralProgress = prevProfile.referralProgress || rec.profile.referralProgress;
+      rec.profile.loginStreak = prevProfile.loginStreak || rec.profile.loginStreak;
+      ensureProfileBonds(prevProfile);
+      // Monotonic XP guard: player XP never drops due to stale client sync
+      rec.profile.xp = Math.max(Number(prevProfile.xp || 0), Number(rec.profile.xp || 0));
+      rec.profile.cpBond = prevProfile.cpBond;
+      rec.profile.closeFriends = prevProfile.closeFriends;
+      rec.profile.closedBondProposalIds = prevProfile.closedBondProposalIds;
+      rec.profile.bondProposals = prevProfile.bondProposals;
+      rec.profile.pendingFriendRequests = prevProfile.pendingFriendRequests;
+      ensureProfileBonds(rec.profile);
+      enforceServerVipExpiration(rec.profile);
+      rec.updatedAt = Date.now();
+      await storeUpsertUser(rec);
+      return sendJson(res, 200, { ok: true });
+    });
   }
 
   if (pathname === '/api/auth/claim-streak') {
@@ -2566,329 +2637,486 @@ async function handleAuthApi(pathname, req, res) {
   }
 
 
-  // --- V151 CP & YAKIN DOST API ---
+  // --- V160 ATOMIC CP, YAKIN DOST, FRIEND REQUEST & PUBLIC PROFILE API ---
   if (pathname === '/api/auth/bond-propose') {
     const token = String(body.token || '').trim();
     if (!token) return sendJson(res, 401, { ok: false, error: 'Oturum bulunamadı.' });
-    const rec = await storeGetUserByToken(token);
-    if (!rec || !rec.profile) return sendJson(res, 401, { ok: false, error: 'Geçersiz oturum.' });
-    ensureProfileBonds(rec.profile);
+    const peekRec = await storeGetUserByToken(token);
+    if (!peekRec || !peekRec.profile) return sendJson(res, 401, { ok: false, error: 'Geçersiz oturum.' });
     const type = body.type === 'cp' ? 'cp' : (body.type === 'friend' ? 'friend' : '');
     const targetId = normPlayerIdUpper(body.targetId);
     if (!type || !targetId) return sendJson(res, 400, { ok: false, error: 'Geçersiz teklif bilgisi.' });
-    if (normPlayerIdUpper(rec.profile.id) === targetId) {
+    if (normPlayerIdUpper(peekRec.profile.id) === targetId) {
       return sendJson(res, 400, { ok: false, error: 'Kendine teklif gönderemezsin.' });
     }
-    const targetRec = await findUserRecordByPlayerId(targetId);
-    if (!targetRec || !targetRec.profile) {
+    const peekTarget = await findUserRecordByPlayerId(targetId);
+    if (!peekTarget || !peekTarget.profile) {
       return sendJson(res, 404, { ok: false, error: 'Oyuncu bulunamadı.' });
     }
-    ensureProfileBonds(targetRec.profile);
-    const cost = type === 'cp' ? BOND_COST_CP : BOND_COST_FRIEND;
-    if (type === 'cp') {
-      if (rec.profile.cpBond) return sendJson(res, 400, { ok: false, error: 'Zaten bir CP eşin var! (Limit: 1 CP)' });
-      if (targetRec.profile.cpBond) return sendJson(res, 400, { ok: false, error: 'Bu oyuncunun zaten bir CP eşi var!' });
-    } else {
-      if (rec.profile.closeFriends.length >= BOND_MAX_FRIENDS) return sendJson(res, 400, { ok: false, error: 'En fazla 3 Yakın Dostun olabilir!' });
-      if (targetRec.profile.closeFriends.length >= BOND_MAX_FRIENDS) return sendJson(res, 400, { ok: false, error: 'Bu oyuncunun Yakın Dost kotası (3/3) dolu!' });
-      if (rec.profile.closeFriends.some(f => normPlayerIdUpper(f.partnerId) === targetId)) {
-        return sendJson(res, 400, { ok: false, error: 'Bu oyuncu zaten Yakın Dostun!' });
+    return withUserLocks([peekRec.email, peekTarget.email], async () => {
+      const rec = await storeGetUserByToken(token);
+      if (!rec || !rec.profile) return sendJson(res, 401, { ok: false, error: 'Geçersiz oturum.' });
+      const targetRec = await findUserRecordByPlayerId(targetId);
+      if (!targetRec || !targetRec.profile) return sendJson(res, 404, { ok: false, error: 'Oyuncu bulunamadı.' });
+      ensureProfileBonds(rec.profile);
+      ensureProfileBonds(targetRec.profile);
+      const myId = normPlayerIdUpper(rec.profile.id);
+      const cost = type === 'cp' ? BOND_COST_CP : BOND_COST_FRIEND;
+      if (type === 'cp') {
+        if (rec.profile.cpBond) return sendJson(res, 400, { ok: false, error: 'Zaten bir CP eşin var! (Limit: 1 CP)' });
+        if (targetRec.profile.cpBond) return sendJson(res, 400, { ok: false, error: 'Bu oyuncunun zaten bir CP eşi var!' });
+      } else {
+        if (rec.profile.closeFriends.length >= BOND_MAX_FRIENDS) return sendJson(res, 400, { ok: false, error: 'En fazla 3 Yakın Dostun olabilir!' });
+        if (targetRec.profile.closeFriends.length >= BOND_MAX_FRIENDS) return sendJson(res, 400, { ok: false, error: 'Bu oyuncunun Yakın Dost kotası (3/3) dolu!' });
+        if (rec.profile.closeFriends.some(f => normPlayerIdUpper(f.partnerId) === targetId)) {
+          return sendJson(res, 400, { ok: false, error: 'Bu oyuncu zaten Yakın Dostun!' });
+        }
+        if (rec.profile.cpBond && normPlayerIdUpper(rec.profile.cpBond.partnerId) === targetId) {
+          return sendJson(res, 400, { ok: false, error: 'CP eşine ayrıca Yakın Dost teklifi gönderilemez.' });
+        }
       }
-      if (rec.profile.cpBond && normPlayerIdUpper(rec.profile.cpBond.partnerId) === targetId) {
-        return sendJson(res, 400, { ok: false, error: 'CP eşine ayrıca Yakın Dost teklifi gönderilemez.' });
+      const dupInMe = rec.profile.bondProposals.find(pr =>
+        ((normPlayerIdUpper(pr.fromId) === myId && normPlayerIdUpper(pr.toId) === targetId) ||
+         (normPlayerIdUpper(pr.fromId) === targetId && normPlayerIdUpper(pr.toId) === myId)) &&
+        pr.type === type
+      );
+      const dupInTarget = targetRec.profile.bondProposals.find(pr =>
+        ((normPlayerIdUpper(pr.fromId) === myId && normPlayerIdUpper(pr.toId) === targetId) ||
+         (normPlayerIdUpper(pr.fromId) === targetId && normPlayerIdUpper(pr.toId) === myId)) &&
+        pr.type === type
+      );
+      if (dupInMe || dupInTarget) {
+        return sendJson(res, 400, { ok: false, error: 'Bu oyuncuyla zaten bekleyen bir teklif var.' });
       }
-    }
-    const dup = rec.profile.bondProposals.find(pr =>
-      ((normPlayerIdUpper(pr.fromId) === normPlayerIdUpper(rec.profile.id) && normPlayerIdUpper(pr.toId) === targetId) ||
-       (normPlayerIdUpper(pr.fromId) === targetId && normPlayerIdUpper(pr.toId) === normPlayerIdUpper(rec.profile.id))) &&
-      pr.type === type
-    );
-    if (dup) return sendJson(res, 400, { ok: false, error: 'Bu oyuncuyla zaten bekleyen bir teklif var.' });
-    const myGold = Number(rec.profile.gold || 0);
-    if (myGold < cost) {
-      return sendJson(res, 400, { ok: false, error: `Yetersiz Altın! ${type === 'cp' ? 'CP Teklifi 100.000' : 'Yakın Dost Teklifi 50.000'} Altın gerektirir.` });
-    }
-    rec.profile.gold = myGold - cost;
-    const prop = {
-      id: `bp_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`,
-      type,
-      cost,
-      fromId: normPlayerIdUpper(rec.profile.id),
-      fromName: String(rec.profile.name || 'Oyuncu').slice(0, 40),
-      fromAvatar: String(rec.profile.avatar || '🎮').slice(0, 12),
-      fromPhoto: '',
-      toId: targetId,
-      toName: String(targetRec.profile.name || 'Oyuncu').slice(0, 40),
-      toAvatar: String(targetRec.profile.avatar || '🎮').slice(0, 12),
-      toPhoto: '',
-      createdAt: Date.now()
-    };
-    rec.profile.bondProposals.push(prop);
-    targetRec.profile.bondProposals.push(prop);
-    rec.updatedAt = Date.now();
-    targetRec.updatedAt = Date.now();
-    if (global._zyvoraNotifyBondEvent) {
-      global._zyvoraNotifyBondEvent(targetId, 'bond-proposal', { proposal: prop, bondProposals: targetRec.profile.bondProposals });
-    }
-    await Promise.all([storeUpsertUser(rec), storeUpsertUser(targetRec)]);
-    return sendJson(res, 200, {
-      ok: true,
-      proposal: prop,
-      gold: rec.profile.gold,
-      cpBond: rec.profile.cpBond,
-      closeFriends: rec.profile.closeFriends,
-      bondProposals: rec.profile.bondProposals
+      const myGold = Number(rec.profile.gold || 0);
+      if (myGold < cost) {
+        return sendJson(res, 400, { ok: false, error: `Yetersiz Altın! ${type === 'cp' ? 'CP Teklifi 100.000' : 'Yakın Dost Teklifi 50.000'} Altın gerektirir.` });
+      }
+      rec.profile.gold = myGold - cost;
+      const prop = {
+        id: `bp_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
+        type,
+        cost,
+        fromId: myId,
+        fromName: String(rec.profile.name || 'Oyuncu').slice(0, 40),
+        fromAvatar: String(rec.profile.avatar || '🎮').slice(0, 12),
+        fromPhoto: '',
+        toId: targetId,
+        toName: String(targetRec.profile.name || 'Oyuncu').slice(0, 40),
+        toAvatar: String(targetRec.profile.avatar || '🎮').slice(0, 12),
+        toPhoto: '',
+        createdAt: Date.now()
+      };
+      rec.profile.bondProposals.push(prop);
+      targetRec.profile.bondProposals.push(prop);
+      rec.updatedAt = Date.now();
+      targetRec.updatedAt = Date.now();
+      // V160: Persist to Supabase FIRST before notifying target socket
+      await Promise.all([storeUpsertUser(rec), storeUpsertUser(targetRec)]);
+      if (global._zyvoraNotifyBondEvent) {
+        global._zyvoraNotifyBondEvent(targetId, 'bond-proposal', {
+          proposal: prop,
+          bondProposals: targetRec.profile.bondProposals
+        });
+      }
+      return sendJson(res, 200, {
+        ok: true,
+        proposal: prop,
+        gold: rec.profile.gold,
+        cpBond: rec.profile.cpBond,
+        closeFriends: rec.profile.closeFriends,
+        bondProposals: rec.profile.bondProposals
+      });
     });
   }
 
   if (pathname === '/api/auth/bond-respond') {
     const token = String(body.token || '').trim();
     if (!token) return sendJson(res, 401, { ok: false, error: 'Oturum bulunamadı.' });
-    const rec = await storeGetUserByToken(token);
-    if (!rec || !rec.profile) return sendJson(res, 401, { ok: false, error: 'Geçersiz oturum.' });
-    ensureProfileBonds(rec.profile);
     const proposalId = String(body.proposalId || '').trim();
     const accept = Boolean(body.accept);
-    const prop = rec.profile.bondProposals.find(pr => pr.id === proposalId);
-    if (!prop) return sendJson(res, 404, { ok: false, error: 'Teklif bulunamadı veya süresi doldu.' });
-    const myId = normPlayerIdUpper(rec.profile.id);
-    const isTarget = normPlayerIdUpper(prop.toId) === myId;
-    const isSender = normPlayerIdUpper(prop.fromId) === myId;
-    if (!isTarget && !(isSender && !accept)) {
-      return sendJson(res, 403, { ok: false, error: 'Bu teklife yanıt verme yetkin yok.' });
+    if (!proposalId) return sendJson(res, 400, { ok: false, error: 'Teklif kimliği eksik.' });
+    const peekRec = await storeGetUserByToken(token);
+    if (!peekRec || !peekRec.profile) return sendJson(res, 401, { ok: false, error: 'Geçersiz oturum.' });
+    ensureProfileBonds(peekRec.profile);
+    const peekProp = peekRec.profile.bondProposals.find(pr => pr.id === proposalId);
+    const peekMyId = normPlayerIdUpper(peekRec.profile.id);
+    let otherLockEmail = '';
+    if (peekProp) {
+      const otherIdPeek = normPlayerIdUpper(peekProp.toId) === peekMyId ? peekProp.fromId : peekProp.toId;
+      const peekOther = await findUserRecordByPlayerId(otherIdPeek);
+      if (peekOther && peekOther.email) otherLockEmail = peekOther.email;
     }
-    const otherId = isTarget ? prop.fromId : prop.toId;
-    const otherRec = await findUserRecordByPlayerId(otherId);
-    const senderRec = isSender ? rec : otherRec;
-    const targetRec = isTarget ? rec : otherRec;
-    if (senderRec && senderRec.profile) ensureProfileBonds(senderRec.profile);
-    if (targetRec && targetRec.profile) ensureProfileBonds(targetRec.profile);
+    return withUserLocks([peekRec.email, otherLockEmail], async () => {
+      const rec = await storeGetUserByToken(token);
+      if (!rec || !rec.profile) return sendJson(res, 401, { ok: false, error: 'Geçersiz oturum.' });
+      ensureProfileBonds(rec.profile);
 
-    // Remove proposal from both accounts
-    rec.profile.bondProposals = rec.profile.bondProposals.filter(pr => pr.id !== proposalId);
-    if (otherRec && otherRec.profile) {
-      otherRec.profile.bondProposals = otherRec.profile.bondProposals.filter(pr => pr.id !== proposalId);
-    }
-
-    let finalStatus = 'rejected';
-    let refundedGold = 0;
-    let errMsg = '';
-    if (accept && senderRec && senderRec.profile && targetRec && targetRec.profile) {
-      const sp = senderRec.profile;
-      const tp = targetRec.profile;
-      const canAccept = prop.type === 'cp'
-        ? (!sp.cpBond && !tp.cpBond)
-        : (sp.closeFriends.length < BOND_MAX_FRIENDS && tp.closeFriends.length < BOND_MAX_FRIENDS);
-      if (!canAccept) {
-        errMsg = prop.type === 'cp' ? 'Taraflardan birinin zaten CP eşi var! Altın iade edildi.' : 'Yakın Dost kotası (3/3) dolmuş! Altın iade edildi.';
-      } else {
-        const nowTs = Date.now();
-        const bondForSender = {
-          partnerId: normPlayerIdUpper(tp.id),
-          partnerName: String(tp.name || 'Oyuncu').slice(0, 40),
-          partnerAvatar: String(tp.avatar || '🎮').slice(0, 12),
-          partnerPhoto: '',
-          xp: 0, createdAt: nowTs, voiceSeconds: 0, gameSeconds: 0, voiceHoursPaid: 0, gameHoursPaid: 0
-        };
-        const bondForTarget = {
-          partnerId: normPlayerIdUpper(sp.id),
-          partnerName: String(sp.name || 'Oyuncu').slice(0, 40),
-          partnerAvatar: String(sp.avatar || '🎮').slice(0, 12),
-          partnerPhoto: '',
-          xp: 0, createdAt: nowTs, voiceSeconds: 0, gameSeconds: 0, voiceHoursPaid: 0, gameHoursPaid: 0
-        };
-        if (prop.type === 'cp') {
-          // If they were close friends before becoming CP, promote cleanly
-          sp.closeFriends = sp.closeFriends.filter(f => normPlayerIdUpper(f.partnerId) !== normPlayerIdUpper(tp.id));
-          tp.closeFriends = tp.closeFriends.filter(f => normPlayerIdUpper(f.partnerId) !== normPlayerIdUpper(sp.id));
-          sp.cpBond = bondForSender;
-          tp.cpBond = bondForTarget;
-        } else {
-          sp.closeFriends.push(bondForSender);
-          tp.closeFriends.push(bondForTarget);
+      // V160: Hard atomic guard — NEVER allow the same proposalId to be processed/refunded twice
+      if (processedBondProposalIds.has(proposalId) || rec.profile.closedBondProposalIds.includes(proposalId)) {
+        const hadStray = rec.profile.bondProposals.some(pr => pr.id === proposalId);
+        if (hadStray) {
+          rec.profile.bondProposals = rec.profile.bondProposals.filter(pr => pr.id !== proposalId);
+          rec.updatedAt = Date.now();
+          await storeUpsertUser(rec);
         }
-        finalStatus = 'accepted';
-      }
-    }
-
-    if (finalStatus !== 'accepted') {
-      refundedGold = Number(prop.cost) || (prop.type === 'cp' ? BOND_COST_CP : BOND_COST_FRIEND);
-      if (senderRec && senderRec.profile) {
-        senderRec.profile.gold = Number(senderRec.profile.gold || 0) + refundedGold;
-      }
-    }
-
-    rec.updatedAt = Date.now();
-    if (otherRec) {
-      otherRec.updatedAt = Date.now();
-      if (global._zyvoraNotifyBondEvent && otherRec.profile) {
-        global._zyvoraNotifyBondEvent(otherRec.profile.id, 'bond-update', {
-          status: finalStatus,
-          type: prop.type,
-          actorName: rec.profile.name || 'Oyuncu',
-          refundedGold: (otherRec === senderRec) ? refundedGold : 0,
-          gold: otherRec.profile.gold,
-          cpBond: otherRec.profile.cpBond,
-          closeFriends: otherRec.profile.closeFriends,
-          bondProposals: otherRec.profile.bondProposals
+        return sendJson(res, 200, {
+          ok: false,
+          alreadyProcessed: true,
+          error: 'Bu teklif zaten işleme alındı.',
+          gold: rec.profile.gold,
+          cpBond: rec.profile.cpBond,
+          closeFriends: rec.profile.closeFriends,
+          bondProposals: rec.profile.bondProposals
         });
       }
-      await Promise.all([storeUpsertUser(rec), storeUpsertUser(otherRec)]);
-    } else {
-      await storeUpsertUser(rec);
-    }
-    return sendJson(res, 200, {
-      ok: !errMsg,
-      error: errMsg || undefined,
-      status: finalStatus,
-      type: prop.type,
-      refundedGold: (rec === senderRec) ? refundedGold : 0,
-      gold: rec.profile.gold,
-      cpBond: rec.profile.cpBond,
-      closeFriends: rec.profile.closeFriends,
-      bondProposals: rec.profile.bondProposals
+
+      const prop = rec.profile.bondProposals.find(pr => pr.id === proposalId);
+      if (!prop) {
+        return sendJson(res, 404, {
+          ok: false,
+          error: 'Teklif bulunamadı veya zaten iptal edildi.',
+          gold: rec.profile.gold,
+          cpBond: rec.profile.cpBond,
+          closeFriends: rec.profile.closeFriends,
+          bondProposals: rec.profile.bondProposals
+        });
+      }
+
+      const myId = normPlayerIdUpper(rec.profile.id);
+      const isTarget = normPlayerIdUpper(prop.toId) === myId;
+      const isSender = normPlayerIdUpper(prop.fromId) === myId;
+      if (!isTarget && !(isSender && !accept)) {
+        return sendJson(res, 403, { ok: false, error: 'Bu teklife yanıt verme yetkin yok.' });
+      }
+
+      // Immediately mark proposalId as permanently processed before any async DB write
+      processedBondProposalIds.add(proposalId);
+      rec.profile.closedBondProposalIds.push(proposalId);
+      rec.profile.closedBondProposalIds = Array.from(new Set(rec.profile.closedBondProposalIds)).slice(-80);
+      rec.profile.bondProposals = rec.profile.bondProposals.filter(pr => pr.id !== proposalId);
+
+      const otherId = isTarget ? prop.fromId : prop.toId;
+      const otherRec = await findUserRecordByPlayerId(otherId);
+      const senderRec = isSender ? rec : otherRec;
+      const targetRec = isTarget ? rec : otherRec;
+      if (otherRec && otherRec.profile) {
+        ensureProfileBonds(otherRec.profile);
+        otherRec.profile.closedBondProposalIds.push(proposalId);
+        otherRec.profile.closedBondProposalIds = Array.from(new Set(otherRec.profile.closedBondProposalIds)).slice(-80);
+        otherRec.profile.bondProposals = otherRec.profile.bondProposals.filter(pr => pr.id !== proposalId);
+      }
+
+      let finalStatus = isSender && !accept ? 'cancelled' : 'rejected';
+      let refundedGold = 0;
+      let errMsg = '';
+      if (accept && senderRec && senderRec.profile && targetRec && targetRec.profile) {
+        const sp = senderRec.profile;
+        const tp = targetRec.profile;
+        const canAccept = prop.type === 'cp'
+          ? (!sp.cpBond && !tp.cpBond)
+          : (sp.closeFriends.length < BOND_MAX_FRIENDS && tp.closeFriends.length < BOND_MAX_FRIENDS && !sp.closeFriends.some(f => normPlayerIdUpper(f.partnerId) === normPlayerIdUpper(tp.id)));
+        if (!canAccept) {
+          errMsg = prop.type === 'cp' ? 'Taraflardan birinin zaten CP eşi var! Altın iade edildi.' : 'Yakın Dost kotası (3/3) dolmuş veya zaten dostsunuz! Altın iade edildi.';
+        } else {
+          const nowTs = Date.now();
+          const bondForSender = {
+            partnerId: normPlayerIdUpper(tp.id),
+            partnerName: String(tp.name || 'Oyuncu').slice(0, 40),
+            partnerAvatar: String(tp.avatar || '🎮').slice(0, 12),
+            partnerPhoto: '',
+            xp: 0, createdAt: nowTs, voiceSeconds: 0, gameSeconds: 0, voiceHoursPaid: 0, gameHoursPaid: 0
+          };
+          const bondForTarget = {
+            partnerId: normPlayerIdUpper(sp.id),
+            partnerName: String(sp.name || 'Oyuncu').slice(0, 40),
+            partnerAvatar: String(sp.avatar || '🎮').slice(0, 12),
+            partnerPhoto: '',
+            xp: 0, createdAt: nowTs, voiceSeconds: 0, gameSeconds: 0, voiceHoursPaid: 0, gameHoursPaid: 0
+          };
+          if (prop.type === 'cp') {
+            sp.closeFriends = sp.closeFriends.filter(f => normPlayerIdUpper(f.partnerId) !== normPlayerIdUpper(tp.id));
+            tp.closeFriends = tp.closeFriends.filter(f => normPlayerIdUpper(f.partnerId) !== normPlayerIdUpper(sp.id));
+            sp.cpBond = bondForSender;
+            tp.cpBond = bondForTarget;
+          } else {
+            sp.closeFriends.push(bondForSender);
+            tp.closeFriends.push(bondForTarget);
+          }
+          finalStatus = 'accepted';
+        }
+      }
+
+      if (finalStatus !== 'accepted') {
+        refundedGold = Number(prop.cost) || (prop.type === 'cp' ? BOND_COST_CP : BOND_COST_FRIEND);
+        if (senderRec && senderRec.profile) {
+          senderRec.profile.gold = Number(senderRec.profile.gold || 0) + refundedGold;
+        }
+      }
+
+      rec.updatedAt = Date.now();
+      if (otherRec) {
+        otherRec.updatedAt = Date.now();
+        // V160: Save BOTH users to Supabase BEFORE emitting socket events
+        await Promise.all([storeUpsertUser(rec), storeUpsertUser(otherRec)]);
+        if (global._zyvoraNotifyBondEvent && otherRec.profile) {
+          global._zyvoraNotifyBondEvent(otherRec.profile.id, 'bond-update', {
+            status: finalStatus,
+            type: prop.type,
+            actorName: rec.profile.name || 'Oyuncu',
+            refundedGold: (otherRec === senderRec) ? refundedGold : 0,
+            gold: otherRec.profile.gold,
+            cpBond: otherRec.profile.cpBond,
+            closeFriends: otherRec.profile.closeFriends,
+            bondProposals: otherRec.profile.bondProposals
+          });
+        }
+      } else {
+        await storeUpsertUser(rec);
+      }
+      return sendJson(res, 200, {
+        ok: !errMsg,
+        error: errMsg || undefined,
+        status: finalStatus,
+        type: prop.type,
+        refundedGold: (rec === senderRec) ? refundedGold : 0,
+        gold: rec.profile.gold,
+        cpBond: rec.profile.cpBond,
+        closeFriends: rec.profile.closeFriends,
+        bondProposals: rec.profile.bondProposals
+      });
     });
   }
 
   if (pathname === '/api/auth/bond-break') {
     const token = String(body.token || '').trim();
     if (!token) return sendJson(res, 401, { ok: false, error: 'Oturum bulunamadı.' });
-    const rec = await storeGetUserByToken(token);
-    if (!rec || !rec.profile) return sendJson(res, 401, { ok: false, error: 'Geçersiz oturum.' });
-    ensureProfileBonds(rec.profile);
+    const peekRec = await storeGetUserByToken(token);
+    if (!peekRec || !peekRec.profile) return sendJson(res, 401, { ok: false, error: 'Geçersiz oturum.' });
+    ensureProfileBonds(peekRec.profile);
     const partnerId = normPlayerIdUpper(body.partnerId);
     const type = body.type === 'cp' ? 'cp' : 'friend';
-    const myId = normPlayerIdUpper(rec.profile.id);
-    if (type === 'cp') {
-      if (!rec.profile.cpBond || (partnerId && normPlayerIdUpper(rec.profile.cpBond.partnerId) !== partnerId)) {
-        return sendJson(res, 400, { ok: false, error: 'Aktif CP bağı bulunamadı.' });
-      }
-      const pId = normPlayerIdUpper(rec.profile.cpBond.partnerId);
-      rec.profile.cpBond = null;
-      const otherRec = await findUserRecordByPlayerId(pId);
-      if (otherRec && otherRec.profile) {
-        ensureProfileBonds(otherRec.profile);
-        if (otherRec.profile.cpBond && normPlayerIdUpper(otherRec.profile.cpBond.partnerId) === myId) {
-          otherRec.profile.cpBond = null;
+    const targetLookupId = (type === 'cp' && peekRec.profile.cpBond) ? normPlayerIdUpper(peekRec.profile.cpBond.partnerId) : partnerId;
+    const peekOther = targetLookupId ? await findUserRecordByPlayerId(targetLookupId) : null;
+    return withUserLocks([peekRec.email, peekOther ? peekOther.email : ''], async () => {
+      const rec = await storeGetUserByToken(token);
+      if (!rec || !rec.profile) return sendJson(res, 401, { ok: false, error: 'Geçersiz oturum.' });
+      ensureProfileBonds(rec.profile);
+      const myId = normPlayerIdUpper(rec.profile.id);
+      if (type === 'cp') {
+        if (!rec.profile.cpBond || (partnerId && normPlayerIdUpper(rec.profile.cpBond.partnerId) !== partnerId)) {
+          return sendJson(res, 400, { ok: false, error: 'Aktif CP bağı bulunamadı.' });
         }
-        otherRec.updatedAt = Date.now();
-        await storeUpsertUser(otherRec);
-        if (global._zyvoraNotifyBondEvent) {
-          global._zyvoraNotifyBondEvent(pId, 'bond-update', {
-            status: 'broken', type: 'cp', actorName: rec.profile.name || 'Oyuncu',
-            cpBond: otherRec.profile.cpBond, closeFriends: otherRec.profile.closeFriends, bondProposals: otherRec.profile.bondProposals
-          });
+        const pId = normPlayerIdUpper(rec.profile.cpBond.partnerId);
+        rec.profile.cpBond = null;
+        const otherRec = await findUserRecordByPlayerId(pId);
+        rec.updatedAt = Date.now();
+        if (otherRec && otherRec.profile) {
+          ensureProfileBonds(otherRec.profile);
+          if (otherRec.profile.cpBond && normPlayerIdUpper(otherRec.profile.cpBond.partnerId) === myId) {
+            otherRec.profile.cpBond = null;
+          }
+          otherRec.updatedAt = Date.now();
+          await Promise.all([storeUpsertUser(rec), storeUpsertUser(otherRec)]);
+          if (global._zyvoraNotifyBondEvent) {
+            global._zyvoraNotifyBondEvent(pId, 'bond-update', {
+              status: 'broken', type: 'cp', actorName: rec.profile.name || 'Oyuncu',
+              cpBond: otherRec.profile.cpBond, closeFriends: otherRec.profile.closeFriends, bondProposals: otherRec.profile.bondProposals
+            });
+          }
+        } else {
+          await storeUpsertUser(rec);
+        }
+      } else {
+        const beforeLen = rec.profile.closeFriends.length;
+        rec.profile.closeFriends = rec.profile.closeFriends.filter(f => normPlayerIdUpper(f.partnerId) !== partnerId);
+        if (rec.profile.closeFriends.length === beforeLen) {
+          return sendJson(res, 400, { ok: false, error: 'Yakın Dost bağı bulunamadı.' });
+        }
+        const otherRec = await findUserRecordByPlayerId(partnerId);
+        rec.updatedAt = Date.now();
+        if (otherRec && otherRec.profile) {
+          ensureProfileBonds(otherRec.profile);
+          otherRec.profile.closeFriends = otherRec.profile.closeFriends.filter(f => normPlayerIdUpper(f.partnerId) !== myId);
+          otherRec.updatedAt = Date.now();
+          await Promise.all([storeUpsertUser(rec), storeUpsertUser(otherRec)]);
+          if (global._zyvoraNotifyBondEvent) {
+            global._zyvoraNotifyBondEvent(partnerId, 'bond-update', {
+              status: 'broken', type: 'friend', actorName: rec.profile.name || 'Oyuncu',
+              cpBond: otherRec.profile.cpBond, closeFriends: otherRec.profile.closeFriends, bondProposals: otherRec.profile.bondProposals
+            });
+          }
+        } else {
+          await storeUpsertUser(rec);
         }
       }
-    } else {
-      const beforeLen = rec.profile.closeFriends.length;
-      rec.profile.closeFriends = rec.profile.closeFriends.filter(f => normPlayerIdUpper(f.partnerId) !== partnerId);
-      if (rec.profile.closeFriends.length === beforeLen) {
-        return sendJson(res, 400, { ok: false, error: 'Yakın Dost bağı bulunamadı.' });
-      }
-      const otherRec = await findUserRecordByPlayerId(partnerId);
-      if (otherRec && otherRec.profile) {
-        ensureProfileBonds(otherRec.profile);
-        otherRec.profile.closeFriends = otherRec.profile.closeFriends.filter(f => normPlayerIdUpper(f.partnerId) !== myId);
-        otherRec.updatedAt = Date.now();
-        await storeUpsertUser(otherRec);
-        if (global._zyvoraNotifyBondEvent) {
-          global._zyvoraNotifyBondEvent(partnerId, 'bond-update', {
-            status: 'broken', type: 'friend', actorName: rec.profile.name || 'Oyuncu',
-            cpBond: otherRec.profile.cpBond, closeFriends: otherRec.profile.closeFriends, bondProposals: otherRec.profile.bondProposals
-          });
-        }
-      }
-    }
-    rec.updatedAt = Date.now();
-    await storeUpsertUser(rec);
-    return sendJson(res, 200, {
-      ok: true,
-      cpBond: rec.profile.cpBond,
-      closeFriends: rec.profile.closeFriends,
-      bondProposals: rec.profile.bondProposals
+      return sendJson(res, 200, {
+        ok: true,
+        cpBond: rec.profile.cpBond,
+        closeFriends: rec.profile.closeFriends,
+        bondProposals: rec.profile.bondProposals
+      });
     });
   }
 
   if (pathname === '/api/auth/bond-xp') {
     const token = String(body.token || '').trim();
     if (!token) return sendJson(res, 401, { ok: false, error: 'Oturum bulunamadı.' });
-    const rec = await storeGetUserByToken(token);
-    if (!rec || !rec.profile) return sendJson(res, 401, { ok: false, error: 'Geçersiz oturum.' });
-    ensureProfileBonds(rec.profile);
+    const peekRec = await storeGetUserByToken(token);
+    if (!peekRec || !peekRec.profile) return sendJson(res, 401, { ok: false, error: 'Geçersiz oturum.' });
     const partnerId = normPlayerIdUpper(body.partnerId);
-    const matchMe = findMatchingBondInProfile(rec.profile, partnerId);
-    if (!matchMe) return sendJson(res, 200, { ok: true, bonded: false });
+    const peekOther = partnerId ? await findUserRecordByPlayerId(partnerId) : null;
+    return withUserLocks([peekRec.email, peekOther ? peekOther.email : ''], async () => {
+      const rec = await storeGetUserByToken(token);
+      if (!rec || !rec.profile) return sendJson(res, 401, { ok: false, error: 'Geçersiz oturum.' });
+      ensureProfileBonds(rec.profile);
+      const matchMe = findMatchingBondInProfile(rec.profile, partnerId);
+      if (!matchMe) return sendJson(res, 200, { ok: true, bonded: false });
 
-    const otherRec = await findUserRecordByPlayerId(partnerId);
-    const matchOther = (otherRec && otherRec.profile) ? findMatchingBondInProfile(otherRec.profile, rec.profile.id) : null;
+      const otherRec = await findUserRecordByPlayerId(partnerId);
+      const matchOther = (otherRec && otherRec.profile) ? findMatchingBondInProfile(otherRec.profile, rec.profile.id) : null;
 
-    const giftRawXp = Math.max(0, Math.floor(Number(body.giftRawXp) || 0));
-    const addVoiceSeconds = Math.min(180, Math.max(0, Math.floor(Number(body.addVoiceSeconds) || 0)));
-    const addGameSeconds = Math.min(180, Math.max(0, Math.floor(Number(body.addGameSeconds) || 0)));
+      const giftRawXp = Math.max(0, Math.floor(Number(body.giftRawXp) || 0));
+      const addVoiceSeconds = Math.min(180, Math.max(0, Math.floor(Number(body.addVoiceSeconds) || 0)));
+      const addGameSeconds = Math.min(180, Math.max(0, Math.floor(Number(body.addGameSeconds) || 0)));
 
-    let xpGain = 0;
-    if (giftRawXp > 0) {
-      xpGain += Math.max(1, Math.round(giftRawXp * BOND_GIFT_XP_RATIO));
-    }
-
-    const bMe = matchMe.bond;
-    const prevLevel = calcBondLevelInfo(bMe.xp).level;
-    if (addVoiceSeconds > 0) {
-      bMe.voiceSeconds = (bMe.voiceSeconds || 0) + addVoiceSeconds;
-      const vHours = Math.floor(bMe.voiceSeconds / 3600);
-      const paid = Number(bMe.voiceHoursPaid || 0);
-      if (vHours > paid) {
-        xpGain += (vHours - paid) * BOND_HOUR_XP;
-        bMe.voiceHoursPaid = vHours;
+      let xpGain = 0;
+      if (giftRawXp > 0) {
+        xpGain += Math.max(1, Math.round(giftRawXp * BOND_GIFT_XP_RATIO));
       }
-    }
-    if (addGameSeconds > 0) {
-      bMe.gameSeconds = (bMe.gameSeconds || 0) + addGameSeconds;
-      const gHours = Math.floor(bMe.gameSeconds / 3600);
-      const paid = Number(bMe.gameHoursPaid || 0);
-      if (gHours > paid) {
-        xpGain += (gHours - paid) * BOND_HOUR_XP;
-        bMe.gameHoursPaid = gHours;
-      }
-    }
-    if (xpGain > 0) bMe.xp = (bMe.xp || 0) + xpGain;
-    const newLevel = calcBondLevelInfo(bMe.xp).level;
 
-    const maxXp = matchOther ? Math.max(Number(bMe.xp || 0), Number(matchOther.bond.xp || 0)) : Number(bMe.xp || 0);
-    bMe.xp = maxXp;
-    const finalLevel = calcBondLevelInfo(bMe.xp).level;
-    rec.updatedAt = Date.now();
-    if (matchOther) {
-      matchOther.bond.xp = maxXp;
-      matchOther.bond.voiceSeconds = Math.max(Number(bMe.voiceSeconds || 0), Number(matchOther.bond.voiceSeconds || 0));
-      matchOther.bond.gameSeconds = Math.max(Number(bMe.gameSeconds || 0), Number(matchOther.bond.gameSeconds || 0));
-      bMe.voiceSeconds = matchOther.bond.voiceSeconds;
-      bMe.gameSeconds = matchOther.bond.gameSeconds;
-      matchOther.bond.voiceHoursPaid = Math.max(Number(bMe.voiceHoursPaid || 0), Number(matchOther.bond.voiceHoursPaid || 0));
-      matchOther.bond.gameHoursPaid = Math.max(Number(bMe.gameHoursPaid || 0), Number(matchOther.bond.gameHoursPaid || 0));
-      bMe.voiceHoursPaid = matchOther.bond.voiceHoursPaid;
-      bMe.gameHoursPaid = matchOther.bond.gameHoursPaid;
-      otherRec.updatedAt = Date.now();
-      if (xpGain > 0 && global._zyvoraNotifyBondEvent) {
-        global._zyvoraNotifyBondEvent(partnerId, 'bond-update', {
-          status: 'xp', type: matchMe.type, xpGain, leveledUp: finalLevel > prevLevel, newLevel: finalLevel,
-          cpBond: otherRec.profile.cpBond, closeFriends: otherRec.profile.closeFriends, bondProposals: otherRec.profile.bondProposals
+      const bMe = matchMe.bond;
+      const prevLevel = calcBondLevelInfo(bMe.xp).level;
+      if (addVoiceSeconds > 0) {
+        bMe.voiceSeconds = (bMe.voiceSeconds || 0) + addVoiceSeconds;
+        const vHours = Math.floor(bMe.voiceSeconds / 3600);
+        const paid = Number(bMe.voiceHoursPaid || 0);
+        if (vHours > paid) {
+          xpGain += (vHours - paid) * BOND_HOUR_XP;
+          bMe.voiceHoursPaid = vHours;
+        }
+      }
+      if (addGameSeconds > 0) {
+        bMe.gameSeconds = (bMe.gameSeconds || 0) + addGameSeconds;
+        const gHours = Math.floor(bMe.gameSeconds / 3600);
+        const paid = Number(bMe.gameHoursPaid || 0);
+        if (gHours > paid) {
+          xpGain += (gHours - paid) * BOND_HOUR_XP;
+          bMe.gameHoursPaid = gHours;
+        }
+      }
+      if (xpGain > 0) bMe.xp = (bMe.xp || 0) + xpGain;
+      const newLevel = calcBondLevelInfo(bMe.xp).level;
+
+      const maxXp = matchOther ? Math.max(Number(bMe.xp || 0), Number(matchOther.bond.xp || 0)) : Number(bMe.xp || 0);
+      bMe.xp = maxXp;
+      const finalLevel = calcBondLevelInfo(bMe.xp).level;
+      rec.updatedAt = Date.now();
+      if (matchOther) {
+        matchOther.bond.xp = maxXp;
+        matchOther.bond.voiceSeconds = Math.max(Number(bMe.voiceSeconds || 0), Number(matchOther.bond.voiceSeconds || 0));
+        matchOther.bond.gameSeconds = Math.max(Number(bMe.gameSeconds || 0), Number(matchOther.bond.gameSeconds || 0));
+        bMe.voiceSeconds = matchOther.bond.voiceSeconds;
+        bMe.gameSeconds = matchOther.bond.gameSeconds;
+        matchOther.bond.voiceHoursPaid = Math.max(Number(bMe.voiceHoursPaid || 0), Number(matchOther.bond.voiceHoursPaid || 0));
+        matchOther.bond.gameHoursPaid = Math.max(Number(bMe.gameHoursPaid || 0), Number(matchOther.bond.gameHoursPaid || 0));
+        bMe.voiceHoursPaid = matchOther.bond.voiceHoursPaid;
+        bMe.gameHoursPaid = matchOther.bond.gameHoursPaid;
+        otherRec.updatedAt = Date.now();
+        await Promise.all([storeUpsertUser(rec), storeUpsertUser(otherRec)]);
+        if (xpGain > 0 && global._zyvoraNotifyBondEvent) {
+          global._zyvoraNotifyBondEvent(partnerId, 'bond-update', {
+            status: 'xp', type: matchMe.type, xpGain, leveledUp: finalLevel > prevLevel, newLevel: finalLevel,
+            cpBond: otherRec.profile.cpBond, closeFriends: otherRec.profile.closeFriends, bondProposals: otherRec.profile.bondProposals
+          });
+        }
+      } else {
+        await storeUpsertUser(rec);
+      }
+      return sendJson(res, 200, {
+        ok: true,
+        bonded: true,
+        type: matchMe.type,
+        xpGain,
+        leveledUp: newLevel > prevLevel,
+        newLevel,
+        cpBond: rec.profile.cpBond,
+        closeFriends: rec.profile.closeFriends
+      });
+    });
+  }
+
+  // V160: Persistent Friend Requests (Online + Offline delivery to Lobby Notifications)
+  if (pathname === '/api/auth/friend-request') {
+    const token = String(body.token || '').trim();
+    if (!token) return sendJson(res, 401, { ok: false, error: 'Oturum bulunamadı.' });
+    const targetId = normPlayerIdUpper(body.targetId);
+    if (!targetId) return sendJson(res, 400, { ok: false, error: 'Hedef oyuncu ID gerekli.' });
+    const peekRec = await storeGetUserByToken(token);
+    if (!peekRec || !peekRec.profile) return sendJson(res, 401, { ok: false, error: 'Geçersiz oturum.' });
+    const myId = normPlayerIdUpper(peekRec.profile.id);
+    if (myId === targetId) return sendJson(res, 400, { ok: false, error: 'Kendine arkadaşlık isteği gönderemezsin.' });
+    const peekTarget = await findUserRecordByPlayerId(targetId);
+    if (!peekTarget || !peekTarget.profile) return sendJson(res, 404, { ok: false, error: 'Oyuncu bulunamadı.' });
+    return withUserLocks([peekTarget.email], async () => {
+      const targetRec = await findUserRecordByPlayerId(targetId);
+      if (!targetRec || !targetRec.profile) return sendJson(res, 404, { ok: false, error: 'Oyuncu bulunamadı.' });
+      ensureProfileBonds(targetRec.profile);
+      const fromObj = {
+        id: myId,
+        name: String(peekRec.profile.name || 'Oyuncu').slice(0, 40),
+        avatar: String(peekRec.profile.avatar || '🎮').slice(0, 12),
+        avatarPhoto: '',
+        bio: String(peekRec.profile.bio || '').slice(0, 140),
+        createdAt: Date.now()
+      };
+      const exists = targetRec.profile.pendingFriendRequests.some(r => normPlayerIdUpper(r.id) === myId);
+      if (!exists) {
+        targetRec.profile.pendingFriendRequests.unshift(fromObj);
+        targetRec.profile.pendingFriendRequests = targetRec.profile.pendingFriendRequests.slice(0, 30);
+        targetRec.updatedAt = Date.now();
+        await storeUpsertUser(targetRec);
+      }
+      if (global._zyvoraNotifyBondEvent) {
+        global._zyvoraNotifyBondEvent(targetId, 'friend-request', {
+          fromProfile: fromObj,
+          pendingFriendRequests: targetRec.profile.pendingFriendRequests
         });
       }
-      await Promise.all([storeUpsertUser(rec), storeUpsertUser(otherRec)]);
-    } else {
+      return sendJson(res, 200, { ok: true, alreadyPending: exists });
+    });
+  }
+
+  if (pathname === '/api/auth/friend-respond') {
+    const token = String(body.token || '').trim();
+    if (!token) return sendJson(res, 401, { ok: false, error: 'Oturum bulunamadı.' });
+    const fromId = normPlayerIdUpper(body.fromId);
+    const accept = Boolean(body.accept);
+    if (!fromId) return sendJson(res, 400, { ok: false, error: 'İstek sahibi ID gerekli.' });
+    const peekRec = await storeGetUserByToken(token);
+    if (!peekRec || !peekRec.profile) return sendJson(res, 401, { ok: false, error: 'Geçersiz oturum.' });
+    return withUserLocks([peekRec.email], async () => {
+      const rec = await storeGetUserByToken(token);
+      if (!rec || !rec.profile) return sendJson(res, 401, { ok: false, error: 'Geçersiz oturum.' });
+      ensureProfileBonds(rec.profile);
+      rec.profile.pendingFriendRequests = rec.profile.pendingFriendRequests.filter(r => normPlayerIdUpper(r.id) !== fromId);
+      rec.updatedAt = Date.now();
       await storeUpsertUser(rec);
-    }
-    return sendJson(res, 200, {
-      ok: true,
-      bonded: true,
-      type: matchMe.type,
-      xpGain,
-      leveledUp: newLevel > prevLevel,
-      newLevel,
-      cpBond: rec.profile.cpBond,
-      closeFriends: rec.profile.closeFriends
+      if (accept && global._zyvoraNotifyBondEvent) {
+        global._zyvoraNotifyBondEvent(fromId, 'friend-accepted', {
+          byProfile: {
+            id: normPlayerIdUpper(rec.profile.id),
+            name: String(rec.profile.name || 'Oyuncu').slice(0, 40),
+            avatar: String(rec.profile.avatar || '🎮').slice(0, 12),
+            bio: String(rec.profile.bio || '').slice(0, 140)
+          }
+        });
+      }
+      return sendJson(res, 200, {
+        ok: true,
+        accepted: accept,
+        pendingFriendRequests: rec.profile.pendingFriendRequests
+      });
     });
   }
 
@@ -2912,6 +3140,63 @@ async function handleAuthApi(pathname, req, res) {
       ok: true,
       cpBond: enrichBondPublic(targetRec.profile.cpBond, userMap),
       closeFriends: targetRec.profile.closeFriends.map(f => enrichBondPublic(f, userMap))
+    });
+  }
+
+  // V160: Full Live Public Profile (for clicking CP / Close Friends / any player even when offline)
+  if (pathname === '/api/auth/public-profile') {
+    const playerId = normPlayerIdUpper(body.playerId);
+    if (!playerId) return sendJson(res, 400, { ok: false, error: 'playerId gerekli.' });
+    const targetRec = await findUserRecordByPlayerId(playerId);
+    if (!targetRec || !targetRec.profile) return sendJson(res, 404, { ok: false, error: 'Oyuncu bulunamadı.' });
+    const tp = targetRec.profile;
+    ensureProfileBonds(tp);
+    const userMap = new Map();
+    const partnerIds = new Set();
+    if (tp.cpBond && tp.cpBond.partnerId) partnerIds.add(normPlayerIdUpper(tp.cpBond.partnerId));
+    (tp.closeFriends || []).forEach(f => { if (f && f.partnerId) partnerIds.add(normPlayerIdUpper(f.partnerId)); });
+    for (const pid of partnerIds) {
+      try {
+        const pr = await findUserRecordByPlayerId(pid);
+        if (pr && pr.profile) userMap.set(pid, pr);
+      } catch {}
+    }
+    let liveMatch = null;
+    if (globalOnlineUsersRef) {
+      for (const u of globalOnlineUsersRef.values()) {
+        if (u && normPlayerIdUpper(u.id) === normPlayerIdUpper(tp.id)) {
+          liveMatch = u;
+          break;
+        }
+      }
+    }
+    const vipLv = Math.max(0, Math.min(15, Math.floor(Number(tp.vipLevel) || 0)));
+    return sendJson(res, 200, {
+      ok: true,
+      profile: {
+        id: normPlayerIdUpper(tp.id),
+        name: String(tp.name || 'Oyuncu'),
+        avatar: String(tp.avatar || '🎮'),
+        avatarPhoto: String(tp.avatarPhoto || ''),
+        coverPhoto: vipLv >= 8 ? String(tp.coverPhoto || '') : '',
+        nameColor: vipLv >= 10 ? String(tp.nameColor || '') : '',
+        bio: String(tp.bio || ''),
+        wins: Number(tp.wins || 0),
+        losses: Number(tp.losses || 0),
+        xp: Number(tp.xp || 0),
+        vipLevel: vipLv,
+        equippedVipFrame: tp.equippedVipFrame !== undefined ? tp.equippedVipFrame : vipLv,
+        equippedVipIcon: tp.equippedVipIcon,
+        specialFrames: Array.isArray(tp.specialFrames) ? tp.specialFrames : [],
+        founderBadgeActive: Boolean(liveMatch && liveMatch.founderBadgeActive),
+        receivedGifts: (tp.receivedGifts && typeof tp.receivedGifts === 'object') ? tp.receivedGifts : {},
+        giftLastSenders: (tp.giftLastSenders && typeof tp.giftLastSenders === 'object') ? tp.giftLastSenders : {},
+        giftSenders: (tp.giftSenders && typeof tp.giftSenders === 'object') ? tp.giftSenders : {},
+        cpBond: enrichBondPublic(tp.cpBond, userMap),
+        closeFriends: tp.closeFriends.map(f => enrichBondPublic(f, userMap)),
+        isOnline: Boolean(liveMatch),
+        room: (liveMatch && liveMatch.room) ? liveMatch.room : ''
+      }
     });
   }
 
