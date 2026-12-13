@@ -13865,7 +13865,7 @@
           else nEl.className = 'px-2 py-1 rounded-lg bg-amber-500/20 border border-amber-400/55 text-amber-200 font-mono text-[11px] font-black shrink-0';
         }
         if (remSec <= 0) {
-          const isLocalTurn = (typeof isMyNardTurn === 'function') ? isMyNardTurn() : true;
+          const isLocalTurn = !(typeof isSpectatingLiveGame !== 'undefined' && isSpectatingLiveGame) && ((typeof isMyNardTurn === 'function') ? isMyNardTurn() : true);
           nardTurnDeadline = now + GAME_TURN_LIMIT_MS;
           if (isLocalTurn) {
             nardState.turn = nardState.turn === 1 ? 2 : 1;
@@ -13874,6 +13874,7 @@
             nardState.selected = null;
             nardState.headMovedThisTurn = 0;
             nardState.history = [];
+            nardState.stateSeq = Number(nardState.stateSeq || 0) + 1;
             if (typeof diceAnims !== 'undefined' && Array.isArray(diceAnims)) diceAnims = [];
             nardTurnTimerKey = `${currentRoom}|${nardState.turn}|${nardState.turnCount ? nardState.turnCount[1] : 0}|${nardState.turnCount ? nardState.turnCount[2] : 0}`;
             if (typeof updateNardHud === 'function') updateNardHud();
@@ -13904,8 +13905,9 @@
         if (remSec <= 0) {
           const mySeat = (gameMode === 'local') ? 1 : (typeof getMySeatNumber === 'function' ? getMySeatNumber() : 1);
           domTurnDeadline = now + GAME_TURN_LIMIT_MS;
-          if (dominoState.turn === mySeat) {
+          if (!(typeof isSpectatingLiveGame !== 'undefined' && isSpectatingLiveGame) && dominoState.turn === mySeat) {
             dominoState.turn = dominoState.turn === 1 ? 2 : 1;
+            dominoState.stateSeq = Number(dominoState.stateSeq || 0) + 1;
             domSelectedIdx = null;
             domBazarOpen = false;
             domTurnTimerKey = `${currentRoom}|${dominoState.turn}|${dominoState.hands ? dominoState.hands[1].length : 0}|${dominoState.hands ? dominoState.hands[2].length : 0}|${dominoState.passes || 0}`;
@@ -16016,6 +16018,9 @@
       }
     }
     function sendNet(type, data) {
+      if (type === 'domino_sync' && data && data.state && typeof data.state === 'object') {
+        data.state.stateSeq = Number(data.state.stateSeq || 0) + 1;
+      }
       const pkt = { type, ...data, _senderId: profile.id, _senderSid: MY_SESSION_ID, _mid: makeMsgId() };
       if (bc) bc.postMessage(pkt);
       if (socket && socket.connected) socket.emit(type, { ...data, _senderId: profile.id, _senderSid: MY_SESSION_ID, _mid: pkt._mid });
@@ -16504,16 +16509,22 @@
         }
         else if (msg.type === 'nard_roll') {
           if (isPacketFromMe(msg)) return;
+          if (msg.room && normRoom(msg.room) !== normRoom(currentRoom)) return;
           gameMode = 'online';
           const ns = document.getElementById('nard-mode-select');
           if (ns) ns.value = 'online';
           if (nardState && typeof msg.d1 === 'number' && typeof msg.d2 === 'number') {
+            if (msg.matchId && nardState.matchId && msg.matchId !== nardState.matchId) return;
+            const curRollSeq = Number(nardState.rollSeq || 0);
             const incomingSeq = Number(msg.rollSeq || 0);
-            if (incomingSeq > 0 && incomingSeq === _lastAnimatedNardRollSeq) return;
+            // Strictly reject duplicate or older rolls so rolled dice can NEVER change
+            if (incomingSeq > 0 && (incomingSeq <= curRollSeq || incomingSeq <= _lastAnimatedNardRollSeq)) return;
+            if (Array.isArray(nardState.dice) && nardState.dice.length === 2 && Array.isArray(nardState.movesLeft) && nardState.movesLeft.length > 0 && nardState.turn === (msg.turn || nardState.turn)) return;
             nardState.turn = msg.turn || nardState.turn;
             nardState.dice = [msg.d1, msg.d2];
             nardState.movesLeft = msg.d1 === msg.d2 ? [msg.d1, msg.d1, msg.d1, msg.d1] : [msg.d1, msg.d2];
-            nardState.rollSeq = incomingSeq || ((nardState.rollSeq || 0) + 1);
+            nardState.rollSeq = incomingSeq || (curRollSeq + 1);
+            nardState.stateSeq = Math.max(Number(nardState.stateSeq || 0) + 1, Number(msg.stateSeq || 0));
             _lastAnimatedNardRollSeq = nardState.rollSeq;
             SoundFX.diceRattle();
             syncDiceAnimsFromState(true);
@@ -16522,19 +16533,24 @@
             showToast(`🎲 ${rollerLabel} zar attı: ${msg.d1} - ${msg.d2}`, 'info');
           }
         } else if (msg.type === 'nard_sync' && msg.state) {
+          if (isPacketFromMe(msg)) return;
+          if (msg.room && normRoom(msg.room) !== normRoom(currentRoom)) return;
           if (gameMode !== 'online' && getRoomPeers().length > 0) {
             gameMode = 'online';
             const ns = document.getElementById('nard-mode-select');
             if (ns) ns.value = 'online';
           }
           if (gameMode === 'online') {
-            const prevRollSeq = nardState ? (nardState.rollSeq || 0) : 0;
-            const prevDiceKey = (nardState && nardState.dice) ? nardState.dice.join('-') : '';
+            if (!shouldAcceptIncomingNardState(nardState, msg.state)) return;
+            const prevRollSeq = nardState ? Number(nardState.rollSeq || 0) : 0;
+            const prevMatchId = nardState ? (nardState.matchId || '') : '';
             nardState = msg.state;
-            const newRollSeq = nardState ? (nardState.rollSeq || 0) : 0;
-            const newDiceKey = (nardState && nardState.dice) ? nardState.dice.join('-') : '';
-            const alreadyAnimated = (newRollSeq > 0 && newRollSeq === _lastAnimatedNardRollSeq);
-            const isNewRoll = !alreadyAnimated && !!(nardState && nardState.dice && nardState.dice.length === 2 && (newRollSeq !== prevRollSeq || (newDiceKey !== '' && newDiceKey !== prevDiceKey)));
+            if (nardState.matchId && prevMatchId && nardState.matchId !== prevMatchId) {
+              _lastAnimatedNardRollSeq = -1;
+            }
+            const newRollSeq = nardState ? Number(nardState.rollSeq || 0) : 0;
+            const alreadyAnimated = (newRollSeq > 0 && newRollSeq <= _lastAnimatedNardRollSeq);
+            const isNewRoll = !alreadyAnimated && !!(nardState && nardState.dice && nardState.dice.length === 2 && newRollSeq > prevRollSeq);
             if (isNewRoll) {
               _lastAnimatedNardRollSeq = newRollSeq;
               SoundFX.diceRattle();
@@ -16590,14 +16606,26 @@
             renderDomino();
           }
         } else if (msg.type === 'domino_sync' && msg.state) {
+          if (isPacketFromMe(msg)) return;
+          if (msg.room && normRoom(msg.room) !== normRoom(currentRoom)) return;
           if (gameMode !== 'online' && getRoomPeers().length > 0) {
             gameMode = 'online';
             const ds = document.getElementById('domino-mode-select');
             if (ds) ds.value = 'online';
           }
           if (gameMode === 'online') {
+            const sameDomMatch = (!dominoState || !dominoState.matchId || !msg.state.matchId || dominoState.matchId === msg.state.matchId);
+            if (!sameDomMatch && dominoState && !dominoState.matchWinner && !dominoState.roundWinner && Number(msg.state.createdAt || 0) < Number(dominoState.createdAt || 0)) {
+              return;
+            }
+            if (sameDomMatch && dominoState && dominoState.phase === 'playing' && msg.state.phase === 'playing') {
+              const curDSeq = Number(dominoState.stateSeq || 0);
+              const incDSeq = Number(msg.state.stateSeq || 0);
+              if (incDSeq > 0 && curDSeq > 0 && incDSeq <= curDSeq) return;
+            }
             if (dominoState && dominoState.phase === 'picking' && msg.state.phase === 'picking') {
               mergeDominoPickingHands(dominoState, msg.state);
+              if (Number(msg.state.stateSeq || 0) > Number(dominoState.stateSeq || 0)) dominoState.stateSeq = Number(msg.state.stateSeq || 0);
             } else {
               dominoState = msg.state;
               if (dominoState && dominoState.ruleMode) domRuleMode = dominoState.ruleMode;
@@ -16634,7 +16662,7 @@
           if (d && d.fromProfile) handleIncomingNet({ type: 'friend_request', toId: profile.id, from: d.fromProfile });
         });
         socket.on('friend-accepted', (d) => handleIncomingNet({ type: 'friend_accept', toId: profile.id, by: d.byProfile }));
-        socket.on('game-sync', (d) => handleIncomingNet({ type: d.game === 'nard' ? 'nard_sync' : 'domino_sync', room: currentRoom, state: d.state }));
+        socket.on('game-sync', (d) => handleIncomingNet({ type: d.game === 'nard' ? 'nard_sync' : 'domino_sync', room: (d && d.room) ? d.room : currentRoom, state: d.state, _senderId: d && d._senderId, _senderSid: d && d._senderSid, _mid: d && d._mid }));
         socket.on('chat-message', (d) => handleIncomingNet({ type: 'chat', room: currentRoom, sender: d.sender, senderId: d.senderId, text: d.text, vipLevel: d.vipLevel || 0 }));
         socket.on('voice-chunk', (d) => handleIncomingNet({ type: 'voice_chunk', room: currentRoom, ...d }));
       socket.on('music-chunk', (d) => handleIncomingNet({ type: 'music_chunk', room: currentRoom, ...d }));
@@ -18138,16 +18166,53 @@
 
     let nardMatchScore = { 1: 0, 2: 0 };
 
+    let _nardNoMoveTimer = null;
     function createNardState() {
+      if (_nardNoMoveTimer) { clearTimeout(_nardNoMoveTimer); _nardNoMoveTimer = null; }
       const board = Array.from({ length: 24 }, () => ({ owner: 0, count: 0 }));
       board[0] = { owner: 1, count: 15 };
       board[12] = { owner: 2, count: 15 };
       diceAnims = [];
       checkerAnim = null;
+      _lastAnimatedNardRollSeq = -1;
       return {
+        matchId: 'nard_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        createdAt: Date.now(),
         board, off: { 1: 0, 2: 0 }, turn: 1, dice: [], movesLeft: [], usedDiceFlags: [],
-        selected: null, headMovedThisTurn: 0, turnCount: { 1: 0, 2: 0 }, history: [], winner: 0, rollSeq: 0
+        selected: null, headMovedThisTurn: 0, turnCount: { 1: 0, 2: 0 }, history: [], winner: 0, rollSeq: 0, stateSeq: 0
       };
+    }
+    function shouldAcceptIncomingNardState(cur, inc) {
+      if (!inc || !Array.isArray(inc.board)) return false;
+      if (!cur) return true;
+      const sameMatch = (!cur.matchId || !inc.matchId || cur.matchId === inc.matchId);
+      if (!sameMatch) {
+        const curCreated = Number(cur.createdAt || 0);
+        const incCreated = Number(inc.createdAt || 0);
+        if (cur.winner > 0 || (cur.stateSeq || 0) === 0) return true;
+        return incCreated >= curCreated;
+      }
+      const curStateSeq = Number(cur.stateSeq || 0);
+      const incStateSeq = Number(inc.stateSeq || 0);
+      const curRollSeq = Number(cur.rollSeq || 0);
+      const incRollSeq = Number(inc.rollSeq || 0);
+      // Reject stale stateSeq or stale rollSeq
+      if (incStateSeq > 0 && curStateSeq > 0 && incStateSeq < curStateSeq) return false;
+      if (incRollSeq < curRollSeq) return false;
+      // IMMUTABLE DICE LOCK: once dice are rolled for a rollSeq, they can NEVER change to different numbers
+      const curHasDice = Array.isArray(cur.dice) && cur.dice.length === 2;
+      const incHasDice = Array.isArray(inc.dice) && inc.dice.length === 2;
+      if (curHasDice && incHasDice && incRollSeq === curRollSeq) {
+        if (cur.dice[0] !== inc.dice[0] || cur.dice[1] !== inc.dice[1]) return false;
+      }
+      // Protect active rolled dice on same rollSeq from being wiped by a stale/equal stateSeq packet
+      if (curHasDice && Array.isArray(cur.movesLeft) && cur.movesLeft.length > 0 && incRollSeq === curRollSeq) {
+        if (!incHasDice && incStateSeq <= curStateSeq) return false;
+        if (incStateSeq === curStateSeq && Array.isArray(inc.movesLeft) && inc.movesLeft.length >= cur.movesLeft.length) return false;
+      }
+      // Avoid redundant equal stateSeq overwrite
+      if (incStateSeq > 0 && curStateSeq > 0 && incStateSeq === curStateSeq && incRollSeq === curRollSeq) return false;
+      return true;
     }
 
     // OFFICIAL AZERBAIJAN UZUN NARD RULE:
@@ -18990,6 +19055,7 @@
         nardState.dice = []; nardState.movesLeft = []; nardState.selected = null; nardState.headMovedThisTurn = 0; nardState.history = [];
         diceAnims = [];
       }
+      nardState.stateSeq = Number(nardState.stateSeq || 0) + 1;
       updateNardHud();
       if (gameMode === 'online') sendNet('nard_sync', { room: currentRoom, game: 'nard', state: { ...nardState, history: [] } });
     }
@@ -19019,22 +19085,29 @@
       nardState.movesLeft = d1 === d2 ? [d1, d1, d1, d1] : [d1, d2];
       nardState.turnCount[nardState.turn]++;
       nardState.headMovedThisTurn = 0; nardState.history = [];
-      nardState.rollSeq = (nardState.rollSeq || 0) + 1;
+      nardState.rollSeq = Number(nardState.rollSeq || 0) + 1;
+      nardState.stateSeq = Number(nardState.stateSeq || 0) + 1;
       _lastAnimatedNardRollSeq = nardState.rollSeq;
+      if (_nardNoMoveTimer) { clearTimeout(_nardNoMoveTimer); _nardNoMoveTimer = null; }
 
       SoundFX.diceRattle();
       launchDicePhysics(d1, d2, nardState.turn);
       updateNardHud();
       if (gameMode === 'online') {
-        sendNet('nard_roll', { room: currentRoom, d1, d2, turn: nardState.turn, rollSeq: nardState.rollSeq, rollerName: profile.name, senderId: profile.id, _netId: MY_SESSION_ID });
+        sendNet('nard_roll', { room: currentRoom, matchId: nardState.matchId || '', d1, d2, turn: nardState.turn, rollSeq: nardState.rollSeq, stateSeq: nardState.stateSeq, rollerName: profile.name, senderId: profile.id, _netId: MY_SESSION_ID });
         sendNet('nard_sync', { room: currentRoom, game: 'nard', state: { ...nardState, history: [] } });
       }
 
       if (!hasAnyLegalMove(nardState)) {
         showToast(`Zar ${d1}-${d2} geldi, geçerli hamle yok!`, 'warn');
-        setTimeout(() => {
+        const _noMoveMatchId = nardState.matchId || '';
+        const _noMoveRollSeq = nardState.rollSeq;
+        _nardNoMoveTimer = setTimeout(() => {
+          _nardNoMoveTimer = null;
+          if (!nardState || (nardState.matchId || '') !== _noMoveMatchId || Number(nardState.rollSeq || 0) !== _noMoveRollSeq) return;
           nardState.turn = nardState.turn === 1 ? 2 : 1;
           nardState.dice = []; nardState.movesLeft = []; diceAnims = [];
+          nardState.stateSeq = Number(nardState.stateSeq || 0) + 1;
           updateNardHud();
           if (gameMode === 'online') sendNet('nard_sync', { room: currentRoom, game: 'nard', state: { ...nardState, history: [] } });
         }, 1100);
@@ -19282,6 +19355,9 @@
       const shuffled = cryptoShuffle(deck);
       const pool = shuffled.map((tile, idx) => ({ id: idx, tile, takenBy: 0 }));
       return {
+        matchId: 'dom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        createdAt: Date.now(),
+        stateSeq: 0,
         phase: 'picking', // 'picking' -> 'playing'
         pickTurn: 1,
         ruleMode: ruleMode, // '101' or '365'
@@ -24619,8 +24695,10 @@
         if (nardState.history.length === 0 || checkerAnim) return;
         const prev = JSON.parse(nardState.history.pop());
         nardState.board = prev.board; nardState.off = prev.off; nardState.movesLeft = prev.movesLeft; nardState.headMovedThisTurn = prev.headMovedThisTurn; nardState.selected = null;
-        diceAnims.forEach(d => d.used = false);
+        nardState.stateSeq = Number(nardState.stateSeq || 0) + 1;
+        syncDiceAnimsFromState(false);
         updateNardHud();
+        if (gameMode === 'online') sendNet('nard_sync', { room: currentRoom, game: 'nard', state: { ...nardState, history: [] } });
       });
       document.getElementById('nard-mode-select').addEventListener('change', () => {
         gameMode = 'online';
@@ -28905,6 +28983,7 @@
 
     function broadcastMafiaSync() {
       if (!mafiaState || !mafiaRoomCode) return;
+      mafiaState.stateSeq = Number(mafiaState.stateSeq || 0) + 1;
       sendNet('mafia_sync', { room: mafiaRoomCode, state: mafiaState });
     }
 
@@ -29439,7 +29518,11 @@
         return;
       }
       if (msg.type === 'mafia_sync' && msg.state) {
+        if (isPacketFromMe(msg)) return;
         if (!mafiaIsHost()) {
+          const curMSeq = mafiaState ? Number(mafiaState.stateSeq || 0) : 0;
+          const incMSeq = Number(msg.state.stateSeq || 0);
+          if (mafiaState && incMSeq > 0 && curMSeq > 0 && incMSeq < curMSeq && msg.state.phase !== 'lobby') return;
           mafiaState = msg.state;
           const now = Date.now();
           (mafiaState.chat || []).slice(-6).forEach(cm => {
