@@ -2269,6 +2269,75 @@ function sanitizeIncomingProfile(p, fallbackName, fallbackAvatar, fallbackBio, e
   return sanitized;
 }
 
+
+// ============================================================
+//  V171: REAL MP3 AI VOICE HOST TTS PROXY (TR / AZ, LRU CACHE)
+// ============================================================
+const ttsAudioCache = new Map();
+const TTS_CACHE_MAX = 250;
+
+async function handleTtsProxyApi(rawLang, rawText, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  const lang = String(rawLang || 'tr').toLowerCase() === 'az' ? 'az' : 'tr';
+  const cleanText = String(rawText || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 240);
+  if (!cleanText) {
+    res.writeHead(400, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: false, error: 'Metin bos.' }));
+    return;
+  }
+  // Google TTS supports tl=tr natively (tl=az returns 400); converting ə->e gives crisp Azerbaijani pronunciation via tl=tr
+  const spokenText = (lang === 'az')
+    ? cleanText.replace(/ə/g, 'e').replace(/Ə/g, 'E')
+    : cleanText;
+  const cacheKey = `${lang}|${spokenText}`;
+  if (ttsAudioCache.has(cacheKey)) {
+    const buf = ttsAudioCache.get(cacheKey);
+    res.writeHead(200, {
+      'Content-Type': 'audio/mpeg',
+      'Content-Length': buf.length,
+      'Cache-Control': 'public, max-age=86400'
+    });
+    res.end(buf);
+    return;
+  }
+  try {
+    const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=tr&q=${encodeURIComponent(spokenText)}`;
+    const resp = await fetch(ttsUrl, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+        'Referer': 'https://translate.google.com/'
+      }
+    });
+    if (!resp.ok) {
+      res.writeHead(502, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: `TTS upstream ${resp.status}` }));
+      return;
+    }
+    const arrBuf = await resp.arrayBuffer();
+    const buf = Buffer.from(arrBuf);
+    if (buf.length < 100) {
+      res.writeHead(502, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'TTS empty audio' }));
+      return;
+    }
+    if (ttsAudioCache.size >= TTS_CACHE_MAX) {
+      const oldestKey = ttsAudioCache.keys().next().value;
+      if (oldestKey) ttsAudioCache.delete(oldestKey);
+    }
+    ttsAudioCache.set(cacheKey, buf);
+    res.writeHead(200, {
+      'Content-Type': 'audio/mpeg',
+      'Content-Length': buf.length,
+      'Cache-Control': 'public, max-age=86400'
+    });
+    res.end(buf);
+  } catch (e) {
+    console.error('[TTS Proxy] error:', e.message);
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: false, error: 'TTS hatasi' }));
+  }
+}
+
 async function handleAuthApi(pathname, req, res) {
   if (req.method === 'OPTIONS') {
     return sendJson(res, 200, { ok: true });
@@ -3878,6 +3947,10 @@ if (express && SocketIOServer) {
     handleSfxProxyApi(String(req.query.file || '').trim(), res);
   });
 
+  app.get('/api/tts', (req, res) => {
+    handleTtsProxyApi(req.query.lang, req.query.text, res);
+  });
+
   app.use('/api/auth', (req, res) => {
     const fullPath = '/api/auth' + (req.path || '');
     handleAuthApi(fullPath, req, res).catch((e) => { console.error('[Auth]', e.message); sendJson(res, 500, { ok: false, error: 'Giris sirasinda sunucu hatasi olustu.' }); });
@@ -4855,6 +4928,11 @@ const activeDamaStates = new Map();
     if (parsedUrl.pathname === '/api/sfx-proxy') {
       const file = String(parsedUrl.searchParams.get('file') || '').trim();
       handleSfxProxyApi(file, res);
+      return;
+    }
+
+    if (parsedUrl.pathname === '/api/tts') {
+      handleTtsProxyApi(parsedUrl.searchParams.get('lang'), parsedUrl.searchParams.get('text'), res);
       return;
     }
 
