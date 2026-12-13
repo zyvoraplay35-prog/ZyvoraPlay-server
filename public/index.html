@@ -3267,8 +3267,8 @@
       border-radius: 9999px;
       z-index: 2;
       pointer-events: none;
-      -webkit-mask-image: radial-gradient(circle, transparent 54%, black 63%, black 100%);
-      mask-image: radial-gradient(circle, transparent 54%, black 63%, black 100%);
+      -webkit-mask-image: radial-gradient(circle, transparent 66%, black 78%, black 100%);
+      mask-image: radial-gradient(circle, transparent 66%, black 78%, black 100%);
       animation: bondEpicSpin 8s linear infinite;
     }
     .bond-fx-cp.bond-fx-epic .bond-fx-epic-aura {
@@ -3283,6 +3283,48 @@
       from { transform: rotate(0deg); }
       to   { transform: rotate(360deg); }
     }
+    /* V165: Precision Circular Avatar Fit inside CP & Dost Frames (zero face cutoff) */
+    .bond-png-frame-wrap.bond-fx-friend {
+      inset: -58%;
+    }
+    .bond-av-fit-cp {
+      transform: scale(0.86);
+      transform-origin: center center;
+    }
+    .bond-av-fit-friend {
+      transform: scale(0.84) translateY(3%);
+      transform-origin: center center;
+    }
+
+    /* V165: 6-Tier Level-Evolving Name Colors (Lv.1, 10, 20, 30, 40, 50) for CP & Dost */
+    @keyframes bondNameShimmer {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .bond-lv-name {
+      display: inline-block;
+      font-weight: 900;
+      letter-spacing: 0.015em;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    /* CP Name Colors */
+    .bond-name-cp-1  { background-image: linear-gradient(90deg, #fecdd3, #fb7185, #fecdd3); filter: drop-shadow(0 0 5px rgba(251,113,133,0.75)); }
+    .bond-name-cp-10 { background-image: linear-gradient(90deg, #f9a8d4, #ec4899, #fbcfe8); filter: drop-shadow(0 0 7px rgba(236,72,153,0.85)); }
+    .bond-name-cp-20 { background-image: linear-gradient(90deg, #fda4af, #f43f5e, #fde68a); filter: drop-shadow(0 0 8px rgba(244,63,94,0.9)); }
+    .bond-name-cp-30 { background-image: linear-gradient(90deg, #fed7aa, #fb7185, #fbbf24); filter: drop-shadow(0 0 9px rgba(251,146,60,0.92)); }
+    .bond-name-cp-40 { background-image: linear-gradient(90deg, #fde047, #f43f5e, #fb923c, #fef08a); background-size: 220% 100%; animation: bondNameShimmer 3s ease infinite; filter: drop-shadow(0 0 10px rgba(244,63,94,0.95)); }
+    .bond-name-cp-50 { background-image: linear-gradient(90deg, #fef08a, #ffffff, #fb7185, #f59e0b, #fef08a); background-size: 260% 100%; animation: bondNameShimmer 2.2s linear infinite; filter: drop-shadow(0 0 12px rgba(253,224,71,0.98)) drop-shadow(0 0 6px rgba(244,63,94,0.9)); }
+    /* Dostluk Name Colors */
+    .bond-name-friend-1  { background-image: linear-gradient(90deg, #e0f2fe, #7dd3fc, #bae6fd); filter: drop-shadow(0 0 5px rgba(125,211,252,0.75)); }
+    .bond-name-friend-10 { background-image: linear-gradient(90deg, #7dd3fc, #0ea5e9, #e0f2fe); filter: drop-shadow(0 0 7px rgba(14,165,233,0.88)); }
+    .bond-name-friend-20 { background-image: linear-gradient(90deg, #67e8f9, #3b82f6, #a5f3fc); filter: drop-shadow(0 0 8px rgba(56,189,248,0.92)); }
+    .bond-name-friend-30 { background-image: linear-gradient(90deg, #93c5fd, #e0f2fe, #fde047); filter: drop-shadow(0 0 9px rgba(96,165,250,0.95)); }
+    .bond-name-friend-40 { background-image: linear-gradient(90deg, #fde047, #38bdf8, #818cf8, #fef08a); background-size: 220% 100%; animation: bondNameShimmer 3s ease infinite; filter: drop-shadow(0 0 10px rgba(56,189,248,0.95)); }
+    .bond-name-friend-50 { background-image: linear-gradient(90deg, #fef08a, #ffffff, #38bdf8, #f59e0b, #fef08a); background-size: 260% 100%; animation: bondNameShimmer 2.2s linear infinite; filter: drop-shadow(0 0 12px rgba(253,224,71,0.98)) drop-shadow(0 0 6px rgba(56,189,248,0.95)); }
+
     /* Profile Reward Strip Cards */
     .bond-reward-tile {
       transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
@@ -17481,11 +17523,17 @@
               ? (_seatIsLv10 ? ' cp-lv10-seat-ring' : ' cp-seat-ring')
               : (_seatIsLv10 ? ' dost-lv10-seat-ring' : ' dost-seat-ring'))
             : '';
-          const _seatCrownHtml = _seatRel
+          const _seatCrownHtml = (!_seatAutoBondFrameHtml && _seatRel)
             ? (_seatRel.type === 'cp'
               ? '<img src="/media/cp_ruby_heart_3d.webp?v=158" alt="❤️" class="absolute -top-3.5 left-1/2 -translate-x-1/2 z-30 w-5 h-5 object-contain pointer-events-none drop-shadow-[0_0_8px_rgba(244,63,94,0.95)]" />'
               : (_seatIsLv10 ? '<span class="absolute -top-3 left-1/2 -translate-x-1/2 z-30 text-sm drop-shadow-[0_0_8px_rgba(251,191,36,0.98)] pointer-events-none">👑</span>' : ''))
             : '';
+          const _seatAvFitCls = _seatAutoBondFrameHtml
+            ? (_seatRel.type === 'cp' ? ' bond-av-fit-cp' : ' bond-av-fit-friend')
+            : '';
+          const _seatNameHtml = (_seatRel && typeof formatBondLevelNameSpan === 'function')
+            ? formatBondLevelNameSpan(p.name, _seatRel.type, _seatBondLv)
+            : formatVipNameSpan(p.name, pVip ? pVip.level : 0, p.nameColor || '');
           const _seatBondBadge = '';
 
           if (isHostSeat) {
@@ -17494,47 +17542,47 @@
               <div class="vc-throne-wrap rounded-3xl px-3.5 pt-2 pb-2.5 flex flex-col items-center relative">
                 <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 text-sm drop-shadow-[0_0_8px_rgba(251,191,36,0.95)]">👑</span>
                 <div class="relative w-[68px] h-[68px] sm:w-[76px] sm:h-[76px] rounded-full border-[3px] ${ringBorder}${_seatRingExtra} bg-[#0e0722] flex items-center justify-center text-3xl" style="${vipBorderStyle}">
-                  <span class="relative z-10 w-full h-full rounded-full overflow-hidden flex items-center justify-center">${renderAvatarInnerHtml(p.avatar, p.avatarPhoto, 'rounded-full')}</span>
+                  <span class="relative z-10 w-full h-full rounded-full overflow-hidden flex items-center justify-center${_seatAvFitCls}">${renderAvatarInnerHtml(p.avatar, p.avatarPhoto, 'rounded-full')}</span>
                   ${renderVipFrameOverlayHtml(_seatVipFrame)}${_seatAutoBondFrameHtml}
                   ${micBadgeHtml}
                 </div>
                 ${pFounder ? '<span class="founder-gold-badge mt-1"><span class="founder-gold-orn">✦ 👑</span><span class="founder-gold-text">𝒦𝒰𝑅𝒰𝒞𝒰</span><span class="founder-gold-orn">✦</span></span>' : `<span class="mt-1.5 px-3 py-0.5 rounded-full bg-[#1a0e38]/95 border border-amber-400/75 text-amber-200 text-[10px] font-black shadow">${pOwner ? 'Oda Sahibi' : 'Sunucu'}</span>`}
               </div>
-              <span class="px-3.5 py-0.5 rounded-full bg-[#160b30]/95 border border-amber-400/55 text-xs font-black text-white max-w-[140px] truncate shadow">${formatVipNameSpan(p.name, pVip ? pVip.level : 0, p.nameColor || '')}</span>`
+              <span class="px-3.5 py-0.5 rounded-full bg-[#160b30]/95 border border-amber-400/55 text-xs font-black text-white max-w-[140px] truncate shadow">${_seatNameHtml}</span>`
             : `
               <div class="flex flex-col items-center relative">
                 <div class="zy-seat-throne-box is-host">
                   ${buildLuxuryThroneSvg(_activeSeatStyle, 'h_' + i)}
                   <div class="zy-seat-avatar-core relative w-[56px] h-[56px] sm:w-[62px] sm:h-[62px] rounded-full border-[2.5px] ${ringBorder}${_seatRingExtra} bg-[#0e0722] flex items-center justify-center text-3xl" style="${vipBorderStyle}">
-                    <span class="relative z-10 w-full h-full rounded-full overflow-hidden flex items-center justify-center">${renderAvatarInnerHtml(p.avatar, p.avatarPhoto, 'rounded-full')}</span>
+                    <span class="relative z-10 w-full h-full rounded-full overflow-hidden flex items-center justify-center${_seatAvFitCls}">${renderAvatarInnerHtml(p.avatar, p.avatarPhoto, 'rounded-full')}</span>
                     ${renderVipFrameOverlayHtml(_seatVipFrame)}${_seatAutoBondFrameHtml}
                   </div>
                   <div class="zy-seat-mic-badge">${micBadgeHtml}</div>
                 </div>
                 ${pFounder ? '<span class="founder-gold-badge mt-0.5"><span class="founder-gold-orn">✦ 👑</span><span class="founder-gold-text">𝒦𝒰𝑅𝒰𝒞𝒰</span><span class="founder-gold-orn">✦</span></span>' : `<span class="mt-0.5 px-3 py-0.5 rounded-full bg-[#1a0e38]/95 border border-amber-400/75 text-amber-200 text-[10px] font-black shadow">${pOwner ? 'Oda Sahibi' : 'Sunucu'}</span>`}
               </div>
-              <span class="px-3.5 py-0.5 rounded-full bg-[#160b30]/95 border border-amber-400/55 text-xs font-black text-white max-w-[140px] truncate shadow">${formatVipNameSpan(p.name, pVip ? pVip.level : 0, p.nameColor || '')}</span>`;
+              <span class="px-3.5 py-0.5 rounded-full bg-[#160b30]/95 border border-amber-400/55 text-xs font-black text-white max-w-[140px] truncate shadow">${_seatNameHtml}</span>`;
           } else {
             card.className = `flex flex-col items-center text-center gap-1 transition hover:scale-[1.05] cursor-pointer`;
             card.innerHTML = _isSimpleSeat ? `
               <div class="relative w-[60px] h-[60px] sm:w-[68px] sm:h-[68px] rounded-full border-[2.5px] ${ringBorder}${_seatRingExtra} bg-[#0e0722] flex items-center justify-center text-2xl sm:text-3xl" style="${vipBorderStyle}">
                 ${_seatCrownHtml}
-                <span class="relative z-10 w-full h-full rounded-full overflow-hidden flex items-center justify-center">${renderAvatarInnerHtml(p.avatar, p.avatarPhoto, 'rounded-full')}</span>
+                <span class="relative z-10 w-full h-full rounded-full overflow-hidden flex items-center justify-center${_seatAvFitCls}">${renderAvatarInnerHtml(p.avatar, p.avatarPhoto, 'rounded-full')}</span>
                 ${renderVipFrameOverlayHtml(_seatVipFrame)}${_seatAutoBondFrameHtml}
                 ${micBadgeHtml}
               </div>
-              <p class="text-[11px] sm:text-xs font-extrabold text-white truncate max-w-[82px] sm:max-w-[96px] leading-tight">${formatVipNameSpan(p.name, pVip ? pVip.level : 0, p.nameColor || '')}</p>${_seatBondBadge}${pFounder ? '<span class="founder-gold-badge mt-0.5"><span class="founder-gold-orn">✦ 👑</span><span class="founder-gold-text">𝒦𝒰𝑅𝒰𝒞𝒰</span><span class="founder-gold-orn">✦</span></span>' : ''}`
+              <p class="text-[11px] sm:text-xs font-extrabold text-white truncate max-w-[82px] sm:max-w-[96px] leading-tight">${_seatNameHtml}</p>${_seatBondBadge}${pFounder ? '<span class="founder-gold-badge mt-0.5"><span class="founder-gold-orn">✦ 👑</span><span class="founder-gold-text">𝒦𝒰𝑅𝒰𝒞𝒰</span><span class="founder-gold-orn">✦</span></span>' : ''}`
             : `
               <div class="zy-seat-throne-box">
                 ${buildLuxuryThroneSvg(_activeSeatStyle, 'g_' + i)}
                 <div class="zy-seat-avatar-core relative w-[48px] h-[48px] sm:w-[54px] sm:h-[54px] rounded-full border-[2px] ${ringBorder}${_seatRingExtra} bg-[#0e0722] flex items-center justify-center text-2xl" style="${vipBorderStyle}">
                   ${_seatCrownHtml}
-                  <span class="relative z-10 w-full h-full rounded-full overflow-hidden flex items-center justify-center">${renderAvatarInnerHtml(p.avatar, p.avatarPhoto, 'rounded-full')}</span>
+                  <span class="relative z-10 w-full h-full rounded-full overflow-hidden flex items-center justify-center${_seatAvFitCls}">${renderAvatarInnerHtml(p.avatar, p.avatarPhoto, 'rounded-full')}</span>
                   ${renderVipFrameOverlayHtml(_seatVipFrame)}${_seatAutoBondFrameHtml}
                 </div>
                 <div class="zy-seat-mic-badge">${micBadgeHtml}</div>
               </div>
-              <p class="text-[11px] sm:text-xs font-extrabold text-white truncate max-w-[84px] sm:max-w-[96px] leading-tight drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">${formatVipNameSpan(p.name, pVip ? pVip.level : 0, p.nameColor || '')}</p>${_seatBondBadge}${pFounder ? '<span class="founder-gold-badge mt-0.5"><span class="founder-gold-orn">✦ 👑</span><span class="founder-gold-text">𝒦𝒰𝑅𝒰𝒞𝒰</span><span class="founder-gold-orn">✦</span></span>' : ''}`;
+              <p class="text-[11px] sm:text-xs font-extrabold text-white truncate max-w-[84px] sm:max-w-[96px] leading-tight drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">${_seatNameHtml}</p>${_seatBondBadge}${pFounder ? '<span class="founder-gold-badge mt-0.5"><span class="founder-gold-orn">✦ 👑</span><span class="founder-gold-text">𝒦𝒰𝑅𝒰𝒞𝒰</span><span class="founder-gold-orn">✦</span></span>' : ''}`;
           }
           if (p.isSelf) {
             card.title = `${p.name} (Sen) — Koltuk İşlemleri`;
@@ -33856,6 +33904,13 @@ ${shareUrl}`;
       return 1;
     }
 
+    function formatBondLevelNameSpan(nameRaw, bondType, levelRaw) {
+      const safeName = (typeof escapeHtml === 'function') ? escapeHtml(String(nameRaw || '')) : String(nameRaw || '');
+      const tier = getBondFrameTierForLevel(levelRaw);
+      const cat = (bondType === 'cp') ? 'cp' : 'friend';
+      return `<span class="bond-lv-name bond-name-${cat}-${tier}">${safeName}</span>`;
+    }
+
     function getBondFrameUrl(bondType, tierRaw) {
       const t = BOND_FRAME_TIERS.includes(Number(tierRaw)) ? Number(tierRaw) : getBondFrameTierForLevel(tierRaw);
       const pad = t < 10 ? ('0' + t) : String(t);
@@ -35273,13 +35328,14 @@ ${shareUrl}`;
             <span class="px-2.5 py-0.5 rounded-full ${hasBond ? 'bg-emerald-500/25 border-emerald-300/60 text-emerald-100' : 'bg-white/10 border-white/15 text-slate-300'} border">Aktif: ${hasBond ? (curSel === 'auto' ? `Oto (Lv.${activeTier})` : `Lv.${activeTier}`) : 'Yok'}</span>
           </div>
 
-          <div class="flex flex-col items-center py-4">
-            <div class="relative w-20 h-20 rounded-full">
-              <div class="w-full h-full rounded-full overflow-hidden border border-white/20 bg-slate-900 flex items-center justify-center">${avInner}</div>
+          <div class="flex flex-col items-center py-5">
+            <div class="relative w-20 h-20 rounded-full bg-[#0e0722] flex items-center justify-center">
+              <div class="w-full h-full rounded-full overflow-hidden border border-white/15 bg-slate-900 flex items-center justify-center ${isCp ? 'bond-av-fit-cp' : 'bond-av-fit-friend'}">${avInner}</div>
               ${livePreviewOverlay}
             </div>
-            <div class="mt-7 text-center">
-              <div class="text-sm font-black text-white">${isCp ? 'CP' : 'DOST'} Lv.${previewTier} — ${meta.name}</div>
+            <div class="mt-8 text-center">
+              <div class="text-sm font-black">${formatBondLevelNameSpan((profile && profile.name) ? profile.name : 'Oyuncu', tab, previewTier)}</div>
+              <div class="text-xs font-black text-white/95 mt-0.5">${isCp ? 'CP' : 'DOST'} Lv.${previewTier} — ${meta.name}</div>
               <div class="text-[10px] text-slate-300/85 mt-0.5">${meta.desc}</div>
             </div>
           </div>
