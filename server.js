@@ -2278,18 +2278,14 @@ const TTS_CACHE_MAX = 250;
 
 async function handleTtsProxyApi(rawLang, rawText, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  const lang = String(rawLang || 'tr').toLowerCase() === 'az' ? 'az' : 'tr';
   const cleanText = String(rawText || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 240);
   if (!cleanText) {
     res.writeHead(400, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ ok: false, error: 'Metin bos.' }));
     return;
   }
-  // Google TTS supports tl=tr natively (tl=az returns 400); converting ə->e gives crisp Azerbaijani pronunciation via tl=tr
-  const spokenText = (lang === 'az')
-    ? cleanText.replace(/ə/g, 'e').replace(/Ə/g, 'E')
-    : cleanText;
-  const cacheKey = `${lang}|${spokenText}`;
+  const spokenText = cleanText;
+  const cacheKey = `tr|${spokenText}`;
   if (ttsAudioCache.has(cacheKey)) {
     const buf = ttsAudioCache.get(cacheKey);
     res.writeHead(200, {
@@ -4424,7 +4420,78 @@ const activeDamaStates = new Map();
       removeFromQuickMatchQueue(socket.id);
       removeSocketFromGameTables(socket.id);
 
-      // 1. Check if another player is already waiting in quickMatchQueue for the same game
+      // 1. PRIORITY: Check if there is ALREADY an active open waiting room for this game in openGameTables!
+      // If another player already clicked Quick Match or opened a waiting room, drop this player straight into THAT room.
+      let bestTable = null;
+      let bestTableRc = '';
+      for (const [rc, tbl] of openGameTables.entries()) {
+        if (!tbl || tbl.started || tbl.ended || tbl.password || tbl.game !== game) continue;
+        if (game === 'domino' && tbl.ruleMode && tbl.ruleMode !== ruleMode) continue;
+        if (!Array.isArray(tbl.seats) || tbl.seats.length === 0 || tbl.seats.length >= (tbl.maxPlayers || 2)) continue;
+        if (tbl.seats.some(s => normId(s.id) === myNormId)) continue;
+        // Verify at least one seated player is still online (even if their socket.id changed on reconnect)
+        const aliveSeat = tbl.seats.find(s => {
+          if (s.socketId && io.sockets.sockets.has(s.socketId)) return true;
+          const byUid = findSocketsByUserId(s.id, socket.id, '');
+          if (byUid && byUid.length > 0) { s.socketId = byUid[0]; return true; }
+          return false;
+        });
+        if (!aliveSeat) continue;
+        // Prefer exact stake match first, otherwise allow joining any open waiting room for this game
+        if (!bestTable || (tbl.stake === stake && bestTable.stake !== stake) || (tbl.isQuickMatch && !bestTable.isQuickMatch)) {
+          bestTable = tbl;
+          bestTableRc = rc;
+        }
+      }
+
+      if (bestTable) {
+        const tbl = bestTable;
+        const rc = bestTableRc;
+        const hostSeat = tbl.seats[0];
+        const hostSock = hostSeat && hostSeat.socketId ? io.sockets.sockets.get(hostSeat.socketId) : null;
+        // Remove any queued entries belonging to players already in this table
+        for (let qi = quickMatchQueue.length - 1; qi >= 0; qi--) {
+          const q = quickMatchQueue[qi];
+          if (q && tbl.seats.some(s => normId(s.id) === normId(q.player && q.player.id))) {
+            quickMatchQueue.splice(qi, 1);
+          }
+        }
+        tbl.seats.push({ id: myPlayer.id, name: myPlayer.name, avatar: myPlayer.avatar, socketId: socket.id });
+        tbl.updatedAt = Date.now();
+        socket.join(tbl.room);
+        const seatsSorted = tbl.seats.map(s => ({ id: s.id, name: s.name, avatar: s.avatar || '🦁', isBot: false }))
+          .sort((a, b) => formatAzPlayerId(a.id).localeCompare(formatAzPlayerId(b.id)));
+        broadcastOpenGameTables();
+
+        socket.emit('quick-match-found', {
+          room: tbl.room, game, ruleMode: tbl.ruleMode || ruleMode, stake: tbl.stake || stake,
+          opponent: { id: hostSeat.id, name: hostSeat.name, avatar: hostSeat.avatar || '🦁' },
+          seats: seatsSorted
+        });
+        // For 2-player games (nard/domino/dama/uno), notify host if they are waiting; for Mafia, roster sync updates them without resetting their room!
+        if (hostSock && game !== 'mafia') {
+          hostSock.emit('quick-match-found', {
+            room: tbl.room, game, ruleMode: tbl.ruleMode || ruleMode, stake: tbl.stake || stake,
+            opponent: myPlayer,
+            seats: seatsSorted
+          });
+        }
+        const emitExistingLobbySync = () => {
+          if (game === 'uno') io.to(tbl.room).emit('uno-sync', { room: tbl.room, type: 'lobby', lobby: { room: tbl.room, mode: tbl.mode || 'solo', maxPlayers: tbl.maxPlayers || 2, stake: tbl.stake || stake, seats: seatsSorted } });
+          if (game === 'dama') io.to(tbl.room).emit('dama-sync', { room: tbl.room, type: 'lobby', lobby: { room: tbl.room, variant: tbl.variant || 'classic', stake: tbl.stake || stake, seats: seatsSorted } });
+          if (game === 'mafia' && typeof broadcastMafiaRoster === 'function') broadcastMafiaRoster(tbl.room);
+        };
+        if (game === 'mafia' && typeof mafiaRoomPlayers !== 'undefined') {
+          let mMap = mafiaRoomPlayers.get(rc);
+          if (!mMap) { mMap = new Map(); mafiaRoomPlayers.set(rc, mMap); }
+          mMap.set(normId(myPlayer.id), { id: myPlayer.id, name: myPlayer.name, avatar: myPlayer.avatar || '🕵️', socketId: socket.id, joinedAt: Date.now() });
+        }
+        emitExistingLobbySync();
+        setTimeout(emitExistingLobbySync, 650);
+        return;
+      }
+
+      // 2. Fallback: Check if another player is waiting in quickMatchQueue without a table yet
       let matchIdx = quickMatchQueue.findIndex(q => {
         if (q.socketId === socket.id) return false;
         if (normId(q.player.id) === myNormId) return false;
@@ -4433,10 +4500,10 @@ const activeDamaStates = new Map();
         if (q.stake !== stake && !d.anyStake) return false;
         return io.sockets.sockets.has(q.socketId);
       });
-      // Fallback: if no exact-stake match for UNO/Dama, match any waiting player in same game using their stake
-      if (matchIdx === -1 && (game === 'uno' || game === 'dama' || game === 'mafia')) {
+      if (matchIdx === -1) {
         matchIdx = quickMatchQueue.findIndex(q =>
-          q.socketId !== socket.id && normId(q.player.id) !== myNormId && q.game === game && io.sockets.sockets.has(q.socketId)
+          q.socketId !== socket.id && normId(q.player.id) !== myNormId && q.game === game &&
+          (game !== 'domino' || q.ruleMode === ruleMode) && io.sockets.sockets.has(q.socketId)
         );
       }
 
@@ -4452,16 +4519,10 @@ const activeDamaStates = new Map();
         socket.join(room);
         if (oppSock) oppSock.join(room);
 
-        // Register paired table in openGameTables so UNO/Dama lobby immediately shows 2/2 Hazir
         const rc = normId(room);
         openGameTables.set(rc, {
-          room,
-          game,
-          mode: 'solo',
-          variant: d.variant || 'classic',
-          ruleMode,
-          maxPlayers: game === 'mafia' ? 15 : 2,
-          stake: agreedStake,
+          room, game, mode: 'solo', variant: d.variant || 'classic', ruleMode,
+          maxPlayers: game === 'mafia' ? 15 : 2, stake: agreedStake, password: '', isQuickMatch: true, started: false, ended: false,
           seats: [
             { id: opp.player.id, name: opp.player.name, avatar: opp.player.avatar, socketId: opp.socketId },
             { id: myPlayer.id, name: myPlayer.name, avatar: myPlayer.avatar, socketId: socket.id }
@@ -4470,10 +4531,8 @@ const activeDamaStates = new Map();
         });
         broadcastOpenGameTables();
 
-        const payloadForMe = { room, game, ruleMode, stake: agreedStake, opponent: opp.player, seats: seatsSorted };
-        const payloadForOpp = { room, game, ruleMode, stake: agreedStake, opponent: myPlayer, seats: seatsSorted };
-        socket.emit('quick-match-found', payloadForMe);
-        if (oppSock) oppSock.emit('quick-match-found', payloadForOpp);
+        socket.emit('quick-match-found', { room, game, ruleMode, stake: agreedStake, opponent: opp.player, seats: seatsSorted });
+        if (oppSock) oppSock.emit('quick-match-found', { room, game, ruleMode, stake: agreedStake, opponent: myPlayer, seats: seatsSorted });
         if (game === 'mafia' && typeof mafiaRoomPlayers !== 'undefined') {
           let mMap = mafiaRoomPlayers.get(rc);
           if (!mMap) { mMap = new Map(); mafiaRoomPlayers.set(rc, mMap); }
@@ -4487,44 +4546,6 @@ const activeDamaStates = new Map();
         };
         emitLobbySync();
         setTimeout(emitLobbySync, 700);
-        return;
-      }
-
-      // 2. Also check if there is already an open waiting table for this game in openGameTables!
-      for (const [rc, tbl] of openGameTables.entries()) {
-        if (!tbl || tbl.started || tbl.ended || tbl.password || tbl.game !== game) continue;
-        if (game === 'domino' && tbl.ruleMode && tbl.ruleMode !== ruleMode) continue;
-        if (!Array.isArray(tbl.seats) || tbl.seats.length === 0 || tbl.seats.length >= (tbl.maxPlayers || 2)) continue;
-        if (tbl.seats.some(s => normId(s.id) === myNormId)) continue;
-        const hostSeat = tbl.seats[0];
-        const hostSock = hostSeat && hostSeat.socketId ? io.sockets.sockets.get(hostSeat.socketId) : null;
-        if (!hostSock) continue;
-
-        tbl.seats.push({ id: myPlayer.id, name: myPlayer.name, avatar: myPlayer.avatar, socketId: socket.id });
-        tbl.updatedAt = Date.now();
-        socket.join(tbl.room);
-        const seatsSorted = tbl.seats.map(s => ({ id: s.id, name: s.name, avatar: s.avatar || '🦁', isBot: false }))
-          .sort((a, b) => formatAzPlayerId(a.id).localeCompare(formatAzPlayerId(b.id)));
-        broadcastOpenGameTables();
-
-        socket.emit('quick-match-found', {
-          room: tbl.room, game, ruleMode: tbl.ruleMode || ruleMode, stake: tbl.stake || stake,
-          opponent: { id: hostSeat.id, name: hostSeat.name, avatar: hostSeat.avatar || '🦁' },
-          seats: seatsSorted
-        });
-        hostSock.emit('quick-match-found', {
-          room: tbl.room, game, ruleMode: tbl.ruleMode || ruleMode, stake: tbl.stake || stake,
-          opponent: myPlayer,
-          seats: seatsSorted
-        });
-        if (game === 'uno') io.to(tbl.room).emit('uno-sync', { room: tbl.room, type: 'lobby', lobby: { room: tbl.room, mode: tbl.mode || 'solo', maxPlayers: tbl.maxPlayers || 2, stake: tbl.stake || stake, seats: seatsSorted } });
-        if (game === 'dama') io.to(tbl.room).emit('dama-sync', { room: tbl.room, type: 'lobby', lobby: { room: tbl.room, variant: tbl.variant || 'classic', stake: tbl.stake || stake, seats: seatsSorted } });
-        if (game === 'mafia' && typeof mafiaRoomPlayers !== 'undefined') {
-          let mMap = mafiaRoomPlayers.get(rc);
-          if (!mMap) { mMap = new Map(); mafiaRoomPlayers.set(rc, mMap); }
-          mMap.set(normId(myPlayer.id), { id: myPlayer.id, name: myPlayer.name, avatar: myPlayer.avatar || '🕵️', socketId: socket.id, joinedAt: Date.now() });
-          if (typeof broadcastMafiaRoster === 'function') broadcastMafiaRoster(tbl.room);
-        }
         return;
       }
 
