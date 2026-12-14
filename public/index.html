@@ -18717,8 +18717,9 @@
         if (!el) return;
         const pid = el.dataset ? (el.dataset.lkParticipant || '') : '';
         const peerMuted = pid && typeof isPeerDeafenedByMe === 'function' ? isPeerDeafenedByMe(pid) : false;
+        const mafiaNightMuted = !!(el.dataset && el.dataset.mafiaNightMuted === '1');
         el.volume = targetVol;
-        el.muted = Boolean(deafened || peerMuted);
+        el.muted = Boolean(deafened || peerMuted || mafiaNightMuted);
         if (!el.muted) {
           try { el.play().catch(() => {}); } catch {}
         }
@@ -18764,8 +18765,13 @@
       el.setAttribute('playsinline', '');
       el.style.display = 'none';
       document.body.appendChild(el);
-      el.play().catch(() => {});
       lkAudioEls.set(key, el);
+      try { if (typeof currentScreen !== 'undefined' && currentScreen === 'mafia' && typeof syncMafiaNightVoiceIsolation === 'function') syncMafiaNightVoiceIsolation(); } catch {}
+      if (!el.muted) {
+        el.play().catch(() => {
+          try { scheduleAudioResumeBurst(); } catch {}
+        });
+      }
     }
 
     async function disconnectLiveKitRoom() {
@@ -18781,10 +18787,40 @@
       updateLiveKitBadge();
     }
 
+    let lkConnectingPromise = null;
+    let lkConnectingTarget = '';
+
+    function getActiveVoiceRoomCode() {
+      try {
+        if (currentScreen === 'mafia' && typeof mafiaRoomCode !== 'undefined' && mafiaRoomCode) return normRoom(mafiaRoomCode);
+        if (currentScreen === 'uno') {
+          const ur = (typeof unoState !== 'undefined' && unoState && unoState.room) || (typeof unoLobbyConfig !== 'undefined' && unoLobbyConfig && unoLobbyConfig.room) || currentRoom;
+          if (ur) return normRoom(ur);
+        }
+        if (currentScreen === 'dama') {
+          const dr = (typeof damaState !== 'undefined' && damaState && damaState.room) || currentRoom;
+          if (dr) return normRoom(dr);
+        }
+        if (currentScreen === 'voice' && activeVoiceRoomCode) return normRoom(activeVoiceRoomCode);
+        if (currentRoom) return normRoom(currentRoom);
+        if (activeVoiceRoomCode) return normRoom(activeVoiceRoomCode);
+      } catch {}
+      return 'AZER-101';
+    }
+
     async function connectLiveKitRoom(roomCode) {
-      const targetRoom = normRoom(roomCode || currentRoom || 'AZER-101');
+      const targetRoom = normRoom(roomCode || getActiveVoiceRoomCode() || 'AZER-101');
       if (!window.LivekitClient || !isAuthenticated) return false;
-      if (lkConnected && lkRoom && lkRoomName === targetRoom) return true;
+      if (lkConnected && lkRoom && lkRoomName === targetRoom) {
+        try { await lkRoom.startAudio(); } catch {}
+        try { resumeLiveKitPlayback(); } catch {}
+        return true;
+      }
+      if (lkConnectingPromise && lkConnectingTarget === targetRoom) {
+        return lkConnectingPromise;
+      }
+      lkConnectingTarget = targetRoom;
+      lkConnectingPromise = (async () => {
       await disconnectLiveKitRoom();
       try {
         const sess = typeof getStoredAuthSession === 'function' ? getStoredAuthSession() : null;
@@ -18865,16 +18901,32 @@
         const remBox = document.getElementById('remote-audio-container');
         if (remBox) remBox.innerHTML = '';
         updateLiveKitBadge();
+        if (LK.RoomEvent.Reconnected) {
+          room.on(LK.RoomEvent.Reconnected, () => {
+            if (!deafened) scheduleAudioResumeBurst();
+            if (micActive) { try { room.localParticipant.setMicrophoneEnabled(true); } catch {} }
+          });
+        }
         if (micActive) {
           try { await lkRoom.localParticipant.setMicrophoneEnabled(true); } catch {}
         }
+        try { scheduleAudioResumeBurst(); } catch {}
         return true;
       } catch (e) {
         console.warn('[LiveKit] Baglanti kurulamadi, yerel ses motoruna gecildi:', e.message || e);
         await disconnectLiveKitRoom();
         return false;
+      } finally {
+        if (lkConnectingTarget === targetRoom) {
+          lkConnectingPromise = null;
+          lkConnectingTarget = '';
+        }
       }
+      })();
+      return lkConnectingPromise;
     }
+    window.connectLiveKitRoom = connectLiveKitRoom;
+    window.connectLiveKitVoice = connectLiveKitRoom;
 
     async function syncLiveKitMicState(enabled) {
       if (lkConnected && lkRoom && lkRoom.localParticipant) {
@@ -18921,11 +18973,12 @@
       }
       if (!micActive) {
         try {
-          // Ensure LiveKit voice is connected to the active Mafia room before publishing mic!
-          if (currentScreen === 'mafia' && typeof mafiaRoomCode !== 'undefined' && mafiaRoomCode && typeof connectLiveKitVoice === 'function') {
-            const lkCurName = (lkRoom && lkRoom.name) ? normRoom(lkRoom.name) : '';
-            if (!lkConnected || lkCurName !== normRoom(mafiaRoomCode)) {
-              try { await connectLiveKitVoice(mafiaRoomCode); } catch {}
+          // Ensure LiveKit voice is ALWAYS connected to the active room (Mafia, Voice, Nard, Domino, UNO, Dama) before publishing mic!
+          const activeVoiceTarget = getActiveVoiceRoomCode();
+          if (activeVoiceTarget && typeof connectLiveKitRoom === 'function') {
+            const lkCurName = lkRoomName ? normRoom(lkRoomName) : '';
+            if (!lkConnected || !lkRoom || lkCurName !== normRoom(activeVoiceTarget)) {
+              try { await connectLiveKitRoom(activeVoiceTarget); } catch {}
             }
           }
           let lkOk = false;
@@ -24618,10 +24671,29 @@
       if (name === 'chat') { renderFriends(); }
       if (name === 'quests') { renderDailyQuestsScreen(); }
       if (name === 'announcements') { loadAndRenderAnnouncements(); if (typeof trackDailyQuest === 'function') trackDailyQuest('visit_announcements', 1); }
-      if (name === 'mafia' && typeof reportReferralGamePlayed === 'function') reportReferralGamePlayed('mafia');
-      if (name === 'uno' && typeof reportReferralGamePlayed === 'function') reportReferralGamePlayed('uno');
-      if (name === 'dama' && typeof reportReferralGamePlayed === 'function') reportReferralGamePlayed('dama');
-      if (name === 'domino') { if (typeof trackDailyQuest === 'function') trackDailyQuest('play_domino', 1); if (!isSpectatingLiveGame && typeof broadcastRoomGameActivity === 'function') broadcastRoomGameActivity('domino', domRuleMode || '101'); }
+      if (name === 'mafia') {
+        if (typeof reportReferralGamePlayed === 'function') reportReferralGamePlayed('mafia');
+        const mRc = (typeof mafiaRoomCode !== 'undefined' && mafiaRoomCode) ? mafiaRoomCode : currentRoom;
+        if (mRc && typeof connectLiveKitRoom === 'function') connectLiveKitRoom(mRc);
+      }
+      if (name === 'uno') {
+        if (typeof reportReferralGamePlayed === 'function') reportReferralGamePlayed('uno');
+        const uRc = (typeof unoState !== 'undefined' && unoState && unoState.room) || (typeof unoLobbyConfig !== 'undefined' && unoLobbyConfig && unoLobbyConfig.room) || currentRoom;
+        if (uRc && typeof connectLiveKitRoom === 'function') connectLiveKitRoom(uRc);
+      }
+      if (name === 'dama') {
+        if (typeof reportReferralGamePlayed === 'function') reportReferralGamePlayed('dama');
+        const dRc = (typeof damaState !== 'undefined' && damaState && damaState.room) || currentRoom;
+        if (dRc && typeof connectLiveKitRoom === 'function') connectLiveKitRoom(dRc);
+      }
+      if (name === 'nard' && currentRoom && typeof connectLiveKitRoom === 'function') {
+        connectLiveKitRoom(currentRoom);
+      }
+      if (name === 'domino') {
+        if (typeof trackDailyQuest === 'function') trackDailyQuest('play_domino', 1);
+        if (!isSpectatingLiveGame && typeof broadcastRoomGameActivity === 'function') broadcastRoomGameActivity('domino', domRuleMode || '101');
+        if (currentRoom && typeof connectLiveKitRoom === 'function') connectLiveKitRoom(currentRoom);
+      }
       if (name === 'support') { renderSupportCenter(); }
       if (name === 'voice') {
         const targetVoiceNorm = normRoom(currentRoom);
@@ -29952,6 +30024,7 @@
         player: { id: myId, name: profile.name || 'Oyuncu', avatar: profile.avatar || '🕵️', avatarPhoto: profile.avatarPhoto || '' }
       });
       showScreen('mafia');
+      if (typeof connectLiveKitRoom === 'function') connectLiveKitRoom(rc);
       renderMafiaUI();
       showToast(`🕵️ Mafia masasına katıldın! (100 Altın havuza eklendi • Oda: ${rc})`, 'success');
       return true;
@@ -30145,10 +30218,7 @@
             broadcastMafiaSync();
             renderMafiaUI();
           }, 2400);
-          setTimeout(() => {
-            if (!mafiaState || mafiaState.phase !== 'defense' || mafiaState.accusedId !== defAccId || mafiaState.dayNum !== defMatchDay) return;
-            beginMafiaPhase('final_vote');
-          }, 6500);
+          // Full 35-second defense countdown runs completely before final_vote starts (no early auto-skip!)
         }
       } else if (phase === 'final_vote') {
         mafiaState.timer = 20;
@@ -30163,15 +30233,23 @@
         const hp = mafiaState.players.find(p => p.id === mafiaState.pendingHunterId);
         mafiaState.lastReport = `🎯 Avcı (${hp ? hp.name : 'Avcı'}) elendi! Son nefesinde yanında 1 kişiyi götürüyor...`;
         mafiaPushChat('system', '🎯 Avcı', `${hp ? hp.name : 'Avcı'} son atışını seçiyor!`);
+        mafiaState.hunterShotResolved = false;
         if (hp && hp.isBot) {
-          setTimeout(() => {
-            if (!mafiaState || mafiaState.phase !== 'hunter_revenge') return;
-            const alive = mafiaState.players.filter(p => p.alive && p.id !== hp.id);
-            if (alive.length > 0) {
-              const pick = alive[Math.floor(Math.random() * alive.length)];
-              resolveHunterShot(pick.id);
-            }
-          }, 2500);
+          const runBotHunterShot = () => {
+            setTimeout(() => {
+              if (!mafiaState || mafiaState.phase !== 'hunter_revenge' || mafiaState.hunterShotResolved) return;
+              const alive = mafiaState.players.filter(p => p.alive && p.id !== hp.id);
+              if (alive.length > 0) {
+                const pick = alive[Math.floor(Math.random() * alive.length)];
+                resolveHunterShot(pick.id);
+              }
+            }, 1400);
+          };
+          if (window.ZyvoraVoiceHost && typeof window.ZyvoraVoiceHost.afterSpeech === 'function') {
+            window.ZyvoraVoiceHost.afterSpeech(runBotHunterShot, 8000);
+          } else {
+            setTimeout(runBotHunterShot, 4200);
+          }
         }
       }
       startMafiaHostTicker();
@@ -30214,10 +30292,20 @@
           else if (mafiaState.phase === 'defense') beginMafiaPhase('final_vote');
           else if (mafiaState.phase === 'final_vote') resolveMafiaFinalVote();
           else if (mafiaState.phase === 'hunter_revenge') {
+            if (mafiaState.hunterShotResolved) return;
+            mafiaState.hunterShotResolved = true;
             mafiaState.pendingHunterId = null;
-            if (!checkMafiaVictory()) {
-              mafiaState.dayNum += 1;
-              beginMafiaPhase('night');
+            const proceedAfterHunterTimeout = () => {
+              if (!mafiaState || mafiaState.phase !== 'hunter_revenge') return;
+              if (!checkMafiaVictory()) {
+                mafiaState.dayNum += 1;
+                beginMafiaPhase('night');
+              }
+            };
+            if (window.ZyvoraVoiceHost && typeof window.ZyvoraVoiceHost.afterSpeech === 'function') {
+              window.ZyvoraVoiceHost.afterSpeech(proceedAfterHunterTimeout, 8000);
+            } else {
+              proceedAfterHunterTimeout();
             }
           }
         } else {
@@ -30493,7 +30581,7 @@
     window.finishMafiaDefense = function() {
       if (!mafiaState || mafiaState.phase !== 'defense') return;
       const myId = formatAzPlayerId(profile.id);
-      if (myId !== mafiaState.accusedId && !mafiaIsHost()) return;
+      if (myId !== mafiaState.accusedId) return;
       if (mafiaIsHost()) {
         beginMafiaPhase('final_vote');
       } else {
@@ -30502,17 +30590,34 @@
     };
 
     function resolveHunterShot(targetId) {
-      if (!mafiaState || mafiaState.phase !== 'hunter_revenge') return;
+      if (!mafiaState || mafiaState.phase !== 'hunter_revenge' || mafiaState.hunterShotResolved) return;
+      mafiaState.hunterShotResolved = true;
       const target = mafiaState.players.find(p => p.id === targetId && p.alive);
       if (target) {
         target.alive = false;
         const rInfo = MAFIA_ROLES_INFO[target.role] || { name: target.role, icon: '🎭' };
-        mafiaPushChat('system', '🎯 Avcı İntikamı', `Avcı son atışında ${target.name} oyuncusunu yanında götürdü! (${rInfo.icon} ${rInfo.name})`);
+        const shotMsg = `Avcı son atışında ${target.name} oyuncusunu yanında götürdü! (${rInfo.icon} ${rInfo.name})`;
+        mafiaState.lastReport = `🎯 ${shotMsg}`;
+        mafiaPushChat('system', '🎯 Avcı İntikamı', shotMsg);
       }
       mafiaState.pendingHunterId = null;
-      if (checkMafiaVictory()) return;
-      mafiaState.dayNum += 1;
-      beginMafiaPhase('night');
+      if (mafiaTimerInterval) { clearInterval(mafiaTimerInterval); mafiaTimerInterval = null; }
+      broadcastMafiaSync();
+      renderMafiaUI();
+      const continueAfterHunter = () => {
+        setTimeout(() => {
+          if (!mafiaState || mafiaState.phase !== 'hunter_revenge') return;
+          mafiaState.hunterShotResolved = false;
+          if (checkMafiaVictory()) return;
+          mafiaState.dayNum += 1;
+          beginMafiaPhase('night');
+        }, 2200);
+      };
+      if (window.ZyvoraVoiceHost && typeof window.ZyvoraVoiceHost.afterSpeech === 'function') {
+        window.ZyvoraVoiceHost.afterSpeech(continueAfterHunter, 9000);
+      } else {
+        setTimeout(continueAfterHunter, 3500);
+      }
     }
 
     function checkMafiaVictory() {
@@ -30727,14 +30832,27 @@
           }
         }
         const leavingP = (mafiaState.players || []).find(p => p.id === lpId);
-        if (mafiaState.phase === 'lobby') {
+        if (mafiaState.phase === 'lobby' || mafiaState.phase === 'gameover') {
+          const leftName = (leavingP && leavingP.name) || msg.playerName || 'Bir oyuncu';
           if (leavingP) {
             mafiaState.players = mafiaState.players.filter(p => p.id !== lpId);
-            mafiaState.pot = mafiaState.players.length * MAFIA_ENTRY_FEE;
+            if (mafiaState.phase === 'lobby') {
+              mafiaState.pot = mafiaState.players.length * MAFIA_ENTRY_FEE;
+            }
           }
           const realLeft = mafiaState.players.filter(p => !p.isBot).sort((a, b) => a.id.localeCompare(b.id));
           if (realLeft.length > 0 && (!mafiaState.players.some(p => p.id === mafiaState.hostId && !p.isBot))) {
             mafiaState.hostId = realLeft[0].id;
+          }
+          if (mafiaState.phase === 'lobby') {
+            mafiaState.lastReport = `🔍 ${leftName} odadan ayrıldı — rakip aranıyor... (${mafiaState.players.length}/${mafiaState.maxPlayers} oyuncu) • Oyun başlatılana kadar bekleniyor.`;
+            mafiaPushChat('system', '🔍 Rakip Aranıyor', `${leftName} odadan ayrıldı. Yeni oyuncular bekleniyor (${mafiaState.players.length}/${mafiaState.maxPlayers}).`);
+            if (mafiaState.hostId === myId) {
+              if (!mafiaState.isPrivate && typeof socket !== 'undefined' && socket && socket.connected) {
+                socket.emit('game_lobby_upsert', { room: mafiaRoomCode, game: 'mafia', ruleMode: 'classic', stake: 100, maxPlayers: mafiaState.maxPlayers || 15, password: String(mafiaState.password || '').trim(), isQuickMatch: true, player: { id: profile.id, name: profile.name || 'Oyuncu', avatar: profile.avatar || '🕵️' } });
+              }
+              broadcastMafiaSync();
+            }
           }
           renderMafiaUI();
           return;
@@ -30789,15 +30907,27 @@
         return;
       }
       if (!mafiaState || !mafiaIsHost()) return;
-      if (msg.type === 'mafia_join' && msg.player && mafiaState.phase === 'lobby') {
+      if (msg.type === 'mafia_join' && msg.player && (mafiaState.phase === 'lobby' || (mafiaState.phase === 'gameover' && msg.rematchRequest))) {
+        if (mafiaState.phase === 'gameover' && msg.rematchRequest) {
+          restartMafiaInSameRoom({ triggeredByRemote: true, requestingPlayer: msg.player });
+          return;
+        }
         const pid = formatAzPlayerId(msg.player.id);
         const cap = Math.min(15, mafiaState.maxPlayers || 15);
         if (!mafiaState.players.some(p => p.id === pid) && mafiaState.players.length < cap) {
           mafiaState.players.push({ ...msg.player, id: pid, isBot: false, alive: true, role: '', paid: true });
           mafiaState.pot += MAFIA_ENTRY_FEE;
           mafiaPushChat('system', 'Sistem', `${msg.player.name} 100 Altın ile masaya katıldı! (Havuz: ${mafiaState.pot.toLocaleString('tr-TR')} Altın)`);
+          if (mafiaState.players.length < 5) {
+            mafiaState.lastReport = `🔍 Rakip aranıyor... (${mafiaState.players.length}/${cap} oyuncu) — Oyun başlatılana kadar bekleniyor.`;
+          } else {
+            mafiaState.lastReport = `✅ ${mafiaState.players.length}/${cap} oyuncu hazır! Oda sahibi oyunu başlatana kadar bekleniyor.`;
+          }
           broadcastMafiaSync();
           renderMafiaUI();
+        } else {
+          // Already in same room -> resync so client stays aligned
+          broadcastMafiaSync();
         }
       } else if (msg.type === 'mafia_night_action' && mafiaState.phase === 'night') {
         const { fromId, kind, targetId } = msg;
@@ -31205,9 +31335,16 @@
       if (aBody) {
         const aliveTargets = mafiaState.players.filter(p => p.alive);
         if (mafiaState.phase === 'lobby') {
-          if (aTitle) aTitle.textContent = '🕒 Masa Bekleme Odası';
-          aBody.innerHTML = `<p class="text-violet-200/90">Masada <strong>${mafiaState.players.length} / ${mafiaState.maxPlayers}</strong> oyuncu var. Toplam havuz: <strong class="text-amber-300">🪙 ${mafiaState.pot.toLocaleString('tr-TR')} Altın</strong>.</p>
-          <p class="text-[11px] text-slate-300">Oda kodunu (<strong>${mafiaState.room}</strong>) arkadaşlarınla paylaşabilir veya <strong>Botlarla Doldur &amp; Başlat</strong> ile anında oynayabilirsin.</p>`;
+          const needMore = mafiaState.players.length < 5;
+          const notFull = mafiaState.players.length < (mafiaState.maxPlayers || 15);
+          if (aTitle) aTitle.textContent = needMore ? '🔍 Rakip Aranıyor...' : '🕒 Masa Bekleme Odası (Hazır)';
+          aBody.innerHTML = `
+            ${(needMore || notFull) ? `<div class="mb-2 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center gap-2 text-[11px] font-bold text-amber-200">
+              <span class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-ping shrink-0"></span>
+              <span>${needMore ? `🔍 Rakip aranıyor... (${mafiaState.players.length}/5 minimum oyuncu bekleniyor)` : `🔍 Yeni rakipler katılabilir (${mafiaState.players.length}/${mafiaState.maxPlayers}) — Oyun başlatılana kadar bekleniyor`}</span>
+            </div>` : ''}
+            <p class="text-violet-200/90">Aynı Odadasın (<strong>${escapeHtml(mafiaState.room)}</strong>) • <strong>${mafiaState.players.length} / ${mafiaState.maxPlayers}</strong> oyuncu • Havuz: <strong class="text-amber-300">🪙 ${mafiaState.pot.toLocaleString('tr-TR')} Altın</strong>.</p>
+            <p class="text-[11px] text-slate-300 mt-1">${mafiaIsHost() ? 'Diğer oyuncuların katılmasını bekleyebilir veya hazır olduğunda <strong>Oyunu Başlat</strong> / <strong>Botlarla Doldur</strong> butonuna basabilirsin.' : 'Oda sahibi oyunu başlatana kadar masada bekleniyor...'}</p>`;
         } else if (mafiaState.phase === 'intro') {
           if (aTitle) aTitle.textContent = '🎭 Sıralı Rol Tanıtımı';
           aBody.innerHTML = '<p class="text-amber-200 font-bold">Ekran ortasında roller sırayla tanıtılıyor (Mafya → Komiser → Doktor → Seri Katil → Avcı). Hazır ol, birazdan Gece 1 başlıyor!</p>';
@@ -31689,16 +31826,138 @@
     }
     document.getElementById('btn-mafia-leave-permanent')?.addEventListener('click', () => exitMafiaPermanently());
     document.getElementById('btn-mafia-exit-after-end')?.addEventListener('click', () => exitMafiaPermanently());
+    function restartMafiaInSameRoom(opts = {}) {
+      if (!mafiaRoomCode || !mafiaState) return;
+      const rc = normRoom(mafiaRoomCode);
+      const myId = formatAzPlayerId(profile.id);
+      const myName = profile.name || 'Oyuncu';
+
+      // Check if current host is still in room; if host left, elect deterministic next real player
+      const realPlayersNow = (mafiaState.players || [])
+        .filter(p => !p.isBot)
+        .map(p => ({
+          id: formatAzPlayerId(p.id),
+          name: String(p.name || 'Oyuncu').replace(/\s*\(Bot\)$/i, ''),
+          avatar: p.avatar || '🕵️',
+          avatarPhoto: p.avatarPhoto || '',
+          isBot: false,
+          alive: true,
+          role: '',
+          paid: true
+        }));
+
+      if (opts.requestingPlayer && opts.requestingPlayer.id) {
+        const reqId = formatAzPlayerId(opts.requestingPlayer.id);
+        if (!realPlayersNow.some(p => p.id === reqId)) {
+          realPlayersNow.push({
+            id: reqId,
+            name: opts.requestingPlayer.name || 'Oyuncu',
+            avatar: opts.requestingPlayer.avatar || '🕵️',
+            avatarPhoto: opts.requestingPlayer.avatarPhoto || '',
+            isBot: false,
+            alive: true,
+            role: '',
+            paid: true
+          });
+        }
+      }
+      if (!realPlayersNow.some(p => p.id === myId)) {
+        realPlayersNow.push({
+          id: myId,
+          name: myName,
+          avatar: profile.avatar || '🕵️',
+          avatarPhoto: profile.avatarPhoto || '',
+          isBot: false,
+          alive: true,
+          role: '',
+          paid: true
+        });
+      }
+
+      const hostStillPresent = realPlayersNow.some(p => p.id === mafiaState.hostId);
+      const amHost = mafiaIsHost() || (!hostStillPresent && realPlayersNow.sort((a, b) => a.id.localeCompare(b.id))[0]?.id === myId);
+
+      if (!opts.triggeredByRemote) {
+        if (!chargeMafiaEntryFee()) return;
+      }
+
+      // If non-host clicks "Tekrar Oyna" while room is still in gameover, notify host to reset THIS SAME ROOM
+      if (!amHost && mafiaState.phase === 'gameover') {
+        sendNet('mafia_join', {
+          room: rc,
+          rematchRequest: true,
+          player: { id: myId, name: myName, avatar: profile.avatar || '🕵️', avatarPhoto: profile.avatarPhoto || '' }
+        });
+        showToast(`🔄 Aynı odada (${rc}) yeni tur hazırlanıyor — oyun başlatılana kadar bekleniyor...`, 'info');
+        return;
+      }
+
+      // Host (or elected host) resets the EXACT SAME room in-place to lobby!
+      if (mafiaTimerInterval) { clearInterval(mafiaTimerInterval); mafiaTimerInterval = null; }
+      try { if (window.ZyvoraVoiceHost && typeof window.ZyvoraVoiceHost.stop === 'function') window.ZyvoraVoiceHost.stop(); } catch {}
+      try { document.getElementById('mafia-intro-overlay')?.classList.add('hidden'); } catch {}
+      try { document.getElementById('mafia-defense-panel')?.classList.add('hidden'); } catch {}
+
+      const prevSeq = Number(mafiaState.stateSeq || 0);
+      const prevMax = Math.max(5, Math.min(15, Number(mafiaState.maxPlayers) || 15));
+      const prevPriv = !!mafiaState.isPrivate;
+      const prevPass = String(mafiaState.password || '');
+      const prevSerial = mafiaState.enableSerial !== false;
+      const prevHunter = mafiaState.enableHunter !== false;
+
+      mafiaState.hostId = myId;
+      mafiaState.room = rc;
+      mafiaState.isPrivate = prevPriv;
+      mafiaState.password = prevPass;
+      mafiaState.maxPlayers = prevMax;
+      mafiaState.enableSerial = prevSerial;
+      mafiaState.enableHunter = prevHunter;
+      mafiaState.phase = 'lobby';
+      mafiaState.introSequence = [];
+      mafiaState.introIndex = 0;
+      mafiaState.introStepTimer = 4;
+      mafiaState.dayNum = 0;
+      mafiaState.timer = 0;
+      mafiaState.players = realPlayersNow.slice(0, prevMax);
+      mafiaState.pot = mafiaState.players.length * MAFIA_ENTRY_FEE;
+      mafiaState.nightActions = { mafiaVotes: {}, donCheck: null, doctorSaves: {}, detectiveChecks: {}, detectiveKills: {}, serialKill: null };
+      mafiaState.dayVotes = {};
+      mafiaState.finalVotes = {};
+      mafiaState.accusedId = null;
+      mafiaState.finalDecision = null;
+      mafiaState.pendingHunterId = null;
+      mafiaState.hunterShotResolved = false;
+      mafiaState.winnerTeam = '';
+      mafiaState.winnerIds = [];
+      mafiaState.payoutPerWinner = 0;
+      mafiaState.secretNotes = {};
+      mafiaState.stateSeq = prevSeq + 1;
+      mafiaState.lastReport = mafiaState.players.length < 5
+        ? `🔍 Rakip aranıyor... (${mafiaState.players.length}/${prevMax} oyuncu) — Oyun başlatılana kadar bekleniyor.`
+        : `✅ Aynı odada (${rc}) yeni tur hazır! (${mafiaState.players.length}/${prevMax} oyuncu) — Oyun başlatılana kadar bekleniyor.`;
+
+      mafiaPushChat('system', '🔄 Yeni Tur', `Aynı odada (${rc}) yeni tur açıldı! ${mafiaState.players.length < 5 ? 'Rakip aranıyor, oyun başlatılana kadar bekleniyor...' : 'Oyuncular hazır, oda sahibi oyunu başlatabilir.'}`);
+
+      if (typeof socket !== 'undefined' && socket && socket.connected) {
+        socket.emit('game_lobby_upsert', {
+          room: rc,
+          game: 'mafia',
+          ruleMode: 'classic',
+          stake: 100,
+          maxPlayers: prevMax,
+          password: prevPass,
+          isQuickMatch: !prevPriv,
+          player: { id: profile.id, name: myName, avatar: profile.avatar || '🕵️' }
+        });
+      }
+
+      broadcastMafiaSync();
+      renderMafiaUI();
+      showToast(`🔄 Aynı odada (${rc}) yeni tur açıldı — ${mafiaState.players.length < 5 ? 'rakip aranıyor!' : 'oyun başlatılmayı bekliyor!'}`, 'success');
+    }
+
     document.getElementById('btn-mafia-play-again')?.addEventListener('click', () => {
-      if (!mafiaRoomCode) return;
-      enterMafiaRoom(mafiaRoomCode, {
-        isCreator: mafiaIsHost(),
-        isPrivate: !!(mafiaState && mafiaState.isPrivate),
-        maxPlayers: (mafiaState && mafiaState.maxPlayers) || 15,
-        enableSerial: mafiaState ? mafiaState.enableSerial : true,
-        enableHunter: mafiaState ? mafiaState.enableHunter : true,
-        forceNew: true
-      });
+      restartMafiaInSameRoom();
     });
 
     // V75: Mobile Wide-Angle Deck View Switcher (Hepsi / Oylama / Sohbet / Rolüm)
@@ -37052,9 +37311,20 @@ ${shareUrl}`;
         }, 700);
       }
 
+      let announcementQueue = [];
+      let isPlayingHostAudio = false;
+      let speechIdleCallbacks = [];
+
+      function flushSpeechIdleCallbacks() {
+        const cbs = speechIdleCallbacks.splice(0, speechIdleCallbacks.length);
+        cbs.forEach(fn => { try { fn(); } catch {} });
+      }
+
       function stopHostAudio() {
         playSeqId++;
         playQueue = [];
+        announcementQueue = [];
+        isPlayingHostAudio = false;
         try {
           const a = document.getElementById('zyvora-ai-host-audio');
           if (a) {
@@ -37067,12 +37337,51 @@ ${shareUrl}`;
         try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch {}
         const wrap = document.getElementById('zyvora-ai-host-banner');
         if (wrap) wrap.classList.remove('show');
+        flushSpeechIdleCallbacks();
+      }
+
+      function startAnnouncementItem(item) {
+        if (!enabled || !item) {
+          isPlayingHostAudio = false;
+          hideBannerSoon();
+          flushSpeechIdleCallbacks();
+          return;
+        }
+        const list = item.clips || [];
+        const estMs = Math.min(15000, Math.max(5200, list.length * 5600));
+        if (item.text) showBanner(item.text, item.mood, item.icon, estMs);
+        playCinematicStinger(item.mood);
+        if (!list.length) {
+          if (announcementQueue.length > 0) {
+            setTimeout(() => startAnnouncementItem(announcementQueue.shift()), 900);
+          } else {
+            isPlayingHostAudio = false;
+            hideBannerSoon();
+            flushSpeechIdleCallbacks();
+          }
+          return;
+        }
+        isPlayingHostAudio = true;
+        playSeqId++;
+        const mySeq = playSeqId;
+        playQueue = list.slice();
+        playNextInQueue(mySeq);
       }
 
       function playNextInQueue(mySeq) {
         if (mySeq !== playSeqId) return;
         if (!playQueue.length) {
-          hideBannerSoon();
+          if (announcementQueue.length > 0) {
+            const nextItem = announcementQueue.shift();
+            setTimeout(() => {
+              if (mySeq !== playSeqId) return;
+              startAnnouncementItem(nextItem);
+            }, 350);
+          } else {
+            isPlayingHostAudio = false;
+            hideBannerSoon();
+            flushSpeechIdleCallbacks();
+          }
           return;
         }
         const clipName = playQueue.shift();
@@ -37104,16 +37413,19 @@ ${shareUrl}`;
       function announce(clips, text, opts = {}) {
         if (!enabled) return;
         const list = Array.isArray(clips) ? clips.filter(Boolean) : (clips ? [clips] : []);
-        const mood = opts.mood || 'day';
-        const icon = opts.icon || '🎙️';
-        const estMs = Math.min(13000, Math.max(4800, list.length * 5200));
-        if (text) showBanner(text, mood, icon, estMs);
-        playCinematicStinger(mood);
-        if (!list.length) return;
-        playSeqId++;
-        const mySeq = playSeqId;
-        playQueue = list.slice();
-        playNextInQueue(mySeq);
+        const item = {
+          clips: list,
+          text: text || '',
+          mood: opts.mood || 'day',
+          icon: opts.icon || '🎙️'
+        };
+        // NEVER cut off currently speaking narrator mid-sentence — queue sequentially!
+        if (isPlayingHostAudio && !opts.interrupt) {
+          if (announcementQueue.length >= 6) announcementQueue.shift();
+          announcementQueue.push(item);
+          return;
+        }
+        startAnnouncementItem(item);
       }
 
       function buildMafiaCue(st) {
@@ -37252,6 +37564,22 @@ ${shareUrl}`;
         speak: (text, opts = {}) => announce([opts.clip || 'spiker_active'], text, opts),
         stop: stopHostAudio,
         isEnabled: () => enabled,
+        isSpeaking: () => !!(isPlayingHostAudio || playQueue.length > 0 || announcementQueue.length > 0),
+        afterSpeech: (cb, maxWaitMs = 9000) => {
+          if (typeof cb !== 'function') return;
+          if (!enabled || (!isPlayingHostAudio && playQueue.length === 0 && announcementQueue.length === 0)) {
+            cb();
+            return;
+          }
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            cb();
+          };
+          speechIdleCallbacks.push(finish);
+          setTimeout(finish, Math.max(1500, maxWaitMs || 9000));
+        },
         onMafiaState(st) {
           if (!st) return;
           bindHudButtons();
