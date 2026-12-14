@@ -6113,6 +6113,15 @@
           <button type="submit" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:brightness-110 text-white text-xs font-black transition shadow">İstek At</button>
         </form>
 
+        <!-- V182: Horizontal Online Friends Avatar Strip -->
+        <div id="dm-online-stories-wrap" class="hidden space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-black uppercase tracking-wider text-emerald-300">🟢 Çevrimiçi Arkadaşlar</span>
+            <span class="text-[9px] text-violet-300/70">Hızlı sohbet için dokun</span>
+          </div>
+          <div id="dm-online-stories" class="flex items-center gap-2.5 overflow-x-auto pb-1 no-scrollbar"></div>
+        </div>
+
         <!-- V181: Quick Chat Filter Tabs & Live Search -->
         <div class="flex items-center gap-1.5 flex-wrap">
           <button type="button" data-dm-filter="all" class="dm-filter-pill px-2.5 py-1 rounded-full bg-violet-600 text-white text-[10px] font-black transition">Tümü</button>
@@ -6273,7 +6282,7 @@
     </section>
 
     <!-- VIEW: DUYURULAR (Official Zyvora Play Feed — 1-to-1 with reference UI) -->
-    <section id="screen-announcements" class="hidden max-w-2xl mx-auto space-y-4 pb-6">
+    <section id="screen-announcements" class="hidden max-w-2xl mx-auto space-y-4 pb-28 md:pb-8">
       <!-- Top Official Header Bar -->
       <div class="flex items-center justify-between gap-2 px-1 pt-1">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -6382,30 +6391,57 @@
       </button>
     </section>
 
-    <section id="screen-support" class="hidden space-y-4">
-      <div class="np-panel rounded-3xl p-4 sm:p-5 border border-sky-500/30 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-lg font-black text-white flex items-center gap-2">🎧 Destek Merkezi <span id="support-staff-pill" class="hidden px-2 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/50 text-amber-200 text-[10px] font-black">🛡️ YETKİLİ GÖRÜNÜMÜ</span></h2>
-            <p id="support-subtitle" class="text-xs text-violet-200/75 mt-0.5">Yetkililere özel destek mesajı gönder — mesajlarını yalnızca yetkililer görebilir ve yanıtlayabilir.</p>
+    <section id="screen-support" class="hidden max-w-2xl mx-auto space-y-4 pb-28 md:pb-8">
+      <div class="np-panel rounded-3xl p-4 sm:p-5 border border-sky-400/40 shadow-[0_14px_44px_rgba(12,4,36,0.75)] space-y-4 bg-gradient-to-b from-[#150e36]/95 to-[#0c0722]/95">
+        <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-violet-500/25">
+          <div class="flex items-center gap-3">
+            <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500/35 to-violet-600/45 border border-sky-400/50 flex items-center justify-center text-2xl shadow-[0_0_20px_rgba(56,189,248,0.3)] shrink-0">🎧</span>
+            <div>
+              <h2 class="text-base sm:text-lg font-black text-white flex items-center gap-2 flex-wrap">Destek Merkezi <span id="support-staff-pill" class="hidden px-2.5 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/55 text-amber-200 text-[10px] font-black">🛡️ YETKİLİ GÖRÜNÜMÜ</span></h2>
+              <p id="support-subtitle" class="text-[11px] text-violet-200/80 mt-0.5">Yetkililere özel destek mesajı gönder — mesajların %100 gizlidir.</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/45 text-[10px] font-black text-emerald-300 flex items-center gap-1.5 shrink-0"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>7/24 Aktif</span>
+        </div>
+
+        <!-- Quick Trust Strip -->
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="rounded-2xl p-2 bg-[#0d0824]/90 border border-violet-500/25">
+            <p class="text-[10px] font-black text-sky-300">⚡ Hızlı Yanıt</p>
+            <p class="text-[9px] text-slate-400 mt-0.5">Anlık Yetkili Bildirimi</p>
+          </div>
+          <div class="rounded-2xl p-2 bg-[#0d0824]/90 border border-violet-500/25">
+            <p class="text-[10px] font-black text-emerald-300">🔒 %100 Gizli</p>
+            <p class="text-[9px] text-slate-400 mt-0.5">Sadece Sen & Yetkili</p>
+          </div>
+          <div class="rounded-2xl p-2 bg-[#0d0824]/90 border border-violet-500/25">
+            <p class="text-[10px] font-black text-amber-300">🛡️ Güvenli</p>
+            <p class="text-[9px] text-slate-400 mt-0.5">Ödeme & Hesap Desteği</p>
           </div>
         </div>
 
-        <form id="support-ticket-form" class="rounded-2xl p-3.5 bg-[#0c0820]/90 border border-violet-500/30 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <label for="support-msg-input" id="support-form-label" class="text-xs font-extrabold text-sky-200">📩 Yetkililere Destek Talebi Gönder</label>
-            <span class="text-[10px] text-slate-400">🔒 Gizli — Diğer oyuncular göremez</span>
+        <form id="support-ticket-form" class="rounded-2xl p-3.5 sm:p-4 bg-[#0b0720]/95 border border-sky-400/35 space-y-3 shadow-inner">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <label for="support-msg-input" id="support-form-label" class="text-xs font-black text-sky-200">📩 Yetkililere Destek Talebi Gönder</label>
+            <span class="text-[10px] text-slate-400">Konu seçip mesajını yaz</span>
+          </div>
+          <!-- Quick Topic Pills -->
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" class="support-topic-pill px-2.5 py-1 rounded-full bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/45 text-[10px] font-bold text-sky-200 transition" onclick="const i=document.getElementById('support-msg-input'); if(i && !i.value.startsWith('[💎 Elmas/Ödeme]')) { i.value='[💎 Elmas/Ödeme] '+i.value; i.focus(); }">💎 Elmas / Ödeme</button>
+            <button type="button" class="support-topic-pill px-2.5 py-1 rounded-full bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-[10px] font-bold text-rose-200 transition" onclick="const i=document.getElementById('support-msg-input'); if(i && !i.value.startsWith('[🐞 Hata]')) { i.value='[🐞 Hata] '+i.value; i.focus(); }">🐞 Hata Bildir</button>
+            <button type="button" class="support-topic-pill px-2.5 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-[10px] font-bold text-amber-200 transition" onclick="const i=document.getElementById('support-msg-input'); if(i && !i.value.startsWith('[🛡️ Şikayet]')) { i.value='[🛡️ Şikayet] '+i.value; i.focus(); }">🛡️ Oyuncu Şikayeti</button>
+            <button type="button" class="support-topic-pill px-2.5 py-1 rounded-full bg-violet-500/20 hover:bg-violet-500/35 border border-violet-400/45 text-[10px] font-bold text-violet-200 transition" onclick="const i=document.getElementById('support-msg-input'); if(i && !i.value.startsWith('[💡 Öneri]')) { i.value='[💡 Öneri] '+i.value; i.focus(); }">💡 Öneri</button>
           </div>
           <div class="flex flex-col sm:flex-row gap-2">
-            <input id="support-msg-input" type="text" maxlength="240" placeholder="Sorununu veya talebini yaz..." required class="flex-1 bg-[#140e30] border border-violet-500/35 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
-            <button type="submit" class="px-5 py-2.5 rounded-xl np-violet-btn text-white text-xs font-black transition shrink-0">Gönder</button>
+            <input id="support-msg-input" type="text" maxlength="240" placeholder="Sorununu veya talebini detaylı yaz..." required class="flex-1 bg-[#140e30] border border-violet-500/40 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-sky-500 hover:brightness-110 text-white text-xs font-black transition shrink-0 shadow-[0_4px_18px_rgba(139,92,246,0.45)]">📩 Gönder</button>
           </div>
         </form>
 
-        <div class="space-y-2">
+        <div class="space-y-2.5">
           <div class="flex items-center justify-between">
             <h3 id="support-list-title" class="text-xs font-black text-violet-200 uppercase tracking-wide">Taleplerim</h3>
-            <span id="support-count-label" class="text-[11px] text-slate-400 font-bold">0 mesaj</span>
+            <span id="support-count-label" class="px-2.5 py-0.5 rounded-full bg-violet-500/20 border border-violet-400/30 text-[10px] text-violet-200 font-black">0 mesaj</span>
           </div>
           <div id="support-tickets-list" class="space-y-2.5 max-h-[420px] overflow-y-auto custom-scroll pr-1"></div>
         </div>
@@ -6760,8 +6796,12 @@
       <button class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-slate-400 hover:text-slate-200" data-screen="voice-hub">
         <i data-lucide="mic" class="w-5 h-5"></i><span class="text-[10px] font-semibold">Odalar</span>
       </button>
-      <button class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-slate-400 hover:text-slate-200" data-screen="chat">
-        <i data-lucide="message-circle" class="w-5 h-5"></i><span class="text-[10px] font-semibold">Mesajlar</span>
+      <button class="nav-btn relative flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-slate-400 hover:text-slate-200" data-screen="chat">
+        <span class="relative inline-flex items-center justify-center">
+          <i data-lucide="message-circle" class="w-5 h-5"></i>
+          <span id="nav-dm-unread-badge" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 text-white text-[9px] font-black flex items-center justify-center shadow-[0_0_10px_rgba(244,63,94,0.85)] border border-[#0b071d]">0</span>
+        </span>
+        <span class="text-[10px] font-semibold">Mesajlar</span>
       </button>
       <button class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-slate-400 hover:text-slate-200" data-screen="profile">
         <i data-lucide="user" class="w-5 h-5"></i><span class="text-[10px] font-semibold">Profilim</span>
@@ -7106,12 +7146,38 @@
             <li><strong>Büyük Zar & Skor:</strong> İki zardan sadece biri oynanabiliyorsa büyük olan oynanır. Normal galibiyet <strong>1 puan</strong>, rakip hiç taş toplamadan bitirmek <strong>Mars (2 puan)</strong>, rakibin başında taş varken bitirmek <strong>Koks (3 puan)</strong> kazandırır.</li>
           </ul>
         </div>
-        <div class="bg-slate-950/70 p-3.5 rounded-2xl border border-slate-800">
-          <h4 class="font-bold text-emerald-400 text-sm mb-1.5">🁣 Domino (Klasik / Bazar)</h4>
+        <div class="bg-slate-950/70 p-3.5 rounded-2xl border border-emerald-500/25">
+          <h4 class="font-bold text-emerald-400 text-sm mb-1.5">🁣 Domino (Klasik / Bazar / 101 / 365)</h4>
           <ul class="list-disc pl-4 space-y-1">
-            <li>Her oyuncu 7 taş ile başlar, kalan 14 taş Bazar'da durur.</li>
+            <li>Her oyuncu <strong>7 taş</strong> ile başlar, kalan 14 taş <strong>Bazar</strong>'da durur.</li>
             <li>Masadaki zincirin iki açık ucundan birine uygun sayılı taşı koy.</li>
-            <li>Uygun taş yoksa Bazar'dan çek; Bazar boşsa pas geç. Taşlarını ilk bitiren kazanır.</li>
+            <li>Uygun taş yoksa Bazar'dan çek; Bazar boşsa pas geç. Taşlarını ilk bitiren eli kazanır.</li>
+            <li><strong>101 & 365 Modları:</strong> El sonunda rakibin elinde kalan taşların toplam sayısı kazananın skoruna eklenir; hedef puana (101 veya 365) ilk ulaşan maçı kazanır.</li>
+          </ul>
+        </div>
+        <div class="bg-slate-950/70 p-3.5 rounded-2xl border border-rose-500/30">
+          <h4 class="font-bold text-rose-400 text-sm mb-1.5">🕵️ Mafia (Vampir Köylü — Gece & Gündüz)</h4>
+          <ul class="list-disc pl-4 space-y-1">
+            <li><strong>Roller:</strong> Oyun başında herkese gizli 3D rol kartı dağıtılır: <strong>Mafia</strong>, <strong>Doktor</strong>, <strong>Dedektif</strong> ve <strong>Köylü</strong>.</li>
+            <li><strong>Gece Fazı:</strong> Mafia gizlice bir hedef seçer, Doktor bir oyuncuyu korur, Dedektif şüphelendiği kişinin rolünü sorgular.</li>
+            <li><strong>Gündüz & Oylama:</strong> Sesli masada tartışılır, şüpheliler savunma yapar ve oylamayla en çok oy alan oyuncu elenir.</li>
+            <li><strong>Kazanma:</strong> Tüm Mafyalar elenirse <strong>Köylüler</strong>, Mafia sayısı Köylülere eşitlenirse <strong>Mafia</strong> kazanır.</li>
+          </ul>
+        </div>
+        <div class="bg-slate-950/70 p-3.5 rounded-2xl border border-fuchsia-500/30">
+          <h4 class="font-bold text-fuchsia-400 text-sm mb-1.5">🃏 UNO (Renk & Aksiyon Kartları)</h4>
+          <ul class="list-disc pl-4 space-y-1">
+            <li>Her oyuncu <strong>7 kart</strong> ile başlar; ortadaki kartla <strong>aynı renk</strong> veya <strong>aynı sayı/sembol</strong> olan kartı atabilirsin.</li>
+            <li><strong>Özel Kartlar:</strong> <strong>+2</strong> ve <strong>+4 Renk Değiştir</strong> sıradaki oyuncuya kart çektirir, <strong>Engelle (Skip)</strong> sırayı atlatır, <strong>Yön Değiştir (Reverse)</strong> oyun yönünü çevirir.</li>
+            <li><strong>UNO Kuralı:</strong> Elinde son <strong>1 kart</strong> kaldığında <strong>UNO!</strong> butonuna bas; tüm kartlarını ilk bitiren oyuncu kazanır.</li>
+          </ul>
+        </div>
+        <div class="bg-slate-950/70 p-3.5 rounded-2xl border border-sky-500/30">
+          <h4 class="font-bold text-sky-400 text-sm mb-1.5">⚫ Dama (8×8 Klasik Masa)</h4>
+          <ul class="list-disc pl-4 space-y-1">
+            <li>Taşlar öne ve yana (veya seçili moda göre çapraz) 1 kare ilerler; rakip taşın arkası boşsa üzerinden atlayarak taşı yersin.</li>
+            <li><strong>Zincirleme Yeme:</strong> Bir taşı yedikten sonra yeni konumdan tekrar yeme imkânı varsa seri şekilde yemeye devam edilir.</li>
+            <li><strong>Dama Olma:</strong> Karşı son sıraya ulaşan taş <strong>👑 Dama</strong> olur ve tüm sıra boyunca serbestçe hareket edebilir. Rakibin tüm taşlarını bitiren kazanır.</li>
           </ul>
         </div>
       </div>
@@ -11219,18 +11285,18 @@
 
       if (eshopTab === 'gold_exchange') {
         const GOLD_EXCHANGE_PACKS = [
-          { id: 'd2g_1',  diamonds: 100,   gold: 1000,   badge: 'BAŞLANGIÇ',      title: 'Başlangıç Altın',    icon: '🪙', grad: 'from-amber-900/55 via-[#171232] to-[#0b0820]',       border: 'rgba(251,191,36,0.40)' },
-          { id: 'd2g_2',  diamonds: 250,   gold: 2600,   badge: '+%4 BONUS',      title: 'Bronz Kese',         icon: '💰', grad: 'from-yellow-900/55 via-[#181334] to-[#0b0820]',      border: 'rgba(250,204,21,0.45)' },
-          { id: 'd2g_3',  diamonds: 500,   gold: 5350,   badge: '+%7 BONUS',      title: 'Gümüş Sandık',       icon: '🧰', grad: 'from-orange-900/55 via-[#1a1236] to-[#0b0820]',      border: 'rgba(251,146,60,0.48)' },
-          { id: 'd2g_4',  diamonds: 1000,  gold: 11000,  badge: '+%10 BONUS',     title: 'Altın Kasa',         icon: '🏦', grad: 'from-amber-800/60 via-[#1b133a] to-[#0b0820]',       border: 'rgba(245,158,11,0.55)' },
-          { id: 'd2g_5',  diamonds: 2000,  gold: 22500,  badge: '+%12 BONUS',     title: 'VIP Hazine',         icon: '✨', grad: 'from-emerald-900/60 via-[#121d38] to-[#0b0820]',     border: 'rgba(52,211,153,0.55)' },
-          { id: 'd2g_6',  diamonds: 3500,  gold: 40250,  badge: '+%15 BONUS',     title: 'Şövalye Kasası',     icon: '🛡️', grad: 'from-teal-900/60 via-[#111e3c] to-[#0b0820]',        border: 'rgba(45,212,191,0.58)' },
-          { id: 'd2g_7',  diamonds: 5000,  gold: 59000,  badge: '+%18 BONUS',     title: 'Dük Hazinesi',       icon: '⚡', grad: 'from-sky-900/65 via-[#121b40] to-[#0b0820]',         border: 'rgba(56,189,248,0.62)' },
-          { id: 'd2g_8',  diamonds: 7500,  gold: 90000,  badge: '+%20 BONUS',     title: 'Prens Serveti',      icon: '🌟', grad: 'from-indigo-900/65 via-[#171645] to-[#0b0820]',      border: 'rgba(129,140,248,0.65)' },
-          { id: 'd2g_9',  diamonds: 10000, gold: 125000, badge: '+%25 BONUS',     title: 'Kraliyet Altını',    icon: '👑', grad: 'from-violet-900/70 via-[#1f1346] to-[#0b0820]',      border: 'rgba(167,139,250,0.70)' },
-          { id: 'd2g_10', diamonds: 15000, gold: 192000, badge: '+%28 BONUS',     title: 'Sultan Hazinesi',    icon: '🔥', grad: 'from-purple-900/70 via-[#251146] to-[#0b0820]',      border: 'rgba(192,132,252,0.75)' },
-          { id: 'd2g_11', diamonds: 25000, gold: 330000, badge: '+%32 BONUS',     title: 'Efsanevi Servet',    icon: '💎', grad: 'from-fuchsia-900/75 via-[#2a1044] to-[#0b0820]',     border: 'rgba(232,121,249,0.80)' },
-          { id: 'd2g_12', diamonds: 50000, gold: 700000, badge: '+%40 İMPARATOR', title: 'İmparator Hazinesi', icon: '🏆', grad: 'from-amber-600/70 via-fuchsia-900/70 to-[#0b0820]',  border: 'rgba(251,191,36,0.92)' }
+          { id: 'd2g_1',  diamonds: 100,   gold: 1100,   badge: '+%10 BONUS',     title: 'Başlangıç Altın',    icon: '🪙', grad: 'from-amber-900/55 via-[#171232] to-[#0b0820]',       border: 'rgba(251,191,36,0.40)' },
+          { id: 'd2g_2',  diamonds: 250,   gold: 2800,   badge: '+%12 BONUS',     title: 'Bronz Kese',         icon: '💰', grad: 'from-yellow-900/55 via-[#181334] to-[#0b0820]',      border: 'rgba(250,204,21,0.45)' },
+          { id: 'd2g_3',  diamonds: 500,   gold: 5750,   badge: '+%15 BONUS',     title: 'Gümüş Sandık',       icon: '🧰', grad: 'from-orange-900/55 via-[#1a1236] to-[#0b0820]',      border: 'rgba(251,146,60,0.48)' },
+          { id: 'd2g_4',  diamonds: 1000,  gold: 11800,  badge: '+%18 BONUS',     title: 'Altın Kasa',         icon: '🏦', grad: 'from-amber-800/60 via-[#1b133a] to-[#0b0820]',       border: 'rgba(245,158,11,0.55)' },
+          { id: 'd2g_5',  diamonds: 2000,  gold: 24000,  badge: '+%20 BONUS',     title: 'VIP Hazine',         icon: '✨', grad: 'from-emerald-900/60 via-[#121d38] to-[#0b0820]',     border: 'rgba(52,211,153,0.55)' },
+          { id: 'd2g_6',  diamonds: 3500,  gold: 43000,  badge: '+%23 BONUS',     title: 'Şövalye Kasası',     icon: '🛡️', grad: 'from-teal-900/60 via-[#111e3c] to-[#0b0820]',        border: 'rgba(45,212,191,0.58)' },
+          { id: 'd2g_7',  diamonds: 5000,  gold: 63000,  badge: '+%26 BONUS',     title: 'Dük Hazinesi',       icon: '⚡', grad: 'from-sky-900/65 via-[#121b40] to-[#0b0820]',         border: 'rgba(56,189,248,0.62)' },
+          { id: 'd2g_8',  diamonds: 7500,  gold: 96000,  badge: '+%28 BONUS',     title: 'Prens Serveti',      icon: '🌟', grad: 'from-indigo-900/65 via-[#171645] to-[#0b0820]',      border: 'rgba(129,140,248,0.65)' },
+          { id: 'd2g_9',  diamonds: 10000, gold: 132000, badge: '+%32 BONUS',     title: 'Kraliyet Altını',    icon: '👑', grad: 'from-violet-900/70 via-[#1f1346] to-[#0b0820]',      border: 'rgba(167,139,250,0.70)' },
+          { id: 'd2g_10', diamonds: 15000, gold: 205000, badge: '+%36 BONUS',     title: 'Sultan Hazinesi',    icon: '🔥', grad: 'from-purple-900/70 via-[#251146] to-[#0b0820]',      border: 'rgba(192,132,252,0.75)' },
+          { id: 'd2g_11', diamonds: 25000, gold: 350000, badge: '+%40 BONUS',     title: 'Efsanevi Servet',    icon: '💎', grad: 'from-fuchsia-900/75 via-[#2a1044] to-[#0b0820]',     border: 'rgba(232,121,249,0.80)' },
+          { id: 'd2g_12', diamonds: 50000, gold: 750000, badge: '+%50 İMPARATOR', title: 'İmparator Hazinesi', icon: '🏆', grad: 'from-amber-600/70 via-fuchsia-900/70 to-[#0b0820]',  border: 'rgba(251,191,36,0.92)' }
         ];
         grid.innerHTML = '';
         const exBanner = document.createElement('div');
@@ -11240,7 +11306,7 @@
             <span class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-300/60 flex items-center justify-center text-2xl shrink-0">🪙</span>
             <div>
               <p class="text-sm font-black text-white">Elmas → Altın Dönüştürücü (12 Özel Paket)</p>
-              <p class="text-[11px] text-amber-200/90">Elmaslarını anında Altına çevir! Büyük paketlerde <strong class="text-amber-300">+%40'a varan ekstra Altın</strong> kazan.</p>
+              <p class="text-[11px] text-amber-200/90">Elmaslarını anında Altına çevir! Büyük paketlerde <strong class="text-amber-300">+%50'ye varan ekstra Altın</strong> kazan.</p>
             </div>
           </div>`;
         grid.appendChild(exBanner);
@@ -16682,7 +16748,7 @@
       if (bc) bc.postMessage(pkt);
       if (socket && socket.connected) socket.emit(type, { ...data, _senderId: profile.id, _senderSid: MY_SESSION_ID, _mid: pkt._mid });
       sendP2PPacket(pkt);
-      const isGlobalDirect = (type === 'friend_request' || type === 'friend_accept' || type === 'room_invite' || type === 'presence_leave' || type === 'presence_ping' || type === 'private_dm' || type === 'support_msg' || type === 'support_reply' || type === 'support_close' || type === 'staff_action' || type === 'room_meta' || type === 'room_xp' || type === 'global_vip_upgrade' || type === 'global_luxury_gift');
+      const isGlobalDirect = (type === 'friend_request' || type === 'friend_accept' || type === 'room_invite' || type === 'presence_leave' || type === 'presence_ping' || type === 'private_dm' || type === 'dm_read' || type === 'support_msg' || type === 'support_reply' || type === 'support_close' || type === 'staff_action' || type === 'room_meta' || type === 'room_xp' || type === 'global_vip_upgrade' || type === 'global_luxury_gift');
       if (type === 'room_mod') {
         const targetRoom = (data && data.room) ? data.room : currentRoom;
         publishMqtt(roomTopic(targetRoom), pkt);
@@ -16846,6 +16912,24 @@
             SoundFX.ping();
           }
         }
+        try {
+          const pKey = normRoom(msg.user.id);
+          const pList = privateDMs && privateDMs[pKey];
+          if (Array.isArray(pList) && pList.length > 0) {
+            let upgraded = false;
+            pList.forEach(m => {
+              if (normRoom(m.fromId) === normRoom(profile.id) && (!m.status || m.status === 'sent')) {
+                m.status = 'delivered';
+                upgraded = true;
+              }
+            });
+            if (upgraded) {
+              safeSave('nerd_private_dms', privateDMs);
+              if (activeDmTarget && normRoom(activeDmTarget.id) === pKey) renderPrivateDMMessages();
+            }
+          }
+          if (typeof renderDmOnlineStories === 'function') renderDmOnlineStories();
+        } catch {}
         updateOnlineUI();
         try {
           if (currentRoom && normRoom(msg.user.room) === normRoom(currentRoom) && typeof checkAndTriggerCpRoomEntrance === 'function') {
@@ -16898,14 +16982,35 @@
         const modalViewing = (activeDmTarget && normRoom(activeDmTarget.id) === key && !document.getElementById('modal-private-dm').classList.contains('hidden'));
         if (inlineViewing || modalViewing) {
           dmUnread[key] = 0;
+          updateDmUnreadNavBadge();
+          sendDmReadReceipt(msg.from.id);
           renderPrivateDMMessages();
           renderDmInboxList();
+          renderDmOnlineStories();
           SoundFX.ping();
         } else {
           dmUnread[key] = (dmUnread[key] || 0) + 1;
+          updateDmUnreadNavBadge();
           renderFriends();
+          renderDmOnlineStories();
           SoundFX.ping();
           if (!msg.gift) showToast(`💬 ${msg.from.name} sana mesaj gönderdi!`, 'info');
+        }
+      } else if (msg.type === 'dm_read' && normRoom(msg.toId) === normRoom(profile.id) && msg.readerId) {
+        const key = normRoom(msg.readerId);
+        const list = privateDMs[key];
+        if (Array.isArray(list) && list.length > 0) {
+          let changed = false;
+          list.forEach(m => {
+            if (normRoom(m.fromId) === normRoom(profile.id) && m.status !== 'read') {
+              m.status = 'read';
+              changed = true;
+            }
+          });
+          if (changed) {
+            safeSave('nerd_private_dms', privateDMs);
+            if (activeDmTarget && normRoom(activeDmTarget.id) === key) renderPrivateDMMessages();
+          }
         }
       } else if (msg.type === 'support_msg' && msg.ticket) {
         if (!supportTickets.some(t => t.id === msg.ticket.id)) {
@@ -17843,6 +17948,56 @@
       if (window.lucide) try { lucide.createIcons(); } catch {}
     }
 
+    function updateDmUnreadNavBadge() {
+      const total = Object.values(dmUnread || {}).reduce((acc, v) => acc + Math.max(0, Number(v) || 0), 0);
+      const navBadge = document.getElementById('nav-dm-unread-badge');
+      if (navBadge) {
+        navBadge.textContent = total > 99 ? '99+' : String(total);
+        navBadge.classList.toggle('hidden', total <= 0);
+      }
+      const sideBadge = document.getElementById('side-dm-unread-badge');
+      if (sideBadge) {
+        sideBadge.textContent = total > 99 ? '99+' : String(total);
+        sideBadge.classList.toggle('hidden', total <= 0);
+      }
+    }
+
+    function sendDmReadReceipt(targetId) {
+      if (!targetId || normRoom(targetId) === normRoom(profile.id)) return;
+      sendNet('dm_read', { toId: targetId, readerId: profile.id, ts: Date.now() });
+    }
+
+    function renderDmOnlineStories() {
+      const wrap = document.getElementById('dm-online-stories-wrap');
+      const strip = document.getElementById('dm-online-stories');
+      if (!wrap || !strip) return;
+      const onlineFriends = (friends || []).filter(f => onlinePlayers.has(f.id));
+      if (onlineFriends.length === 0) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      strip.innerHTML = '';
+      onlineFriends.forEach(f => {
+        const live = onlinePlayers.get(f.id) || {};
+        const key = normRoom(f.id);
+        const unread = Number(dmUnread[key] || 0);
+        const isSelected = activeDmTarget && normRoom(activeDmTarget.id) === key;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'flex flex-col items-center gap-1 shrink-0 w-14 group transition';
+        btn.innerHTML = `
+          <div class="relative w-11 h-11 rounded-full p-0.5 ${isSelected ? 'bg-gradient-to-tr from-amber-400 via-fuchsia-500 to-cyan-400 shadow-[0_0_14px_rgba(232,121,249,0.6)]' : 'bg-gradient-to-tr from-emerald-400 to-cyan-400'}">
+            <div class="w-full h-full rounded-full bg-[#0e0924] overflow-hidden flex items-center justify-center text-lg">${renderAvatarInnerHtml(live.avatar || f.avatar || '🎮', live.avatarPhoto || f.avatarPhoto || '', 'rounded-full')}</div>
+            <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#0e0924]"></span>
+            ${unread > 0 ? `<span class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center border border-[#0e0924]">${unread > 9 ? '9+' : unread}</span>` : ''}
+          </div>
+          <span class="text-[10px] font-bold text-slate-200 truncate w-full text-center group-hover:text-white">${escapeHtml(live.name || f.name || f.id)}</span>`;
+        btn.addEventListener('click', () => openPrivateDM({ id: f.id, name: live.name || f.name, avatar: live.avatar || f.avatar, avatarPhoto: live.avatarPhoto || f.avatarPhoto || '' }));
+        strip.appendChild(btn);
+      });
+    }
+
     function buildDmMessagesHtml(targetObj) {
       const key = normRoom(targetObj.id);
       const msgs = (typeof privateDMs !== 'undefined' && privateDMs[key]) ? privateDMs[key] : [];
@@ -17899,7 +18054,7 @@
             <p class="text-xs leading-relaxed break-words">${escapeHtml(m.text)}</p>
             <div class="flex items-center justify-end gap-1.5 mt-0.5">
               <button type="button" onclick="window.setDmReplyQuote && window.setDmReplyQuote('${safeSnippet}')" title="Yanıtla" class="opacity-60 hover:opacity-100 text-[9px] ${isMe ? 'text-violet-100' : 'text-violet-300'} transition">↩️</button>
-              <span class="text-[9px] ${isMe ? 'text-violet-100/80' : 'text-slate-400'}">${timeStr}${isMe ? ' ✓✓' : ''}</span>
+              <span class="text-[9px] ${isMe ? 'text-violet-100/80' : 'text-slate-400'}">${timeStr}${isMe ? (m.status === 'read' ? ' <span class="text-sky-300 font-black tracking-[-2px]" title="Okundu">✓✓</span>' : ((m.status === 'delivered' || onlinePlayers.has(targetObj.id)) ? ' <span class="text-slate-300/85 font-bold tracking-[-2px]" title="İletildi">✓✓</span>' : ' <span class="text-slate-300/70 font-bold" title="Gönderildi">✓</span>')) : ''}</span>
             </div>
           </div>
         </div>`;
@@ -17936,7 +18091,8 @@
       const ts = Date.now();
       const replyTo = pendingDmReplyQuote || '';
       if (!privateDMs[key]) privateDMs[key] = [];
-      privateDMs[key].push({ fromId: profile.id, fromName: profile.name, text: clean, replyTo, ts });
+      const targetOnlineNow = onlinePlayers.has(activeDmTarget.id);
+      privateDMs[key].push({ fromId: profile.id, fromName: profile.name, text: clean, replyTo, ts, status: targetOnlineNow ? 'delivered' : 'sent' });
       if (privateDMs[key].length > 80) privateDMs[key] = privateDMs[key].slice(-80);
       safeSave('nerd_private_dms', privateDMs);
       if (pendingDmReplyQuote) window.setDmReplyQuote('');
@@ -18025,6 +18181,9 @@
       activeDmTarget = { id: targetObj.id, name: _liveDm.name || targetObj.name || targetObj.id, avatar: _liveDm.avatar || targetObj.avatar || '🎮', avatarPhoto: _liveDm.avatarPhoto || targetObj.avatarPhoto || '' };
       const key = normRoom(targetObj.id);
       dmUnread[key] = 0;
+      updateDmUnreadNavBadge();
+      sendDmReadReceipt(targetObj.id);
+      renderDmOnlineStories();
       const isOnline = onlinePlayers.has(targetObj.id);
       const live = onlinePlayers.get(targetObj.id);
 
@@ -21873,6 +22032,8 @@
       populateDmGiftGrid('inline-dm-gift-grid');
       box.innerHTML = buildDmMessagesHtml(activeDmTarget);
       box.scrollTop = box.scrollHeight;
+      if (typeof renderDmOnlineStories === 'function') renderDmOnlineStories();
+      if (typeof updateDmUnreadNavBadge === 'function') updateDmUnreadNavBadge();
     }
 
     let voiceHubTab = 'joined';
@@ -22680,19 +22841,35 @@
       });
     }
 
+    const _staffDispatchCooldown = new Map();
+    const _appliedStaffActionIds = new Set();
+
     function dispatchStaffAction(action, extra = {}) {
       if (!isStaffMode) { showToast('Yetkin yok!', 'warn'); return; }
       const targetId = normRoom(document.getElementById('staff-target-id')?.value || '');
       const noTargetActions = ['announce', 'global_wipe_all', 'reset_room_stats', 'reset_all_rooms_stats', 'delete_room', 'announcements_updated', 'announcement_publish', 'announcement_delete', 'announcement_vote', 'announcement_pin'];
       if (!noTargetActions.includes(action) && !targetId) { showToast('Önce hedef oyuncu ID (1, 2, 3...) gir!', 'warn'); return; }
+      // V182: 900ms double-tap guard so 1 click ALWAYS sends strictly 1 reward (never 2x!)
+      const cdKey = `${action}:${targetId}`;
+      const nowMs = Date.now();
+      if (!noTargetActions.includes(action) && (nowMs - (_staffDispatchCooldown.get(cdKey) || 0)) < 900) {
+        return;
+      }
+      _staffDispatchCooldown.set(cdKey, nowMs);
+      const actionId = 'sa_' + nowMs + '_' + Math.random().toString(36).slice(2, 9);
       const payload = {
+        actionId,
         action,
         targetId,
         by: { id: profile.id, name: profile.name },
-        ts: Date.now(),
+        ts: nowMs,
         ...extra
       };
-      sendNet('staff_action', payload);
+      // If staff adjusts their own balance via /api/staff/adjust-balance, sync from server response once instead of double-applying via sendNet!
+      const isSelfBalanceAction = targetId === normRoom(profile.id) && ['give_gold', 'take_gold', 'reset_gold', 'give_diamonds', 'take_diamonds', 'give_xp', 'take_xp', 'set_level'].includes(action);
+      if (!isSelfBalanceAction) {
+        sendNet('staff_action', payload);
+      }
       if (action === 'ban' || action === 'unban' || action === 'mute' || action === 'unmute') {
         publishMqtt(userPenaltyTopic(targetId), { type: 'staff_action', ...payload, _mid: makeMsgId() }, { retain: true });
         const matchedPeer = Array.from(onlinePlayers.values()).find(u => normRoom(u.id) === targetId);
@@ -22753,6 +22930,13 @@
               const ef = typeof getEntranceById === 'function' ? getEntranceById(extra.entranceId) : null;
               showToast(`✕ ${data.targetId} — ${data.playerName} (${st}) hesabından ${ef ? ef.name : extra.entranceId} giriş efekti geri alındı.`, 'info');
             } else {
+              if (targetId === normRoom(profile.id)) {
+                if (typeof data.gold === 'number') profile.gold = data.gold;
+                if (typeof data.diamonds === 'number') profile.diamonds = data.diamonds;
+                if (typeof data.xp === 'number') profile.xp = data.xp;
+                safeSave('nerd_real_profile', profile);
+                try { renderProfileUI(); renderEntranceShop(); broadcastPresence(true); } catch {}
+              }
               showToast(`✅ ${data.targetId} — ${data.playerName} (${st}) güncellendi! 💎${Number(data.diamonds||0).toLocaleString('tr-TR')} • 🪙${Number(data.gold||0).toLocaleString('tr-TR')} • ⭐${Number(data.xp||0).toLocaleString('tr-TR')} XP`, 'success');
             }
             if (typeof lookupStaffTargetPlayer === 'function') lookupStaffTargetPlayer(targetId);
@@ -23000,6 +23184,10 @@
         try { renderProfileUI(); renderProfileBag(); renderEntranceShop(); } catch {}
         showToast('✨ Giriş efektin yetkili tarafından geri alındı.', 'info');
       } else if (msg.action === 'give_gold') {
+        const _dedupId = msg.actionId || msg._mid || `give_gold:${msg.targetId}:${msg.ts || ''}:${msg.amount || 0}`;
+        if (_appliedStaffActionIds.has(_dedupId)) return;
+        _appliedStaffActionIds.add(_dedupId);
+        if (_appliedStaffActionIds.size > 200) _appliedStaffActionIds.clear();
         const amt = Math.max(0, Number(msg.amount) || 0);
         profile.gold = (profile.gold || 0) + amt;
         safeSave('nerd_real_profile', profile);
@@ -23012,6 +23200,10 @@
         try { renderProfileUI(); } catch {}
         showToast(`🪙 Yetkili tarafından hesabından -${amt.toLocaleString('tr-TR')} Altın geri alındı (Kalan: ${profile.gold.toLocaleString('tr-TR')} 🪙).`, 'info');
       } else if (msg.action === 'give_diamonds') {
+        const _dedupId = msg.actionId || msg._mid || `give_diamonds:${msg.targetId}:${msg.ts || ''}:${msg.amount || 0}`;
+        if (_appliedStaffActionIds.has(_dedupId)) return;
+        _appliedStaffActionIds.add(_dedupId);
+        if (_appliedStaffActionIds.size > 200) _appliedStaffActionIds.clear();
         const amt = Math.max(0, Math.floor(Number(msg.amount) || 0));
         profile.diamonds = (profile.diamonds || 0) + amt;
         safeSave('nerd_real_profile', profile);
@@ -23575,6 +23767,7 @@
       if (filtered.length === 0) {
         box.innerHTML = `<div class="rounded-3xl p-6 bg-[#130c2d]/90 border border-violet-400/25 text-center space-y-1.5">
           <p class="text-2xl">📢</p>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-violet-500/20 border border-violet-400/40 text-[10px] font-black text-violet-200 mb-1">✨ ZYVORA RESMİ KANAL</span>
           <p class="text-sm font-black text-white">Henüz duyuru paylaşılmadı</p>
           <p class="text-xs text-violet-200/70">${isStaffMode ? 'Yukarıdaki yetkili panelinden HD kapak görseli ve anketle ilk duyurunu hemen paylaşabilirsin!' : 'Zyvora Play yenilikleri, etkinlikler ve teklifler burada paylaşılacak.'}</p>
         </div>`;
