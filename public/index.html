@@ -3517,6 +3517,7 @@
        V176: FRAMELESS FLOATING GIFT & ENTRANCE FX + ZERO-LAG 60FPS MAFIA 3D CARD
        ========================================================================= */
     /* V180: Frameless Partial-Screen Full-Fit (object-fit: contain, zero cropping, auto-audio, no unmute button) */
+    /* V189: Live Transparent Screen Blend (Room & Seats Stay Visible, Frameless, Zero Circle/Square) */
     #gift-cinema-overlay {
       inset: auto !important;
       top: 47% !important;
@@ -3534,6 +3535,7 @@
       box-shadow: none !important;
       pointer-events: none !important;
       overflow: visible !important;
+      mix-blend-mode: screen !important;
     }
     #gift-cinema-overlay.gift-imperial-border {
       border: none !important;
@@ -3562,15 +3564,16 @@
       outline: none !important;
       border-radius: 0 !important;
       box-shadow: none !important;
-      mix-blend-mode: normal !important;
-      filter: none !important;
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 82%, transparent 100%) !important;
-      mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 82%, transparent 100%) !important;
+      mix-blend-mode: screen !important;
+      opacity: 0.90 !important;
+      filter: contrast(1.22) brightness(0.92) saturate(1.18) !important;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 84%, transparent 100%) !important;
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 84%, transparent 100%) !important;
       animation: giftStagePop 0.35s ease-out forwards;
     }
     @keyframes giftStagePop {
       0% { transform: scale(0.94); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(1); opacity: 0.90; }
     }
     #gift-cinema-stage {
       position: relative !important;
@@ -3589,7 +3592,7 @@
       z-index: 170 !important;
     }
 
-    /* V188: Full-Width Solid HD Frameless VIP Entrance & Gift Effects (Zero Circle, Zero Square, Smooth Top/Bottom Fade) */
+    /* V189: Full-Width Live Transparent Screen Frameless VIP Entrance Effects (Room & Seats Visible, Zero Circle/Square) */
     #entrance-fx-overlay {
       inset: auto !important;
       top: 47% !important;
@@ -3597,8 +3600,8 @@
       transform: translate(-50%, -50%) !important;
       width: 100vw !important;
       max-width: 540px !important;
-      height: 78vh !important;
-      max-height: 760px !important;
+      height: 72vh !important;
+      max-height: 680px !important;
       z-index: 165 !important;
       border: none !important;
       outline: none !important;
@@ -3607,6 +3610,7 @@
       box-shadow: none !important;
       pointer-events: none !important;
       overflow: visible !important;
+      mix-blend-mode: screen !important;
     }
     #entrance-fx-canvas {
       background: transparent !important;
@@ -3641,10 +3645,11 @@
       outline: none !important;
       border-radius: 0 !important;
       box-shadow: none !important;
-      mix-blend-mode: normal !important;
-      filter: none !important;
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 82%, transparent 100%) !important;
-      mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 82%, transparent 100%) !important;
+      mix-blend-mode: screen !important;
+      opacity: 0.88 !important;
+      filter: contrast(1.26) brightness(0.88) saturate(1.20) !important;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 15%, #000 84%, transparent 100%) !important;
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 15%, #000 84%, transparent 100%) !important;
     }
     #entrance-fx-banner {
       position: relative !important;
@@ -11741,7 +11746,7 @@
       // === ZİRVE İMPARATORLUK SERİSİ (60,000 -> 225,000 ALTIN!) ===
       { id: 'lightning_hypercar_gift',  icon: '🏎️', name: 'Şimşek Süper Araba',               price: 60000,   xp: 32000,  tier: 'İMPARATOR VİDEO', cat: 'empire',   c1: '#c084fc', c2: '#fbbf24', anim: 'video', animTier: 5, videoUrl: '/media/lightning_hypercar.mp4',   thumb: '/media/lightning_hypercar.webp',   durationMs: 8500 },
       { id: 'ice_dragon_diamond_gift',  icon: '❄️', name: 'Buz Ejderhası Elması',             price: 80000,   xp: 44000,  tier: 'İMPARATOR VİDEO', cat: 'empire',   c1: '#38bdf8', c2: '#0284c7', anim: 'video', animTier: 5, videoUrl: '/media/ice_dragon_diamond.mp4',   thumb: '/media/ice_dragon_diamond.webp',   durationMs: 8500 },
-      { id: 'golden_egg_phoenix_gift',  icon: '🔥', name: 'Altın Yumurta Anka Kuşu',          price: 90000,   xp: 50000,  tier: 'İMPARATOR VİDEO', cat: 'empire',   c1: '#fb923c', c2: '#fbbf24', anim: 'video', animTier: 5, videoUrl: '/media/golden_egg_phoenix.mp4',   thumb: '/media/golden_egg_phoenix.webp',   durationMs: 8500 },
+      { id: 'golden_egg_phoenix_gift',  icon: '🔥', name: 'Altın Yumurta Anka Kuşu',          price: 90000,   xp: 50000,  tier: 'İMPARATOR VİDEO', cat: 'empire',   c1: '#fb923c', c2: '#fbbf24', anim: 'video', animTier: 5, videoUrl: '/media/golden_egg_phoenix.mp4?v=189',   thumb: '/media/golden_egg_phoenix.webp',   durationMs: 8500 },
       { id: 'diamond_imperial_crown_gift', icon: '👑', name: 'Elmas İmparator Tacı',          price: 100000,  xp: 56000,  tier: 'KRALİYET VİDEO',  cat: 'empire',   c1: '#fde047', c2: '#f59e0b', anim: 'video', animTier: 6, videoUrl: '/media/diamond_imperial_crown.mp4', thumb: '/media/diamond_imperial_crown.webp', durationMs: 8500 },
       { id: 'fire_throne_lion_gift',    icon: '🦁', name: 'Ateş Tahtı Altın Aslan',           price: 120000,  xp: 68000,  tier: 'EFSANE VİDEO',    cat: 'empire',   c1: '#fb923c', c2: '#dc2626', anim: 'video', animTier: 6, videoUrl: '/media/fire_throne_lion.mp4',     thumb: '/media/fire_throne_lion.webp',     durationMs: 8500 },
       { id: 'bakuempire',               icon: '🔥', name: 'Bakü Alev Kuleleri',               price: 135000,  xp: 75000,  tier: 'Efsane Tanrı',    cat: 'empire',   c1: '#f59e0b', c2: '#ef4444', anim: 'nova',  animTier: 6 },
