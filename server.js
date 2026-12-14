@@ -3703,6 +3703,58 @@ async function handleAuthApi(pathname, req, res) {
       }
     }
     const vipLv = Math.max(0, Math.min(15, Math.floor(Number(tp.vipLevel) || 0)));
+    try {
+      const viewerId = normPlayerIdUpper(body.viewerId || '');
+      if (viewerId && viewerId !== playerId) {
+        if (!global.__zyProfileVisitCooldown) global.__zyProfileVisitCooldown = new Map();
+        const cdKey = `${viewerId}->${playerId}`;
+        const nowMs = Date.now();
+        const lastVisitMs = global.__zyProfileVisitCooldown.get(cdKey) || 0;
+        if (nowMs - lastVisitMs >= 60000) {
+          global.__zyProfileVisitCooldown.set(cdKey, nowMs);
+          if (global.__zyProfileVisitCooldown.size > 2000) {
+            const firstK = global.__zyProfileVisitCooldown.keys().next().value;
+            if (firstK) global.__zyProfileVisitCooldown.delete(firstK);
+          }
+          let vName = String(body.viewerName || 'Oyuncu').slice(0, 32);
+          let vAvatar = String(body.viewerAvatar || '🎮').slice(0, 12);
+          let vPhoto = String(body.viewerAvatarPhoto || '');
+          let vVip = Math.max(0, Math.min(15, Math.floor(Number(body.viewerVipLevel) || 0)));
+          try {
+            const vRec = await findUserRecordByPlayerId(viewerId);
+            if (vRec && vRec.profile) {
+              vName = String(vRec.profile.name || vName);
+              vAvatar = String(vRec.profile.avatar || vAvatar);
+              vPhoto = String(vRec.profile.avatarPhoto || vPhoto);
+              vVip = Math.max(0, Math.min(15, Math.floor(Number(vRec.profile.vipLevel) || vVip)));
+            }
+          } catch {}
+          if (!Array.isArray(tp.profileVisitors)) tp.profileVisitors = [];
+          const existingIdx = tp.profileVisitors.findIndex(v => v && normPlayerIdUpper(v.id) === viewerId);
+          const prevCount = existingIdx >= 0 ? Math.max(1, Number(tp.profileVisitors[existingIdx].visitCount || 1)) : 0;
+          const entry = {
+            id: viewerId,
+            name: vName,
+            avatar: vAvatar,
+            avatarPhoto: vPhoto,
+            vipLevel: vVip,
+            visitedAt: nowMs,
+            visitCount: prevCount + 1
+          };
+          if (existingIdx >= 0) tp.profileVisitors.splice(existingIdx, 1);
+          tp.profileVisitors.unshift(entry);
+          if (tp.profileVisitors.length > 40) tp.profileVisitors.length = 40;
+          storeUpsertUser(targetRec).catch(() => {});
+          if (vipLv >= 5 && globalOnlineUsersRef && globalIoRef) {
+            for (const [sid, u] of globalOnlineUsersRef.entries()) {
+              if (u && normPlayerIdUpper(u.id) === playerId) {
+                globalIoRef.to(sid).emit('profile-visited', entry);
+              }
+            }
+          }
+        }
+      }
+    } catch {}
     return sendJson(res, 200, {
       ok: true,
       profile: {
@@ -3732,6 +3784,53 @@ async function handleAuthApi(pathname, req, res) {
         room: (liveMatch && liveMatch.room) ? liveMatch.room : ''
       }
     });
+  }
+
+  if (pathname === '/api/auth/profile-visitors') {
+    const playerId = normPlayerIdUpper(body.playerId || '');
+    if (!playerId) return sendJson(res, 400, { ok: false, error: 'playerId gerekli.' });
+    const rec = await findUserRecordByPlayerId(playerId);
+    if (!rec || !rec.profile) return sendJson(res, 404, { ok: false, error: 'Oyuncu bulunamadı.' });
+    const tp = rec.profile;
+    const vipLv = Math.max(0, Math.min(15, Math.floor(Number(tp.vipLevel) || 0)));
+    if (vipLv < 5) {
+      return sendJson(res, 403, { ok: false, vipRequired: 5, vipLevel: vipLv, error: 'Profil ziyaretçileri VIP 5 ve üzeri üyeler içindir.' });
+    }
+    const rawList = Array.isArray(tp.profileVisitors) ? tp.profileVisitors : [];
+    const onlineByPid = new Map();
+    if (globalOnlineUsersRef) {
+      for (const u of globalOnlineUsersRef.values()) {
+        if (u && u.id) onlineByPid.set(normPlayerIdUpper(u.id), u);
+      }
+    }
+    const visitors = [];
+    for (const v of rawList) {
+      if (!v || !v.id) continue;
+      const vid = normPlayerIdUpper(v.id);
+      const liveU = onlineByPid.get(vid);
+      let vName = v.name || 'Oyuncu';
+      let vAvatar = v.avatar || '🎮';
+      let vPhoto = v.avatarPhoto || '';
+      let vVip = Number(v.vipLevel || 0);
+      if (liveU) {
+        if (liveU.name) vName = liveU.name;
+        if (liveU.avatar) vAvatar = liveU.avatar;
+        if (liveU.avatarPhoto) vPhoto = liveU.avatarPhoto;
+        if (typeof liveU.vipLevel === 'number') vVip = liveU.vipLevel;
+      }
+      visitors.push({
+        id: vid,
+        name: vName,
+        avatar: vAvatar,
+        avatarPhoto: vPhoto,
+        vipLevel: Math.max(0, Math.min(15, Math.floor(vVip || 0))),
+        visitedAt: Number(v.visitedAt || Date.now()),
+        visitCount: Math.max(1, Number(v.visitCount || 1)),
+        isOnline: Boolean(liveU)
+      });
+    }
+    const totalViews = visitors.reduce((acc, x) => acc + (x.visitCount || 1), 0);
+    return sendJson(res, 200, { ok: true, vipLevel: vipLv, totalViews, visitors });
   }
 
   return sendJson(res, 404, { ok: false, error: 'Bilinmeyen auth uç noktası.' });
@@ -5049,6 +5148,7 @@ const activeDamaStates = new Map();
     });
     socket.on('room_entrance', (d) => { if (d && d.room) socket.to(d.room).emit('room-entrance', d); });
     socket.on('vip_room_entry', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('vip-room-entry', d); } });
+    socket.on('seat_reaction', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('seat-reaction', d); } });
     socket.on('global_vip_upgrade', (d) => { if (d) io.emit('global-vip-upgrade', d); });
     socket.on('global_luxury_gift', (d) => { if (d) io.emit('global-luxury-gift', d); });
     socket.on('support_msg', (d) => {
