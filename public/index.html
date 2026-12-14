@@ -3514,65 +3514,104 @@
     }
 
     /* =========================================================================
-       V174: PARTIAL-SCREEN 3D LUXURY GIFT BURST + MAFIA 3D ROLE CARD & VOICE WAVE
+       V176: FRAMELESS FLOATING GIFT & ENTRANCE FX + ZERO-LAG 60FPS MAFIA 3D CARD
        ========================================================================= */
     #gift-cinema-overlay {
       inset: auto !important;
       top: 50% !important;
       left: 50% !important;
       transform: translate(-50%, -50%) !important;
-      width: min(88vw, 380px) !important;
-      height: min(50vh, 395px) !important;
+      width: min(88vw, 370px) !important;
+      height: min(48vh, 375px) !important;
       z-index: 170 !important;
-      border-radius: 28px !important;
-      background: radial-gradient(circle at 50% 42%, rgba(251, 191, 36, 0.16), rgba(14, 10, 34, 0.72) 66%, rgba(8, 5, 22, 0.0) 100%) !important;
-      box-shadow: 0 0 55px rgba(251, 191, 36, 0.28), 0 0 90px rgba(56, 189, 248, 0.16) !important;
+      border: none !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
       pointer-events: none !important;
       overflow: visible !important;
+    }
+    #gift-cinema-backdrop {
+      display: none !important;
+    }
+    #gift-cinema-canvas {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      pointer-events: none !important;
+    }
+    #gift-cinema-video {
+      inset: 4% 4% 22% 4% !important;
+      width: 92% !important;
+      height: 74% !important;
+      object-fit: contain !important;
+      background: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 58%, transparent 100%) !important;
+      mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 58%, transparent 100%) !important;
+      animation: giftStagePop 0.35s ease-out forwards;
+    }
+    @keyframes giftStagePop {
+      0% { transform: scale(0.84); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    #gift-cinema-stage {
+      padding-bottom: 6px !important;
+    }
+    #gift-cinema-plate {
+      padding: 7px 14px !important;
+      border-radius: 18px !important;
+      max-width: 94% !important;
+      background: rgba(11, 6, 29, 0.84) !important;
     }
     #gift-photo-overlay {
       z-index: 170 !important;
     }
-    /* V175: Partial-screen centered VIP Entrance Effect (never full-screen!) */
+
+    /* V176: Frameless Partial-Screen VIP Entrance Effect (no box, no border, not full-screen!) */
     #entrance-fx-overlay {
       inset: auto !important;
       top: 50% !important;
       left: 50% !important;
       transform: translate(-50%, -50%) !important;
-      width: min(88vw, 380px) !important;
-      height: min(50vh, 395px) !important;
+      width: min(88vw, 370px) !important;
+      height: min(48vh, 375px) !important;
       z-index: 165 !important;
-      border-radius: 28px !important;
-      background: radial-gradient(circle at 50% 42%, rgba(251, 191, 36, 0.18), rgba(14, 10, 34, 0.72) 66%, rgba(8, 5, 22, 0.0) 100%) !important;
-      box-shadow: 0 0 55px rgba(251, 191, 36, 0.30), 0 0 85px rgba(139, 92, 246, 0.22) !important;
+      border: none !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
       pointer-events: none !important;
       overflow: visible !important;
     }
     #entrance-fx-canvas {
-      border-radius: 28px !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
       pointer-events: none !important;
     }
     #entrance-fx-video-stage {
-      inset: 6% 5% 24% 5% !important;
-      width: 90% !important;
-      height: 70% !important;
-      border-radius: 22px !important;
-      background: rgba(8, 5, 22, 0.78) !important;
-      border: 2px solid rgba(251, 191, 36, 0.75) !important;
-      box-shadow: 0 0 38px rgba(251, 191, 36, 0.55), 0 0 70px rgba(139, 92, 246, 0.35) !important;
-      overflow: hidden !important;
-      animation: giftStagePop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      inset: 4% 4% 22% 4% !important;
+      width: 92% !important;
+      height: 74% !important;
+      border: none !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      overflow: visible !important;
+      animation: giftStagePop 0.35s ease-out forwards;
     }
     #entrance-fx-video-stage video {
       width: 100% !important;
       height: 100% !important;
-      object-fit: cover !important;
-      border-radius: 20px !important;
-    }
-    #entrance-fx-overlay > div.absolute.bottom-\[max\(1\.25rem\,env\(safe-area-inset-bottom\)\)\] {
-      bottom: 8px !important;
-      padding-left: 8px !important;
-      padding-right: 8px !important;
+      object-fit: contain !important;
+      background: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 58%, transparent 100%) !important;
+      mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 58%, transparent 100%) !important;
     }
     #entrance-fx-banner {
       padding: 7px 12px !important;
@@ -3580,45 +3619,13 @@
       max-width: 96% !important;
     }
     #entrance-fx-unmute {
-      top: 10px !important;
-      right: 10px !important;
-    }
-    #gift-cinema-backdrop {
-      display: none !important;
-    }
-    #gift-cinema-canvas {
-      border-radius: 28px !important;
-      pointer-events: none !important;
-    }
-    #gift-cinema-video {
-      inset: 8% 6% 24% 6% !important;
-      width: 88% !important;
-      height: 68% !important;
-      object-fit: cover !important;
-      border-radius: 22px !important;
-      background: rgba(8, 5, 22, 0.75) !important;
-      border: 2px solid rgba(251, 191, 36, 0.72) !important;
-      box-shadow: 0 0 38px rgba(251, 191, 36, 0.55), 0 0 70px rgba(56, 189, 248, 0.35) !important;
-      animation: giftStagePop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    @keyframes giftStagePop {
-      0% { transform: scale(0.72); opacity: 0; }
-      70% { transform: scale(1.04); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    #gift-cinema-stage {
-      padding-bottom: 10px !important;
-    }
-    #gift-cinema-plate {
-      padding: 8px 14px !important;
-      border-radius: 20px !important;
-      max-width: 94% !important;
-      background: rgba(11, 6, 29, 0.88) !important;
+      top: 8px !important;
+      right: 8px !important;
     }
 
     /* Mafia Dynamic Atmospheric Lighting (Gece / Gündüz / Oylama / Savunma) */
     #mafia-arena-stage {
-      transition: background 1.1s ease, box-shadow 1.1s ease, border-color 1.1s ease !important;
+      transition: background 1.0s ease, box-shadow 1.0s ease, border-color 1.0s ease !important;
     }
     #mafia-arena-stage::before {
       content: '';
@@ -3626,7 +3633,7 @@
       inset: 0;
       pointer-events: none;
       z-index: 1;
-      transition: opacity 1.1s ease, background 1.1s ease;
+      transition: opacity 1.0s ease, background 1.0s ease;
       opacity: 0.85;
     }
     #mafia-arena-stage[data-mafia-phase="night"]::before,
@@ -3717,7 +3724,7 @@
       100% { transform: scaleY(1.0); }
     }
 
-    /* 3D Holographic Gold-Obsidian Mafia Role Reveal Tarot Card */
+    /* V176: ZERO-LAG 60FPS GPU-ONLY 3D MAFIA ROLE CARD (No backdrop-blur, no filter:blur!) */
     #mafia-3d-role-modal {
       position: fixed;
       inset: 0;
@@ -3726,84 +3733,56 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at 50% 45%, rgba(15, 10, 38, 0.72), rgba(4, 3, 12, 0.88));
-      backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
+      background: radial-gradient(circle at 50% 45%, rgba(16, 11, 40, 0.82), rgba(4, 3, 12, 0.90));
       padding: 16px;
     }
     #mafia-3d-role-modal.hidden { display: none !important; }
     .m3d-aura-rays {
       position: absolute;
-      width: min(92vw, 370px);
-      height: min(92vw, 370px);
+      width: min(86vw, 330px);
+      height: min(86vw, 330px);
       border-radius: 9999px;
-      background: conic-gradient(from 0deg, transparent 0deg, rgba(251,191,36,0.38) 28deg, transparent 62deg, rgba(56,189,248,0.28) 120deg, transparent 165deg, rgba(251,191,36,0.42) 215deg, transparent 260deg, rgba(244,63,94,0.26) 315deg, transparent 360deg);
-      filter: blur(14px);
-      animation: m3dAuraSpin 9s linear infinite;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.22) 0%, rgba(56, 189, 248, 0.10) 45%, transparent 72%);
       pointer-events: none;
       z-index: 1;
-    }
-    @keyframes m3dAuraSpin {
-      from { transform: rotate(0deg) scale(0.95); }
-      50% { transform: rotate(180deg) scale(1.06); }
-      to { transform: rotate(360deg) scale(0.95); }
     }
     .m3d-shockwave {
       position: absolute;
-      width: 220px;
-      height: 220px;
+      width: 200px;
+      height: 200px;
       border-radius: 9999px;
-      border: 3px solid rgba(251, 191, 36, 0.9);
-      box-shadow: 0 0 36px rgba(251, 191, 36, 0.85);
+      border: 2px solid rgba(251, 191, 36, 0.85);
       opacity: 0;
       pointer-events: none;
       z-index: 1;
+      will-change: transform, opacity;
     }
     .m3d-shockwave.pop {
-      animation: m3dShockPop 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: m3dShockPop 0.65s ease-out forwards;
     }
     @keyframes m3dShockPop {
-      0% { transform: scale(0.45); opacity: 0.95; }
-      100% { transform: scale(2.15); opacity: 0; }
+      0% { transform: translate3d(0,0,0) scale(0.55); opacity: 0.9; }
+      100% { transform: translate3d(0,0,0) scale(1.95); opacity: 0; }
     }
     .m3d-card-scene {
-      width: min(74vw, 260px);
-      height: min(52vh, 370px);
-      perspective: 1400px;
+      width: min(72vw, 250px);
+      height: min(50vh, 355px);
+      perspective: 1000px;
       position: relative;
       z-index: 2;
       cursor: pointer;
-      animation: m3dSceneRise 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-    @keyframes m3dSceneRise {
-      0% { transform: translateY(34px) scale(0.76); opacity: 0; }
-      100% { transform: translateY(0) scale(1); opacity: 1; }
     }
     .m3d-card-inner {
       width: 100%;
       height: 100%;
       position: relative;
       transform-style: preserve-3d;
-      transform: rotateY(0deg) rotateX(8deg);
-      transition: transform 1.25s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translate3d(0, 0, 0) rotateY(0deg);
+      transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
     }
     .m3d-card-inner.is-flipped {
-      transform: rotateY(540deg) rotateX(0deg);
-    }
-    .m3d-card-inner.is-floating {
-      animation: m3dCardFloat 3.6s ease-in-out infinite;
-    }
-    @keyframes m3dCardFloat {
-      0%, 100% { transform: rotateY(534deg) rotateX(3deg) translateY(0px); }
-      50% { transform: rotateY(546deg) rotateX(-3deg) translateY(-7px); }
-    }
-    .m3d-inner-frame {
-      position: absolute;
-      inset: 9px;
-      border-radius: 17px;
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      pointer-events: none;
+      transform: translate3d(0, 0, 0) rotateY(180deg);
     }
     .m3d-face {
       position: absolute;
@@ -3817,8 +3796,8 @@
       align-items: center;
       justify-content: space-between;
       padding: 18px 16px;
-      border: 2.5px solid #fbbf24;
-      box-shadow: 0 0 42px rgba(251, 191, 36, 0.45), inset 0 0 24px rgba(251, 191, 36, 0.18);
+      border: 2px solid #fbbf24;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
     }
     .m3d-face-back {
       background: radial-gradient(circle at 50% 35%, #23184a, #0b071e 78%);
@@ -3827,19 +3806,16 @@
       transform: rotateY(180deg);
       background: radial-gradient(circle at 50% 25%, var(--m3d-glow, rgba(251,191,36,0.28)), #0a0818 76%);
       border-color: var(--m3d-border, #fbbf24);
-      box-shadow: 0 0 52px var(--m3d-shadow, rgba(251,191,36,0.55)), inset 0 0 28px var(--m3d-glow, rgba(251,191,36,0.2));
     }
-    .m3d-holo-sheen {
+    .m3d-inner-frame {
       position: absolute;
-      inset: -40%;
-      background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.24) 48%, rgba(251, 191, 36, 0.32) 52%, transparent 65%);
-      transform: translateX(-80%) rotate(12deg);
-      animation: m3dSheenSweep 2.6s ease-in-out infinite;
+      inset: 9px;
+      border-radius: 17px;
+      border: 1px solid rgba(251, 191, 36, 0.45);
       pointer-events: none;
     }
-    @keyframes m3dSheenSweep {
-      0% { transform: translateX(-85%) rotate(12deg); }
-      55%, 100% { transform: translateX(85%) rotate(12deg); }
+    .m3d-holo-sheen {
+      display: none;
     }
   </style>
   <script>
@@ -3988,16 +3964,83 @@
             <button type="button" class="btn-toggle-pass absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-amber-300 text-xs font-bold px-1.5 py-1" data-target="auth-login-password" title="Şifreyi Göster/Gizle">👁️</button>
           </div>
         </div>
-        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
-          <input id="auth-remember-me" type="checkbox" checked class="w-4 h-4 rounded accent-amber-500" />
-          <span>Oturumumu açık tut (Beni Hatırla)</span>
-        </label>
+        <div class="flex items-center justify-between gap-2">
+          <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+            <input id="auth-remember-me" type="checkbox" checked class="w-4 h-4 rounded accent-amber-500" />
+            <span>Beni Hatırla</span>
+          </label>
+          <button type="button" id="btn-auth-forgot-open" class="text-xs font-black text-amber-300 hover:text-amber-200 hover:underline transition">
+            🔑 Şifremi Unuttum?
+          </button>
+        </div>
         <button id="btn-auth-login-submit" type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-pink-500 hover:from-amber-400 hover:to-pink-400 text-slate-950 font-black text-sm shadow-[0_0_24px_rgba(245,158,11,0.35)] transition">
           🔑 Gmail ile Giriş Yap
         </button>
         <p class="text-center text-[11px] text-slate-400">
           Henüz hesabın yok mu? <button type="button" id="btn-auth-goto-reg" class="text-amber-300 font-black hover:underline">Yeni Profil Oluştur ve Kayıt Ol</button>
         </p>
+      </form>
+
+      <!-- ================= FORGOT PASSWORD STEP 1: ENTER GMAIL ================= -->
+      <form id="auth-forgot-email-form" onsubmit="return false;" class="hidden space-y-3.5">
+        <div class="rounded-2xl p-3 bg-amber-500/10 border border-amber-400/35 text-xs text-amber-100 leading-relaxed">
+          <strong class="text-amber-300">🔐 Şifre Sıfırlama (1/3)</strong><br/>
+          Oyunda kayıtlı olan Gmail adresini yaz; gelen kutuna 6 haneli doğrulama kodu gönderelim.
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">📧 Kayıtlı Gmail Adresin</label>
+          <input id="auth-forgot-email" type="email" autocomplete="email" maxlength="60" required placeholder="ornek@gmail.com" class="w-full bg-[#0c0820] border border-amber-400/45 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" />
+        </div>
+        <button id="btn-forgot-send-code" type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-pink-500 hover:from-amber-400 hover:to-pink-400 text-slate-950 font-black text-sm shadow-lg transition">
+          📧 Doğrulama Kodu Gönder
+        </button>
+        <button type="button" id="btn-forgot-back-login-1" class="w-full py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold transition">
+          ← Giriş Ekranına Dön
+        </button>
+      </form>
+
+      <!-- ================= FORGOT PASSWORD STEP 2: VERIFY 6-DIGIT CODE ================= -->
+      <form id="auth-forgot-code-form" onsubmit="return false;" class="hidden space-y-3.5">
+        <div class="rounded-2xl p-3 bg-cyan-500/10 border border-cyan-400/35 text-xs text-cyan-100 leading-relaxed">
+          <strong class="text-cyan-300">📩 Kod Doğrulama (2/3)</strong><br/>
+          <span id="auth-forgot-code-email-lbl" class="font-black text-amber-300"></span> adresine gelen 6 haneli kodu gir.
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">🔢 6 Haneli Doğrulama Kodu</label>
+          <input id="auth-forgot-code-input" type="text" inputmode="numeric" maxlength="6" required placeholder="000000" class="w-full bg-[#0c0820] border border-cyan-400/50 rounded-xl px-3.5 py-3 text-center text-xl font-black tracking-[0.45em] text-amber-300 focus:outline-none focus:border-amber-400" />
+        </div>
+        <button id="btn-forgot-verify-code" type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-black text-sm shadow-lg transition">
+          ✅ Kodu Doğrula
+        </button>
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" id="btn-forgot-resend-code" class="text-xs font-bold text-amber-300 hover:underline">🔄 Kodu Tekrar Gönder</button>
+          <button type="button" id="btn-forgot-back-login-2" class="text-xs font-bold text-slate-400 hover:text-white">← İptal</button>
+        </div>
+      </form>
+
+      <!-- ================= FORGOT PASSWORD STEP 3: NEW PASSWORD ================= -->
+      <form id="auth-forgot-newpass-form" onsubmit="return false;" class="hidden space-y-3.5">
+        <div class="rounded-2xl p-3 bg-emerald-500/10 border border-emerald-400/40 text-xs text-emerald-100 leading-relaxed">
+          <strong class="text-emerald-300">🔓 Yeni Şifre Belirle (3/3)</strong><br/>
+          Hesabın için yeni şifreni yaz ve onayla. Onayladığında otomatik kaydedilecek.
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">🔐 Yeni Şifre</label>
+          <div class="relative">
+            <input id="auth-forgot-new-pass" type="password" autocomplete="new-password" minlength="6" maxlength="40" required placeholder="En az 6 karakter..." class="w-full bg-[#0c0820] border border-emerald-400/45 rounded-xl px-3.5 py-2.5 pr-11 text-sm text-white focus:outline-none focus:border-amber-400" />
+            <button type="button" class="btn-toggle-pass absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-amber-300 text-xs font-bold px-1.5 py-1" data-target="auth-forgot-new-pass">👁️</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">🔐 Yeni Şifre (Tekrar)</label>
+          <div class="relative">
+            <input id="auth-forgot-confirm-pass" type="password" autocomplete="new-password" minlength="6" maxlength="40" required placeholder="Yeni şifreyi tekrar yaz..." class="w-full bg-[#0c0820] border border-emerald-400/45 rounded-xl px-3.5 py-2.5 pr-11 text-sm text-white focus:outline-none focus:border-amber-400" />
+            <button type="button" class="btn-toggle-pass absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-amber-300 text-xs font-bold px-1.5 py-1" data-target="auth-forgot-confirm-pass">👁️</button>
+          </div>
+        </div>
+        <button id="btn-forgot-save-pass" type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-amber-500 hover:from-emerald-400 hover:to-amber-400 text-slate-950 font-black text-sm shadow-lg transition">
+          ✅ Onayla ve Yeni Şifreyi Kaydet
+        </button>
       </form>
 
       <!-- ================= REGISTER FORM (DETAILED PROFILE + GMAIL) ================= -->
@@ -10823,8 +10866,8 @@
       ctx.imageSmoothingEnabled = true;
 
       const vigGrad = ctx.createRadialGradient(W * 0.5, H * 0.44, 16, W * 0.5, H * 0.46, Math.max(W, H) * 0.56);
-      vigGrad.addColorStop(0, 'rgba(251, 191, 36, 0.22)');
-      vigGrad.addColorStop(0.55, 'rgba(14, 10, 38, 0.48)');
+      vigGrad.addColorStop(0, 'rgba(251, 191, 36, 0.08)');
+      vigGrad.addColorStop(0.55, 'rgba(14, 10, 38, 0.0)');
       vigGrad.addColorStop(1, 'rgba(6, 4, 18, 0.0)');
 
       // Pre-select cached particle glow sprite (ZERO shadowBlur in particle loop!)
@@ -12929,8 +12972,8 @@
       ctx.imageSmoothingEnabled = true;
 
       const vigGrad = ctx.createRadialGradient(W * 0.5, H * 0.44, 18, W * 0.5, H * 0.46, Math.max(W, H) * 0.56);
-      vigGrad.addColorStop(0, 'rgba(251, 191, 36, 0.22)');
-      vigGrad.addColorStop(0.55, 'rgba(14, 10, 38, 0.48)');
+      vigGrad.addColorStop(0, 'rgba(251, 191, 36, 0.08)');
+      vigGrad.addColorStop(0.55, 'rgba(14, 10, 38, 0.0)');
       vigGrad.addColorStop(1, 'rgba(6, 4, 18, 0.0)');
 
       // Radial 3D light-particle burst exploding from center of gift stage!
@@ -24375,9 +24418,15 @@
       const formLogin = document.getElementById('auth-login-form');
       const formReg = document.getElementById('auth-register-form');
       const formVerify = document.getElementById('auth-verify-form');
+      const formFgEmail = document.getElementById('auth-forgot-email-form');
+      const formFgCode = document.getElementById('auth-forgot-code-form');
+      const formFgPass = document.getElementById('auth-forgot-newpass-form');
       if (formLogin) formLogin.classList.toggle('hidden', tab !== 'login');
       if (formReg) formReg.classList.toggle('hidden', tab !== 'register');
       if (formVerify) formVerify.classList.toggle('hidden', tab !== 'verify');
+      if (formFgEmail) formFgEmail.classList.toggle('hidden', tab !== 'forgot_email');
+      if (formFgCode) formFgCode.classList.toggle('hidden', tab !== 'forgot_code');
+      if (formFgPass) formFgPass.classList.toggle('hidden', tab !== 'forgot_newpass');
       const isLogin = tab === 'login';
       if (btnLogin) {
         btnLogin.className = isLogin
@@ -36868,12 +36917,8 @@ ${shareUrl}`;
           inner.classList.add('is-flipped');
           setTimeout(() => {
             if (shock) { shock.classList.remove('pop'); void shock.offsetWidth; shock.classList.add('pop'); }
-            fireGoldBurstParticles(theme.border);
-          }, 420);
-          setTimeout(() => {
-            if (inner.classList.contains('is-flipped')) inner.classList.add('is-floating');
-          }, 1260);
-        }, manualPeek ? 120 : 380);
+          }, 680);
+        }, manualPeek ? 90 : 280);
 
         if (!manualPeek) {
           autoCloseTimer = setTimeout(closeRoleCard, 4800);
@@ -36965,6 +37010,187 @@ ${shareUrl}`;
           setTimeout(syncSpeakerRings, 0);
         }
       };
+    })();
+  </script>
+
+  <script>
+    // =========================================================================
+    // V176: ŞİFREMİ UNUTTUM (GMAIL 6 HANELİ KOD -> YENİ ŞİFRE -> OTOMATİK KAYIT)
+    // =========================================================================
+    (function initZyvoraForgotPassword() {
+      let fgEmail = '';
+      let fgResetToken = '';
+
+      function bindForgotFlow() {
+        const openBtn = document.getElementById('btn-auth-forgot-open');
+        if (openBtn && !openBtn.dataset.boundFg) {
+          openBtn.dataset.boundFg = '1';
+          openBtn.addEventListener('click', () => {
+            if (typeof setAuthModalError === 'function') setAuthModalError('');
+            if (typeof setAuthModalInfo === 'function') setAuthModalInfo('');
+            const loginEmail = (document.getElementById('auth-login-email')?.value || '').trim();
+            const fgInput = document.getElementById('auth-forgot-email');
+            if (fgInput && loginEmail) fgInput.value = loginEmail;
+            if (typeof switchAuthTab === 'function') switchAuthTab('forgot_email');
+            setTimeout(() => fgInput?.focus(), 60);
+          });
+        }
+
+        ['btn-forgot-back-login-1', 'btn-forgot-back-login-2'].forEach(id => {
+          const b = document.getElementById(id);
+          if (b && !b.dataset.boundFg) {
+            b.dataset.boundFg = '1';
+            b.addEventListener('click', () => {
+              if (typeof setAuthModalError === 'function') setAuthModalError('');
+              if (typeof setAuthModalInfo === 'function') setAuthModalInfo('');
+              if (typeof switchAuthTab === 'function') switchAuthTab('login');
+            });
+          }
+        });
+
+        async function requestResetCode(emailVal, btnEl) {
+          const em = String(emailVal || '').trim().toLowerCase();
+          if (!/^[a-zA-Z0-9._%+\-]+@gmail\.com$/i.test(em)) {
+            if (typeof setAuthModalError === 'function') setAuthModalError('Lütfen oyunda kayıtlı geçerli bir @gmail.com adresi gir!');
+            return;
+          }
+          if (typeof setAuthModalError === 'function') setAuthModalError('');
+          if (typeof setAuthModalInfo === 'function') setAuthModalInfo('📧 Doğrulama kodu Gmail adresine gönderiliyor...');
+          if (btnEl) btnEl.disabled = true;
+          try {
+            const resp = await fetch('/api/auth/forgot/request-code', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email: em })
+            });
+            const data = await resp.json();
+            if (!data || !data.ok) {
+              if (typeof setAuthModalInfo === 'function') setAuthModalInfo('');
+              if (typeof setAuthModalError === 'function') setAuthModalError((data && data.error) || 'Kod gönderilemedi.');
+              return;
+            }
+            fgEmail = em;
+            const lbl = document.getElementById('auth-forgot-code-email-lbl');
+            if (lbl) lbl.textContent = em;
+            const codeInp = document.getElementById('auth-forgot-code-input');
+            if (codeInp) codeInp.value = '';
+            if (typeof setAuthModalInfo === 'function') setAuthModalInfo(data.message || '✅ 6 haneli kod Gmail adresine gönderildi!');
+            if (typeof switchAuthTab === 'function') switchAuthTab('forgot_code');
+            setTimeout(() => codeInp?.focus(), 60);
+          } catch (e) {
+            if (typeof setAuthModalInfo === 'function') setAuthModalInfo('');
+            if (typeof setAuthModalError === 'function') setAuthModalError('Sunucuya bağlanılamadı. İnternetini kontrol edip tekrar dene.');
+          } finally {
+            if (btnEl) btnEl.disabled = false;
+          }
+        }
+
+        const fEmail = document.getElementById('auth-forgot-email-form');
+        if (fEmail && !fEmail.dataset.boundFg) {
+          fEmail.dataset.boundFg = '1';
+          fEmail.addEventListener('submit', (e) => {
+            e.preventDefault();
+            requestResetCode(document.getElementById('auth-forgot-email')?.value, document.getElementById('btn-forgot-send-code'));
+          });
+        }
+
+        const resendBtn = document.getElementById('btn-forgot-resend-code');
+        if (resendBtn && !resendBtn.dataset.boundFg) {
+          resendBtn.dataset.boundFg = '1';
+          resendBtn.addEventListener('click', () => {
+            requestResetCode(fgEmail || document.getElementById('auth-forgot-email')?.value, resendBtn);
+          });
+        }
+
+        const fCode = document.getElementById('auth-forgot-code-form');
+        if (fCode && !fCode.dataset.boundFg) {
+          fCode.dataset.boundFg = '1';
+          fCode.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const code = (document.getElementById('auth-forgot-code-input')?.value || '').replace(/\D/g, '').trim();
+            if (code.length !== 6) {
+              if (typeof setAuthModalError === 'function') setAuthModalError('Lütfen 6 haneli doğrulama kodunu eksiksiz gir!');
+              return;
+            }
+            const btn = document.getElementById('btn-forgot-verify-code');
+            if (btn) btn.disabled = true;
+            if (typeof setAuthModalError === 'function') setAuthModalError('');
+            try {
+              const resp = await fetch('/api/auth/forgot/verify-code', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: fgEmail, code })
+              });
+              const data = await resp.json();
+              if (!data || !data.ok || !data.resetToken) {
+                if (typeof setAuthModalError === 'function') setAuthModalError((data && data.error) || 'Kod doğrulanamadı.');
+                return;
+              }
+              fgResetToken = data.resetToken;
+              const np = document.getElementById('auth-forgot-new-pass');
+              const cp = document.getElementById('auth-forgot-confirm-pass');
+              if (np) np.value = '';
+              if (cp) cp.value = '';
+              if (typeof setAuthModalInfo === 'function') setAuthModalInfo(data.message || '✅ Kod doğrulandı! Yeni şifreni belirle.');
+              if (typeof switchAuthTab === 'function') switchAuthTab('forgot_newpass');
+              setTimeout(() => np?.focus(), 60);
+            } catch {
+              if (typeof setAuthModalError === 'function') setAuthModalError('Sunucuya bağlanılamadı.');
+            } finally {
+              if (btn) btn.disabled = false;
+            }
+          });
+        }
+
+        const fPass = document.getElementById('auth-forgot-newpass-form');
+        if (fPass && !fPass.dataset.boundFg) {
+          fPass.dataset.boundFg = '1';
+          fPass.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const np = document.getElementById('auth-forgot-new-pass')?.value || '';
+            const cp = document.getElementById('auth-forgot-confirm-pass')?.value || '';
+            if (np.length < 6) {
+              if (typeof setAuthModalError === 'function') setAuthModalError('Yeni şifre en az 6 karakter olmalıdır!');
+              return;
+            }
+            if (np !== cp) {
+              if (typeof setAuthModalError === 'function') setAuthModalError('İki şifre birbiriyle eşleşmiyor! Lütfen kontrol et.');
+              return;
+            }
+            const btn = document.getElementById('btn-forgot-save-pass');
+            if (btn) btn.disabled = true;
+            if (typeof setAuthModalError === 'function') setAuthModalError('');
+            try {
+              const resp = await fetch('/api/auth/forgot/reset-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: fgEmail, resetToken: fgResetToken, newPassword: np, confirmPassword: cp })
+              });
+              const data = await resp.json();
+              if (!data || !data.ok) {
+                if (typeof setAuthModalError === 'function') setAuthModalError((data && data.error) || 'Şifre güncellenemedi.');
+                return;
+              }
+              fgResetToken = '';
+              if (typeof switchAuthTab === 'function') switchAuthTab('login');
+              const loginEmailEl = document.getElementById('auth-login-email');
+              const loginPassEl = document.getElementById('auth-login-password');
+              if (loginEmailEl && fgEmail) loginEmailEl.value = fgEmail;
+              if (loginPassEl) { loginPassEl.value = ''; loginPassEl.focus(); }
+              if (typeof setAuthModalInfo === 'function') {
+                setAuthModalInfo('✅ Yeni şifren otomatik kaydedildi! Şimdi yeni şifrenle giriş yapabilirsin.');
+              }
+            } catch {
+              if (typeof setAuthModalError === 'function') setAuthModalError('Sunucuya bağlanılamadı.');
+            } finally {
+              if (btn) btn.disabled = false;
+            }
+          });
+        }
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindForgotFlow);
+      else bindForgotFlow();
     })();
   </script>
 
