@@ -3743,7 +3743,7 @@ async function handleAuthApi(pathname, req, res) {
           };
           if (existingIdx >= 0) tp.profileVisitors.splice(existingIdx, 1);
           tp.profileVisitors.unshift(entry);
-          if (tp.profileVisitors.length > 40) tp.profileVisitors.length = 40;
+          if (tp.profileVisitors.length > 20) tp.profileVisitors.length = 20;
           storeUpsertUser(targetRec).catch(() => {});
           if (vipLv >= 5 && globalOnlineUsersRef && globalIoRef) {
             for (const [sid, u] of globalOnlineUsersRef.entries()) {
@@ -3796,7 +3796,7 @@ async function handleAuthApi(pathname, req, res) {
     if (vipLv < 5) {
       return sendJson(res, 403, { ok: false, vipRequired: 5, vipLevel: vipLv, error: 'Profil ziyaretçileri VIP 5 ve üzeri üyeler içindir.' });
     }
-    const rawList = Array.isArray(tp.profileVisitors) ? tp.profileVisitors : [];
+    const rawList = (Array.isArray(tp.profileVisitors) ? tp.profileVisitors : []).slice(0, 20);
     const onlineByPid = new Map();
     if (globalOnlineUsersRef) {
       for (const u of globalOnlineUsersRef.values()) {
