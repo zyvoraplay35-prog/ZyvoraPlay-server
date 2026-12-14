@@ -3522,15 +3522,23 @@
       top: 47% !important;
       left: 50% !important;
       transform: translate(-50%, -50%) !important;
-      width: min(94vw, 480px) !important;
-      height: min(68vh, 560px) !important;
+      width: 100vw !important;
+      max-width: 540px !important;
+      height: 78vh !important;
+      max-height: 760px !important;
       z-index: 170 !important;
       border: none !important;
+      outline: none !important;
       border-radius: 0 !important;
       background: transparent !important;
       box-shadow: none !important;
       pointer-events: none !important;
       overflow: visible !important;
+    }
+    #gift-cinema-overlay.gift-imperial-border {
+      border: none !important;
+      box-shadow: none !important;
+      outline: none !important;
     }
     #gift-cinema-backdrop {
       display: none !important;
@@ -3542,47 +3550,58 @@
       pointer-events: none !important;
     }
     #gift-cinema-video {
-      inset: 0% 0% 15% 0% !important;
+      inset: 0 !important;
       width: 100% !important;
-      height: 85% !important;
-      object-fit: contain !important;
+      height: 100% !important;
+      max-width: none !important;
+      max-height: none !important;
+      object-fit: cover !important;
       object-position: center center !important;
       background: transparent !important;
       border: none !important;
+      outline: none !important;
       border-radius: 0 !important;
       box-shadow: none !important;
-      mix-blend-mode: screen !important;
-      -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 72%, rgba(0,0,0,0.88) 86%, transparent 100%) !important;
-      mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 72%, rgba(0,0,0,0.88) 86%, transparent 100%) !important;
+      mix-blend-mode: normal !important;
+      filter: none !important;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 82%, transparent 100%) !important;
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 82%, transparent 100%) !important;
       animation: giftStagePop 0.35s ease-out forwards;
     }
     @keyframes giftStagePop {
-      0% { transform: scale(0.86); opacity: 0; }
+      0% { transform: scale(0.94); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
     #gift-cinema-stage {
-      padding-bottom: 4px !important;
+      position: relative !important;
+      z-index: 20 !important;
+      padding-bottom: 18px !important;
     }
     #gift-cinema-plate {
+      position: relative !important;
+      z-index: 25 !important;
       padding: 7px 14px !important;
       border-radius: 18px !important;
-      max-width: 92% !important;
-      background: rgba(11, 6, 29, 0.82) !important;
+      max-width: 90% !important;
+      background: rgba(11, 6, 29, 0.88) !important;
     }
     #gift-photo-overlay {
       z-index: 170 !important;
     }
 
-    /* V180: Frameless Partial-Screen Full-Fit VIP Entrance Effect (object-fit: contain, zero cropping, auto-audio) */
+    /* V188: Full-Width Solid HD Frameless VIP Entrance & Gift Effects (Zero Circle, Zero Square, Smooth Top/Bottom Fade) */
     #entrance-fx-overlay {
       inset: auto !important;
       top: 47% !important;
       left: 50% !important;
       transform: translate(-50%, -50%) !important;
-      width: min(94vw, 480px) !important;
-      height: min(68vh, 560px) !important;
+      width: 100vw !important;
+      max-width: 540px !important;
+      height: 78vh !important;
+      max-height: 760px !important;
       z-index: 165 !important;
       border: none !important;
+      outline: none !important;
       border-radius: 0 !important;
       background: transparent !important;
       box-shadow: none !important;
@@ -3596,32 +3615,44 @@
       pointer-events: none !important;
     }
     #entrance-fx-video-stage {
-      inset: 0% 0% 15% 0% !important;
+      inset: 0 !important;
       width: 100% !important;
-      height: 85% !important;
+      height: 100% !important;
       border: none !important;
+      outline: none !important;
       border-radius: 0 !important;
       background: transparent !important;
       box-shadow: none !important;
       overflow: visible !important;
       animation: giftStagePop 0.35s ease-out forwards;
     }
+    #entrance-fx-video-stage.hidden {
+      display: none !important;
+    }
     #entrance-fx-video-stage video {
       width: 100% !important;
       height: 100% !important;
-      object-fit: contain !important;
+      max-width: none !important;
+      max-height: none !important;
+      object-fit: cover !important;
       object-position: center center !important;
       background: transparent !important;
       border: none !important;
+      outline: none !important;
       border-radius: 0 !important;
-      mix-blend-mode: screen !important;
-      -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 72%, rgba(0,0,0,0.88) 86%, transparent 100%) !important;
-      mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 72%, rgba(0,0,0,0.88) 86%, transparent 100%) !important;
+      box-shadow: none !important;
+      mix-blend-mode: normal !important;
+      filter: none !important;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 82%, transparent 100%) !important;
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 82%, transparent 100%) !important;
     }
     #entrance-fx-banner {
+      position: relative !important;
+      z-index: 25 !important;
       padding: 7px 12px !important;
       border-radius: 18px !important;
-      max-width: 96% !important;
+      max-width: 92% !important;
+      background: rgba(14, 8, 36, 0.90) !important;
     }
     #entrance-fx-unmute,
     #gift-cinema-unmute {
@@ -7616,7 +7647,7 @@
   <!-- FULL-SCREEN TRANSPARENT 60FPS ANIMATED VIP ROOM ENTRANCE OVERLAY (Zero Photo Frame!) -->
   <div id="entrance-fx-overlay" class="fixed inset-0 z-[96] hidden pointer-events-none overflow-hidden">
     <canvas id="entrance-fx-canvas" class="absolute inset-0 w-full h-full"></canvas>
-    <div id="entrance-fx-video-stage" class="hidden absolute inset-0 w-full h-full bg-black/95 pointer-events-none">
+    <div id="entrance-fx-video-stage" class="hidden absolute inset-0 w-full h-full pointer-events-none">
       <video id="entrance-fx-video" playsinline webkit-playsinline="true" preload="auto" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="w-full h-full object-contain sm:object-cover pointer-events-none" style="background:transparent;"></video>
     </div>
     <button id="entrance-fx-unmute" type="button" class="hidden pointer-events-auto absolute top-5 right-5 z-20 px-3.5 py-1.5 rounded-full bg-black/80 border border-amber-400/75 text-amber-200 text-xs font-black shadow-lg backdrop-blur-md">🔊 Sesi Aç</button>
@@ -7763,7 +7794,7 @@
   <!-- FULL-SCREEN 60 FPS CINEMATIC GIFT ANIMATION OVERLAY (>= 1,000 Altın — Altın Arttıkça Görkemli Gösteri!) -->
   <div id="gift-cinema-overlay" class="fixed inset-0 z-[130] hidden pointer-events-none overflow-hidden flex flex-col items-center justify-center">
     <canvas id="gift-cinema-canvas" class="absolute inset-0 w-full h-full"></canvas>
-    <video id="gift-cinema-video" playsinline webkit-playsinline="true" preload="auto" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="hidden absolute inset-0 w-full h-full object-contain sm:object-cover bg-black/95 pointer-events-none"></video>
+    <video id="gift-cinema-video" playsinline webkit-playsinline="true" preload="auto" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="hidden absolute pointer-events-none"></video>
     <button id="gift-cinema-unmute" type="button" class="hidden pointer-events-auto absolute top-5 right-5 z-20 px-3.5 py-1.5 rounded-full bg-black/75 border border-amber-400/70 text-amber-200 text-xs font-black shadow-lg backdrop-blur-md">🔊 Sesi Aç</button>
     <div id="gift-cinema-backdrop" class="absolute inset-0 bg-radial from-transparent via-black/35 to-black/70"></div>
     <div id="gift-cinema-stage" class="relative z-10 w-full h-full flex flex-col items-center justify-end pb-8 sm:pb-12 px-4 text-center">
