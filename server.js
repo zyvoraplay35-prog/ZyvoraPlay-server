@@ -1814,6 +1814,77 @@ async function deliverPasswordResetCode(toEmail, code, playerName) {
   }
 }
 
+async function sendViaHttpsEmailProviders(toEmail, toName, subject, htmlContent) {
+  // 1) Google Apps Script Web App Webhook (100% FREE, sends directly from your Gmail over HTTPS 443 — never blocked on Railway!)
+  const webhookUrl = String(process.env.GMAIL_WEBHOOK_URL || '').trim();
+  if (webhookUrl && /^https:\/\//i.test(webhookUrl)) {
+    try {
+      const wResp = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        redirect: 'follow',
+        body: JSON.stringify({
+          secret: String(process.env.GMAIL_WEBHOOK_SECRET || 'zyvora_mail_2026'),
+          to: toEmail,
+          subject,
+          html: htmlContent
+        })
+      });
+      const wTxt = await wResp.text();
+      if (wResp.ok && (/"ok"\s*:\s*true/i.test(wTxt) || /SENT/i.test(wTxt))) {
+        console.log(`[Auth] Gmail Apps Script HTTPS ile gercek mail gonderildi -> ${toEmail}`);
+        return { ok: true, delivery: 'gmail_webhook', message: `✅ 6 haneli doğrulama kodu ${toEmail} Gmail gelen kutuna gönderildi!` };
+      }
+      console.warn('[Auth] GMAIL_WEBHOOK_URL yaniti:', wResp.status, wTxt.slice(0, 180));
+    } catch (e) {
+      console.warn('[Auth] GMAIL_WEBHOOK_URL hatasi:', e.message);
+    }
+  }
+  // 2) Brevo HTTPS API (port 443)
+  const brevoKey = String(process.env.BREVO_API_KEY || '').trim();
+  const brevoSender = String(process.env.BREVO_SENDER_EMAIL || getGmailSmtpCredentials().user || '').trim();
+  if (brevoKey && brevoSender) {
+    try {
+      const bResp = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: { 'api-key': brevoKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sender: { name: 'Zyvora Play', email: brevoSender },
+          to: [{ email: toEmail, name: toName || 'Oyuncu' }],
+          subject,
+          htmlContent
+        })
+      });
+      if (bResp.ok) {
+        console.log(`[Auth] Brevo HTTPS ile gercek mail gonderildi -> ${toEmail}`);
+        return { ok: true, delivery: 'brevo_https', message: `✅ 6 haneli doğrulama kodu ${toEmail} Gmail gelen kutuna gönderildi!` };
+      }
+      console.warn('[Auth] Brevo HTTPS yaniti:', bResp.status, (await bResp.text()).slice(0, 180));
+    } catch (e) {
+      console.warn('[Auth] Brevo HTTPS hatasi:', e.message);
+    }
+  }
+  // 3) Resend HTTPS API (port 443)
+  const resendKey = String(process.env.RESEND_API_KEY || '').trim();
+  const resendFrom = String(process.env.RESEND_FROM || 'Zyvora Play <onboarding@resend.dev>').trim();
+  if (resendKey) {
+    try {
+      const rResp = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: resendFrom, to: [toEmail], subject, html: htmlContent })
+      });
+      if (rResp.ok) {
+        console.log(`[Auth] Resend HTTPS ile gercek mail gonderildi -> ${toEmail}`);
+        return { ok: true, delivery: 'resend_https', message: `✅ 6 haneli doğrulama kodu ${toEmail} Gmail gelen kutuna gönderildi!` };
+      }
+    } catch (e) {
+      console.warn('[Auth] Resend HTTPS hatasi:', e.message);
+    }
+  }
+  return null;
+}
+
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex');
   const hash = crypto.scryptSync(String(password), salt, 64).toString('hex');
@@ -2483,29 +2554,8 @@ async function handleAuthApi(pathname, req, res) {
       sentAt: Date.now()
     });
 
-    let delivered = null;
-    // 1) Brevo HTTPS API (port 443 — Render ucretsiz planda engellenmez)
-    const brevoKey = String(process.env.BREVO_API_KEY || '').trim();
-    const brevoSender = String(process.env.BREVO_SENDER_EMAIL || getGmailSmtpCredentials().user || '').trim();
-    if (brevoKey && brevoSender) {
-      try {
-        const bResp = await fetch('https://api.brevo.com/v3/smtp/email', {
-          method: 'POST',
-          headers: { 'api-key': brevoKey, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            sender: { name: 'Zyvora Play', email: brevoSender },
-            to: [{ email: rawEmail, name: displayName }],
-            subject: 'Zyvora Play Doğrulama Kodu: ' + code,
-            htmlContent: `<p>Merhaba <b>${displayName}</b>, Zyvora Play doğrulama kodun: <b style="font-size:22px">${code}</b></p>`
-          })
-        });
-        if (bResp.ok) {
-          delivered = { ok: true, delivery: 'brevo_https', message: `6 haneli doğrulama kodu ${rawEmail} adresine gönderildi!` };
-        }
-      } catch (e) {
-        console.warn('[Auth] Brevo HTTPS hatasi:', e.message);
-      }
-    }
+    const regHtml = `<div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;background:#12092b;color:#fff;padding:24px;border-radius:18px;border:2px solid #a855f7;"><h2 style="margin:0 0 10px;color:#fbbf24;">Zyvora Play • Hesap Doğrulama</h2><p>Merhaba <b>${String(displayName).replace(/</g, '&lt;')}</b>,</p><p>Hesabını doğrulamak için 6 haneli kodun:</p><div style="background:#1b0f3e;border:2px solid #fbbf24;border-radius:12px;padding:14px;text-align:center;font-size:32px;font-weight:900;letter-spacing:8px;color:#fde047;">${code}</div><p style="font-size:12px;color:#cbd5e1;margin-top:14px;">Bu kod 5 dakika boyunca geçerlidir.</p></div>`;
+    let delivered = await sendViaHttpsEmailProviders(rawEmail, displayName, `Zyvora Play Doğrulama Kodu: ${code}`, regHtml);
     // 2) Gmail SMTP (yerel bilgisayar veya ucretli Render)
     if (!delivered) {
       delivered = await deliverVerificationCode(rawEmail, code, displayName);
@@ -2640,29 +2690,8 @@ async function handleAuthApi(pathname, req, res) {
       sentAt: Date.now()
     });
 
-    let delivered = null;
-    // 1) Brevo HTTPS API (port 443 — Railway/Render üzerinde asla engellenmez)
-    const brevoKey = String(process.env.BREVO_API_KEY || '').trim();
-    const brevoSender = String(process.env.BREVO_SENDER_EMAIL || getGmailSmtpCredentials().user || '').trim();
-    if (brevoKey && brevoSender) {
-      try {
-        const bResp = await fetch('https://api.brevo.com/v3/smtp/email', {
-          method: 'POST',
-          headers: { 'api-key': brevoKey, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            sender: { name: 'Zyvora Play', email: brevoSender },
-            to: [{ email: rawEmail, name: pName }],
-            subject: 'Zyvora Play Şifre Sıfırlama Kodu: ' + code,
-            htmlContent: `<p>Merhaba <b>${String(pName).replace(/</g, '&lt;')}</b>, Zyvora Play şifre sıfırlama kodun: <b style="font-size:22px">${code}</b> (10 dakika geçerlidir)</p>`
-          })
-        });
-        if (bResp.ok) {
-          delivered = { ok: true, delivery: 'brevo_https', message: `✅ 6 haneli şifre sıfırlama kodu ${rawEmail} Gmail adresine gönderildi!` };
-        }
-      } catch (e) {
-        console.warn('[Auth] Forgot Brevo HTTPS hatasi:', e.message);
-      }
-    }
+    const resetHtml = `<div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;background:#12092b;color:#fff;padding:24px;border-radius:18px;border:2px solid #f59e0b;"><h2 style="margin:0 0 10px;color:#fbbf24;">Zyvora Play • Şifre Sıfırlama</h2><p>Merhaba <b>${String(pName).replace(/</g, '&lt;')}</b>,</p><p>Şifreni yenilemek için 6 haneli doğrulama kodun:</p><div style="background:#1b0f3e;border:2px solid #fbbf24;border-radius:12px;padding:14px;text-align:center;font-size:32px;font-weight:900;letter-spacing:8px;color:#fde047;">${code}</div><p style="font-size:12px;color:#cbd5e1;margin-top:14px;">Bu kod 10 dakika boyunca geçerlidir.</p></div>`;
+    let delivered = await sendViaHttpsEmailProviders(rawEmail, pName, `Zyvora Play Şifre Sıfırlama Kodu: ${code}`, resetHtml);
     // 2) Gmail SMTP (yerel veya SMTP açık sunucu)
     if (!delivered) {
       delivered = await deliverPasswordResetCode(rawEmail, code, pName);
