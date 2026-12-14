@@ -3523,11 +3523,65 @@
       transform: translate(-50%, -50%) !important;
       width: min(88vw, 380px) !important;
       height: min(50vh, 395px) !important;
+      z-index: 170 !important;
       border-radius: 28px !important;
       background: radial-gradient(circle at 50% 42%, rgba(251, 191, 36, 0.16), rgba(14, 10, 34, 0.72) 66%, rgba(8, 5, 22, 0.0) 100%) !important;
       box-shadow: 0 0 55px rgba(251, 191, 36, 0.28), 0 0 90px rgba(56, 189, 248, 0.16) !important;
       pointer-events: none !important;
       overflow: visible !important;
+    }
+    #gift-photo-overlay {
+      z-index: 170 !important;
+    }
+    /* V175: Partial-screen centered VIP Entrance Effect (never full-screen!) */
+    #entrance-fx-overlay {
+      inset: auto !important;
+      top: 50% !important;
+      left: 50% !important;
+      transform: translate(-50%, -50%) !important;
+      width: min(88vw, 380px) !important;
+      height: min(50vh, 395px) !important;
+      z-index: 165 !important;
+      border-radius: 28px !important;
+      background: radial-gradient(circle at 50% 42%, rgba(251, 191, 36, 0.18), rgba(14, 10, 34, 0.72) 66%, rgba(8, 5, 22, 0.0) 100%) !important;
+      box-shadow: 0 0 55px rgba(251, 191, 36, 0.30), 0 0 85px rgba(139, 92, 246, 0.22) !important;
+      pointer-events: none !important;
+      overflow: visible !important;
+    }
+    #entrance-fx-canvas {
+      border-radius: 28px !important;
+      pointer-events: none !important;
+    }
+    #entrance-fx-video-stage {
+      inset: 6% 5% 24% 5% !important;
+      width: 90% !important;
+      height: 70% !important;
+      border-radius: 22px !important;
+      background: rgba(8, 5, 22, 0.78) !important;
+      border: 2px solid rgba(251, 191, 36, 0.75) !important;
+      box-shadow: 0 0 38px rgba(251, 191, 36, 0.55), 0 0 70px rgba(139, 92, 246, 0.35) !important;
+      overflow: hidden !important;
+      animation: giftStagePop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    #entrance-fx-video-stage video {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+      border-radius: 20px !important;
+    }
+    #entrance-fx-overlay > div.absolute.bottom-\[max\(1\.25rem\,env\(safe-area-inset-bottom\)\)\] {
+      bottom: 8px !important;
+      padding-left: 8px !important;
+      padding-right: 8px !important;
+    }
+    #entrance-fx-banner {
+      padding: 7px 12px !important;
+      border-radius: 18px !important;
+      max-width: 96% !important;
+    }
+    #entrance-fx-unmute {
+      top: 10px !important;
+      right: 10px !important;
     }
     #gift-cinema-backdrop {
       display: none !important;
@@ -3678,23 +3732,78 @@
       padding: 16px;
     }
     #mafia-3d-role-modal.hidden { display: none !important; }
+    .m3d-aura-rays {
+      position: absolute;
+      width: min(92vw, 370px);
+      height: min(92vw, 370px);
+      border-radius: 9999px;
+      background: conic-gradient(from 0deg, transparent 0deg, rgba(251,191,36,0.38) 28deg, transparent 62deg, rgba(56,189,248,0.28) 120deg, transparent 165deg, rgba(251,191,36,0.42) 215deg, transparent 260deg, rgba(244,63,94,0.26) 315deg, transparent 360deg);
+      filter: blur(14px);
+      animation: m3dAuraSpin 9s linear infinite;
+      pointer-events: none;
+      z-index: 1;
+    }
+    @keyframes m3dAuraSpin {
+      from { transform: rotate(0deg) scale(0.95); }
+      50% { transform: rotate(180deg) scale(1.06); }
+      to { transform: rotate(360deg) scale(0.95); }
+    }
+    .m3d-shockwave {
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border-radius: 9999px;
+      border: 3px solid rgba(251, 191, 36, 0.9);
+      box-shadow: 0 0 36px rgba(251, 191, 36, 0.85);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .m3d-shockwave.pop {
+      animation: m3dShockPop 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes m3dShockPop {
+      0% { transform: scale(0.45); opacity: 0.95; }
+      100% { transform: scale(2.15); opacity: 0; }
+    }
     .m3d-card-scene {
-      width: min(74vw, 255px);
-      height: min(52vh, 365px);
-      perspective: 1100px;
+      width: min(74vw, 260px);
+      height: min(52vh, 370px);
+      perspective: 1400px;
       position: relative;
       z-index: 2;
       cursor: pointer;
+      animation: m3dSceneRise 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes m3dSceneRise {
+      0% { transform: translateY(34px) scale(0.76); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
     }
     .m3d-card-inner {
       width: 100%;
       height: 100%;
       position: relative;
       transform-style: preserve-3d;
-      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotateY(0deg) rotateX(8deg);
+      transition: transform 1.25s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
     }
     .m3d-card-inner.is-flipped {
-      transform: rotateY(180deg);
+      transform: rotateY(540deg) rotateX(0deg);
+    }
+    .m3d-card-inner.is-floating {
+      animation: m3dCardFloat 3.6s ease-in-out infinite;
+    }
+    @keyframes m3dCardFloat {
+      0%, 100% { transform: rotateY(534deg) rotateX(3deg) translateY(0px); }
+      50% { transform: rotateY(546deg) rotateX(-3deg) translateY(-7px); }
+    }
+    .m3d-inner-frame {
+      position: absolute;
+      inset: 9px;
+      border-radius: 17px;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      pointer-events: none;
     }
     .m3d-face {
       position: absolute;
@@ -10705,18 +10814,18 @@
         playEntranceSound(fx.fxType);
       }
 
-      // Use native 1x viewport resolution for guaranteed 60FPS smoothness on all laptops & phones!
-      const W = window.innerWidth, H = window.innerHeight;
+      // V175: Partial-screen centered holographic entrance stage (never full-screen!)
+      const W = Math.max(280, Math.min(Math.round(window.innerWidth * 0.88), 380));
+      const H = Math.max(280, Math.min(Math.round(window.innerHeight * 0.50), 395));
       canvas.width = W;
       canvas.height = H;
       const ctx = canvas.getContext('2d', { alpha: true });
       ctx.imageSmoothingEnabled = true;
 
-      // Pre-build backdrop gradient ONCE (not every frame!)
-      const vigGrad = ctx.createLinearGradient(0, 0, 0, H);
-      vigGrad.addColorStop(0, 'rgba(6, 4, 18, 0.12)');
-      vigGrad.addColorStop(0.40, 'rgba(8, 5, 24, 0.50)');
-      vigGrad.addColorStop(1, 'rgba(4, 2, 14, 0.72)');
+      const vigGrad = ctx.createRadialGradient(W * 0.5, H * 0.44, 16, W * 0.5, H * 0.46, Math.max(W, H) * 0.56);
+      vigGrad.addColorStop(0, 'rgba(251, 191, 36, 0.22)');
+      vigGrad.addColorStop(0.55, 'rgba(14, 10, 38, 0.48)');
+      vigGrad.addColorStop(1, 'rgba(6, 4, 18, 0.0)');
 
       // Pre-select cached particle glow sprite (ZERO shadowBlur in particle loop!)
       const ptGlow = fx.fxType === 'phoenix'
@@ -12630,9 +12739,9 @@
     // Show On-Screen Gift:
     //  - price < 1,000 Altın  => Static Photorealistic Gallery Card
     //  - price >= 1,000 Altın => FULL-SCREEN LIVING CHOREOGRAPHED CANVAS ANIMATION + INSTANT 0ms REAL AUDIO!
-    function triggerOnScreenGiftDisplay(fromName, toName, gift, bonusGold = 0, isMaxBonus = false, quantity = 1) {
+    function triggerOnScreenGiftDisplay(fromName, toName, gift, bonusGold = 0, isMaxBonus = false, quantity = 1, isPreview = false) {
       if (!gift) return;
-      if (typeof isGiftAnimHiddenByUser === 'function' && isGiftAnimHiddenByUser()) {
+      if (!isPreview && typeof isGiftAnimHiddenByUser === 'function' && isGiftAnimHiddenByUser()) {
         // Tüm odalarda geçerli kişisel ayar kapalı: hediye efekti/animasyonu sadece bu oyuncuya gösterilmez
         return;
       }
@@ -12667,9 +12776,17 @@
         giftPhotoTimer = setTimeout(() => ov.classList.add('hidden'), 4200);
         return;
       }
-      if (typeof isGiftAnimHiddenByUser === 'function' && isGiftAnimHiddenByUser()) {
+      if (!isPreview && typeof isGiftAnimHiddenByUser === 'function' && isGiftAnimHiddenByUser()) {
         // Kişisel ayar kapalı: animasyonlu hediye sadece bu oyuncuya gösterilmez (sohbet/XP/altın normal işler)
         return;
+      }
+      if (isPreview) {
+        // Önizleme tıklandığında kuyruğu beklemeden anında başlat!
+        giftCinemaQueue.length = 0;
+        if (typeof giftCinemaRaf !== 'undefined' && giftCinemaRaf) { try { cancelAnimationFrame(giftCinemaRaf); } catch {} giftCinemaRaf = null; }
+        const curVid = document.getElementById('gift-cinema-video');
+        if (curVid) { try { curVid.pause(); curVid.onended = null; curVid.onerror = null; } catch {} }
+        giftCinemaRunning = false;
       }
       giftCinemaQueue.push({ fromName, toName, gift, bonusGold, isMaxBonus, quantity: qty });
       if (!giftCinemaRunning) runNextCinemaGift();
@@ -13478,7 +13595,7 @@
         prevBtn.addEventListener('click', () => {
           const g = getGiftById(selectedGiftId);
           if (!g) return;
-          triggerOnScreenGiftDisplay(profile.name || 'Sen', 'Önizleme', g, g.price >= 100 ? Math.round(g.price * 0.15) : 0, false, selectedGiftQty);
+          triggerOnScreenGiftDisplay(profile.name || 'Sen', 'Önizleme', g, g.price >= 100 ? Math.round(g.price * 0.15) : 0, false, selectedGiftQty, true);
         });
       }
       document.querySelectorAll('#gift-category-tabs .gift-cat-pill').forEach((btn) => {
@@ -13514,14 +13631,21 @@
           card.type = 'button';
           card.className = `relative text-left p-2.5 rounded-2xl border transition flex flex-col items-center gap-1.5 ${isSel ? 'bg-gradient-to-b from-violet-600/40 to-fuchsia-900/35 border-amber-400 shadow-[0_0_18px_rgba(251,191,36,0.35)] scale-[1.01]' : isAnim ? 'bg-gradient-to-b from-[#1a0f38] to-[#110826] border-amber-500/35 hover:border-amber-400/75' : 'bg-[#120d29] border-violet-500/25 hover:border-violet-400/55'}`;
           card.innerHTML = `
+            <span data-gift-preview-id="${g.id}" title="Hediyeyi Önizle" class="gift-card-preview-pill absolute top-1.5 left-1.5 z-10 px-1.5 py-0.5 rounded-full text-[8px] font-black bg-cyan-500/25 hover:bg-cyan-400 hover:text-slate-950 border border-cyan-300/60 text-cyan-200 transition cursor-pointer">👁️ Önizle</span>
             <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full text-[8px] font-black ${isAnim ? 'bg-gradient-to-r from-amber-400 to-pink-500 text-slate-950 shadow' : 'bg-white/10 text-slate-300'}">${isAnim ? '🎬 ANİMASYON' : '📷 KART'}</span>
-            <div class="w-20 h-20 rounded-2xl bg-[#090516] border border-white/15 flex items-center justify-center overflow-hidden shadow-[0_6px_18px_rgba(0,0,0,0.65)] mt-1">${renderGiftArtworkSvg(g, 'w-full h-full')}</div>
+            <div class="w-20 h-20 rounded-2xl bg-[#090516] border border-white/15 flex items-center justify-center overflow-hidden shadow-[0_6px_18px_rgba(0,0,0,0.65)] mt-3">${renderGiftArtworkSvg(g, 'w-full h-full')}</div>
             <div class="w-full text-center space-y-0.5">
               <p class="text-[11px] font-black text-white truncate">${escapeHtml(g.name)}</p>
               <p class="text-[10px] font-black text-amber-300">${disc < g.price ? `<span class="line-through text-slate-500 mr-1">${g.price.toLocaleString('tr-TR')}</span>🪙 ${disc.toLocaleString('tr-TR')}` : `🪙 ${g.price.toLocaleString('tr-TR')} Altın`}</p>
               <p class="text-[9px] font-bold text-emerald-300 truncate">⚡ +${g.xp.toLocaleString('tr-TR')} XP${bonusMax > 0 ? ` • 🎰${bonusMin}-${bonusMax}` : ''}</p>
               <p class="text-[8px] font-semibold text-violet-300/90 truncate">Oda +${calcGiftRoomXp(g.xp).toLocaleString('tr-TR')} • Oyuncu +${calcGiftPlayerXp(g.xp).toLocaleString('tr-TR')}</p>
             </div>`;
+          card.querySelector('.gift-card-preview-pill')?.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            selectedGiftId = g.id;
+            updateGiftSendSummaryUI();
+            triggerOnScreenGiftDisplay(profile.name || 'Sen', 'Önizleme', g, g.price >= 100 ? Math.round(g.price * 0.15) : 0, false, selectedGiftQty, true);
+          });
           card.addEventListener('click', () => {
             selectedGiftId = g.id;
             renderGiftCatalogModal(sel ? sel.value : preselectTargetId);
@@ -36601,38 +36725,42 @@ ${shareUrl}`;
     })();
   </script>
 
-  <!-- V174: MAFIA 3D HOLOGRAPHIC TAROT ROLE REVEAL MODAL -->
+  <!-- V175: MAFIA 3D HOLOGRAPHIC TAROT ROLE REVEAL MODAL -->
   <div id="mafia-3d-role-modal" class="hidden" role="dialog" aria-modal="true">
     <canvas id="m3d-particles-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+    <div class="m3d-aura-rays"></div>
+    <div class="m3d-shockwave" id="m3d-shockwave"></div>
     <div class="relative z-10 text-center mb-3">
-      <div class="text-[11px] font-black tracking-[0.26em] uppercase text-amber-300/90">ZYVORA MAFİA • GİZLİ KİMLİK</div>
+      <div class="text-[11px] font-black tracking-[0.28em] uppercase text-amber-300 drop-shadow-[0_0_12px_rgba(251,191,36,0.65)]">✦ ZYVORA MAFİA • GİZLİ KİMLİK ✦</div>
     </div>
     <div class="m3d-card-scene" id="m3d-card-scene">
       <div class="m3d-card-inner" id="m3d-card-inner">
         <!-- Back Face -->
         <div class="m3d-face m3d-face-back">
+          <div class="m3d-inner-frame"></div>
           <div class="m3d-holo-sheen"></div>
-          <div class="text-[10px] font-black tracking-[0.22em] text-amber-300/80 uppercase">✦ ZYVORA PLAY ✦</div>
-          <div class="flex flex-col items-center gap-2">
-            <div class="w-24 h-24 rounded-full border-2 border-amber-400/75 bg-amber-500/10 flex items-center justify-center text-5xl shadow-[0_0_32px_rgba(251,191,36,0.45)]">🎭</div>
-            <div class="text-sm font-black text-amber-200 tracking-wider">ROLÜN AÇILIYOR</div>
+          <div class="text-[10px] font-black tracking-[0.24em] text-amber-300/90 uppercase">✦ ZYVORA PLAY ✦</div>
+          <div class="flex flex-col items-center gap-2.5">
+            <div class="w-24 h-24 rounded-full border-2 border-amber-400/85 bg-amber-500/15 flex items-center justify-center text-5xl shadow-[0_0_38px_rgba(251,191,36,0.55)]">🎭</div>
+            <div class="text-sm font-black text-amber-200 tracking-[0.16em]">ROLÜN AÇILIYOR</div>
           </div>
-          <div class="text-[10px] font-bold text-slate-300/80">Kartı çevirmek için dokun</div>
+          <div class="text-[10px] font-bold text-amber-200/75">✦ Kartı çevirmek için dokun ✦</div>
         </div>
         <!-- Front Face -->
         <div class="m3d-face m3d-face-front" id="m3d-face-front">
+          <div class="m3d-inner-frame"></div>
           <div class="m3d-holo-sheen"></div>
-          <div id="m3d-role-team" class="px-3 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-amber-200 text-[10px] font-black tracking-widest uppercase">GİZLİ ROL</div>
+          <div id="m3d-role-team" class="px-3 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/70 text-amber-200 text-[10px] font-black tracking-widest uppercase">GİZLİ ROL</div>
           <div class="flex flex-col items-center gap-2 my-1">
-            <div id="m3d-role-icon" class="w-24 h-24 rounded-full border-2 border-amber-300/80 bg-black/40 flex items-center justify-center text-5xl shadow-[0_0_36px_rgba(251,191,36,0.5)]">🕵️</div>
-            <div id="m3d-role-title" class="text-xl font-black text-amber-200 tracking-wide uppercase text-center">VATANDAŞ</div>
-            <p id="m3d-role-desc" class="text-[11px] text-slate-200/95 text-center leading-snug px-1"></p>
+            <div id="m3d-role-icon" class="w-24 h-24 rounded-full border-2 border-amber-300/90 bg-black/45 flex items-center justify-center text-5xl shadow-[0_0_40px_rgba(251,191,36,0.6)]">🕵️</div>
+            <div id="m3d-role-title" class="text-xl font-black text-amber-200 tracking-wider uppercase text-center drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]">VATANDAŞ</div>
+            <p id="m3d-role-desc" class="text-[11px] text-slate-100/95 text-center leading-snug px-2"></p>
           </div>
           <div class="text-[10px] font-black text-amber-300/90 tracking-wider uppercase">✦ KİMLİĞİNİ GİZLİ TUT ✦</div>
         </div>
       </div>
     </div>
-    <button id="btn-m3d-close" type="button" class="relative z-10 mt-4 px-5 py-2 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-xs font-black shadow-[0_0_24px_rgba(251,191,36,0.5)] active:scale-95 transition">✨ Masaya Geç</button>
+    <button id="btn-m3d-close" type="button" class="relative z-10 mt-5 px-6 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-500 text-slate-950 text-xs font-black shadow-[0_0_28px_rgba(251,191,36,0.6)] active:scale-95 transition">✨ Masaya Geç</button>
   </div>
 
   <script>
@@ -36731,16 +36859,24 @@ ${shareUrl}`;
         if (autoCloseTimer) clearTimeout(autoCloseTimer);
         if (autoFlipTimer) clearTimeout(autoFlipTimer);
 
-        inner.classList.remove('is-flipped');
+        const shock = document.getElementById('m3d-shockwave');
+        if (shock) shock.classList.remove('pop');
+        inner.classList.remove('is-flipped', 'is-floating');
         modal.classList.remove('hidden');
 
         autoFlipTimer = setTimeout(() => {
           inner.classList.add('is-flipped');
-          fireGoldBurstParticles(theme.border);
-        }, manualPeek ? 160 : 520);
+          setTimeout(() => {
+            if (shock) { shock.classList.remove('pop'); void shock.offsetWidth; shock.classList.add('pop'); }
+            fireGoldBurstParticles(theme.border);
+          }, 420);
+          setTimeout(() => {
+            if (inner.classList.contains('is-flipped')) inner.classList.add('is-floating');
+          }, 1260);
+        }, manualPeek ? 120 : 380);
 
         if (!manualPeek) {
-          autoCloseTimer = setTimeout(closeRoleCard, 4600);
+          autoCloseTimer = setTimeout(closeRoleCard, 4800);
         }
       }
 
