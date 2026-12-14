@@ -2891,6 +2891,58 @@ async function handleAuthApi(pathname, req, res) {
     return sendJson(res, 200, { ok: true, claimedDay: nextDay, reward, todayKey, profile: rec.profile });
   }
 
+  if (pathname === '/api/auth/exchange-diamonds') {
+    const DIAMOND_TO_GOLD_PACKS = [
+      { id: 'd2g_1',  diamonds: 100,   gold: 1000,   bonusPct: 0,  title: 'Başlangıç Altın' },
+      { id: 'd2g_2',  diamonds: 250,   gold: 2600,   bonusPct: 4,  title: 'Bronz Kese' },
+      { id: 'd2g_3',  diamonds: 500,   gold: 5350,   bonusPct: 7,  title: 'Gümüş Sandık' },
+      { id: 'd2g_4',  diamonds: 1000,  gold: 11000,  bonusPct: 10, title: 'Altın Kasa' },
+      { id: 'd2g_5',  diamonds: 2000,  gold: 22500,  bonusPct: 12, title: 'VIP Hazine' },
+      { id: 'd2g_6',  diamonds: 3500,  gold: 40250,  bonusPct: 15, title: 'Şövalye Kasası' },
+      { id: 'd2g_7',  diamonds: 5000,  gold: 59000,  bonusPct: 18, title: 'Dük Hazinesi' },
+      { id: 'd2g_8',  diamonds: 7500,  gold: 90000,  bonusPct: 20, title: 'Prens Serveti' },
+      { id: 'd2g_9',  diamonds: 10000, gold: 125000, bonusPct: 25, title: 'Kraliyet Altını' },
+      { id: 'd2g_10', diamonds: 15000, gold: 192000, bonusPct: 28, title: 'Sultan Hazinesi' },
+      { id: 'd2g_11', diamonds: 25000, gold: 330000, bonusPct: 32, title: 'Efsanevi Servet' },
+      { id: 'd2g_12', diamonds: 50000, gold: 700000, bonusPct: 40, title: 'İmparator Hazinesi' }
+    ];
+    const token = String(body.token || '').trim();
+    if (!token) return sendJson(res, 401, { ok: false, error: 'Oturum bulunamadı. Lütfen tekrar giriş yap.' });
+    const rec = await storeGetUserByToken(token);
+    if (!rec || !rec.profile) return sendJson(res, 401, { ok: false, error: 'Geçersiz oturum.' });
+    const packId = String(body.packId || '').trim();
+    const pack = DIAMOND_TO_GOLD_PACKS.find(p => p.id === packId);
+    if (!pack) return sendJson(res, 400, { ok: false, error: 'Geçersiz dönüştürme paketi.' });
+    const curDiamonds = Math.max(0, Math.floor(Number(rec.profile.diamonds) || 0));
+    if (curDiamonds < pack.diamonds) {
+      return sendJson(res, 400, {
+        ok: false,
+        error: `Yetersiz Elmas! Bu paket için ${pack.diamonds.toLocaleString('tr-TR')} Elmas gerekli (Mevcut: ${curDiamonds.toLocaleString('tr-TR')} Elmas).`,
+        diamonds: curDiamonds,
+        gold: Math.max(0, Math.floor(Number(rec.profile.gold) || 0))
+      });
+    }
+    rec.profile.diamonds = curDiamonds - pack.diamonds;
+    rec.profile.gold = Math.max(0, Math.floor(Number(rec.profile.gold) || 0)) + pack.gold;
+    rec.updatedAt = Date.now();
+    await storeUpsertUser(rec);
+    // Sync live connected socket presence if online
+    for (const u of users.values()) {
+      if (u && u.id && rec.profile.id && String(u.id).toUpperCase() === String(rec.profile.id).toUpperCase()) {
+        u.diamonds = rec.profile.diamonds;
+        u.gold = rec.profile.gold;
+      }
+    }
+    console.log(`[Shop] Elmas->Altin takasi: ${rec.profile.id} (-${pack.diamonds} Elmas, +${pack.gold} Altin)`);
+    return sendJson(res, 200, {
+      ok: true,
+      pack,
+      diamonds: rec.profile.diamonds,
+      gold: rec.profile.gold,
+      profile: rec.profile
+    });
+  }
+
   if (pathname === '/api/auth/referral-status') {
     const token = String(body.token || '').trim();
     if (!token) return sendJson(res, 401, { ok: false, error: 'Oturum bulunamadı.' });
