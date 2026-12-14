@@ -3864,24 +3864,29 @@
       display: none;
     }
 
-    /* V192: Seat Reactions (3D High-Graphics + Circular Avatar Animation) */
-    @keyframes zySeatReactPop {
-      0%   { opacity: 0; transform: translate(-50%, 10px) scale(0.3) rotate(-14deg); }
-      22%  { opacity: 1; transform: translate(-50%, -10px) scale(1.18) rotate(6deg); }
-      38%  { opacity: 1; transform: translate(-50%, -6px) scale(0.96) rotate(-3deg); }
-      55%  { opacity: 1; transform: translate(-50%, -12px) scale(1.04) rotate(0deg); }
-      85%  { opacity: 1; transform: translate(-50%, -18px) scale(1.0); }
-      100% { opacity: 0; transform: translate(-50%, -34px) scale(0.75); }
+    /* V193: Seat Reactions (5s Live In-Avatar 3D High-Graphics Animation) */
+    @keyframes zySeatInAvatarEnter {
+      0%   { opacity: 0; transform: scale(0.35); }
+      10%  { opacity: 1; transform: scale(1.08); }
+      18%  { opacity: 1; transform: scale(1.0); }
+      88%  { opacity: 1; transform: scale(1.0); }
+      100% { opacity: 0; transform: scale(0.55); }
     }
-    @keyframes zySeatReactRing {
-      0%   { opacity: 0.95; transform: scale(0.92); }
-      65%  { opacity: 0.45; transform: scale(1.36); }
-      100% { opacity: 0; transform: scale(1.52); }
+    @keyframes zySeatGraphicDance {
+      0%, 100% { transform: scale(1) rotate(-4deg) translateY(0px); }
+      25%      { transform: scale(1.12) rotate(5deg) translateY(-2px); }
+      50%      { transform: scale(0.96) rotate(-3deg) translateY(1px); }
+      75%      { transform: scale(1.10) rotate(4deg) translateY(-2px); }
     }
-    @keyframes zySeatSparkleFly {
+    @keyframes zySeatRingPulse5s {
+      0%, 100% { opacity: 0.95; transform: scale(1.0); box-shadow: 0 0 18px rgba(251, 191, 36, 0.9), inset 0 0 14px rgba(244, 114, 182, 0.65); }
+      50%      { opacity: 0.55; transform: scale(1.16); box-shadow: 0 0 28px rgba(236, 72, 153, 0.95), inset 0 0 18px rgba(56, 189, 248, 0.65); }
+    }
+    @keyframes zySeatSparkleOrbit {
       0%   { opacity: 0; transform: translate(0, 0) scale(0.3); }
-      25%  { opacity: 1; transform: translate(var(--sx, 12px), var(--sy, -14px)) scale(1.05); }
-      100% { opacity: 0; transform: translate(calc(var(--sx, 12px) * 1.7), calc(var(--sy, -14px) * 1.8)) scale(0.2); }
+      20%  { opacity: 1; transform: translate(var(--sx, 14px), var(--sy, -14px)) scale(1.1); }
+      80%  { opacity: 0.9; transform: translate(calc(var(--sx, 14px) * 1.35), calc(var(--sy, -14px) * 1.35)) scale(0.85); }
+      100% { opacity: 0; transform: translate(calc(var(--sx, 14px) * 1.65), calc(var(--sy, -14px) * 1.65)) scale(0.2); }
     }
     .zy-seat-circle-anchor {
       overflow: visible !important;
@@ -3891,58 +3896,62 @@
       inset: -4px;
       border-radius: 9999px;
       border: 2.5px solid #fbbf24;
-      box-shadow: 0 0 18px rgba(251, 191, 36, 0.85), inset 0 0 12px rgba(244, 114, 182, 0.55);
       pointer-events: none;
-      z-index: 38;
+      z-index: 62;
       will-change: transform, opacity;
-      animation: zySeatReactRing 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: zySeatRingPulse5s 1.25s ease-in-out 4;
     }
-    .zy-seat-react-pop {
+    .zy-seat-react-inavatar {
       position: absolute;
-      left: 50%;
-      top: -18px;
-      width: 58px;
-      height: 58px;
-      z-index: 45;
+      inset: 0;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 28%, rgba(45, 22, 92, 0.96) 0%, rgba(13, 7, 34, 0.98) 72%, rgba(8, 4, 22, 1) 100%);
+      border: 2px solid rgba(251, 191, 36, 0.88);
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.65), inset 0 0 16px rgba(168, 85, 247, 0.55);
+      z-index: 65;
       pointer-events: none;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 14px rgba(251, 191, 36, 0.55));
       will-change: transform, opacity;
-      animation: zySeatReactPop 2.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: zySeatInAvatarEnter 5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    .zy-seat-react-pop svg {
-      width: 48px;
-      height: 48px;
+    .zy-seat-react-inavatar svg {
+      width: 78%;
+      height: 78%;
       display: block;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 10px rgba(251, 191, 36, 0.55));
+      animation: zySeatGraphicDance 1.15s ease-in-out infinite;
     }
     .zy-seat-react-tag {
-      margin-top: -4px;
+      position: absolute;
+      left: 50%;
+      bottom: -8px;
+      transform: translateX(-50%);
       padding: 1px 7px;
       border-radius: 9999px;
-      background: linear-gradient(135deg, rgba(17, 10, 42, 0.96), rgba(49, 20, 92, 0.96));
-      border: 1px solid rgba(251, 191, 36, 0.75);
-      color: #fde68a;
+      background: linear-gradient(135deg, #1e103d, #4c1d95);
+      border: 1px solid rgba(251, 191, 36, 0.9);
+      color: #fef08a;
       font-size: 9px;
       font-weight: 900;
       letter-spacing: 0.02em;
       white-space: nowrap;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.75);
+      z-index: 68;
     }
     .zy-seat-sparkle {
       position: absolute;
       left: 50%;
-      top: 40%;
+      top: 50%;
       width: 7px;
       height: 7px;
       border-radius: 9999px;
       background: radial-gradient(circle, #fff 0%, #fbbf24 55%, #ec4899 100%);
       pointer-events: none;
-      z-index: 44;
+      z-index: 66;
       will-change: transform, opacity;
-      animation: zySeatSparkleFly 1.1s ease-out forwards;
+      animation: zySeatSparkleOrbit 1.6s ease-out 3;
     }
     .zy-react-btn-3d {
       background: linear-gradient(160deg, rgba(35, 22, 74, 0.95), rgba(14, 9, 34, 0.98));
@@ -3958,7 +3967,6 @@
     .zy-react-btn-3d:active {
       transform: scale(0.93);
     }
-
   </style>
   <script>
     (function initZyvoraFreeCdn() {
@@ -6049,14 +6057,11 @@
             <div id="voice-chat-messages" class="h-[220px] sm:h-[340px] overflow-y-auto space-y-1.5 pr-1 custom-scroll text-xs bg-[#090618]/75 rounded-2xl p-2.5 border border-violet-500/15"></div>
             <div id="voice-mention-suggest" class="hidden flex flex-wrap gap-1.5 px-2 py-1.5 rounded-xl bg-[#120d29] border border-violet-400/40"></div>
 
-            <!-- V192: Koltuk İçi Mini Tepkiler (Soundboard & Gerçekçi 3D Emoji Paneli) -->
+            <!-- V193: Koltuk İçi Mini Tepkiler (Sessiz, Yüksek Grafikli 3D) -->
             <div id="voice-seat-react-tray" class="hidden rounded-2xl p-2.5 bg-[#120a2c]/95 backdrop-blur-xl border border-amber-400/40 shadow-[0_12px_36px_rgba(12,6,34,0.85)] space-y-2">
               <div class="flex items-center justify-between gap-2 px-0.5">
-                <span class="text-[11px] font-black text-amber-200 flex items-center gap-1.5">✨ Koltuk Tepkileri &amp; Soundboard</span>
-                <div class="flex items-center gap-1.5">
-                  <button id="btn-seat-react-sound-toggle" type="button" class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 text-[10px] font-black transition">🔊 Ses Açık</button>
-                  <button id="btn-close-seat-react-tray" type="button" class="w-5 h-5 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 text-[10px] font-black flex items-center justify-center">✕</button>
-                </div>
+                <span class="text-[11px] font-black text-amber-200 flex items-center gap-1.5">✨ Koltuk Tepkileri</span>
+                <button id="btn-close-seat-react-tray" type="button" class="w-5 h-5 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 text-[10px] font-black flex items-center justify-center">✕</button>
               </div>
               <div id="voice-seat-react-grid" class="grid grid-cols-4 gap-1.5"></div>
             </div>
@@ -6065,7 +6070,7 @@
             <div class="flex items-center gap-2">
               <form id="voice-chat-form" class="flex-1 flex items-center gap-1.5 bg-[#120b2c]/95 border border-violet-400/35 rounded-full px-3.5 py-1.5 focus-within:border-violet-400 transition min-w-0">
                 <input id="voice-chat-input" type="text" placeholder="Bir şey yaz..." class="flex-1 bg-transparent text-xs text-white placeholder-violet-200/50 focus:outline-none py-1.5 min-w-0" />
-                <button id="btn-voice-seat-react" type="button" title="Koltuk Tepkileri & Soundboard" class="w-7 h-7 rounded-full bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-200 flex items-center justify-center shrink-0 transition active:scale-95 text-sm">🎭</button>
+                <button id="btn-voice-seat-react" type="button" title="Koltuk Tepkileri" class="w-7 h-7 rounded-full bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-200 flex items-center justify-center shrink-0 transition active:scale-95 text-sm">🎭</button>
                 <button type="button" class="quick-react text-base text-violet-200/80 hover:text-white shrink-0 px-1" data-msg="Salam! 👋" title="Hızlı Selam">😊</button>
                 <button type="submit" title="Gönder" class="w-7 h-7 rounded-full np-violet-btn text-white flex items-center justify-center shrink-0 transition">
                   <i data-lucide="send" class="w-3.5 h-3.5"></i>
@@ -6597,12 +6602,20 @@
 
     <!-- VIEW 5: PROFİLİM (ULTRA PRO MAX — GENİŞ & FERAH) -->
     <section id="screen-profile" class="hidden max-w-3xl mx-auto px-1 sm:px-2 space-y-3">
-      <!-- Top Action Bar: Profili Düzenle -->
-      <div class="flex items-center justify-between gap-2 px-1">
+      <!-- Top Action Bar: Profilime Kim Baktı + Profili Düzenle -->
+      <div class="flex items-center justify-between gap-2 px-1 flex-wrap">
         <span class="text-xs font-black uppercase tracking-wider text-violet-200/80 flex items-center gap-1.5">👤 Profilim</span>
-        <button id="btn-open-profile-edit" type="button" class="px-4 py-2 rounded-2xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-amber-500 hover:brightness-110 active:scale-95 text-white text-xs font-black shadow-[0_6px_20px_rgba(139,92,246,0.45)] border border-white/20 flex items-center gap-1.5 transition cursor-pointer">
-          <span>✏️</span><span>Profili Düzenle</span>
-        </button>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btn-profile-visitors" type="button" class="px-3.5 py-2 rounded-2xl bg-gradient-to-r from-sky-600/85 via-indigo-600/85 to-violet-600/85 hover:brightness-110 active:scale-95 text-white text-xs font-black shadow-[0_6px_18px_rgba(56,189,248,0.35)] border border-sky-300/40 flex items-center gap-1.5 transition cursor-pointer">
+            <span>👁️</span>
+            <span>Kim Baktı?</span>
+            <span id="profile-visitors-count-badge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-black shadow">0</span>
+            <span id="profile-visitors-status-pill" class="px-1.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/50 text-amber-200 text-[9px] font-black">🔒 VIP 5+</span>
+          </button>
+          <button id="btn-open-profile-edit" type="button" class="px-4 py-2 rounded-2xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-amber-500 hover:brightness-110 active:scale-95 text-white text-xs font-black shadow-[0_6px_20px_rgba(139,92,246,0.45)] border border-white/20 flex items-center gap-1.5 transition cursor-pointer">
+            <span>✏️</span><span>Profili Düzenle</span>
+          </button>
+        </div>
       </div>
       <div id="profile-main-card" class="glass-card ultra-profile-shell rounded-3xl p-5 sm:p-7 space-y-5 border border-violet-400/45 shadow-[0_24px_70px_rgba(88,28,135,0.45)] transition-all duration-300 relative overflow-hidden">
         <!-- Cosmic Ultra Hero Banner (Always-On Luxury Cover + VIP 8+ Custom Photo Overlay) -->
@@ -6721,15 +6734,7 @@
           <span id="profile-active-entrance-pill" class="px-2 py-0.5 rounded-full bg-violet-500/30 border border-violet-300/40 text-violet-100 text-[10px] font-extrabold">Mağazayı Aç →</span>
         </button>
 
-        <!-- V192: Profilime Kim Baktı? (VIP 5+) -->
-        <button id="btn-profile-visitors" type="button" class="relative z-10 w-full py-2.5 px-3.5 rounded-2xl backdrop-blur-md bg-gradient-to-r from-sky-500/15 via-violet-600/25 to-fuchsia-600/20 hover:brightness-125 border border-sky-400/40 text-sky-100 text-xs font-black flex items-center justify-between transition">
-          <span class="flex items-center gap-2">
-            <span>👁️</span>
-            <span>Profilime Kim Baktı?</span>
-            <span id="profile-visitors-count-badge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-black shadow">0</span>
-          </span>
-          <span id="profile-visitors-status-pill" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/45 text-amber-200 text-[10px] font-black">🔒 VIP 5+</span>
-        </button>
+
 
         <!-- My Created / Owned Rooms (Always persists with admins, gifts, level & settings!) -->
         <div id="profile-owned-rooms-wrap" class="relative z-10 hidden rounded-2xl p-3.5 bg-[#0c0820]/75 backdrop-blur-md border border-amber-400/35 space-y-2">
@@ -7789,20 +7794,39 @@
   </div>
 
   <!-- MODAL: Active Room Members List -->
-  <!-- V192: Profil Ziyaretçileri Modalı (VIP 5+) -->
-  <div id="modal-profile-visitors" class="hidden fixed inset-0 z-[94] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
-    <div class="glass-card rounded-3xl w-full max-w-md p-5 space-y-3 border border-sky-400/40 shadow-[0_24px_60px_rgba(8,15,40,0.9)]">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <h3 class="text-base font-black text-white flex items-center gap-2">
-            <span>👁️ Profilime Kim Baktı?</span>
-            <span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[10px] font-black">VIP 5+</span>
-          </h3>
-          <p id="profile-visitors-subtitle" class="text-[11px] text-slate-300 font-semibold mt-0.5">Son ziyaretçiler yükleniyor...</p>
+  <!-- V193: Gelişmiş Profil Ziyaretçileri Modalı (VIP 5+ • Max 20 Oyuncu) -->
+  <div id="modal-profile-visitors" class="hidden fixed inset-0 z-[94] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="glass-card rounded-3xl w-full max-w-md overflow-hidden border border-sky-400/45 shadow-[0_28px_75px_rgba(12,18,52,0.95)] bg-gradient-to-b from-[#161036] via-[#0e0924] to-[#080516]">
+      <div class="p-4 sm:p-5 bg-gradient-to-r from-sky-600/25 via-violet-600/25 to-fuchsia-600/20 border-b border-white/10">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-black text-white flex items-center gap-2">
+              <span class="w-8 h-8 rounded-2xl bg-sky-500/25 border border-sky-400/50 flex items-center justify-center text-base shadow">👁️</span>
+              <span>Profilime Kim Baktı?</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/55 text-amber-200 text-[10px] font-black">VIP 5+</span>
+            </h3>
+            <p id="profile-visitors-subtitle" class="text-[11px] text-sky-100/80 font-semibold mt-1">Son ziyaretçiler yükleniyor...</p>
+          </div>
+          <button id="btn-close-profile-visitors" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 font-black flex items-center justify-center transition">✕</button>
         </div>
-        <button id="btn-close-profile-visitors" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 font-black flex items-center justify-center transition">✕</button>
+        <div id="profile-visitors-stats-bar" class="hidden grid grid-cols-3 gap-2 mt-3">
+          <div class="rounded-2xl bg-black/35 border border-white/10 px-2.5 py-1.5 text-center">
+            <p class="text-[9px] font-black uppercase text-sky-300/80">Liste</p>
+            <p id="pv-stat-count" class="text-xs font-black text-white mt-0.5">0 / 20</p>
+          </div>
+          <div class="rounded-2xl bg-black/35 border border-white/10 px-2.5 py-1.5 text-center">
+            <p class="text-[9px] font-black uppercase text-emerald-300/80">Çevrimiçi</p>
+            <p id="pv-stat-online" class="text-xs font-black text-emerald-300 mt-0.5">0</p>
+          </div>
+          <div class="rounded-2xl bg-black/35 border border-white/10 px-2.5 py-1.5 text-center">
+            <p class="text-[9px] font-black uppercase text-amber-300/80">Toplam Bakış</p>
+            <p id="pv-stat-total" class="text-xs font-black text-amber-200 mt-0.5">0</p>
+          </div>
+        </div>
       </div>
-      <div id="profile-visitors-list" class="max-h-80 overflow-y-auto space-y-2 pr-1 custom-scroll"></div>
+      <div class="p-4">
+        <div id="profile-visitors-list" class="max-h-80 overflow-y-auto space-y-2 pr-1 custom-scroll"></div>
+      </div>
     </div>
   </div>
 
@@ -38527,7 +38551,7 @@ ${shareUrl}`;
 
   <script>
     // =========================================================
-    // V192: PROFIL ZIYARETCILERI (VIP 5+) & KOLTUK MINI TEPKILERI
+    // V193: PROFIL ZIYARETCILERI (VIP 5+, MAX 20) & KOLTUK TEPKILERI (5sn, SESSIZ)
     // =========================================================
     (function() {
       let _liveUnreadVisitors = 0;
@@ -38547,19 +38571,15 @@ ${shareUrl}`;
       window.updateProfileVisitorsCardUi = function() {
         const pill = document.getElementById('profile-visitors-status-pill');
         const badge = document.getElementById('profile-visitors-count-badge');
-        const btn = document.getElementById('btn-profile-visitors');
         const vipLv = (typeof profile !== 'undefined' && profile) ? Number(profile.vipLevel || 0) : 0;
         if (pill) {
           if (vipLv >= 5) {
-            pill.textContent = '✨ Aktif • Aç →';
-            pill.className = 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-[10px] font-black';
+            pill.textContent = 'Aç';
+            pill.className = 'px-1.5 py-0.5 rounded-full bg-emerald-400/25 border border-emerald-300/50 text-emerald-100 text-[9px] font-black';
           } else {
             pill.textContent = '🔒 VIP 5+';
-            pill.className = 'px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/45 text-amber-200 text-[10px] font-black';
+            pill.className = 'px-1.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/50 text-amber-200 text-[9px] font-black';
           }
-        }
-        if (btn) {
-          btn.classList.toggle('opacity-90', vipLv < 5);
         }
         if (badge) {
           if (vipLv >= 5 && _liveUnreadVisitors > 0) {
@@ -38574,7 +38594,7 @@ ${shareUrl}`;
       window.handleLiveProfileVisited = function(v) {
         const vipLv = (typeof profile !== 'undefined' && profile) ? Number(profile.vipLevel || 0) : 0;
         if (vipLv < 5) return;
-        _liveUnreadVisitors = Math.min(99, _liveUnreadVisitors + 1);
+        _liveUnreadVisitors = Math.min(20, _liveUnreadVisitors + 1);
         window.updateProfileVisitorsCardUi();
       };
 
@@ -38589,10 +38609,12 @@ ${shareUrl}`;
         const modal = document.getElementById('modal-profile-visitors');
         const listEl = document.getElementById('profile-visitors-list');
         const subEl = document.getElementById('profile-visitors-subtitle');
+        const statsBar = document.getElementById('profile-visitors-stats-bar');
         if (!modal || !listEl) return;
         _liveUnreadVisitors = 0;
         window.updateProfileVisitorsCardUi();
         modal.classList.remove('hidden');
+        if (statsBar) statsBar.classList.add('hidden');
         if (subEl) subEl.textContent = 'Ziyaretçiler yükleniyor...';
         listEl.innerHTML = '<div class="py-8 text-center text-xs text-slate-300 font-semibold">⏳ Yükleniyor...</div>';
 
@@ -38608,10 +38630,20 @@ ${shareUrl}`;
             listEl.innerHTML = '<div class="py-8 text-center text-xs text-rose-300 font-bold">Ziyaretçi listesi açılamadı.</div>';
             return;
           }
-          const visitors = Array.isArray(data.visitors) ? data.visitors : [];
+          const visitors = (Array.isArray(data.visitors) ? data.visitors : []).slice(0, 20);
+          const onlineCount = visitors.filter(v => v && v.isOnline).length;
+          if (statsBar) {
+            statsBar.classList.remove('hidden');
+            const cEl = document.getElementById('pv-stat-count');
+            const oEl = document.getElementById('pv-stat-online');
+            const tEl = document.getElementById('pv-stat-total');
+            if (cEl) cEl.textContent = `${visitors.length} / 20`;
+            if (oEl) oEl.textContent = String(onlineCount);
+            if (tEl) tEl.textContent = String(data.totalViews || visitors.length);
+          }
           if (subEl) {
             subEl.textContent = visitors.length
-              ? `${visitors.length} oyuncu • Toplam ${data.totalViews || visitors.length} görüntülenme`
+              ? 'Son 20 ziyaretçi • 21. kişi geldiğinde en eski otomatik silinir'
               : 'Henüz profilini ziyaret eden olmadı.';
           }
           if (!visitors.length) {
@@ -38624,10 +38656,11 @@ ${shareUrl}`;
             return;
           }
           listEl.innerHTML = '';
-          visitors.forEach((v) => {
+          visitors.forEach((v, idx) => {
             const row = document.createElement('button');
             row.type = 'button';
-            row.className = 'w-full flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-[#120b2c]/85 hover:bg-[#1e1347] border border-violet-400/25 hover:border-sky-400/55 transition text-left cursor-pointer';
+            const isRecent = (Date.now() - Number(v.visitedAt || 0)) < 600000;
+            row.className = 'w-full flex items-center justify-between gap-2.5 p-2.5 rounded-2xl bg-gradient-to-r from-[#17103b]/90 to-[#110a29]/95 hover:from-[#221757] hover:to-[#18103c] border border-violet-400/25 hover:border-sky-400/65 shadow-md transition text-left cursor-pointer';
             const avInner = (typeof renderAvatarInnerHtml === 'function')
               ? renderAvatarInnerHtml(v.avatar || '🎮', v.avatarPhoto || '', 'rounded-full')
               : (v.avatar || '🎮');
@@ -38635,14 +38668,18 @@ ${shareUrl}`;
               ? formatVipNameSpan(v.name || v.id || 'Oyuncu', Number(v.vipLevel || 0))
               : String(v.name || v.id || 'Oyuncu');
             const vipPill = Number(v.vipLevel || 0) > 0
-              ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[9px] font-black">VIP ${Number(v.vipLevel)}</span>`
+              ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/55 text-amber-200 text-[9px] font-black">VIP ${Number(v.vipLevel)}</span>`
               : '';
             const countPill = Number(v.visitCount || 1) > 1
               ? `<span class="px-1.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[9px] font-black">${Number(v.visitCount)}x baktı</span>`
               : '';
+            const newPill = isRecent
+              ? `<span class="px-1.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 text-[8px] font-black">YENİ</span>`
+              : '';
             row.innerHTML = `
               <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                <div class="relative w-11 h-11 rounded-full bg-[#0b061d] border-2 ${Number(v.vipLevel || 0) > 0 ? 'border-amber-400/75' : 'border-violet-400/45'} flex items-center justify-center text-xl shrink-0 overflow-visible">
+                <span class="w-5 text-center text-[10px] font-black ${idx < 3 ? 'text-amber-300' : 'text-slate-400'} shrink-0">#${idx + 1}</span>
+                <div class="relative w-11 h-11 rounded-full bg-[#0b061d] border-2 ${Number(v.vipLevel || 0) > 0 ? 'border-amber-400/80 shadow-[0_0_12px_rgba(251,191,36,0.35)]' : 'border-violet-400/50'} flex items-center justify-center text-xl shrink-0 overflow-visible">
                   <span class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">${avInner}</span>
                   ${v.isOnline ? '<span class="w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#120b2c] absolute -bottom-0.5 -right-0.5 shadow-[0_0_8px_#34d399]"></span>' : ''}
                 </div>
@@ -38650,6 +38687,7 @@ ${shareUrl}`;
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="text-xs font-black text-white truncate">${nameHtml}</span>
                     ${vipPill}
+                    ${newPill}
                   </div>
                   <div class="flex items-center gap-1.5 mt-0.5 flex-wrap text-[10px] text-slate-300 font-semibold">
                     <span>🕒 ${formatRelativeTimeTr(v.visitedAt)}</span>
@@ -38657,7 +38695,7 @@ ${shareUrl}`;
                   </div>
                 </div>
               </div>
-              <span class="px-2.5 py-1 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[10px] font-black shrink-0">Profil →</span>
+              <span class="px-2.5 py-1 rounded-xl bg-sky-500/20 border border-sky-400/45 text-sky-100 text-[10px] font-black shrink-0">Profili Gör →</span>
             `;
             row.addEventListener('click', () => {
               modal.classList.add('hidden');
@@ -38684,10 +38722,9 @@ ${shareUrl}`;
       });
 
       // =========================================================
-      // KOLTUK ICI MINI TEPKILER (GERCEKCI 3D SVG + SOUNDBOARD)
+      // KOLTUK ICI MINI TEPKILER (SESSIZ • 5 SN • YUKSEK GRAFIKLI 3D)
       // =========================================================
-      let seatReactSoundEnabled = true;
-      let _seatReactCtx = null;
+      const _seatReactTimers = new Map();
       const _seatReactCooldownMap = new Map();
 
       function getDicePipsSvg(val) {
@@ -38700,22 +38737,18 @@ ${shareUrl}`;
           6: [[20, 18], [44, 18], [20, 32], [44, 32], [20, 46], [44, 46]]
         }[val || 6] || [[20, 20], [44, 44]];
         const pips = pipCoords.map(([cx, cy]) =>
-          `<circle cx="${cx}" cy="${cy}" r="4.3" fill="${val === 1 ? '#e11d48' : '#1e1b4b'}"/><circle cx="${cx - 1}" cy="${cy - 1}" r="1.2" fill="#ffffff" opacity="0.45"/>`
+          `<circle cx="${cx}" cy="${cy}" r="4.5" fill="${val === 1 ? '#e11d48' : '#1e1b4b'}"/><circle cx="${cx - 1.1}" cy="${cy - 1.1}" r="1.3" fill="#ffffff" opacity="0.55"/>`
         ).join('');
         return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <linearGradient id="diceBodyG" x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id="diceBodyG3" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#ffffff"/>
-              <stop offset="65%" stop-color="#e2e8f0"/>
+              <stop offset="60%" stop-color="#e2e8f0"/>
               <stop offset="100%" stop-color="#94a3b8"/>
             </linearGradient>
-            <linearGradient id="diceRimG" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#f8fafc"/>
-              <stop offset="100%" stop-color="#64748b"/>
-            </linearGradient>
           </defs>
-          <rect x="6" y="6" width="52" height="52" rx="13" fill="url(#diceBodyG)" stroke="url(#diceRimG)" stroke-width="2.5"/>
-          <path d="M10 14 Q32 8 54 14 L54 22 Q32 16 10 22 Z" fill="#ffffff" opacity="0.55"/>
+          <rect x="6" y="6" width="52" height="52" rx="14" fill="url(#diceBodyG3)" stroke="#f8fafc" stroke-width="2.5"/>
+          <path d="M10 14 Q32 7 54 14 L54 22 Q32 15 10 22 Z" fill="#ffffff" opacity="0.6"/>
           ${pips}
         </svg>`;
       }
@@ -38724,40 +38757,40 @@ ${shareUrl}`;
         if (choice === 'paper') {
           return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <linearGradient id="rpsPaperG" x1="0" y1="0" x2="1" y2="1">
+              <linearGradient id="rpsPaperG3" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#fef9c3"/><stop offset="55%" stop-color="#fde047"/><stop offset="100%" stop-color="#ca8a04"/>
               </linearGradient>
             </defs>
-            <rect x="14" y="8" width="36" height="48" rx="7" fill="url(#rpsPaperG)" stroke="#fef08a" stroke-width="2"/>
-            <path d="M21 20 H43 M21 29 H43 M21 38 H37" stroke="#854d0e" stroke-width="3.2" stroke-linecap="round"/>
-            <ellipse cx="26" cy="14" rx="10" ry="3" fill="#ffffff" opacity="0.5"/>
+            <rect x="13" y="7" width="38" height="50" rx="8" fill="url(#rpsPaperG3)" stroke="#fef08a" stroke-width="2.2"/>
+            <path d="M21 20 H43 M21 29 H43 M21 38 H37" stroke="#854d0e" stroke-width="3.4" stroke-linecap="round"/>
+            <ellipse cx="26" cy="14" rx="10" ry="3" fill="#ffffff" opacity="0.55"/>
           </svg>`;
         }
         if (choice === 'scissors') {
           return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <linearGradient id="rpsBladeG" x1="0" y1="0" x2="1" y2="1">
+              <linearGradient id="rpsBladeG3" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#64748b"/>
               </linearGradient>
-              <linearGradient id="rpsRingG" x1="0" y1="0" x2="1" y2="1">
+              <linearGradient id="rpsRingG3" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#fb7185"/><stop offset="100%" stop-color="#be123c"/>
               </linearGradient>
             </defs>
-            <path d="M24 34 L50 12 C53 15 51 20 47 23 L29 38 Z" fill="url(#rpsBladeG)" stroke="#e2e8f0" stroke-width="1.5"/>
-            <path d="M24 30 L50 52 C53 49 51 44 47 41 L29 26 Z" fill="url(#rpsBladeG)" stroke="#e2e8f0" stroke-width="1.5"/>
-            <circle cx="18" cy="21" r="8.5" fill="none" stroke="url(#rpsRingG)" stroke-width="5"/>
-            <circle cx="18" cy="43" r="8.5" fill="none" stroke="url(#rpsRingG)" stroke-width="5"/>
-            <circle cx="29" cy="32" r="2.6" fill="#fbbf24"/>
+            <path d="M24 34 L50 12 C53 15 51 20 47 23 L29 38 Z" fill="url(#rpsBladeG3)" stroke="#e2e8f0" stroke-width="1.6"/>
+            <path d="M24 30 L50 52 C53 49 51 44 47 41 L29 26 Z" fill="url(#rpsBladeG3)" stroke="#e2e8f0" stroke-width="1.6"/>
+            <circle cx="18" cy="21" r="8.5" fill="none" stroke="url(#rpsRingG3)" stroke-width="5"/>
+            <circle cx="18" cy="43" r="8.5" fill="none" stroke="url(#rpsRingG3)" stroke-width="5"/>
+            <circle cx="29" cy="32" r="2.8" fill="#fbbf24"/>
           </svg>`;
         }
         return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <radialGradient id="rpsRockG" cx="35%" cy="30%" r="70%">
-              <stop offset="0%" stop-color="#e2e8f0"/><stop offset="55%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#334155"/>
+            <radialGradient id="rpsRockG3" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#f1f5f9"/><stop offset="55%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#334155"/>
             </radialGradient>
           </defs>
-          <path d="M14 40 C10 28 18 14 33 13 C48 12 56 23 53 38 C50 50 38 53 26 52 C19 51 16 46 14 40 Z" fill="url(#rpsRockG)" stroke="#cbd5e1" stroke-width="2"/>
-          <ellipse cx="26" cy="22" rx="8" ry="4" transform="rotate(-20 26 22)" fill="#ffffff" opacity="0.45"/>
+          <path d="M14 40 C10 28 18 14 33 13 C48 12 56 23 53 38 C50 50 38 53 26 52 C19 51 16 46 14 40 Z" fill="url(#rpsRockG3)" stroke="#e2e8f0" stroke-width="2"/>
+          <ellipse cx="26" cy="22" rx="8.5" ry="4.2" transform="rotate(-20 26 22)" fill="#ffffff" opacity="0.5"/>
         </svg>`;
       }
 
@@ -38767,13 +38800,13 @@ ${shareUrl}`;
           label: 'Alkış',
           svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <radialGradient id="clapSkinG" cx="35%" cy="28%" r="75%">
-                <stop offset="0%" stop-color="#fde68a"/><stop offset="55%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#d97706"/>
+              <radialGradient id="clapSkinG3" cx="35%" cy="28%" r="75%">
+                <stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#d97706"/>
               </radialGradient>
             </defs>
-            <path d="M18 14 L23 8 M32 10 L32 4 M46 14 L41 8" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
-            <path d="M19 34 C15 28 19 20 24 23 L27 26 L27 17 C27 13 32 13 32 17 L32 25 L35 16 C36 12 41 14 40 18 L37 28 L42 21 C45 18 49 21 47 25 L40 37 C43 35 48 37 46 41 L37 51 C31 56 22 55 18 48 Z" fill="url(#clapSkinG)" stroke="#fef08a" stroke-width="1.8"/>
-            <ellipse cx="26" cy="36" rx="4.5" ry="7" fill="#ffffff" opacity="0.28"/>
+            <path d="M17 14 L23 8 M32 10 L32 3 M47 14 L41 8" stroke="#fde047" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M19 34 C15 28 19 20 24 23 L27 26 L27 17 C27 13 32 13 32 17 L32 25 L35 16 C36 12 41 14 40 18 L37 28 L42 21 C45 18 49 21 47 25 L40 37 C43 35 48 37 46 41 L37 51 C31 56 22 55 18 48 Z" fill="url(#clapSkinG3)" stroke="#fef9c3" stroke-width="1.8"/>
+            <ellipse cx="26" cy="36" rx="4.5" ry="7" fill="#ffffff" opacity="0.32"/>
           </svg>`
         },
         {
@@ -38781,20 +38814,20 @@ ${shareUrl}`;
           label: 'Kahkaha',
           svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <radialGradient id="laughFaceG" cx="35%" cy="28%" r="72%">
+              <radialGradient id="laughFaceG3" cx="35%" cy="28%" r="72%">
                 <stop offset="0%" stop-color="#fef08a"/><stop offset="60%" stop-color="#facc15"/><stop offset="100%" stop-color="#ca8a04"/>
               </radialGradient>
-              <linearGradient id="tearG" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0284c7"/>
+              <linearGradient id="tearG3" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#bae6fd"/><stop offset="100%" stop-color="#0284c7"/>
               </linearGradient>
             </defs>
-            <circle cx="32" cy="32" r="25" fill="url(#laughFaceG)" stroke="#fef9c3" stroke-width="2"/>
-            <ellipse cx="24" cy="18" rx="9" ry="4" fill="#ffffff" opacity="0.45"/>
-            <path d="M19 25 L26 22 L19 19 M45 25 L38 22 L45 19" fill="none" stroke="#713f12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="32" cy="32" r="25" fill="url(#laughFaceG3)" stroke="#fef9c3" stroke-width="2.2"/>
+            <ellipse cx="24" cy="18" rx="9" ry="4" fill="#ffffff" opacity="0.5"/>
+            <path d="M19 25 L26 22 L19 19 M45 25 L38 22 L45 19" fill="none" stroke="#713f12" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M19 35 Q32 33 45 35 C44 47 38 51 32 51 C26 51 20 47 19 35 Z" fill="#7f1d1d"/>
             <path d="M21 35 Q32 34 43 35 L42 39 Q32 38 22 39 Z" fill="#ffffff"/>
-            <ellipse cx="14" cy="34" rx="4" ry="6.5" transform="rotate(-24 14 34)" fill="url(#tearG)"/>
-            <ellipse cx="50" cy="34" rx="4" ry="6.5" transform="rotate(24 50 34)" fill="url(#tearG)"/>
+            <ellipse cx="14" cy="34" rx="4.2" ry="6.8" transform="rotate(-24 14 34)" fill="url(#tearG3)"/>
+            <ellipse cx="50" cy="34" rx="4.2" ry="6.8" transform="rotate(24 50 34)" fill="url(#tearG3)"/>
           </svg>`
         },
         {
@@ -38802,18 +38835,18 @@ ${shareUrl}`;
           label: 'Davul',
           svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <linearGradient id="drumBodyG" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#be123c"/><stop offset="50%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#881337"/>
+              <linearGradient id="drumBodyG3" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#be123c"/><stop offset="50%" stop-color="#fb7185"/><stop offset="100%" stop-color="#881337"/>
               </linearGradient>
-              <linearGradient id="drumTopG" x1="0" y1="0" x2="0" y2="1">
+              <linearGradient id="drumTopG3" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#cbd5e1"/>
               </linearGradient>
             </defs>
-            <path d="M12 24 L12 44 C12 51 52 51 52 44 L52 24 Z" fill="url(#drumBodyG)" stroke="#fda4af" stroke-width="1.8"/>
-            <ellipse cx="32" cy="24" rx="20" ry="8.5" fill="url(#drumTopG)" stroke="#fbbf24" stroke-width="2.5"/>
-            <path d="M16 30 L24 46 M32 32 L32 49 M48 30 L40 46" stroke="#fde047" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M14 10 L29 22 M50 10 L35 22" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round"/>
-            <circle cx="29" cy="22" r="3" fill="#fef08a"/><circle cx="35" cy="22" r="3" fill="#fef08a"/>
+            <path d="M12 24 L12 44 C12 51 52 51 52 44 L52 24 Z" fill="url(#drumBodyG3)" stroke="#fecdd3" stroke-width="1.8"/>
+            <ellipse cx="32" cy="24" rx="20" ry="8.5" fill="url(#drumTopG3)" stroke="#fbbf24" stroke-width="2.6"/>
+            <path d="M16 30 L24 46 M32 32 L32 49 M48 30 L40 46" stroke="#fde047" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M14 10 L29 22 M50 10 L35 22" stroke="#f59e0b" stroke-width="3.4" stroke-linecap="round"/>
+            <circle cx="29" cy="22" r="3.2" fill="#fef08a"/><circle cx="35" cy="22" r="3.2" fill="#fef08a"/>
           </svg>`
         },
         {
@@ -38821,12 +38854,12 @@ ${shareUrl}`;
           label: 'Kalp',
           svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <radialGradient id="heartRubyG" cx="35%" cy="28%" r="75%">
-                <stop offset="0%" stop-color="#fda4af"/><stop offset="45%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#9f1239"/>
+              <radialGradient id="heartRubyG3" cx="35%" cy="28%" r="75%">
+                <stop offset="0%" stop-color="#fecdd3"/><stop offset="45%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#9f1239"/>
               </radialGradient>
             </defs>
-            <path d="M32 54 C32 54 9 40 9 23 C9 15 15 10 22 10 C27 10 30 13 32 16 C34 13 37 10 42 10 C49 10 55 15 55 23 C55 40 32 54 32 54 Z" fill="url(#heartRubyG)" stroke="#fecdd3" stroke-width="2"/>
-            <ellipse cx="21" cy="19" rx="5.5" ry="3.2" transform="rotate(-30 21 19)" fill="#ffffff" opacity="0.65"/>
+            <path d="M32 54 C32 54 9 40 9 23 C9 15 15 10 22 10 C27 10 30 13 32 16 C34 13 37 10 42 10 C49 10 55 15 55 23 C55 40 32 54 32 54 Z" fill="url(#heartRubyG3)" stroke="#ffe4e6" stroke-width="2.2"/>
+            <ellipse cx="21" cy="19" rx="5.8" ry="3.4" transform="rotate(-30 21 19)" fill="#ffffff" opacity="0.72"/>
           </svg>`
         },
         {
@@ -38834,15 +38867,15 @@ ${shareUrl}`;
           label: 'Alev',
           svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <linearGradient id="fireOuterG" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#fde047"/><stop offset="55%" stop-color="#f97316"/><stop offset="100%" stop-color="#dc2626"/>
+              <linearGradient id="fireOuterG3" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f97316"/><stop offset="100%" stop-color="#dc2626"/>
               </linearGradient>
-              <linearGradient id="fireInnerG" x1="0" y1="0" x2="0" y2="1">
+              <linearGradient id="fireInnerG3" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#fde047"/>
               </linearGradient>
             </defs>
-            <path d="M34 6 C36 16 48 22 48 36 C48 47 41 56 31 56 C21 56 14 48 14 37 C14 27 21 20 24 14 C25 20 29 22 30 18 C31 14 32 10 34 6 Z" fill="url(#fireOuterG)" stroke="#fed7aa" stroke-width="1.6"/>
-            <path d="M32 28 C37 33 40 39 39 45 C38 50 35 53 31 53 C26 53 23 48 24 42 C25 36 29 32 32 28 Z" fill="url(#fireInnerG)"/>
+            <path d="M34 6 C36 16 48 22 48 36 C48 47 41 56 31 56 C21 56 14 48 14 37 C14 27 21 20 24 14 C25 20 29 22 30 18 C31 14 32 10 34 6 Z" fill="url(#fireOuterG3)" stroke="#fed7aa" stroke-width="1.8"/>
+            <path d="M32 28 C37 33 40 39 39 45 C38 50 35 53 31 53 C26 53 23 48 24 42 C25 36 29 32 32 28 Z" fill="url(#fireInnerG3)"/>
           </svg>`
         },
         {
@@ -38850,105 +38883,27 @@ ${shareUrl}`;
           label: 'Kral',
           svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <linearGradient id="crownGoldG" x1="0" y1="0" x2="1" y2="1">
+              <linearGradient id="crownGoldG3" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#fef9c3"/><stop offset="50%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#b45309"/>
               </linearGradient>
             </defs>
-            <path d="M10 46 L14 20 L25 31 L32 14 L39 31 L50 20 L54 46 Z" fill="url(#crownGoldG)" stroke="#fef08a" stroke-width="2" stroke-linejoin="round"/>
-            <rect x="10" y="45" width="44" height="7" rx="3.5" fill="url(#crownGoldG)" stroke="#fef08a" stroke-width="1.5"/>
-            <circle cx="32" cy="14" r="3.2" fill="#f43f5e"/><circle cx="14" cy="20" r="2.8" fill="#38bdf8"/><circle cx="50" cy="20" r="2.8" fill="#38bdf8"/>
-            <circle cx="32" cy="36" r="3.5" fill="#e11d48" stroke="#fef08a" stroke-width="1"/>
+            <path d="M10 46 L14 20 L25 31 L32 14 L39 31 L50 20 L54 46 Z" fill="url(#crownGoldG3)" stroke="#fef08a" stroke-width="2.2" stroke-linejoin="round"/>
+            <rect x="10" y="45" width="44" height="7" rx="3.5" fill="url(#crownGoldG3)" stroke="#fef08a" stroke-width="1.6"/>
+            <circle cx="32" cy="14" r="3.4" fill="#f43f5e"/><circle cx="14" cy="20" r="3" fill="#38bdf8"/><circle cx="50" cy="20" r="3" fill="#38bdf8"/>
+            <circle cx="32" cy="36" r="3.8" fill="#e11d48" stroke="#fef08a" stroke-width="1.2"/>
           </svg>`
         },
         { id: 'dice', label: 'Zar At', svg: getDicePipsSvg(6) },
         { id: 'rps', label: 'Taş-Kağıt', svg: getRpsSvg('scissors') }
       ];
 
-      function playSeatReactionSound(type) {
-        if (!seatReactSoundEnabled) return;
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        try {
-          if (!_seatReactCtx) _seatReactCtx = new AC();
-          if (_seatReactCtx.state === 'suspended') _seatReactCtx.resume().catch(() => {});
-          const ctx = _seatReactCtx;
-          const now = ctx.currentTime;
-
-          const playNoiseBurst = (t, dur, freq, q, gainVal) => {
-            const bufLen = Math.floor(ctx.sampleRate * dur);
-            const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
-            const data = buf.getChannelData(0);
-            for (let i = 0; i < bufLen; i++) data[i] = Math.random() * 2 - 1;
-            const src = ctx.createBufferSource();
-            src.buffer = buf;
-            const filt = ctx.createBiquadFilter();
-            filt.type = 'bandpass';
-            filt.frequency.setValueAtTime(freq, t);
-            filt.Q.setValueAtTime(q, t);
-            const g = ctx.createGain();
-            g.gain.setValueAtTime(gainVal, t);
-            g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-            src.connect(filt); filt.connect(g); g.connect(ctx.destination);
-            src.start(t); src.stop(t + dur);
-          };
-
-          const playTone = (t, dur, f0, f1, wave, gainVal) => {
-            const osc = ctx.createOscillator();
-            const g = ctx.createGain();
-            osc.type = wave || 'sine';
-            osc.frequency.setValueAtTime(f0, t);
-            if (f1 && f1 !== f0) osc.frequency.exponentialRampToValueAtTime(f1, t + dur);
-            g.gain.setValueAtTime(gainVal, t);
-            g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-            osc.connect(g); g.connect(ctx.destination);
-            osc.start(t); osc.stop(t + dur);
-          };
-
-          if (type === 'clap') {
-            [0, 0.13, 0.25, 0.37, 0.50].forEach((off, idx) => {
-              playNoiseBurst(now + off, 0.09, 1300 + idx * 90, 1.4, 0.26);
-            });
-          } else if (type === 'laugh') {
-            [0, 0.12, 0.24, 0.36].forEach((off, idx) => {
-              playTone(now + off, 0.10, 520 - idx * 32, 340, 'triangle', 0.16);
-            });
-          } else if (type === 'drum') {
-            playTone(now, 0.18, 150, 52, 'sine', 0.35);
-            playNoiseBurst(now + 0.15, 0.12, 1800, 1.1, 0.24);
-            playTone(now + 0.28, 0.22, 165, 55, 'sine', 0.35);
-            playNoiseBurst(now + 0.44, 0.22, 4200, 0.8, 0.22);
-          } else if (type === 'heart') {
-            [523.25, 659.25, 783.99, 987.77].forEach((f, idx) => {
-              playTone(now + idx * 0.06, 0.26, f, f, 'sine', 0.12);
-            });
-          } else if (type === 'fire') {
-            playNoiseBurst(now, 0.26, 950, 0.9, 0.18);
-            playTone(now + 0.06, 0.22, 320, 740, 'sawtooth', 0.08);
-          } else if (type === 'crown') {
-            [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
-              playTone(now + idx * 0.08, 0.24, f, f, 'triangle', 0.14);
-            });
-          } else if (type === 'dice') {
-            [0, 0.07, 0.14, 0.22].forEach((off, idx) => {
-              playNoiseBurst(now + off, 0.04, 2400 + idx * 250, 3.0, 0.18);
-            });
-            playTone(now + 0.29, 0.12, 620, 880, 'sine', 0.14);
-          } else if (type === 'rps') {
-            playTone(now, 0.09, 420, 620, 'triangle', 0.15);
-            playTone(now + 0.10, 0.14, 680, 920, 'sine', 0.15);
-          }
-        } catch {}
-      }
-
       window.playSeatReactionOnAvatar = function(payload) {
         if (!payload || !payload.reaction) return;
         const senderPid = String(payload.senderId || '').trim().toUpperCase();
         const now = Date.now();
         const cdKey = senderPid || String(payload.seatIndex ?? 'x');
-        if (now - (_seatReactCooldownMap.get(cdKey) || 0) < 350) return;
+        if (now - (_seatReactCooldownMap.get(cdKey) || 0) < 300) return;
         _seatReactCooldownMap.set(cdKey, now);
-
-        playSeatReactionSound(payload.reaction);
 
         const containers = [document.getElementById('voice-host-slot'), document.getElementById('voice-seats-grid')];
         let targetCard = null;
@@ -38966,8 +38921,11 @@ ${shareUrl}`;
         const anchor = targetCard.querySelector('.zy-seat-circle-anchor');
         if (!anchor) return;
 
-        // Clean any active pop on the same avatar so repeated clicks look crisp
-        anchor.querySelectorAll('.zy-seat-react-pop, .zy-seat-react-ring, .zy-seat-sparkle').forEach(el => el.remove());
+        if (_seatReactTimers.has(cdKey)) {
+          clearTimeout(_seatReactTimers.get(cdKey));
+          _seatReactTimers.delete(cdKey);
+        }
+        anchor.querySelectorAll('.zy-seat-react-inavatar, .zy-seat-react-ring, .zy-seat-sparkle').forEach(el => el.remove());
 
         const ring = document.createElement('span');
         ring.className = 'zy-seat-react-ring';
@@ -38989,13 +38947,13 @@ ${shareUrl}`;
           tagText = item ? item.label : '';
         }
 
-        const pop = document.createElement('div');
-        pop.className = 'zy-seat-react-pop';
-        pop.innerHTML = svgHtml + (tagText ? `<span class="zy-seat-react-tag">${tagText}</span>` : '');
-        anchor.appendChild(pop);
+        const overlay = document.createElement('div');
+        overlay.className = 'zy-seat-react-inavatar';
+        overlay.innerHTML = svgHtml + (tagText ? `<span class="zy-seat-react-tag">${tagText}</span>` : '');
+        anchor.appendChild(overlay);
 
         const sparkleOffsets = [
-          ['-22px', '-18px'], ['22px', '-18px'], ['-26px', '6px'], ['26px', '6px']
+          ['-26px', '-22px'], ['26px', '-22px'], ['-28px', '18px'], ['28px', '18px']
         ];
         sparkleOffsets.forEach(([sx, sy]) => {
           const sp = document.createElement('span');
@@ -39005,19 +38963,21 @@ ${shareUrl}`;
           anchor.appendChild(sp);
         });
 
-        setTimeout(() => {
+        const tid = setTimeout(() => {
           try {
-            pop.remove();
+            overlay.remove();
             ring.remove();
             anchor.querySelectorAll('.zy-seat-sparkle').forEach(s => s.remove());
           } catch {}
-        }, 2600);
+          _seatReactTimers.delete(cdKey);
+        }, 5000);
+        _seatReactTimers.set(cdKey, tid);
       };
 
       window.sendSeatReaction = function(reactionId) {
         if (typeof myVoiceSeat === 'undefined' || myVoiceSeat < 0) {
           if (typeof showToast === 'function') {
-            showToast('🎙️ Tepkiyi yuvarlak profilinde canlandırmak için önce bir koltuğa otur!');
+            showToast('🎙️ Tepkiyi profilinde canlandırmak için önce bir koltuğa otur!');
           }
           return;
         }
@@ -39045,7 +39005,6 @@ ${shareUrl}`;
         const tray = document.getElementById('voice-seat-react-tray');
         const toggleBtn = document.getElementById('btn-voice-seat-react');
         const closeBtn = document.getElementById('btn-close-seat-react-tray');
-        const soundBtn = document.getElementById('btn-seat-react-sound-toggle');
         if (!grid || !tray || !toggleBtn) return;
 
         grid.innerHTML = '';
@@ -39069,13 +39028,6 @@ ${shareUrl}`;
         });
         closeBtn?.addEventListener('click', () => {
           tray.classList.add('hidden');
-        });
-        soundBtn?.addEventListener('click', () => {
-          seatReactSoundEnabled = !seatReactSoundEnabled;
-          soundBtn.textContent = seatReactSoundEnabled ? '🔊 Ses Açık' : '🔇 Sessiz';
-          soundBtn.className = seatReactSoundEnabled
-            ? 'px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 text-[10px] font-black transition'
-            : 'px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/45 text-rose-200 text-[10px] font-black transition';
         });
       }
 
