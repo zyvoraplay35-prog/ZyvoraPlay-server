@@ -2893,18 +2893,18 @@ async function handleAuthApi(pathname, req, res) {
 
   if (pathname === '/api/auth/exchange-diamonds') {
     const DIAMOND_TO_GOLD_PACKS = [
-      { id: 'd2g_1',  diamonds: 100,   gold: 1100,   bonusPct: 10, title: 'Başlangıç Altın' },
-      { id: 'd2g_2',  diamonds: 250,   gold: 2800,   bonusPct: 12, title: 'Bronz Kese' },
-      { id: 'd2g_3',  diamonds: 500,   gold: 5750,   bonusPct: 15, title: 'Gümüş Sandık' },
-      { id: 'd2g_4',  diamonds: 1000,  gold: 11800,  bonusPct: 18, title: 'Altın Kasa' },
-      { id: 'd2g_5',  diamonds: 2000,  gold: 24000,  bonusPct: 20, title: 'VIP Hazine' },
-      { id: 'd2g_6',  diamonds: 3500,  gold: 43000,  bonusPct: 23, title: 'Şövalye Kasası' },
-      { id: 'd2g_7',  diamonds: 5000,  gold: 63000,  bonusPct: 26, title: 'Dük Hazinesi' },
-      { id: 'd2g_8',  diamonds: 7500,  gold: 96000,  bonusPct: 28, title: 'Prens Serveti' },
-      { id: 'd2g_9',  diamonds: 10000, gold: 132000, bonusPct: 32, title: 'Kraliyet Altını' },
-      { id: 'd2g_10', diamonds: 15000, gold: 205000, bonusPct: 36, title: 'Sultan Hazinesi' },
-      { id: 'd2g_11', diamonds: 25000, gold: 350000, bonusPct: 40, title: 'Efsanevi Servet' },
-      { id: 'd2g_12', diamonds: 50000, gold: 750000, bonusPct: 50, title: 'İmparator Hazinesi' }
+      { id: 'd2g_1',  diamonds: 100,   gold: 10000,     title: 'Başlangıç Altın' },
+      { id: 'd2g_2',  diamonds: 250,   gold: 25000,     title: 'Bronz Kese' },
+      { id: 'd2g_3',  diamonds: 500,   gold: 75000,     title: 'Gümüş Sandık' },
+      { id: 'd2g_4',  diamonds: 1000,  gold: 200000,    title: 'Altın Kasa' },
+      { id: 'd2g_5',  diamonds: 2000,  gold: 600000,    title: 'VIP Hazine' },
+      { id: 'd2g_6',  diamonds: 3500,  gold: 1200000,   title: 'Şövalye Kasası' },
+      { id: 'd2g_7',  diamonds: 5000,  gold: 3000000,   title: 'Dük Hazinesi' },
+      { id: 'd2g_8',  diamonds: 7500,  gold: 4500000,   title: 'Prens Serveti' },
+      { id: 'd2g_9',  diamonds: 10000, gold: 7000000,   title: 'Kraliyet Altını' },
+      { id: 'd2g_10', diamonds: 15000, gold: 20000000,  title: 'Sultan Hazinesi' },
+      { id: 'd2g_11', diamonds: 25000, gold: 50000000,  title: 'Efsanevi Servet' },
+      { id: 'd2g_12', diamonds: 50000, gold: 250000000, title: 'İmparator Hazinesi' }
     ];
     const token = String(body.token || '').trim();
     if (!token) return sendJson(res, 401, { ok: false, error: 'Oturum bulunamadı. Lütfen tekrar giriş yap.' });
