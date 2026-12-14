@@ -1595,6 +1595,7 @@ try {
 //  GMAIL ACCOUNT AUTH + 6-DIGIT CODE VERIFICATION + LOGIN LOGS
 // ============================================================
 const pendingRegistrations = new Map(); // emailLower -> { email, passwordHash, profile, code, expiresAt, attempts, sentAt }
+const pendingPasswordResets = new Map(); // emailLower -> { email, code, resetToken, verified, expiresAt, attempts, sentAt }
 
 function loadUsersDb() {
   try {
@@ -1772,6 +1773,43 @@ async function deliverVerificationCode(toEmail, code, playerName) {
       error: isAuthErr
         ? 'Gmail Uygulama Şifresi kabul edilmedi! Normal Gmail şifresi yerine Google Hesabı > Güvenlik > Uygulama Şifreleri bölümünden aldığın 16 haneli şifreyi GMAIL_AYARLA.bat ile kaydet.'
         : `Gmail e-postası gönderilemedi (${e.message}). İnternet bağlantını ve GMAIL_AYARLA.bat ayarlarını kontrol et.`
+    };
+  }
+}
+
+async function deliverPasswordResetCode(toEmail, code, playerName) {
+  const { user, pass } = getGmailSmtpCredentials();
+  if (!user || !pass) {
+    return {
+      ok: false,
+      error: 'Gmail gönderici ayarı henüz yapılmamış! Sunucuda GMAIL_USER ve GMAIL_APP_PASSWORD tanımlı olmalıdır.'
+    };
+  }
+  try {
+    const htmlBody = `
+      <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:500px;margin:0 auto;background:linear-gradient(160deg,#12092b 0%,#080416 100%);color:#ffffff;padding:28px;border-radius:20px;border:2px solid #f59e0b;box-shadow:0 12px 40px rgba(0,0,0,0.6);">
+        <div style="text-align:center;margin-bottom:18px;">
+          <div style="display:inline-block;width:54px;height:54px;line-height:54px;border-radius:16px;background:linear-gradient(135deg,#f59e0b 0%,#ec4899 55%,#a855f7 100%);color:#ffffff;font-size:28px;font-weight:900;text-align:center;">Z</div>
+          <h1 style="margin:10px 0 2px;font-size:24px;font-weight:900;color:#ffffff;">Zyvora <span style="color:#fbbf24;">Play</span></h1>
+          <p style="margin:0;font-size:12px;color:#fcd34d;font-weight:700;">Şifre Sıfırlama Doğrulama Kodu</p>
+        </div>
+        <p style="margin:0 0 16px;color:#e2e8f0;font-size:14px;line-height:1.5;">Merhaba <strong>${String(playerName || 'Oyuncu').replace(/</g, '&lt;')}</strong>,<br/><strong>Zyvora Play</strong> hesabının şifresini sıfırlamak için 6 haneli doğrulama kodun aşağıdadır:</p>
+        <div style="background:#1b0f3e;border:2px solid #fbbf24;border-radius:14px;padding:18px;text-align:center;font-size:36px;font-weight:900;letter-spacing:10px;color:#fde047;">${code}</div>
+        <p style="margin:18px 0 0;color:#94a3b8;font-size:12px;text-align:center;">Bu kod <strong>10 dakika</strong> boyunca geçerlidir. Şifre sıfırlama talebini sen yapmadıysan bu e-postayı dikkate alma.</p>
+        <div style="margin-top:20px;padding-top:12px;border-top:1px solid rgba(245,158,11,0.3);text-align:center;font-size:11px;color:#fcd34d;font-weight:700;">✦ Zyvora Play • Güvenli Hesap Kurtarma ✦</div>
+      </div>`;
+    await sendGmailSmtpRaw(user, pass, toEmail, `Zyvora Play Şifre Sıfırlama Kodu: ${code}`, htmlBody);
+    console.log(`[Auth] Sifre sifirlama kodu gonderildi -> ${toEmail}`);
+    return {
+      ok: true,
+      delivery: 'gmail',
+      message: `✅ 6 haneli şifre sıfırlama kodu ${toEmail} Gmail gelen kutuna gönderildi! (Spam/Gereksiz klasörünü de kontrol edebilirsin.)`
+    };
+  } catch (e) {
+    console.error('[Auth] Sifre sifirlama mail hatasi:', e.message);
+    return {
+      ok: false,
+      error: `Gmail e-postası gönderilemedi (${e.message}). Lütfen biraz sonra tekrar dene.`
     };
   }
 }
@@ -2535,6 +2573,98 @@ async function handleAuthApi(pathname, req, res) {
     await storeUpsertUser(rec);
     await storeAppendLoginLog('GIRIS', rec.email, rec.profile);
     return sendJson(res, 200, { ok: true, token: rec.token, email: rec.email, profile: rec.profile });
+  }
+
+  if (pathname === '/api/auth/forgot/request-code') {
+    const rawEmail = String(body.email || '').trim().toLowerCase();
+    if (!isValidGmail(rawEmail)) {
+      return sendJson(res, 400, { ok: false, error: 'Lütfen geçerli bir @gmail.com adresi girin!' });
+    }
+    if (isAccountPermanentlyDeleted(rawEmail, '')) {
+      return sendJson(res, 403, { ok: false, error: '🚫 Bu hesap kalıcı olarak silinmiştir.' });
+    }
+    const rec = await storeGetUserByEmail(rawEmail);
+    if (!rec) {
+      return sendJson(res, 404, { ok: false, error: 'Bu Gmail adresiyle kayıtlı bir hesap bulunamadı!' });
+    }
+    const prev = pendingPasswordResets.get(rawEmail);
+    if (prev && (Date.now() - (prev.sentAt || 0)) < 25000) {
+      const waitSec = Math.ceil((25000 - (Date.now() - prev.sentAt)) / 1000);
+      return sendJson(res, 429, { ok: false, error: `Yeni kod istemek için ${waitSec} saniye bekle.` });
+    }
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const mailRes = await deliverPasswordResetCode(rawEmail, code, (rec.profile && rec.profile.name) || 'Oyuncu');
+    if (!mailRes.ok) {
+      return sendJson(res, 500, { ok: false, error: mailRes.error || 'Kod gönderilemedi.' });
+    }
+    pendingPasswordResets.set(rawEmail, {
+      email: rawEmail,
+      code,
+      resetToken: '',
+      verified: false,
+      expiresAt: Date.now() + 10 * 60 * 1000,
+      attempts: 0,
+      sentAt: Date.now()
+    });
+    return sendJson(res, 200, { ok: true, message: mailRes.message });
+  }
+
+  if (pathname === '/api/auth/forgot/verify-code') {
+    const rawEmail = String(body.email || '').trim().toLowerCase();
+    const code = String(body.code || '').replace(/\D/g, '').trim();
+    const entry = pendingPasswordResets.get(rawEmail);
+    if (!entry) {
+      return sendJson(res, 400, { ok: false, error: 'Aktif şifre sıfırlama kodu bulunamadı. Lütfen tekrar kod iste.' });
+    }
+    if (Date.now() > entry.expiresAt) {
+      pendingPasswordResets.delete(rawEmail);
+      return sendJson(res, 400, { ok: false, error: 'Doğrulama kodunun süresi doldu. Lütfen yeni kod iste.' });
+    }
+    entry.attempts = (entry.attempts || 0) + 1;
+    if (entry.attempts > 5) {
+      pendingPasswordResets.delete(rawEmail);
+      return sendJson(res, 429, { ok: false, error: 'Çok fazla hatalı deneme! Lütfen yeni kod iste.' });
+    }
+    if (entry.code !== code) {
+      return sendJson(res, 400, { ok: false, error: 'Doğrulama kodu hatalı! Lütfen Gmail gelen kutundaki 6 haneli kodu kontrol et.' });
+    }
+    entry.verified = true;
+    entry.resetToken = crypto.randomBytes(24).toString('hex');
+    entry.expiresAt = Date.now() + 10 * 60 * 1000;
+    return sendJson(res, 200, { ok: true, resetToken: entry.resetToken, message: '✅ Kod doğrulandı! Şimdi yeni şifreni belirleyebilirsin.' });
+  }
+
+  if (pathname === '/api/auth/forgot/reset-password') {
+    const rawEmail = String(body.email || '').trim().toLowerCase();
+    const resetToken = String(body.resetToken || '').trim();
+    const newPassword = String(body.newPassword || '');
+    const confirmPassword = String(body.confirmPassword || '');
+    const entry = pendingPasswordResets.get(rawEmail);
+    if (!entry || !entry.verified || !entry.resetToken || entry.resetToken !== resetToken) {
+      return sendJson(res, 400, { ok: false, error: 'Doğrulama oturumu geçersiz veya süresi dolmuş. Lütfen tekrar kod iste.' });
+    }
+    if (Date.now() > entry.expiresAt) {
+      pendingPasswordResets.delete(rawEmail);
+      return sendJson(res, 400, { ok: false, error: 'Şifre sıfırlama süresi doldu. Lütfen tekrar kod iste.' });
+    }
+    if (newPassword.length < 6 || newPassword.length > 40) {
+      return sendJson(res, 400, { ok: false, error: 'Yeni şifre en az 6, en fazla 40 karakter olmalıdır.' });
+    }
+    if (newPassword !== confirmPassword) {
+      return sendJson(res, 400, { ok: false, error: 'Yeni şifreler eşleşmiyor! Lütfen iki kutuya da aynı şifreyi yaz.' });
+    }
+    const rec = await storeGetUserByEmail(rawEmail);
+    if (!rec) {
+      pendingPasswordResets.delete(rawEmail);
+      return sendJson(res, 404, { ok: false, error: 'Hesap bulunamadı.' });
+    }
+    rec.passwordHash = hashPassword(newPassword);
+    rec.token = generateSessionToken();
+    rec.updatedAt = Date.now();
+    await storeUpsertUser(rec);
+    await storeAppendLoginLog('SIFRE_Y', rec.email, rec.profile);
+    pendingPasswordResets.delete(rawEmail);
+    return sendJson(res, 200, { ok: true, email: rec.email, message: '✅ Şifren başarıyla güncellendi! Şimdi yeni şifrenle giriş yapabilirsin.' });
   }
 
   if (pathname === '/api/auth/session') {
