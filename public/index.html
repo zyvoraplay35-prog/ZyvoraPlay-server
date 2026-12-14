@@ -18712,7 +18712,7 @@
           }
         } catch {}
       }
-      const targetVol = micActive ? 0.68 : 0.85;
+      const targetVol = 1.0;
       lkAudioEls.forEach((el) => {
         if (!el) return;
         const pid = el.dataset ? (el.dataset.lkParticipant || '') : '';
@@ -18720,7 +18720,7 @@
         const mafiaNightMuted = !!(el.dataset && el.dataset.mafiaNightMuted === '1');
         el.volume = targetVol;
         el.muted = Boolean(deafened || peerMuted || mafiaNightMuted);
-        if (!el.muted) {
+        if (!el.muted && (el.paused || el.readyState < 2)) {
           try { el.play().catch(() => {}); } catch {}
         }
       });
@@ -18760,10 +18760,11 @@
       el.autoplay = true;
       el.playsInline = true;
       el.dataset.lkParticipant = pIdent;
-      el.volume = micActive ? 0.68 : 0.85;
+      el.volume = 1.0;
       el.muted = Boolean(deafened || (pIdent && typeof isPeerDeafenedByMe === 'function' && isPeerDeafenedByMe(pIdent)));
       el.setAttribute('playsinline', '');
-      el.style.display = 'none';
+      el.setAttribute('autoplay', '');
+      el.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0.001;pointer-events:none;left:-9999px;top:-9999px;';
       document.body.appendChild(el);
       lkAudioEls.set(key, el);
       try { if (typeof currentScreen !== 'undefined' && currentScreen === 'mafia' && typeof syncMafiaNightVoiceIsolation === 'function') syncMafiaNightVoiceIsolation(); } catch {}
@@ -18774,21 +18775,15 @@
       }
     }
 
-    async function disconnectLiveKitRoom() {
-      lkConnected = false;
-      lkRoomName = '';
-      lkAudioEls.forEach(el => { try { el.pause(); el.srcObject = null; el.remove(); } catch {} });
-      lkAudioEls.clear();
-      document.querySelectorAll('audio[data-lk-participant]').forEach(el => { try { el.pause(); el.srcObject = null; el.remove(); } catch {} });
-      if (lkRoom) {
-        try { await lkRoom.disconnect(); } catch {}
-        lkRoom = null;
-      }
-      updateLiveKitBadge();
-    }
-
+    let lkSessionSeq = 0;
+    let lkReconnectTimer = null;
+    let lkReconnectAttempts = 0;
     let lkConnectingPromise = null;
     let lkConnectingTarget = '';
+
+    function isVoiceEnabledScreen() {
+      return currentScreen === 'voice' || currentScreen === 'mafia' || currentScreen === 'nard' || currentScreen === 'domino' || currentScreen === 'uno' || currentScreen === 'dama';
+    }
 
     function getActiveVoiceRoomCode() {
       try {
@@ -18805,13 +18800,52 @@
         if (currentRoom) return normRoom(currentRoom);
         if (activeVoiceRoomCode) return normRoom(activeVoiceRoomCode);
       } catch {}
-      return 'AZER-101';
+      return '';
+    }
+
+    async function ensureLiveKitSdkLoaded(timeoutMs = 4500) {
+      if (window.LivekitClient) return true;
+      // Inject backup CDN if primary script is missing or slow
+      if (!document.getElementById('zyvora-lk-fallback-sdk')) {
+        try {
+          const sc = document.createElement('script');
+          sc.id = 'zyvora-lk-fallback-sdk';
+          sc.src = 'https://unpkg.com/livekit-client@2/dist/livekit-client.umd.min.js';
+          sc.async = true;
+          document.head.appendChild(sc);
+        } catch {}
+      }
+      const start = Date.now();
+      while (!window.LivekitClient && (Date.now() - start) < timeoutMs) {
+        await new Promise(r => setTimeout(r, 120));
+      }
+      return !!window.LivekitClient;
+    }
+
+    async function disconnectLiveKitRoom(opts = {}) {
+      if (lkReconnectTimer) { clearTimeout(lkReconnectTimer); lkReconnectTimer = null; }
+      lkSessionSeq++;
+      const prevRoom = lkRoom;
+      lkRoom = null;
+      lkConnected = false;
+      lkRoomName = '';
+      lkConnectingPromise = null;
+      lkConnectingTarget = '';
+      lkAudioEls.forEach(el => { try { el.pause(); el.srcObject = null; el.remove(); } catch {} });
+      lkAudioEls.clear();
+      document.querySelectorAll('audio[data-lk-participant]').forEach(el => { try { el.pause(); el.srcObject = null; el.remove(); } catch {} });
+      updateLiveKitBadge();
+      if (prevRoom) {
+        try { await prevRoom.disconnect(); } catch {}
+      }
     }
 
     async function connectLiveKitRoom(roomCode) {
-      const targetRoom = normRoom(roomCode || getActiveVoiceRoomCode() || 'AZER-101');
-      if (!window.LivekitClient || !isAuthenticated) return false;
-      if (lkConnected && lkRoom && lkRoomName === targetRoom) {
+      const targetRoom = normRoom(roomCode || getActiveVoiceRoomCode() || '');
+      if (!targetRoom || !isAuthenticated) return false;
+      const sdkReady = await ensureLiveKitSdkLoaded(4500);
+      if (!sdkReady || !window.LivekitClient) return false;
+      if (lkConnected && lkRoom && lkRoom.state === 'connected' && lkRoomName === targetRoom) {
         try { await lkRoom.startAudio(); } catch {}
         try { resumeLiveKitPlayback(); } catch {}
         return true;
@@ -18819,120 +18853,230 @@
       if (lkConnectingPromise && lkConnectingTarget === targetRoom) {
         return lkConnectingPromise;
       }
+      if (lkReconnectTimer) { clearTimeout(lkReconnectTimer); lkReconnectTimer = null; }
+
+      const mySeq = ++lkSessionSeq;
       lkConnectingTarget = targetRoom;
       lkConnectingPromise = (async () => {
-      await disconnectLiveKitRoom();
-      try {
-        const sess = typeof getStoredAuthSession === 'function' ? getStoredAuthSession() : null;
-        const resp = await fetch('/api/livekit/token', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            room: targetRoom,
-            token: sess && sess.token ? sess.token : '',
-            playerId: profile.id,
-            playerName: profile.name,
-            canPublish: true
-          })
-        });
-        const data = await resp.json();
-        if (!data || !data.ok || !data.enabled || !data.url || !data.token) {
-          return false;
+        // Close any previous room cleanly without clobbering our new session seq
+        const oldRoom = lkRoom;
+        lkRoom = null;
+        lkConnected = false;
+        lkRoomName = '';
+        lkAudioEls.forEach(el => { try { el.pause(); el.srcObject = null; el.remove(); } catch {} });
+        lkAudioEls.clear();
+        document.querySelectorAll('audio[data-lk-participant]').forEach(el => { try { el.pause(); el.srcObject = null; el.remove(); } catch {} });
+        if (oldRoom) {
+          try { await oldRoom.disconnect(); } catch {}
         }
-        const LK = window.LivekitClient;
-        const room = new LK.Room({
-          adaptiveStream: false,
-          dynacast: false,
-          stopLocalTrackOnUnpublish: false,
-          audioCaptureDefaults: VOICE_AUDIO_OPTS,
-          publishDefaults: {
-            dtx: false,
-            red: true,
-            audioPreset: { maxBitrate: 48000 }
-          }
-        });
-        room.on(LK.RoomEvent.TrackSubscribed, (track, pub, participant) => {
-          attachLiveKitRemoteAudio(track, pub, participant, room);
-        });
-        room.on(LK.RoomEvent.TrackUnsubscribed, (track, pub, participant) => {
-          const key = (pub && pub.trackSid) || (participant && participant.identity) || '';
-          const el = lkAudioEls.get(key);
-          if (el) { try { el.pause(); el.srcObject = null; el.remove(); } catch {} lkAudioEls.delete(key); }
-          try { track.detach().forEach(n => { try { n.pause(); n.srcObject = null; n.remove(); } catch {} }); } catch {}
-        });
-        if (LK.RoomEvent.ActiveSpeakersChanged) {
-          room.on(LK.RoomEvent.ActiveSpeakersChanged, (speakers) => {
-            try {
-              const ids = (Array.isArray(speakers) ? speakers : []).map(sp => formatAzPlayerId(sp && sp.identity ? sp.identity : '')).filter(Boolean);
-              if (window.ZyvoraMafiaStage) window.ZyvoraMafiaStage.setActiveSpeakers(ids);
-            } catch {}
-          });
-        }
-        if (LK.RoomEvent.AudioPlaybackStatusChanged) {
-          room.on(LK.RoomEvent.AudioPlaybackStatusChanged, () => {
-            if (!deafened) scheduleAudioResumeBurst();
-          });
-        }
-        room.on(LK.RoomEvent.Disconnected, () => {
-          try { if (window.ZyvoraMafiaStage) window.ZyvoraMafiaStage.setActiveSpeakers([]); } catch {}
-          lkConnected = false;
-          lkRoomName = '';
-          lkAudioEls.forEach(el => { try { el.pause(); el.srcObject = null; el.remove(); } catch {} });
-          lkAudioEls.clear();
-          updateLiveKitBadge();
-        });
-        await room.connect(data.url, data.token);
-        try { await room.startAudio(); } catch {}
-        lkRoom = room;
-        lkConnected = true;
-        lkRoomName = targetRoom;
-        // Attach any remote audio tracks already subscribed during connect
+        if (mySeq !== lkSessionSeq) return false;
+
         try {
-          room.remoteParticipants.forEach((rp) => {
-            rp.audioTrackPublications.forEach((pub) => {
-              if (pub && pub.track) attachLiveKitRemoteAudio(pub.track, pub, rp, room);
+          const sess = typeof getStoredAuthSession === 'function' ? getStoredAuthSession() : null;
+          const resp = await fetch('/api/livekit/token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              room: targetRoom,
+              token: sess && sess.token ? sess.token : '',
+              playerId: profile.id,
+              playerName: profile.name,
+              canPublish: true
+            })
+          });
+          const data = await resp.json();
+          if (mySeq !== lkSessionSeq) return false;
+          if (!data || !data.ok || !data.enabled || !data.url || !data.token) {
+            return false;
+          }
+          const LK = window.LivekitClient;
+          const room = new LK.Room({
+            adaptiveStream: false,
+            dynacast: false,
+            stopLocalTrackOnUnpublish: true,
+            audioCaptureDefaults: VOICE_AUDIO_OPTS,
+            publishDefaults: {
+              dtx: false,
+              red: true,
+              audioPreset: { maxBitrate: 48000 }
+            }
+          });
+          room.on(LK.RoomEvent.TrackSubscribed, (track, pub, participant) => {
+            if (mySeq !== lkSessionSeq) return;
+            attachLiveKitRemoteAudio(track, pub, participant, room);
+          });
+          room.on(LK.RoomEvent.TrackUnsubscribed, (track, pub, participant) => {
+            const key = (pub && pub.trackSid) || (participant && participant.identity) || '';
+            const el = lkAudioEls.get(key);
+            if (el) { try { el.pause(); el.srcObject = null; el.remove(); } catch {} lkAudioEls.delete(key); }
+            try { track.detach().forEach(n => { try { n.pause(); n.srcObject = null; n.remove(); } catch {} }); } catch {}
+          });
+          if (LK.RoomEvent.TrackPublished) {
+            room.on(LK.RoomEvent.TrackPublished, (pub, participant) => {
+              if (mySeq !== lkSessionSeq) return;
+              try { if (pub && typeof pub.setSubscribed === 'function') pub.setSubscribed(true); } catch {}
+              setTimeout(() => { if (mySeq === lkSessionSeq) resumeLiveKitPlayback(); }, 250);
             });
+          }
+          if (LK.RoomEvent.ParticipantConnected) {
+            room.on(LK.RoomEvent.ParticipantConnected, () => {
+              if (mySeq !== lkSessionSeq) return;
+              setTimeout(() => { if (mySeq === lkSessionSeq) resumeLiveKitPlayback(); }, 300);
+            });
+          }
+          if (LK.RoomEvent.ActiveSpeakersChanged) {
+            room.on(LK.RoomEvent.ActiveSpeakersChanged, (speakers) => {
+              try {
+                const ids = (Array.isArray(speakers) ? speakers : []).map(sp => formatAzPlayerId(sp && sp.identity ? sp.identity : '')).filter(Boolean);
+                if (window.ZyvoraMafiaStage) window.ZyvoraMafiaStage.setActiveSpeakers(ids);
+              } catch {}
+            });
+          }
+          if (LK.RoomEvent.AudioPlaybackStatusChanged) {
+            room.on(LK.RoomEvent.AudioPlaybackStatusChanged, () => {
+              if (!deafened) scheduleAudioResumeBurst();
+            });
+          }
+          if (LK.RoomEvent.Reconnected) {
+            room.on(LK.RoomEvent.Reconnected, () => {
+              if (mySeq !== lkSessionSeq) return;
+              lkConnected = true;
+              if (!deafened) scheduleAudioResumeBurst();
+              if (micActive) { try { syncLiveKitMicState(true); } catch {} }
+            });
+          }
+          room.on(LK.RoomEvent.Disconnected, () => {
+            if (mySeq !== lkSessionSeq) return;
+            try { if (window.ZyvoraMafiaStage) window.ZyvoraMafiaStage.setActiveSpeakers([]); } catch {}
+            lkConnected = false;
+            lkRoom = null;
+            lkRoomName = '';
+            lkAudioEls.forEach(el => { try { el.pause(); el.srcObject = null; el.remove(); } catch {} });
+            lkAudioEls.clear();
+            updateLiveKitBadge();
+            // Auto-reconnect if user is still in a voice-enabled room!
+            const stillRoom = getActiveVoiceRoomCode();
+            if (stillRoom && (isVoiceEnabledScreen() || activeVoiceRoomCode)) {
+              lkReconnectAttempts = Math.min(lkReconnectAttempts + 1, 6);
+              const delay = Math.min(8000, 1000 * lkReconnectAttempts);
+              if (lkReconnectTimer) clearTimeout(lkReconnectTimer);
+              lkReconnectTimer = setTimeout(() => {
+                if (mySeq === lkSessionSeq && !lkConnected) {
+                  const retryRoom = getActiveVoiceRoomCode();
+                  if (retryRoom && (isVoiceEnabledScreen() || activeVoiceRoomCode)) {
+                    connectLiveKitRoom(retryRoom);
+                  }
+                }
+              }, delay);
+            }
           });
-        } catch {}
-        // Tear down duplicate P2P / relay audio once LiveKit is active so there is zero double-audio echo
-        stopVoiceRelay();
-        p2pCalls.forEach(c => { try { c.close(); } catch {} });
-        p2pCalls.clear();
-        const remBox = document.getElementById('remote-audio-container');
-        if (remBox) remBox.innerHTML = '';
-        updateLiveKitBadge();
-        if (LK.RoomEvent.Reconnected) {
-          room.on(LK.RoomEvent.Reconnected, () => {
-            if (!deafened) scheduleAudioResumeBurst();
-            if (micActive) { try { room.localParticipant.setMicrophoneEnabled(true); } catch {} }
-          });
+
+          await room.connect(data.url, data.token);
+          if (mySeq !== lkSessionSeq) {
+            try { await room.disconnect(); } catch {}
+            return false;
+          }
+          try { await room.startAudio(); } catch {}
+          lkRoom = room;
+          lkConnected = true;
+          lkRoomName = targetRoom;
+          lkReconnectAttempts = 0;
+
+          // Attach any remote audio tracks already subscribed during connect
+          try {
+            room.remoteParticipants.forEach((rp) => {
+              rp.audioTrackPublications.forEach((pub) => {
+                if (pub && pub.track) attachLiveKitRemoteAudio(pub.track, pub, rp, room);
+              });
+            });
+          } catch {}
+
+          // Tear down duplicate P2P / relay audio once LiveKit is active so there is zero double-audio echo
+          stopVoiceRelay();
+          p2pCalls.forEach(c => { try { c.close(); } catch {} });
+          p2pCalls.clear();
+          const remBox = document.getElementById('remote-audio-container');
+          if (remBox) remBox.innerHTML = '';
+          updateLiveKitBadge();
+
+          if (micActive) {
+            await syncLiveKitMicState(true);
+          }
+          try { scheduleAudioResumeBurst(); } catch {}
+          return true;
+        } catch (e) {
+          console.warn('[LiveKit] Baglanti kurulamadi:', e.message || e);
+          if (mySeq === lkSessionSeq) {
+            lkConnected = false;
+            lkRoom = null;
+            lkRoomName = '';
+            updateLiveKitBadge();
+          }
+          return false;
+        } finally {
+          if (lkConnectingTarget === targetRoom) {
+            lkConnectingPromise = null;
+            lkConnectingTarget = '';
+          }
         }
-        if (micActive) {
-          try { await lkRoom.localParticipant.setMicrophoneEnabled(true); } catch {}
-        }
-        try { scheduleAudioResumeBurst(); } catch {}
-        return true;
-      } catch (e) {
-        console.warn('[LiveKit] Baglanti kurulamadi, yerel ses motoruna gecildi:', e.message || e);
-        await disconnectLiveKitRoom();
-        return false;
-      } finally {
-        if (lkConnectingTarget === targetRoom) {
-          lkConnectingPromise = null;
-          lkConnectingTarget = '';
-        }
-      }
       })();
       return lkConnectingPromise;
     }
     window.connectLiveKitRoom = connectLiveKitRoom;
     window.connectLiveKitVoice = connectLiveKitRoom;
 
+    // Periodic Voice Health Watchdog (keeps LiveKit connected, mic live, and remote audio playing)
+    if (!window._zyvoraVoiceWatchdog) {
+      window._zyvoraVoiceWatchdog = setInterval(() => {
+        try {
+          if (!isAuthenticated || document.hidden) return;
+          const targetRoom = getActiveVoiceRoomCode();
+          const shouldBeInVoice = !!(targetRoom && (isVoiceEnabledScreen() || activeVoiceRoomCode));
+          if (!shouldBeInVoice) return;
+          if (!lkConnected || !lkRoom || lkRoom.state !== 'connected' || normRoom(lkRoomName) !== normRoom(targetRoom)) {
+            if (!lkConnectingPromise) connectLiveKitRoom(targetRoom);
+            return;
+          }
+          if (!deafened) resumeLiveKitPlayback();
+          if (micActive && lkRoom.localParticipant) {
+            const pubs = Array.from(lkRoom.localParticipant.audioTrackPublications.values());
+            const livePub = pubs.find(p => p && p.track && p.track.mediaStreamTrack && p.track.mediaStreamTrack.readyState === 'live' && !p.isMuted);
+            if (!livePub) {
+              syncLiveKitMicState(true);
+            }
+          }
+        } catch {}
+      }, 4000);
+    }
+
     async function syncLiveKitMicState(enabled) {
       if (lkConnected && lkRoom && lkRoom.localParticipant) {
         try {
-          await lkRoom.localParticipant.setMicrophoneEnabled(!!enabled);
-          return true;
+          if (enabled) {
+            // Check if an existing published mic track became stale/ended on Android WebView
+            const existingPubs = Array.from(lkRoom.localParticipant.audioTrackPublications.values());
+            for (const pub of existingPubs) {
+              const mst = pub && pub.track && pub.track.mediaStreamTrack;
+              if (pub && pub.track && (!mst || mst.readyState === 'ended')) {
+                try { await lkRoom.localParticipant.unpublishTrack(pub.track, true); } catch {}
+              }
+            }
+            await lkRoom.localParticipant.setMicrophoneEnabled(true, VOICE_AUDIO_OPTS);
+            // Double-check the published track is actually live & unmuted
+            const pubs = Array.from(lkRoom.localParticipant.audioTrackPublications.values());
+            const activePub = pubs.find(p => p && p.track && p.track.mediaStreamTrack && p.track.mediaStreamTrack.readyState === 'live');
+            if (activePub) {
+              try {
+                if (activePub.isMuted && typeof activePub.unmute === 'function') await activePub.unmute();
+                activePub.track.mediaStreamTrack.enabled = true;
+              } catch {}
+              return true;
+            }
+            return false;
+          } else {
+            await lkRoom.localParticipant.setMicrophoneEnabled(false);
+            return true;
+          }
         } catch (e) {
           console.warn('[LiveKit] Mic sync error:', e.message || e);
         }
@@ -18963,11 +19107,11 @@
           return;
         }
       }
-      if (!micActive && currentScreen !== 'mafia' && myVoiceSeat === -1 && (currentScreen === 'voice' || activeVoiceRoomCode)) {
+      if (!micActive && currentScreen === 'voice' && myVoiceSeat === -1) {
         showToast('Konuşmak için önce odada boş bir koltuğa otur!', 'warn');
         return;
       }
-      if (!micActive && currentScreen !== 'mafia' && myVoiceSeat >= 0 && isSeatMuted(myVoiceSeat, currentRoom) && (currentScreen === 'voice' || activeVoiceRoomCode)) {
+      if (!micActive && currentScreen === 'voice' && myVoiceSeat >= 0 && isSeatMuted(myVoiceSeat, currentRoom)) {
         showToast('🔇 Bu koltuk susturulmuş! Ses açamazsın ama sohbetten yazı yazabilirsin.', 'warn');
         return;
       }
@@ -18987,33 +19131,37 @@
             if (lkOk) {
               try { await lkRoom.startAudio(); } catch {}
               const audioPubs = Array.from(lkRoom.localParticipant.audioTrackPublications.values());
-              const lkTrack = audioPubs[0] && audioPubs[0].track && audioPubs[0].track.mediaStreamTrack;
+              const activePub = audioPubs.find(p => p && p.track && p.track.mediaStreamTrack && p.track.mediaStreamTrack.readyState === 'live') || audioPubs[0];
+              const lkTrack = activePub && activePub.track && activePub.track.mediaStreamTrack;
               if (lkTrack) {
                 micStream = new MediaStream([lkTrack]);
                 micStream._fromLiveKit = true;
               }
             }
           }
-          if (!micStream) {
+          if (!lkOk) {
             micStream = await navigator.mediaDevices.getUserMedia({
               audio: VOICE_AUDIO_OPTS
             });
+            try {
+              const C = window.AudioContext || window.webkitAudioContext;
+              if (C) {
+                if (!micAnalyserCtx || micAnalyserCtx.state === 'closed') micAnalyserCtx = new C();
+                if (micAnalyserCtx.state === 'suspended') micAnalyserCtx.resume().catch(() => {});
+                const srcNode = micAnalyserCtx.createMediaStreamSource(micStream);
+                analyser = micAnalyserCtx.createAnalyser();
+                analyser.fftSize = 64;
+                srcNode.connect(analyser);
+              }
+            } catch {}
+          } else {
+            // When LiveKit is publishing, DO NOT hijack the hardware MediaStreamTrack with AudioContext on Android WebView!
+            analyser = null;
           }
-          try {
-            const C = window.AudioContext || window.webkitAudioContext;
-            if (C) {
-              if (!micAnalyserCtx || micAnalyserCtx.state === 'closed') micAnalyserCtx = new C();
-              if (micAnalyserCtx.state === 'suspended') micAnalyserCtx.resume().catch(() => {});
-              const src = micAnalyserCtx.createMediaStreamSource(micStream);
-              analyser = micAnalyserCtx.createAnalyser();
-              analyser.fftSize = 64;
-              src.connect(analyser);
-            }
-          } catch {}
           micActive = true;
           scheduleAudioResumeBurst();
           lastVoiceSpeechAt = Date.now();
-          showToast('Mikrofon açıldı — sesin odaya iletiliyor!', 'success');
+          showToast(lkOk ? '🎙️ Mikrofon açıldı — HD ses bağlı!' : '🎙️ Mikrofon açıldı — sesin odaya iletiliyor!', 'success');
           updateMicLoop();
           if (!lkOk) {
             p2pConns.forEach((c, pid) => callRemotePeerVoice(pid));
@@ -19064,15 +19212,25 @@
     }
 
     function updateMicLoop() {
-      if (!micActive || !analyser) return;
-      const data = new Uint8Array(analyser.frequencyBinCount); analyser.getByteFrequencyData(data);
-      const avg = data.reduce((a, b) => a + b, 0) / data.length;
-      const pct = Math.min(100, Math.round((avg / 90) * 100));
-      if (avg > 4) lastVoiceSpeechAt = Date.now();
+      if (!micActive) return;
+      let pct = 0;
+      let speaking = false;
+      if (analyser) {
+        const data = new Uint8Array(analyser.frequencyBinCount); analyser.getByteFrequencyData(data);
+        const avg = data.reduce((a, b) => a + b, 0) / data.length;
+        pct = Math.min(100, Math.round((avg / 90) * 100));
+        speaking = avg > 8;
+        if (avg > 4) lastVoiceSpeechAt = Date.now();
+      } else if (lkConnected && lkRoom && lkRoom.localParticipant) {
+        const lvl = Number(lkRoom.localParticipant.audioLevel || 0);
+        pct = Math.min(100, Math.round(lvl * 140));
+        speaking = !!(lkRoom.localParticipant.isSpeaking || lvl > 0.05);
+        if (speaking) lastVoiceSpeechAt = Date.now();
+      }
       const bar = document.getElementById('mic-level-bar');
       if (bar) bar.style.width = pct + '%';
       const _fvb = document.getElementById('floating-voice-bubble');
-      if (_fvb && !_fvb.classList.contains('hidden')) _fvb.classList.toggle('is-speaking', avg > 8);
+      if (_fvb && !_fvb.classList.contains('hidden')) _fvb.classList.toggle('is-speaking', speaking);
       micAnimId = requestAnimationFrame(updateMicLoop);
     }
     function updateMicSimLoop() {
