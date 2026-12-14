@@ -2482,6 +2482,17 @@ async function handleAuthApi(pathname, req, res) {
   if (req.method === 'OPTIONS') {
     return sendJson(res, 200, { ok: true });
   }
+  if (req.method === 'GET' && pathname === '/api/auth/mail-status') {
+    const smtp = getGmailSmtpCredentials();
+    return sendJson(res, 200, {
+      ok: true,
+      hasWebhook: Boolean(String(process.env.GMAIL_WEBHOOK_URL || '').trim()),
+      hasBrevo: Boolean(String(process.env.BREVO_API_KEY || '').trim()),
+      hasResend: Boolean(String(process.env.RESEND_API_KEY || '').trim()),
+      hasSmtp: Boolean(smtp.user && smtp.pass)
+    });
+  }
+
   if (req.method === 'GET' && pathname === '/api/auth/logs') {
     const logs = await storeGetLoginLogs();
     return sendJson(res, 200, { ok: true, logs, storage: getSupabaseConfig().enabled ? 'supabase' : 'local', logFile: 'data/gmail_giris_kayitlari.txt' });
@@ -2560,16 +2571,15 @@ async function handleAuthApi(pathname, req, res) {
     if (!delivered) {
       delivered = await deliverVerificationCode(rawEmail, code, displayName);
     }
-    // 3) Render ucretsiz planda SMTP port 465 engelli oldugu icin ekranda kod gostererek kaydi kesintisiz tamamla
+    // 3) Güvenlik gereği kod ASLA ekranda gösterilmez — yalnızca gerçek Gmail'e iletilir!
     if (!delivered || !delivered.ok) {
-      console.warn('[Auth] SMTP engelli/basarisiz, ekranda dogrulama kodu yedegine gecildi:', (delivered && delivered.error) || 'SMTP_BLOCKED');
-      return sendJson(res, 200, {
-        ok: true,
-        email: rawEmail,
-        delivery: 'screen_code',
-        fallbackCode: code,
-        message: `✅ Doğrulama kodun hazır: ${code} — Bu 6 haneli kodu aşağıdaki kutuya yazıp hesabını hemen açabilirsin.`
-      });
+      pendingRegistrations.delete(rawEmail);
+      const hasAnyHttps = !!(process.env.GMAIL_WEBHOOK_URL || process.env.BREVO_API_KEY || process.env.RESEND_API_KEY);
+      const errMsg = !hasAnyHttps
+        ? 'Gmail gönderim servisi Railway Variables içinde henüz tanımlı değil (GMAIL_WEBHOOK_URL eklenmeli).'
+        : `Gmail doğrulama kodu gönderilemedi (${(delivered && delivered.error) || 'MAIL_FAILED'}).`;
+      console.warn('[Auth] Kayit maili gonderilemedi:', errMsg);
+      return sendJson(res, 502, { ok: false, error: errMsg });
     }
     return sendJson(res, 200, {
       ok: true,
@@ -2696,16 +2706,15 @@ async function handleAuthApi(pathname, req, res) {
     if (!delivered) {
       delivered = await deliverPasswordResetCode(rawEmail, code, pName);
     }
-    // 3) Railway/Render SMTP port 465 engelliyse SMTP_TIMEOUT hatası vermek yerine anında güvenli doğrulama kodu sun
+    // 3) Güvenlik gereği kod ASLA ekranda gösterilmez — yalnızca gerçek Gmail'e iletilir!
     if (!delivered || !delivered.ok) {
-      console.warn('[Auth] Forgot SMTP engelli/timeout, ekranda kod yedegine gecildi:', (delivered && delivered.error) || 'SMTP_BLOCKED');
-      return sendJson(res, 200, {
-        ok: true,
-        email: rawEmail,
-        delivery: 'screen_code',
-        fallbackCode: code,
-        message: `✅ Şifre sıfırlama kodun hazır: ${code} — Bu 6 haneli kodu aşağıdaki kutuya yazıp yeni şifreni hemen belirleyebilirsin.`
-      });
+      pendingPasswordResets.delete(rawEmail);
+      const hasAnyHttps = !!(process.env.GMAIL_WEBHOOK_URL || process.env.BREVO_API_KEY || process.env.RESEND_API_KEY);
+      const errMsg = !hasAnyHttps
+        ? 'Gmail gönderim servisi Railway Variables içinde henüz tanımlı değil (GMAIL_WEBHOOK_URL eklenmeli).'
+        : `Gmail e-postası gönderilemedi (${(delivered && delivered.error) || 'MAIL_FAILED'}). GMAIL_WEBHOOK_URL izinlerini kontrol et.`;
+      console.warn('[Auth] Forgot mail gonderilemedi:', errMsg);
+      return sendJson(res, 502, { ok: false, error: errMsg });
     }
     return sendJson(res, 200, { ok: true, email: rawEmail, delivery: delivered.delivery || 'gmail', message: delivered.message });
   }
