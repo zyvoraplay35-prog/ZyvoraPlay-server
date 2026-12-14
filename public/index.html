@@ -3512,6 +3512,226 @@
       0%, 100% { height: 4px; opacity: 0.55; }
       50% { height: 15px; opacity: 1; }
     }
+
+    /* =========================================================================
+       V174: PARTIAL-SCREEN 3D LUXURY GIFT BURST + MAFIA 3D ROLE CARD & VOICE WAVE
+       ========================================================================= */
+    #gift-cinema-overlay {
+      inset: auto !important;
+      top: 50% !important;
+      left: 50% !important;
+      transform: translate(-50%, -50%) !important;
+      width: min(88vw, 380px) !important;
+      height: min(50vh, 395px) !important;
+      border-radius: 28px !important;
+      background: radial-gradient(circle at 50% 42%, rgba(251, 191, 36, 0.16), rgba(14, 10, 34, 0.72) 66%, rgba(8, 5, 22, 0.0) 100%) !important;
+      box-shadow: 0 0 55px rgba(251, 191, 36, 0.28), 0 0 90px rgba(56, 189, 248, 0.16) !important;
+      pointer-events: none !important;
+      overflow: visible !important;
+    }
+    #gift-cinema-backdrop {
+      display: none !important;
+    }
+    #gift-cinema-canvas {
+      border-radius: 28px !important;
+      pointer-events: none !important;
+    }
+    #gift-cinema-video {
+      inset: 8% 6% 24% 6% !important;
+      width: 88% !important;
+      height: 68% !important;
+      object-fit: cover !important;
+      border-radius: 22px !important;
+      background: rgba(8, 5, 22, 0.75) !important;
+      border: 2px solid rgba(251, 191, 36, 0.72) !important;
+      box-shadow: 0 0 38px rgba(251, 191, 36, 0.55), 0 0 70px rgba(56, 189, 248, 0.35) !important;
+      animation: giftStagePop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes giftStagePop {
+      0% { transform: scale(0.72); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    #gift-cinema-stage {
+      padding-bottom: 10px !important;
+    }
+    #gift-cinema-plate {
+      padding: 8px 14px !important;
+      border-radius: 20px !important;
+      max-width: 94% !important;
+      background: rgba(11, 6, 29, 0.88) !important;
+    }
+
+    /* Mafia Dynamic Atmospheric Lighting (Gece / Gündüz / Oylama / Savunma) */
+    #mafia-arena-stage {
+      transition: background 1.1s ease, box-shadow 1.1s ease, border-color 1.1s ease !important;
+    }
+    #mafia-arena-stage::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      transition: opacity 1.1s ease, background 1.1s ease;
+      opacity: 0.85;
+    }
+    #mafia-arena-stage[data-mafia-phase="night"]::before,
+    #mafia-arena-stage[data-mafia-phase="intro"]::before {
+      background:
+        radial-gradient(circle at 50% 18%, rgba(99, 102, 241, 0.28), transparent 58%),
+        radial-gradient(circle at 50% 55%, rgba(15, 23, 42, 0.35), rgba(3, 7, 18, 0.72) 85%);
+    }
+    #mafia-arena-stage[data-mafia-phase="night"],
+    #mafia-arena-stage[data-mafia-phase="intro"] {
+      box-shadow: inset 0 0 70px rgba(67, 56, 202, 0.45), 0 0 32px rgba(79, 70, 229, 0.25) !important;
+      border: 1px solid rgba(129, 140, 248, 0.35);
+    }
+    #mafia-arena-stage[data-mafia-phase="day"]::before {
+      background:
+        radial-gradient(circle at 50% 24%, rgba(251, 191, 36, 0.30), rgba(245, 158, 11, 0.10) 48%, transparent 78%);
+    }
+    #mafia-arena-stage[data-mafia-phase="day"] {
+      box-shadow: inset 0 0 65px rgba(245, 158, 11, 0.32), 0 0 28px rgba(251, 191, 36, 0.22) !important;
+      border: 1px solid rgba(251, 191, 36, 0.42);
+    }
+    #mafia-arena-stage[data-mafia-phase="vote"]::before,
+    #mafia-arena-stage[data-mafia-phase="defense"]::before,
+    #mafia-arena-stage[data-mafia-phase="final_vote"]::before {
+      background:
+        radial-gradient(circle at 50% 42%, rgba(244, 63, 94, 0.26), rgba(245, 158, 11, 0.14) 45%, rgba(15, 6, 20, 0.45) 85%);
+    }
+    #mafia-arena-stage[data-mafia-phase="vote"],
+    #mafia-arena-stage[data-mafia-phase="defense"],
+    #mafia-arena-stage[data-mafia-phase="final_vote"] {
+      box-shadow: inset 0 0 75px rgba(225, 29, 72, 0.38), 0 0 30px rgba(244, 63, 94, 0.25) !important;
+      border: 1px solid rgba(251, 113, 133, 0.48);
+    }
+
+    /* LiveKit Real-Time Neon Voice-Wave Ring on Mafia Seat Avatars */
+    .mafia-seat-node .mafia-voice-wave-halo {
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 2.5px solid #22d3ee;
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.9), 0 0 28px rgba(251, 191, 36, 0.55);
+      opacity: 0;
+      transform: scale(0.92);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .mafia-seat-node.is-speaking .mafia-voice-wave-halo {
+      opacity: 1;
+      animation: mafiaVoicePulse 0.85s ease-in-out infinite;
+    }
+    .mafia-seat-node.is-speaking .mafia-avatar-shell {
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.85), 0 0 36px rgba(251, 191, 36, 0.45) !important;
+    }
+    @keyframes mafiaVoicePulse {
+      0%, 100% { transform: scale(1.0); opacity: 0.95; }
+      50% { transform: scale(1.18); opacity: 0.45; }
+    }
+    .mafia-speaking-eq {
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 2px;
+      height: 11px;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, rgba(8, 145, 178, 0.92), rgba(245, 158, 11, 0.92));
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.8);
+      margin-top: 2px;
+    }
+    .mafia-seat-node.is-speaking .mafia-speaking-eq {
+      display: inline-flex;
+    }
+    .mafia-speaking-eq i {
+      display: block;
+      width: 2px;
+      border-radius: 2px;
+      background: #ffffff;
+      animation: mafiaEqBar 0.55s ease-in-out infinite alternate;
+    }
+    .mafia-speaking-eq i:nth-child(1) { height: 4px; animation-delay: 0.00s; }
+    .mafia-speaking-eq i:nth-child(2) { height: 8px; animation-delay: 0.12s; }
+    .mafia-speaking-eq i:nth-child(3) { height: 6px; animation-delay: 0.24s; }
+    .mafia-speaking-eq i:nth-child(4) { height: 9px; animation-delay: 0.08s; }
+    .mafia-speaking-eq i:nth-child(5) { height: 5px; animation-delay: 0.18s; }
+    @keyframes mafiaEqBar {
+      0% { transform: scaleY(0.35); }
+      100% { transform: scaleY(1.0); }
+    }
+
+    /* 3D Holographic Gold-Obsidian Mafia Role Reveal Tarot Card */
+    #mafia-3d-role-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 145;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, rgba(15, 10, 38, 0.72), rgba(4, 3, 12, 0.88));
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      padding: 16px;
+    }
+    #mafia-3d-role-modal.hidden { display: none !important; }
+    .m3d-card-scene {
+      width: min(74vw, 255px);
+      height: min(52vh, 365px);
+      perspective: 1100px;
+      position: relative;
+      z-index: 2;
+      cursor: pointer;
+    }
+    .m3d-card-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .m3d-card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .m3d-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 24px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 16px;
+      border: 2.5px solid #fbbf24;
+      box-shadow: 0 0 42px rgba(251, 191, 36, 0.45), inset 0 0 24px rgba(251, 191, 36, 0.18);
+    }
+    .m3d-face-back {
+      background: radial-gradient(circle at 50% 35%, #23184a, #0b071e 78%);
+    }
+    .m3d-face-front {
+      transform: rotateY(180deg);
+      background: radial-gradient(circle at 50% 25%, var(--m3d-glow, rgba(251,191,36,0.28)), #0a0818 76%);
+      border-color: var(--m3d-border, #fbbf24);
+      box-shadow: 0 0 52px var(--m3d-shadow, rgba(251,191,36,0.55)), inset 0 0 28px var(--m3d-glow, rgba(251,191,36,0.2));
+    }
+    .m3d-holo-sheen {
+      position: absolute;
+      inset: -40%;
+      background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.24) 48%, rgba(251, 191, 36, 0.32) 52%, transparent 65%);
+      transform: translateX(-80%) rotate(12deg);
+      animation: m3dSheenSweep 2.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes m3dSheenSweep {
+      0% { transform: translateX(-85%) rotate(12deg); }
+      55%, 100% { transform: translateX(85%) rotate(12deg); }
+    }
   </style>
   <script>
     (function initZyvoraFreeCdn() {
@@ -4556,6 +4776,9 @@
           </button>
           <button id="btn-mafia-ai-host-toggle" type="button" title="Sesli Yapay Zeka Spikeri Aç/Kapat" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/55 text-amber-200 text-[11px] font-black flex items-center gap-1 transition">
             <span>🎙️</span><span id="mafia-ai-host-lbl">Spiker: Açık</span>
+          </button>
+          <button id="btn-mafia-role-card-peek" type="button" title="3D Holografik Rol Kartını Gör" class="px-2.5 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/55 text-amber-200 text-[11px] font-black flex items-center gap-1 transition">
+            <span>🎴</span><span>Rolüm</span>
           </button>
 
         </div>
@@ -12581,27 +12804,31 @@
 
       ov.classList.remove('hidden');
 
-      const W = window.innerWidth, H = window.innerHeight;
+      // V174: Partial-screen centered holographic stage (never blocks the room!)
+      const W = Math.max(280, Math.min(Math.round(window.innerWidth * 0.88), 380));
+      const H = Math.max(280, Math.min(Math.round(window.innerHeight * 0.50), 395));
       canvas.width = W; canvas.height = H;
       const ctx = canvas.getContext('2d', { alpha: true });
       ctx.imageSmoothingEnabled = true;
 
-      const vigGrad = ctx.createLinearGradient(0, 0, 0, H);
-      vigGrad.addColorStop(0, 'rgba(5, 3, 16, 0.16)');
-      vigGrad.addColorStop(0.45, 'rgba(8, 5, 24, 0.48)');
-      vigGrad.addColorStop(1, 'rgba(4, 2, 14, 0.78)');
+      const vigGrad = ctx.createRadialGradient(W * 0.5, H * 0.44, 18, W * 0.5, H * 0.46, Math.max(W, H) * 0.56);
+      vigGrad.addColorStop(0, 'rgba(251, 191, 36, 0.22)');
+      vigGrad.addColorStop(0.55, 'rgba(14, 10, 38, 0.48)');
+      vigGrad.addColorStop(1, 'rgba(6, 4, 18, 0.0)');
 
-      // Ambient sparkles matching gift palette (0 shadowBlur for 60 FPS!)
-      const pCount = tier >= 5 ? 75 : tier >= 3 ? 52 : 36;
+      // Radial 3D light-particle burst exploding from center of gift stage!
+      const pCount = tier >= 5 ? 72 : tier >= 3 ? 54 : 40;
       const parts = [];
       for (let i = 0; i < pCount; i++) {
+        const ang = (Math.PI * 2 * i / pCount) + (Math.random() - 0.5) * 0.35;
+        const spd = 1.6 + Math.random() * 4.6;
         parts.push({
-          x: Math.random() * W,
-          y: Math.random() * H,
-          vx: (Math.random() - 0.5) * 4.5,
-          vy: (gift.id === 'wolf' || gift.id === 'lion') ? (1.5 + Math.random() * 3.5) : (-1.5 - Math.random() * 3.5),
-          r: 2 + Math.random() * 4.5,
-          c: i % 2 === 0 ? (gift.c1 || '#fbbf24') : (gift.c2 || '#ec4899')
+          x: W * 0.5 + (Math.random() - 0.5) * 26,
+          y: H * 0.42 + (Math.random() - 0.5) * 26,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 0.6,
+          r: 2 + Math.random() * 4.2,
+          c: i % 3 === 0 ? '#ffffff' : (i % 2 === 0 ? (gift.c1 || '#fbbf24') : (gift.c2 || '#38bdf8'))
         });
       }
 
@@ -18060,12 +18287,21 @@
           if (el) { try { el.pause(); el.srcObject = null; el.remove(); } catch {} lkAudioEls.delete(key); }
           try { track.detach().forEach(n => { try { n.pause(); n.srcObject = null; n.remove(); } catch {} }); } catch {}
         });
+        if (LK.RoomEvent.ActiveSpeakersChanged) {
+          room.on(LK.RoomEvent.ActiveSpeakersChanged, (speakers) => {
+            try {
+              const ids = (Array.isArray(speakers) ? speakers : []).map(sp => formatAzPlayerId(sp && sp.identity ? sp.identity : '')).filter(Boolean);
+              if (window.ZyvoraMafiaStage) window.ZyvoraMafiaStage.setActiveSpeakers(ids);
+            } catch {}
+          });
+        }
         if (LK.RoomEvent.AudioPlaybackStatusChanged) {
           room.on(LK.RoomEvent.AudioPlaybackStatusChanged, () => {
             if (!deafened) scheduleAudioResumeBurst();
           });
         }
         room.on(LK.RoomEvent.Disconnected, () => {
+          try { if (window.ZyvoraMafiaStage) window.ZyvoraMafiaStage.setActiveSpeakers([]); } catch {}
           lkConnected = false;
           lkRoomName = '';
           lkAudioEls.forEach(el => { try { el.pause(); el.srcObject = null; el.remove(); } catch {} });
@@ -30042,7 +30278,11 @@
       }
 
       const stage = document.getElementById('mafia-arena-stage');
-      if (stage) stage.classList.toggle('phase-night', mafiaState.phase === 'night' || mafiaState.phase === 'intro');
+      if (stage) {
+        stage.classList.toggle('phase-night', mafiaState.phase === 'night' || mafiaState.phase === 'intro');
+        stage.dataset.mafiaPhase = mafiaState.phase || 'lobby';
+      }
+      try { if (window.ZyvoraMafiaStage) window.ZyvoraMafiaStage.onMafiaRender(mafiaState, me); } catch {}
 
       const phaseMap = {
         lobby: '🕒 BEKLEME LOBİSİ',
@@ -30193,20 +30433,26 @@
             subBadge = `<span class="text-[8px] font-black text-amber-300 bg-black/75 px-1 rounded mt-0.5">${rInfo.icon} ${rInfo.name.split(' ')[0]}</span>`;
           }
 
+          const isSpk = !!(p.alive && window.ZyvoraMafiaStage && window.ZyvoraMafiaStage.isSpeaking(p.id));
           const node = document.createElement('div');
-          node.className = `mafia-seat-node pointer-events-auto flex flex-col items-center ${!p.alive ? 'dead' : 'selectable'}`;
+          node.className = `mafia-seat-node pointer-events-auto flex flex-col items-center ${!p.alive ? 'dead' : 'selectable'}${isSpk ? ' is-speaking' : ''}`;
+          node.dataset.mafiaPid = p.id;
           node.style.left = `${leftPct}%`;
           node.style.top = `${topPct}%`;
           const statusDotColor = !p.alive ? 'bg-rose-500' : (isMe ? 'bg-blue-400' : 'bg-emerald-400');
           const avSize = total > 10 ? 'w-8 h-8 sm:w-11 sm:h-11' : 'w-9 h-9 sm:w-12 sm:h-12';
           node.innerHTML = `
             ${activeBubble ? `<div class="mafia-speech-bubble">${escapeHtml(activeBubble)}</div>` : ''}
-            <div class="relative ${avSize} rounded-full ${ringClass} bg-[#120b29] flex items-center justify-center overflow-hidden shadow-[0_8px_22px_rgba(0,0,0,0.75)]">
-              ${p.avatarPhoto ? `<img src="${p.avatarPhoto}" class="w-full h-full object-cover" />` : `<span class="text-base sm:text-xl">${p.avatar || '🕵️'}</span>`}
-              ${!p.alive ? '<span class="absolute inset-0 bg-black/70 flex items-center justify-center text-base">💀</span>' : ''}
+            <div class="relative ${avSize}">
+              <div class="mafia-voice-wave-halo"></div>
+              <div class="mafia-avatar-shell relative w-full h-full rounded-full ${ringClass} bg-[#120b29] flex items-center justify-center overflow-hidden shadow-[0_8px_22px_rgba(0,0,0,0.75)]">
+                ${p.avatarPhoto ? `<img src="${p.avatarPhoto}" class="w-full h-full object-cover" />` : `<span class="text-base sm:text-xl">${p.avatar || '🕵️'}</span>`}
+                ${!p.alive ? '<span class="absolute inset-0 bg-black/70 flex items-center justify-center text-base">💀</span>' : ''}
+              </div>
               ${vCount > 0 && mafiaState.phase === 'vote' ? `<span class="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-black shadow">🗳️${vCount}</span>` : ''}
               ${mTargetCount > 0 ? `<span title="Mafya Hedef Oyu" class="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-red-600 border-2 border-white text-white text-xs font-black flex items-center justify-center shadow-[0_0_14px_rgba(239,68,68,0.95)] animate-bounce">${mTargetCount}</span>` : ''}
             </div>
+            <div class="mafia-speaking-eq" title="Konuşuyor"><i></i><i></i><i></i><i></i><i></i></div>
             <div class="mt-0.5 px-1.5 py-0.5 rounded-full ${namePillClass} text-[9px] sm:text-[10px] font-black flex items-center gap-1 max-w-[96px] shadow-lg">
               <span class="w-3.5 h-3.5 rounded-full bg-black/50 border border-white/30 text-[8px] flex items-center justify-center shrink-0">${idx + 1}</span>
               <span class="truncate">${isMe ? 'Sen' : escapeHtml(p.name)}</span>
@@ -30737,6 +30983,7 @@
       try { document.getElementById('mafia-intro-overlay')?.classList.add('hidden'); } catch {}
       try { document.getElementById('mafia-defense-panel')?.classList.add('hidden'); } catch {}
       try { if (window.ZyvoraVoiceHost && typeof window.ZyvoraVoiceHost.stop === 'function') window.ZyvoraVoiceHost.stop(); } catch {}
+      try { if (window.ZyvoraMafiaStage && typeof window.ZyvoraMafiaStage.closeRoleCard === 'function') window.ZyvoraMafiaStage.closeRoleCard(); } catch {}
       try { hideMafiaNightNotice(); } catch {}
       try {
         if (activeMinimizedGame && activeMinimizedGame.type === 'mafia') {
@@ -36349,6 +36596,237 @@ ${shareUrl}`;
           if (!enabled) return;
           const cue = buildMafiaCue(st);
           if (cue) announce(cue.clips, cue.text, { mood: cue.mood, icon: cue.icon });
+        }
+      };
+    })();
+  </script>
+
+  <!-- V174: MAFIA 3D HOLOGRAPHIC TAROT ROLE REVEAL MODAL -->
+  <div id="mafia-3d-role-modal" class="hidden" role="dialog" aria-modal="true">
+    <canvas id="m3d-particles-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+    <div class="relative z-10 text-center mb-3">
+      <div class="text-[11px] font-black tracking-[0.26em] uppercase text-amber-300/90">ZYVORA MAFİA • GİZLİ KİMLİK</div>
+    </div>
+    <div class="m3d-card-scene" id="m3d-card-scene">
+      <div class="m3d-card-inner" id="m3d-card-inner">
+        <!-- Back Face -->
+        <div class="m3d-face m3d-face-back">
+          <div class="m3d-holo-sheen"></div>
+          <div class="text-[10px] font-black tracking-[0.22em] text-amber-300/80 uppercase">✦ ZYVORA PLAY ✦</div>
+          <div class="flex flex-col items-center gap-2">
+            <div class="w-24 h-24 rounded-full border-2 border-amber-400/75 bg-amber-500/10 flex items-center justify-center text-5xl shadow-[0_0_32px_rgba(251,191,36,0.45)]">🎭</div>
+            <div class="text-sm font-black text-amber-200 tracking-wider">ROLÜN AÇILIYOR</div>
+          </div>
+          <div class="text-[10px] font-bold text-slate-300/80">Kartı çevirmek için dokun</div>
+        </div>
+        <!-- Front Face -->
+        <div class="m3d-face m3d-face-front" id="m3d-face-front">
+          <div class="m3d-holo-sheen"></div>
+          <div id="m3d-role-team" class="px-3 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-amber-200 text-[10px] font-black tracking-widest uppercase">GİZLİ ROL</div>
+          <div class="flex flex-col items-center gap-2 my-1">
+            <div id="m3d-role-icon" class="w-24 h-24 rounded-full border-2 border-amber-300/80 bg-black/40 flex items-center justify-center text-5xl shadow-[0_0_36px_rgba(251,191,36,0.5)]">🕵️</div>
+            <div id="m3d-role-title" class="text-xl font-black text-amber-200 tracking-wide uppercase text-center">VATANDAŞ</div>
+            <p id="m3d-role-desc" class="text-[11px] text-slate-200/95 text-center leading-snug px-1"></p>
+          </div>
+          <div class="text-[10px] font-black text-amber-300/90 tracking-wider uppercase">✦ KİMLİĞİNİ GİZLİ TUT ✦</div>
+        </div>
+      </div>
+    </div>
+    <button id="btn-m3d-close" type="button" class="relative z-10 mt-4 px-5 py-2 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-xs font-black shadow-[0_0_24px_rgba(251,191,36,0.5)] active:scale-95 transition">✨ Masaya Geç</button>
+  </div>
+
+  <script>
+    // =========================================================================
+    // V174: ZYVORA MAFİA 3D HOLOGRAPHIC ROLE CARD & LIVEKIT VOICE-WAVE ENGINE
+    // =========================================================================
+    (function initZyvoraMafiaStage() {
+      const activeSpeakerSet = new Set();
+      let revealedMatchId = '';
+      let autoCloseTimer = null;
+      let autoFlipTimer = null;
+      let burstRaf = null;
+
+      const ROLE_CARD_THEMES = {
+        don:       { icon: '👑', title: 'MAFYA DONU',  team: 'MAFYA AİLESİ',  border: '#fbbf24', glow: 'rgba(220,38,38,0.42)',   shadow: 'rgba(239,68,68,0.65)',   desc: 'Ailenin liderisin. Gece hedefi belirle, Komiseri tespit et ve şehri ele geçir.' },
+        mafia:     { icon: '🕶️', title: 'MAFYA',       team: 'MAFYA AİLESİ',  border: '#f43f5e', glow: 'rgba(190,18,60,0.40)',   shadow: 'rgba(244,63,94,0.62)',   desc: 'Geceleri hedefinizi seçin, gündüzleri masum gibi davranarak şehri yönetin.' },
+        detective: { icon: '🔍', title: 'KOMİSER',     team: 'ŞEHİR KORUYUCU',border: '#22d3ee', glow: 'rgba(6,182,212,0.36)',   shadow: 'rgba(34,211,238,0.6)',   desc: 'Her gece bir şüpheliyi araştır veya mafyadan eminsen doğrudan vur!' },
+        doctor:    { icon: '🩺', title: 'DOKTOR',      team: 'ŞEHİR KORUYUCU',border: '#34d399', glow: 'rgba(16,185,129,0.36)',  shadow: 'rgba(52,211,153,0.6)',   desc: 'Her gece bir oyuncuyu koruma altına alarak mafya saldırısından kurtar.' },
+        serial:    { icon: '🔪', title: 'SERİ KATİL',  team: 'TEK TABANCA',   border: '#c084fc', glow: 'rgba(147,51,234,0.40)',  shadow: 'rgba(192,132,252,0.62)', desc: 'Kimseye güvenme. Her gece kendi hedefini seç ve tek başına kazan!' },
+        hunter:    { icon: '🎯', title: 'AVCI',        team: 'ŞEHİR KORUYUCU',border: '#fb923c', glow: 'rgba(234,88,12,0.36)',   shadow: 'rgba(251,146,60,0.6)',   desc: 'Elendiğinde son nefesinde yanında bir kişiyi daha götürme hakkın var!' },
+        citizen:   { icon: '🛡️', title: 'VATANDAŞ',    team: 'ŞEHİR HALKI',   border: '#60a5fa', glow: 'rgba(37,99,235,0.34)',   shadow: 'rgba(96,165,250,0.55)',  desc: 'Konuşmaları dikkatle dinle, yalanları yakala ve oylamada mafyayı ele!' }
+      };
+
+      function fireGoldBurstParticles(colorHex) {
+        const cvs = document.getElementById('m3d-particles-canvas');
+        if (!cvs) return;
+        const W = window.innerWidth, H = window.innerHeight;
+        cvs.width = W; cvs.height = H;
+        const ctx = cvs.getContext('2d');
+        const cx = W * 0.5, cy = H * 0.48;
+        const pts = [];
+        for (let i = 0; i < 64; i++) {
+          const a = (Math.PI * 2 * i / 64) + (Math.random() - 0.5) * 0.25;
+          const sp = 2.5 + Math.random() * 6.5;
+          pts.push({
+            x: cx, y: cy,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            r: 2 + Math.random() * 3.8,
+            life: 1.0,
+            c: i % 3 === 0 ? '#ffffff' : (i % 2 === 0 ? '#fbbf24' : (colorHex || '#38bdf8'))
+          });
+        }
+        if (burstRaf) cancelAnimationFrame(burstRaf);
+        function step() {
+          ctx.clearRect(0, 0, W, H);
+          let alive = false;
+          for (const p of pts) {
+            if (p.life <= 0) continue;
+            alive = true;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vx *= 0.965;
+            p.vy *= 0.965;
+            p.life -= 0.022;
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillStyle = p.c;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          if (alive) burstRaf = requestAnimationFrame(step);
+          else burstRaf = null;
+        }
+        burstRaf = requestAnimationFrame(step);
+      }
+
+      function closeRoleCard() {
+        if (autoCloseTimer) { clearTimeout(autoCloseTimer); autoCloseTimer = null; }
+        if (autoFlipTimer) { clearTimeout(autoFlipTimer); autoFlipTimer = null; }
+        if (burstRaf) { cancelAnimationFrame(burstRaf); burstRaf = null; }
+        document.getElementById('mafia-3d-role-modal')?.classList.add('hidden');
+      }
+
+      function showRoleCard(roleKey, manualPeek = false) {
+        const modal = document.getElementById('mafia-3d-role-modal');
+        const inner = document.getElementById('m3d-card-inner');
+        const front = document.getElementById('m3d-face-front');
+        if (!modal || !inner || !front) return;
+        const theme = ROLE_CARD_THEMES[roleKey] || ROLE_CARD_THEMES.citizen;
+
+        front.style.setProperty('--m3d-border', theme.border);
+        front.style.setProperty('--m3d-glow', theme.glow);
+        front.style.setProperty('--m3d-shadow', theme.shadow);
+
+        const teamEl = document.getElementById('m3d-role-team');
+        const iconEl = document.getElementById('m3d-role-icon');
+        const titleEl = document.getElementById('m3d-role-title');
+        const descEl = document.getElementById('m3d-role-desc');
+        if (teamEl) teamEl.textContent = theme.team;
+        if (iconEl) iconEl.textContent = theme.icon;
+        if (titleEl) titleEl.textContent = theme.title;
+        if (descEl) descEl.textContent = theme.desc;
+
+        if (autoCloseTimer) clearTimeout(autoCloseTimer);
+        if (autoFlipTimer) clearTimeout(autoFlipTimer);
+
+        inner.classList.remove('is-flipped');
+        modal.classList.remove('hidden');
+
+        autoFlipTimer = setTimeout(() => {
+          inner.classList.add('is-flipped');
+          fireGoldBurstParticles(theme.border);
+        }, manualPeek ? 160 : 520);
+
+        if (!manualPeek) {
+          autoCloseTimer = setTimeout(closeRoleCard, 4600);
+        }
+      }
+
+      function syncSpeakerRings() {
+        const nodes = document.querySelectorAll('#mafia-seats-ring .mafia-seat-node[data-mafia-pid]');
+        if (!nodes.length) return;
+        const myId = (typeof profile !== 'undefined' && profile && typeof formatAzPlayerId === 'function')
+          ? formatAzPlayerId(profile.id) : '';
+        const localMicSpeaking = !!(typeof micActive !== 'undefined' && micActive && myId);
+        nodes.forEach(node => {
+          const pid = node.dataset.mafiaPid || '';
+          const dead = node.classList.contains('dead');
+          const speaking = !dead && (activeSpeakerSet.has(pid) || (localMicSpeaking && pid === myId && !activeSpeakerSet.size));
+          node.classList.toggle('is-speaking', speaking);
+        });
+      }
+
+      function bindRoleCardControls() {
+        const scene = document.getElementById('m3d-card-scene');
+        if (scene && !scene.dataset.boundM3d) {
+          scene.dataset.boundM3d = '1';
+          scene.addEventListener('click', () => {
+            const inner = document.getElementById('m3d-card-inner');
+            if (inner) inner.classList.toggle('is-flipped');
+          });
+        }
+        const closeBtn = document.getElementById('btn-m3d-close');
+        if (closeBtn && !closeBtn.dataset.boundM3d) {
+          closeBtn.dataset.boundM3d = '1';
+          closeBtn.addEventListener('click', closeRoleCard);
+        }
+        const peekBtn = document.getElementById('btn-mafia-role-card-peek');
+        if (peekBtn && !peekBtn.dataset.boundM3d) {
+          peekBtn.dataset.boundM3d = '1';
+          peekBtn.addEventListener('click', () => {
+            if (typeof mafiaState === 'undefined' || !mafiaState || mafiaState.phase === 'lobby') {
+              try { showToast('🎴 Rol kartı oyun başladığında açılır!', 'info'); } catch {}
+              return;
+            }
+            const myId = typeof formatAzPlayerId === 'function' ? formatAzPlayerId(profile.id) : '';
+            const me = (mafiaState.players || []).find(p => p.id === myId);
+            if (me && me.role) showRoleCard(me.role, true);
+          });
+        }
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindRoleCardControls);
+      else bindRoleCardControls();
+
+      // Keep local mic speaker ring responsive even between LiveKit speaker ticks
+      setInterval(() => {
+        if (typeof currentScreen !== 'undefined' && currentScreen === 'mafia') syncSpeakerRings();
+      }, 600);
+
+      window.ZyvoraMafiaStage = {
+        setActiveSpeakers(ids) {
+          activeSpeakerSet.clear();
+          (Array.isArray(ids) ? ids : []).forEach(id => { if (id) activeSpeakerSet.add(id); });
+          syncSpeakerRings();
+        },
+        isSpeaking(pid) {
+          if (!pid) return false;
+          if (activeSpeakerSet.has(pid)) return true;
+          const myId = (typeof profile !== 'undefined' && profile && typeof formatAzPlayerId === 'function')
+            ? formatAzPlayerId(profile.id) : '';
+          return !!(typeof micActive !== 'undefined' && micActive && myId && pid === myId && !activeSpeakerSet.size);
+        },
+        showRoleCard,
+        closeRoleCard,
+        onMafiaRender(st, me) {
+          bindRoleCardControls();
+          if (!st || st.phase === 'lobby') {
+            revealedMatchId = '';
+            closeRoleCard();
+            return;
+          }
+          if (st.phase === 'gameover') {
+            closeRoleCard();
+            return;
+          }
+          const mKey = `${st.room || ''}|${st.matchId || ''}`;
+          if (me && me.role && revealedMatchId !== mKey && (st.phase === 'intro' || st.phase === 'night' || st.phase === 'day')) {
+            revealedMatchId = mKey;
+            showRoleCard(me.role, false);
+          }
+          setTimeout(syncSpeakerRings, 0);
         }
       };
     })();
