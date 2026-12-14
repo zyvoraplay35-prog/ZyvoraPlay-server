@@ -4469,7 +4469,7 @@ const activeDamaStates = new Map();
     socket.on('friend_request', ({ toId, toNetId, from, _senderSid }) => { findSocketsByUserId(toId, socket.id, toNetId).forEach(sid => io.to(sid).emit('friend-request', { fromProfile: from, _senderSid })); });
     socket.on('friend_accept', ({ toId, toNetId, by, _senderSid }) => { findSocketsByUserId(toId, socket.id, toNetId).forEach(sid => io.to(sid).emit('friend-accepted', { byProfile: by, _senderSid })); });
     socket.on('dm_read', (d) => { socket.broadcast.emit('dm_read', d); });
-  socket.on('private_dm', ({ toId, toNetId, from, text, gift, ts, _senderSid }) => { findSocketsByUserId(toId, socket.id, toNetId).forEach(sid => io.to(sid).emit('private-dm', { from, text, gift, ts, _senderSid })); });
+  socket.on('private_dm', ({ toId, toNetId, from, text, gift, replyTo, ts, _senderSid, _mid }) => { findSocketsByUserId(toId, socket.id, toNetId).forEach(sid => io.to(sid).emit('private-dm', { from, text, gift, replyTo, ts, _senderSid, _mid })); });
     socket.on('room_invite', ({ toId, toNetId, room, game, from, _senderSid }) => { findSocketsByUserId(toId, socket.id, toNetId).forEach(sid => io.to(sid).emit('room-invite', { room, game, from, _senderSid })); });
     socket.on('nard_sync', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('game-sync', { game: 'nard', room: d.room, state: d.state, _senderId: d._senderId, _senderSid: d._senderSid, _mid: d._mid }); } });
     socket.on('mafia_join', (d) => {
@@ -5048,7 +5048,7 @@ const activeDamaStates = new Map();
       socket.to(d.room).emit('room-gift', d);
     });
     socket.on('room_entrance', (d) => { if (d && d.room) socket.to(d.room).emit('room-entrance', d); });
-    socket.on('vip_room_entry', (d) => { if (d && d.room) socket.to(d.room).emit('vip-room-entry', d); });
+    socket.on('vip_room_entry', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('vip-room-entry', d); } });
     socket.on('global_vip_upgrade', (d) => { if (d) io.emit('global-vip-upgrade', d); });
     socket.on('global_luxury_gift', (d) => { if (d) io.emit('global-luxury-gift', d); });
     socket.on('support_msg', (d) => {
