@@ -3536,6 +3536,8 @@
       pointer-events: none !important;
       overflow: visible !important;
       mix-blend-mode: screen !important;
+      will-change: transform, opacity;
+      contain: layout style;
     }
     #gift-cinema-overlay.gift-imperial-border {
       border: none !important;
@@ -7992,7 +7994,6 @@
             <option value="starship">🚀 Galaktik Uzay Gemisi</option>
             <option value="dragon">🐉 İmparator Ejderhası</option>
             <option value="hypercar">🏎️ Altın Hiper Spor Araba</option>
-            <option value="phoenix">🔥 Altın Anka Kuşu</option>
           </select>
           <div class="flex gap-1.5">
             <button type="button" id="btn-staff-give-entrance" class="flex-1 py-1.5 rounded-xl bg-gradient-to-r from-fuchsia-500 to-violet-500 hover:brightness-110 text-white text-xs font-black transition shadow">✨ Giriş Efekti Ver</button>
@@ -8045,7 +8046,6 @@
           <h4 class="text-xs font-black text-fuchsia-300">🎬 VIP Giriş Efekti Ver</h4>
           <div class="flex gap-1.5">
             <select id="staff-fx-select" class="flex-1 bg-[#191138] border border-fuchsia-400/35 rounded-xl px-2 py-1.5 text-xs text-white">
-              <option value="phoenix">🔥 Altın Anka Kuşu</option>
               <option value="hypercar">🏎️ Altın Hiper Spor Araba</option>
               <option value="wolf">🐺 Alfa Bozkurt</option>
               <option value="dragon">🐉 İmparator Ejderhası</option>
@@ -9812,61 +9812,93 @@
       return `<span class="vip-name-grad" style="background-image:${grad};${drop}">${safe}</span>`;
     }
 
-    function appendVipChatEntry(playerName, playerAvatar, vipLevel = 0, playerAvatarPhoto = '', playerId = '') {
-      const vt = getVipTier(vipLevel);
-      if (!vt || vt.level < 5) return; // Special room chat entry card ONLY for VIP 5+!
-      let resolvedPhoto = playerAvatarPhoto || '';
-      if (!resolvedPhoto) {
-        if ((playerId && normRoom(playerId) === normRoom(profile.id)) || (!playerId && playerName === profile.name)) {
-          resolvedPhoto = profile.avatarPhoto || '';
-        } else {
-          if (playerId && onlinePlayers.has(playerId)) {
-            resolvedPhoto = (onlinePlayers.get(playerId) || {}).avatarPhoto || '';
+    function resolveAnyPlayerPhoto(playerId = '', playerName = '', explicitPhoto = '') {
+      if (explicitPhoto) return explicitPhoto;
+      const pidNorm = playerId ? normRoom(playerId) : '';
+      if ((pidNorm && pidNorm === normRoom(profile.id)) || (!pidNorm && playerName && playerName === profile.name)) {
+        return profile.avatarPhoto || '';
+      }
+      if (playerId && onlinePlayers.has(playerId)) {
+        const p = onlinePlayers.get(playerId);
+        if (p && p.avatarPhoto) return p.avatarPhoto;
+      }
+      if (pidNorm) {
+        for (const p of onlinePlayers.values()) {
+          if (p && normRoom(p.id) === pidNorm && p.avatarPhoto) return p.avatarPhoto;
+        }
+        if (typeof friends !== 'undefined' && Array.isArray(friends)) {
+          const fr = friends.find(f => f && normRoom(f.id) === pidNorm && f.avatarPhoto);
+          if (fr) return fr.avatarPhoto;
+        }
+        try {
+          const rm = ensureRoomMeta(normRoom(currentRoom));
+          if (rm && rm.memberProfiles) {
+            const mp = rm.memberProfiles[playerId] || Object.values(rm.memberProfiles).find(x => x && normRoom(x.id) === pidNorm);
+            if (mp && mp.avatarPhoto) return mp.avatarPhoto;
           }
-          if (!resolvedPhoto && playerName) {
-            for (const p of onlinePlayers.values()) {
-              if (p && p.name === playerName && p.avatarPhoto) { resolvedPhoto = p.avatarPhoto; break; }
-            }
-          }
+        } catch {}
+      }
+      if (playerName) {
+        for (const p of onlinePlayers.values()) {
+          if (p && p.name === playerName && p.avatarPhoto) return p.avatarPhoto;
         }
       }
-      const tierLine = vt.level >= 15
-        ? '⚡ EFSANEVİ İMPARATOR ODAYI ŞEREFLENDİRDİ! ⚡'
-        : (vt.level >= 13
-          ? '🔥 Efsanevi VIP odaya görkemli giriş yaptı!'
-          : (vt.level >= 10
-            ? '💎 Elit VIP odayı onurlandırdı!'
-            : (vt.level >= 7
-              ? '✨ Özel VIP odaya ışıldayarak katıldı!'
-              : '👑 VIP üye odaya giriş yaptı!')));
-      const extraGlow = vt.level >= 13
-        ? `0 0 26px ${vt.glow}, inset 0 0 20px rgba(255,255,255,0.22)`
-        : (vt.level >= 10
-          ? `0 0 20px ${vt.glow}, inset 0 0 14px rgba(255,255,255,0.16)`
-          : `0 0 14px ${vt.glow}`);
-      const stars = vt.level >= 13 ? '✦ 👑 ✦' : (vt.level >= 10 ? '✦ 💎 ✦' : (vt.level >= 7 ? '★' : ''));
+      return '';
+    }
+
+    function appendVipChatEntry(playerName, playerAvatar, vipLevel = 0, playerAvatarPhoto = '', playerId = '', chatBubbleKey = undefined, vipIconVar = '', nameColor = '') {
+      const safeName = playerName || 'Oyuncu';
+      const dedupKey = `${normRoom(currentRoom)}:${normRoom(playerId || safeName)}`;
+      const nowMs = Date.now();
+      if (!window._recentRoomEntryNotice) window._recentRoomEntryNotice = new Map();
+      const prevAt = window._recentRoomEntryNotice.get(dedupKey) || 0;
+      if (nowMs - prevAt < 4000) return;
+      window._recentRoomEntryNotice.set(dedupKey, nowMs);
+
+      const vt = Number(vipLevel) > 0 ? getVipTier(vipLevel) : null;
+      const resolvedPhoto = resolveAnyPlayerPhoto(playerId, safeName, playerAvatarPhoto);
+      let peerObj = null;
+      if (playerId && normRoom(playerId) === normRoom(profile.id)) {
+        peerObj = profile;
+      } else if (playerId) {
+        peerObj = onlinePlayers.get(playerId) || Array.from(onlinePlayers.values()).find(p => p && normRoom(p.id) === normRoom(playerId)) || null;
+      }
+      const effIconVar = vt ? getEffectiveVipIcon(vt.level, vipIconVar || (peerObj && peerObj.equippedVipIcon)) : '';
+      const rawBubble = chatBubbleKey !== undefined && chatBubbleKey !== '' ? chatBubbleKey : (peerObj ? peerObj.equippedChatBubble : undefined);
+      const effBubbleKey = vt ? getEffectiveChatBubbleKey(vt.level, rawBubble) : 0;
+      const isWolf15 = (effBubbleKey === '15_wolf');
+      const bSt = isWolf15
+        ? VIP_CHAT_BUBBLE_STYLES['15_wolf']
+        : (effBubbleKey && VIP_CHAT_BUBBLE_STYLES[effBubbleKey] ? VIP_CHAT_BUBBLE_STYLES[effBubbleKey] : null);
+
+      const bgStyle = bSt ? bSt.bg : (vt ? vt.seatBg : 'linear-gradient(135deg,rgba(30,22,62,0.86),rgba(15,10,36,0.88))');
+      const borderCol = bSt ? bSt.border : (vt ? vt.color : 'rgba(139,92,246,0.45)');
+      const glowCol = bSt ? bSt.glow : (vt ? vt.glow : 'rgba(139,92,246,0.28)');
+      const textCol = bSt ? bSt.text : '#e2e8f0';
+      const vipBadgeCol = (vt && vt.level === 15 && effIconVar === 'wolf') ? '#38bdf8' : (bSt ? bSt.border : (vt ? vt.color : '#a78bfa'));
+      const vipTagHtml = vt
+        ? `<span class="px-1.5 py-0.5 rounded-full bg-black/60 text-[9px] font-black tracking-wide inline-flex items-center gap-1 shrink-0" style="color:${vipBadgeCol};border:1px solid ${vipBadgeCol};box-shadow:0 0 6px ${glowCol};">${renderVipIconImg(vt.level, 14, effIconVar)}<span>VIP ${vt.level}</span></span>`
+        : '';
+      const resolvedNameCol = nameColor || (peerObj && vt && vt.level >= 10 ? (peerObj.nameColor || '') : '');
+
       ['chat-messages', 'voice-chat-messages'].forEach(id => {
         const box = document.getElementById(id);
         if (!box) return;
         const card = document.createElement('div');
-        card.className = `vip-chat-entry-card rounded-2xl px-3 py-2 my-1 border-2 flex items-center gap-2.5 ${vt.level >= 15 ? 'vip-seat-emperor' : ''}`;
-        card.style.background = vt.seatBg;
-        card.style.borderColor = vt.color;
-        card.style.boxShadow = extraGlow;
+        card.className = `vip-chat-entry-card rounded-2xl px-2.5 py-1.5 my-1 border flex items-center gap-2 ${bSt && bSt.shim ? 'vip-chat-bubble-shimmer' : ''}`;
+        card.style.background = bgStyle;
+        card.style.borderColor = borderCol;
+        card.style.borderWidth = bSt ? bSt.bw : (vt ? '1.5px' : '1px');
+        card.style.boxShadow = `0 0 ${vt && vt.level >= 10 ? 14 : 8}px ${glowCol}`;
         card.innerHTML = `
-          <div class="relative w-10 h-10 rounded-full flex items-center justify-center text-lg bg-black/45 border-2 shrink-0" style="border-color:${vt.color};box-shadow:0 0 12px ${vt.glow}">
-            ${vt.level >= 10 ? `<span class="vip-avatar-orbit" style="color:${vt.color}"></span>` : ''}
-            <span class="relative z-10 w-full h-full rounded-full overflow-hidden flex items-center justify-center">${renderAvatarInnerHtml(playerAvatar || '👑', resolvedPhoto, 'rounded-full')}</span>
-          </div>
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="px-1.5 py-0.5 rounded-full bg-black/55 text-[9px] font-black tracking-wide" style="color:${vt.color};border:1px solid ${vt.color}">${vt.icon} VIP ${vt.level} • ${vt.title}</span>
-              ${stars ? `<span class="text-[10px] font-black" style="color:${vt.color}">${stars}</span>` : ''}
-            </div>
-            <p class="text-xs leading-snug mt-0.5 truncate">${formatVipNameSpan(playerName, vt.level)} <span class="text-white/90 font-bold text-[11px]">odaya girdi!</span></p>
-            <p class="text-[10px] font-bold text-amber-100/90 truncate">${tierLine}</p>
+          <span class="w-7 h-7 rounded-full overflow-hidden flex items-center justify-center bg-black/50 border shrink-0 text-sm" style="border-color:${borderCol};">${renderAvatarInnerHtml(playerAvatar || (vt ? '👑' : '🎮'), resolvedPhoto, 'rounded-full')}</span>
+          <div class="min-w-0 flex-1 flex items-center gap-1.5 flex-wrap leading-snug">
+            ${vipTagHtml}
+            <span class="text-[11.5px] font-black truncate" style="color:${textCol};text-shadow:0 1px 3px rgba(0,0,0,0.85);">${resolvedNameCol ? formatVipNameSpan(safeName, vt ? vt.level : 0, resolvedNameCol) : escapeHtml(safeName)}</span>
+            <span class="text-[11px] font-bold" style="color:${textCol};opacity:0.92;text-shadow:0 1px 3px rgba(0,0,0,0.85);">odaya giriş yaptı!</span>
           </div>`;
         box.appendChild(card);
+        while (box.children.length > 80) box.removeChild(box.firstElementChild);
         box.scrollTop = box.scrollHeight;
       });
     }
@@ -9884,17 +9916,6 @@
 
     // 6 Full-Screen 60FPS Animated VIP Room Entrance Effects (No Static Photo Box! Minimum 10.000 Altın)
     const ENTRANCE_EFFECTS = [
-      {
-        id: 'phoenix',
-        icon: '🔥',
-        name: 'Altın Anka Kuşu',
-        tier: 'VIP • KANAT & ATEŞ',
-        price: 10000,
-        desc: 'Kanat çırparak ekranı yaran alevli altın Anka kuşu, güneş ışınları ve yükselen kor kıvılcımları.',
-        accent: '#f59e0b',
-        bgGrad: 'from-amber-950/90 via-[#2a1206] to-[#0f091f]',
-        fxType: 'phoenix'
-      },
       {
         id: 'hypercar',
         icon: '🏎️',
@@ -11746,7 +11767,6 @@
       // === ZİRVE İMPARATORLUK SERİSİ (60,000 -> 225,000 ALTIN!) ===
       { id: 'lightning_hypercar_gift',  icon: '🏎️', name: 'Şimşek Süper Araba',               price: 60000,   xp: 32000,  tier: 'İMPARATOR VİDEO', cat: 'empire',   c1: '#c084fc', c2: '#fbbf24', anim: 'video', animTier: 5, videoUrl: '/media/lightning_hypercar.mp4',   thumb: '/media/lightning_hypercar.webp',   durationMs: 8500 },
       { id: 'ice_dragon_diamond_gift',  icon: '❄️', name: 'Buz Ejderhası Elması',             price: 80000,   xp: 44000,  tier: 'İMPARATOR VİDEO', cat: 'empire',   c1: '#38bdf8', c2: '#0284c7', anim: 'video', animTier: 5, videoUrl: '/media/ice_dragon_diamond.mp4',   thumb: '/media/ice_dragon_diamond.webp',   durationMs: 8500 },
-      { id: 'golden_egg_phoenix_gift',  icon: '🔥', name: 'Altın Yumurta Anka Kuşu',          price: 90000,   xp: 50000,  tier: 'İMPARATOR VİDEO', cat: 'empire',   c1: '#fb923c', c2: '#fbbf24', anim: 'video', animTier: 5, videoUrl: '/media/golden_egg_phoenix.mp4?v=190',   thumb: '/media/golden_egg_phoenix.webp',   durationMs: 8500 },
       { id: 'diamond_imperial_crown_gift', icon: '👑', name: 'Elmas İmparator Tacı',          price: 100000,  xp: 56000,  tier: 'KRALİYET VİDEO',  cat: 'empire',   c1: '#fde047', c2: '#f59e0b', anim: 'video', animTier: 6, videoUrl: '/media/diamond_imperial_crown.mp4', thumb: '/media/diamond_imperial_crown.webp', durationMs: 8500 },
       { id: 'fire_throne_lion_gift',    icon: '🦁', name: 'Ateş Tahtı Altın Aslan',           price: 120000,  xp: 68000,  tier: 'EFSANE VİDEO',    cat: 'empire',   c1: '#fb923c', c2: '#dc2626', anim: 'video', animTier: 6, videoUrl: '/media/fire_throne_lion.mp4',     thumb: '/media/fire_throne_lion.webp',     durationMs: 8500 },
       { id: 'bakuempire',               icon: '🔥', name: 'Bakü Alev Kuleleri',               price: 135000,  xp: 75000,  tier: 'Efsane Tanrı',    cat: 'empire',   c1: '#f59e0b', c2: '#ef4444', anim: 'nova',  animTier: 6 },
@@ -13107,7 +13127,23 @@
         if (curVid) { try { curVid.pause(); curVid.onended = null; curVid.onerror = null; } catch {} }
         giftCinemaRunning = false;
       }
-      giftCinemaQueue.push({ fromName, toName, gift, bonusGold, isMaxBonus, quantity: qty });
+      // V191 Perf: Coalesce rapid repeated gifts & cap queue at 4 so back-to-back gift bursts NEVER lag!
+      const _qMatch = !isPreview && giftCinemaQueue.find(q => q && q.gift && q.gift.id === gift.id && q.fromName === fromName && q.toName === toName);
+      if (_qMatch) {
+        _qMatch.quantity = (Number(_qMatch.quantity) || 1) + qty;
+        _qMatch.bonusGold = (Number(_qMatch.bonusGold) || 0) + (Number(bonusGold) || 0);
+        if (isMaxBonus) _qMatch.isMaxBonus = true;
+      } else {
+        if (giftCinemaQueue.length >= 4) {
+          // Drop lowest-value queued gift to keep high-value & latest gifts smooth
+          let minIdx = 0;
+          for (let qi = 1; qi < giftCinemaQueue.length; qi++) {
+            if (((giftCinemaQueue[qi].gift && giftCinemaQueue[qi].gift.price) || 0) < ((giftCinemaQueue[minIdx].gift && giftCinemaQueue[minIdx].gift.price) || 0)) minIdx = qi;
+          }
+          giftCinemaQueue.splice(minIdx, 1);
+        }
+        giftCinemaQueue.push({ fromName, toName, gift, bonusGold, isMaxBonus, quantity: qty });
+      }
       if (!giftCinemaRunning) runNextCinemaGift();
     }
 
@@ -13565,15 +13601,29 @@
       const bonus = min + r;
       return { bonus, min, max, isMax: bonus === max };
     }
+    let _roomDirSaveTimer = null;
+    let _roomMemUiTimer = null;
+    function scheduleRoomDirectorySave() {
+      if (_roomDirSaveTimer) clearTimeout(_roomDirSaveTimer);
+      _roomDirSaveTimer = setTimeout(() => {
+        _roomDirSaveTimer = null;
+        safeSave('nerd_room_directory', roomDirectory);
+      }, 450);
+    }
     function recordRoomGiftHistory(roomCode, entry) {
       const c = normRoom(roomCode || currentRoom);
       const m = ensureRoomMeta(c);
       if (!m.giftHistory.some(x => x.id === entry.id)) {
         m.giftHistory.unshift(entry);
-        m.giftHistory = m.giftHistory.slice(0, 300);
+        if (m.giftHistory.length > 200) m.giftHistory = m.giftHistory.slice(0, 200);
         m.updatedAt = Date.now();
-        safeSave('nerd_room_directory', roomDirectory);
-        updateRoomMembershipUI();
+        scheduleRoomDirectorySave();
+        if (!_roomMemUiTimer) {
+          _roomMemUiTimer = setTimeout(() => {
+            _roomMemUiTimer = null;
+            updateRoomMembershipUI();
+          }, 150);
+        }
       }
     }
     // =========================================================
@@ -14061,8 +14111,11 @@
           fromId: profile.id,
           fromName: profile.name,
           fromAvatar: profile.avatar || '🎁',
+          fromAvatarPhoto: profile.avatarPhoto || '',
           toId: tp.id,
           toName: tp.name || tp.id,
+          toAvatar: tp.avatar || '🎮',
+          toAvatarPhoto: tp.avatarPhoto || '',
           giftId: gift.id,
           quantity: qty,
           price: (gift.price || 0) * qty,
@@ -14181,7 +14234,7 @@
       if (typeof m.updatedAt !== 'number') m.updatedAt = 1;
       if (joinedRooms.includes(c) && profile && profile.id) {
         if (!m.members.includes(profile.id)) m.members.push(profile.id);
-        m.memberProfiles[profile.id] = { id: profile.id, name: profile.name, avatar: profile.avatar };
+        m.memberProfiles[profile.id] = { id: profile.id, name: profile.name, avatar: profile.avatar, avatarPhoto: profile.avatarPhoto || '' };
       }
       return m;
     }
@@ -15637,6 +15690,7 @@
           id: mid,
           name: (live && live.name) || snap.name || mid,
           avatar: (live && live.avatar) || snap.avatar || '🎮',
+          avatarPhoto: resolveAnyPlayerPhoto(mid, (live && live.name) || snap.name || '', (live && live.avatarPhoto) || snap.avatarPhoto || ''),
           xp: (live && live.xp) || 0,
           receivedGifts: (live && live.receivedGifts) || {},
           isMe,
@@ -15663,7 +15717,7 @@
               ? '<span class="px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[10px] font-bold">🔵 Çevrimiçi</span>'
               : '<span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px] font-bold">⚪ Çevrimdışı</span>');
           row.innerHTML = `<div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-9 h-9 rounded-xl bg-slate-900 border border-violet-400/35 flex items-center justify-center text-lg shrink-0">${u.avatar}</span>
+              <span class="w-9 h-9 rounded-xl overflow-hidden bg-slate-900 border border-violet-400/35 flex items-center justify-center text-lg shrink-0">${renderAvatarInnerHtml(u.avatar, u.avatarPhoto || '', 'rounded-xl')}</span>
               <div class="min-w-0">
                 <p class="text-xs font-extrabold text-white truncate">${escapeHtml(u.name)}${u.isMe ? ' (Sen)' : ''} <span class="text-amber-300 font-black">Lv.${lv}</span></p>
                 <p class="text-[10px] font-mono text-slate-400">${escapeHtml(u.id)}</p>
@@ -15727,9 +15781,10 @@
         hist.forEach(h => {
           const g = getGiftById(h.giftId);
           const key = normRoom(h.fromId || h.fromName || 'Oyuncu');
-          const cur = bySender[key] || { id: h.fromId || key, name: h.fromName || 'Oyuncu', avatar: h.fromAvatar || '🎁', totalGold: 0, count: 0 };
+          const cur = bySender[key] || { id: h.fromId || key, name: h.fromName || 'Oyuncu', avatar: h.fromAvatar || '🎁', avatarPhoto: h.fromAvatarPhoto || '', totalGold: 0, count: 0 };
           cur.name = h.fromName || cur.name;
           if (h.fromAvatar) cur.avatar = h.fromAvatar;
+          if (h.fromAvatarPhoto) cur.avatarPhoto = h.fromAvatarPhoto;
           const hq = Math.max(1, Number(h.quantity) || 1);
           cur.totalGold += Number(h.price || (g ? g.price * hq : 0) || 0);
           cur.count += hq;
@@ -15742,9 +15797,11 @@
           rankList.innerHTML = ranked.map((s, idx) => {
             const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
             const borderCls = idx === 0 ? 'border-amber-400/70 bg-amber-500/15' : (idx === 1 ? 'border-slate-300/45 bg-slate-400/10' : (idx === 2 ? 'border-orange-400/45 bg-orange-500/10' : 'border-pink-500/20 bg-[#130e2b]'));
+            const sPhoto = resolveAnyPlayerPhoto(s.id, s.name, s.avatarPhoto || '');
             return `<div class="p-2.5 rounded-2xl border ${borderCls} flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-8 h-8 rounded-xl bg-black/40 border border-white/10 flex items-center justify-center text-sm font-black text-amber-300 shrink-0">${medal}</span>
+                <span class="w-7 h-7 rounded-lg bg-black/40 border border-white/10 flex items-center justify-center text-xs font-black text-amber-300 shrink-0">${medal}</span>
+                <span class="w-9 h-9 rounded-full overflow-hidden bg-slate-900 border border-amber-400/45 flex items-center justify-center text-base shrink-0">${renderAvatarInnerHtml(s.avatar || '🎁', sPhoto, 'rounded-full')}</span>
                 <div class="min-w-0">
                   <p class="text-xs font-black text-white truncate">${escapeHtml(s.name)}</p>
                   <p class="text-[10px] text-pink-200 font-bold">🎁 ${s.count} Hediye Gönderdi</p>
@@ -15771,10 +15828,14 @@
               : '';
             const row = document.createElement('div');
             row.className = 'p-2.5 rounded-2xl bg-[#130e2b] border border-pink-500/25 flex items-center justify-between gap-2';
+            const fromPhoto = resolveAnyPlayerPhoto(h.fromId || '', h.fromName || '', h.fromAvatarPhoto || '');
+            const toPhoto = resolveAnyPlayerPhoto(h.toId || '', h.toName || '', h.toAvatarPhoto || '');
+            const fromAvHtml = `<span class="w-5 h-5 rounded-full overflow-hidden inline-flex items-center justify-center bg-slate-900 border border-amber-400/45 text-[10px] shrink-0 align-middle">${renderAvatarInnerHtml(h.fromAvatar || '🎁', fromPhoto, 'rounded-full')}</span>`;
+            const toAvHtml = `<span class="w-5 h-5 rounded-full overflow-hidden inline-flex items-center justify-center bg-slate-900 border border-pink-400/45 text-[10px] shrink-0 align-middle">${renderAvatarInnerHtml(h.toAvatar || '🎮', toPhoto, 'rounded-full')}</span>`;
             row.innerHTML = `<div class="flex items-center gap-2.5 min-w-0">
                 <span class="w-11 h-11 rounded-xl bg-[#1c133b] border border-pink-400/35 p-1 flex items-center justify-center shrink-0">${renderGiftArtworkSvg(g, 'w-full h-full')}</span>
                 <div class="min-w-0">
-                  <p class="text-xs font-extrabold text-white truncate">${escapeHtml(h.fromName || 'Oyuncu')} → ${escapeHtml(h.toName || 'Oyuncu')}</p>
+                  <p class="text-xs font-extrabold text-white truncate flex items-center gap-1">${fromAvHtml}<span class="truncate">${escapeHtml(h.fromName || 'Oyuncu')}</span> <span class="text-pink-300">→</span> ${toAvHtml}<span class="truncate">${escapeHtml(h.toName || 'Oyuncu')}</span></p>
                   <p class="text-[10px] text-pink-200 font-semibold">${escapeHtml(g.name)}${(Number(h.quantity) || 1) > 1 ? ` <span class="text-amber-300 font-black">×${Number(h.quantity)}</span>` : ''} • 🪙 ${(h.price || (g.price * Math.max(1, Number(h.quantity) || 1)) || 0).toLocaleString('tr-TR')} Altın ${bonusTag}</p>
                 </div>
               </div>
@@ -16988,9 +17049,31 @@
         }
         updateOnlineUI();
       } else if (msg.type === 'private_dm' && normRoom(msg.toId) === normRoom(profile.id) && msg.from && !isUserBlocked(msg.from.id)) {
+        if (isPacketFromMe(msg) || normRoom(msg.from.id) === normRoom(profile.id)) return;
         const key = normRoom(msg.from.id);
         if (!privateDMs[key]) privateDMs[key] = [];
-        const entry = { fromId: msg.from.id, fromName: msg.from.name, text: msg.text || '', ts: msg.ts || Date.now() };
+        const entryTs = Number(msg.ts) || Date.now();
+        const entryText = String(msg.text || '');
+        const giftIdTag = (msg.gift && msg.gift.id) ? String(msg.gift.id) : '';
+        if (!window._seenDmKeys) window._seenDmKeys = new Set();
+        const _dmMidKey = msg._mid ? ('mid:' + String(msg._mid)) : '';
+        const _dmContentKey = `c:${key}:${entryTs}:${entryText}:${giftIdTag}`;
+        if ((_dmMidKey && window._seenDmKeys.has(_dmMidKey)) || window._seenDmKeys.has(_dmContentKey)) return;
+        const _alreadyDup = privateDMs[key].some(m =>
+          m && normRoom(m.fromId) === key &&
+          String(m.text || '') === entryText &&
+          String((m.gift && m.gift.id) || '') === giftIdTag &&
+          Math.abs((Number(m.ts) || 0) - entryTs) <= 4000
+        );
+        if (_alreadyDup) return;
+        if (_dmMidKey) window._seenDmKeys.add(_dmMidKey);
+        window._seenDmKeys.add(_dmContentKey);
+        if (window._seenDmKeys.size > 400) {
+          const firstDmK = window._seenDmKeys.values().next().value;
+          if (firstDmK) window._seenDmKeys.delete(firstDmK);
+        }
+        const entry = { fromId: msg.from.id, fromName: msg.from.name, text: entryText, ts: entryTs };
+        if (msg.replyTo) entry.replyTo = msg.replyTo;
         if (msg.gift) entry.gift = msg.gift;
         privateDMs[key].push(entry);
         if (privateDMs[key].length > 80) privateDMs[key] = privateDMs[key].slice(-80);
@@ -17151,12 +17234,13 @@
       } else if (msg.type === 'global_luxury_gift' && !isPacketFromMe(msg) && Number(msg.price) >= 10000) {
         enqueueLuxuryGlobalBanner({ kind: 'gift', ...msg });
       } else if (normRoom(msg.room) === normRoom(currentRoom)) {
-        if (msg.type === 'vip_room_entry' && !isPacketFromMe(msg) && (msg._senderSid ? true : msg.senderId !== profile.id) && Number(msg.vipLevel) >= 1) {
-          if (currentScreen === 'voice' || isUserInActiveGameView()) {
-            enqueueLuxuryGlobalBanner({ kind: 'vip_entry', name: msg.name, avatar: msg.avatar, avatarPhoto: msg.avatarPhoto || '', vipLevel: Number(msg.vipLevel), equippedVipFrame: msg.equippedVipFrame, playerLevel: Number(msg.playerLevel) || 1, vipIcon: msg.vipIcon || '' });
+        if (msg.type === 'vip_room_entry' && !isPacketFromMe(msg) && (msg._senderSid ? true : msg.senderId !== profile.id)) {
+          const _inVipLv = Math.max(0, Number(msg.vipLevel) || 0);
+          if (_inVipLv >= 1 && (currentScreen === 'voice' || isUserInActiveGameView())) {
+            enqueueLuxuryGlobalBanner({ kind: 'vip_entry', name: msg.name, avatar: msg.avatar, avatarPhoto: msg.avatarPhoto || '', vipLevel: _inVipLv, equippedVipFrame: msg.equippedVipFrame, playerLevel: Number(msg.playerLevel) || 1, vipIcon: msg.vipIcon || '' });
           }
           const vipPeer = findOnlinePeerByIdOrKey(msg._senderSid || msg.senderId);
-          if (!isUserBlocked(msg.senderId)) appendVipChatEntry(msg.name || 'Oyuncu', msg.avatar || '👑', Number(msg.vipLevel), msg.avatarPhoto || (vipPeer ? vipPeer.avatarPhoto : '') || '', msg.senderId || '');
+          if (!isUserBlocked(msg.senderId)) appendVipChatEntry(msg.name || 'Oyuncu', msg.avatar || (_inVipLv >= 1 ? '👑' : '🎮'), _inVipLv, msg.avatarPhoto || (vipPeer ? vipPeer.avatarPhoto : '') || '', msg.senderId || '', msg.chatBubble !== undefined ? msg.chatBubble : (vipPeer && vipPeer.equippedChatBubble), msg.vipIcon || (vipPeer && vipPeer.equippedVipIcon) || '', msg.nameColor || (vipPeer && vipPeer.nameColor) || '');
         } else if (msg.type === 'room_gift' && msg.giftId && !isPacketFromMe(msg) && (msg._senderSid ? true : msg.fromId !== profile.id)) {
           if (!window._seenGiftKeys) window._seenGiftKeys = new Set();
           const _gKey = String(msg.id || msg._mid || `${msg.fromId || ''}:${msg.toId || ''}:${msg.giftId || ''}:${msg.ts || ''}`);
@@ -17186,8 +17270,11 @@
             fromId: msg.fromId,
             fromName: msg.fromName || 'Oyuncu',
             fromAvatar: msg.fromAvatar || '🎁',
+            fromAvatarPhoto: msg.fromAvatarPhoto || '',
             toId: msg.toId,
             toName: msg.toName || 'Oyuncu',
+            toAvatar: msg.toAvatar || '🎮',
+            toAvatarPhoto: msg.toAvatarPhoto || '',
             giftId: gift.id,
             quantity: qty,
             price: totalPrice,
@@ -18119,12 +18206,18 @@
       if (inp && pendingDmReplyQuote) inp.focus();
     };
 
+    let _lastDmSendSig = '';
+    let _lastDmSendAt = 0;
     function sendDmTextMessage(text) {
       if (!activeDmTarget) return;
       const clean = String(text || '').trim();
       if (!clean) return;
       const key = normRoom(activeDmTarget.id);
       const ts = Date.now();
+      const sendSig = `${key}:${clean}`;
+      if (sendSig === _lastDmSendSig && (ts - _lastDmSendAt) < 400) return;
+      _lastDmSendSig = sendSig;
+      _lastDmSendAt = ts;
       const replyTo = pendingDmReplyQuote || '';
       if (!privateDMs[key]) privateDMs[key] = [];
       const targetOnlineNow = onlinePlayers.has(activeDmTarget.id);
@@ -22213,6 +22306,7 @@
           ? `<span>• ${safeHtml}</span>`
           : `<div class="flex items-center justify-between gap-2 mb-0.5 relative z-10"><strong class="text-violet-100 text-[11px] font-black flex items-center flex-wrap min-w-0" style="text-shadow:0 1px 4px rgba(0,0,0,0.95);">${chatAvatarHtml}${vipTag}${formatVipNameSpan(sender, vt ? vt.level : 0, senderNameColor)}</strong><span class="text-[9px] text-slate-200/80 font-mono shrink-0" style="text-shadow:0 1px 3px rgba(0,0,0,0.95);">${nowStr}</span></div><div class="relative z-10">${renderVipChatBubbleHtml(effBubbleKey, safeHtml, { vipIcon: effBubbleIconVar })}</div>`;
         box.appendChild(div);
+        while (box.children.length > 80) box.removeChild(box.firstElementChild);
         box.scrollTop = box.scrollHeight;
       });
     }
@@ -22264,7 +22358,8 @@
       if (bondBadgeEl) {
         const rel = (typeof getBondRelationWith === 'function') ? getBondRelationWith(activeDmTarget.id) : null;
         if (rel) {
-          bondBadgeEl.textContent = rel.type === 'cp' ? `💞 CP Lv.${rel.level || 1}` : `🤝 Dost Lv.${rel.level || 1}`;
+          const _relLv = (typeof calcBondLevelClient === 'function') ? calcBondLevelClient(rel.xp || 0).level : (rel.level || 1);
+          bondBadgeEl.textContent = rel.type === 'cp' ? `💞 CP Lv.${_relLv}` : `🤝 Dost Lv.${_relLv}`;
           bondBadgeEl.classList.remove('hidden');
         } else {
           bondBadgeEl.classList.add('hidden');
@@ -24901,13 +24996,16 @@
           if (!(isStaffMode && isStaffInvisible)) {
             triggerMyRoomEntranceFX();
             const vt = getVipTier(profile.vipLevel || 0);
-            if (vt && vt.level >= 1 && currentRoom) {
-              enqueueLuxuryGlobalBanner({ kind: 'vip_entry', name: profile.name, avatar: profile.avatar, avatarPhoto: profile.avatarPhoto || '', vipLevel: vt.level, equippedVipFrame: profile.equippedVipFrame, playerLevel: getPlayerLevelInfo(profile.xp || 0).level, vipIcon: getEffectiveVipIcon(vt.level, profile.equippedVipIcon) });
-              appendVipChatEntry(profile.name, profile.avatar, vt.level, profile.avatarPhoto || '', profile.id);
-              sendNet('vip_room_entry', { room: currentRoom, senderId: profile.id, name: profile.name, avatar: profile.avatar, avatarPhoto: profile.avatarPhoto || '', vipLevel: vt.level, equippedVipFrame: profile.equippedVipFrame });
-              if (vt.level >= 10) {
-                enqueueLuxuryGlobalBanner({ kind: 'vip_entry', name: profile.name, avatar: profile.avatar, avatarPhoto: profile.avatarPhoto || '', vipLevel: vt.level, equippedVipFrame: profile.equippedVipFrame, playerLevel: getPlayerLevelInfo(profile.xp || 0).level, vipIcon: getEffectiveVipIcon(vt.level, profile.equippedVipIcon) });
+            const _myVipLv = vt ? vt.level : 0;
+            const _myBubbleKey = getEffectiveChatBubbleKey(_myVipLv, profile.equippedChatBubble);
+            const _myVipIcon = getEffectiveVipIcon(_myVipLv, profile.equippedVipIcon);
+            const _myNameCol = _myVipLv >= 10 ? (profile.nameColor || '') : '';
+            if (currentRoom) {
+              if (_myVipLv >= 1) {
+                enqueueLuxuryGlobalBanner({ kind: 'vip_entry', name: profile.name, avatar: profile.avatar, avatarPhoto: profile.avatarPhoto || '', vipLevel: _myVipLv, equippedVipFrame: profile.equippedVipFrame, playerLevel: getPlayerLevelInfo(profile.xp || 0).level, vipIcon: _myVipIcon });
               }
+              appendVipChatEntry(profile.name, profile.avatar, _myVipLv, profile.avatarPhoto || '', profile.id, _myBubbleKey, _myVipIcon, _myNameCol);
+              sendNet('vip_room_entry', { room: currentRoom, senderId: profile.id, name: profile.name, avatar: profile.avatar, avatarPhoto: profile.avatarPhoto || '', vipLevel: _myVipLv, equippedVipFrame: profile.equippedVipFrame, chatBubble: _myBubbleKey, vipIcon: _myVipIcon, nameColor: _myNameCol, playerLevel: getPlayerLevelInfo(profile.xp || 0).level });
             }
           }
         }
