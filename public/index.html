@@ -3521,8 +3521,8 @@
       top: 48% !important;
       left: 50% !important;
       transform: translate(-50%, -50%) !important;
-      width: min(94vw, 440px) !important;
-      height: min(64vh, 520px) !important;
+      width: min(98vw, 510px) !important;
+      height: min(74vh, 610px) !important;
       z-index: 170 !important;
       border: none !important;
       border-radius: 0 !important;
@@ -3577,8 +3577,8 @@
       top: 48% !important;
       left: 50% !important;
       transform: translate(-50%, -50%) !important;
-      width: min(94vw, 440px) !important;
-      height: min(64vh, 520px) !important;
+      width: min(98vw, 510px) !important;
+      height: min(74vh, 610px) !important;
       z-index: 165 !important;
       border: none !important;
       border-radius: 0 !important;
@@ -10860,8 +10860,8 @@
       }
 
       // V175: Partial-screen centered holographic entrance stage (never full-screen!)
-      const W = Math.max(320, Math.min(Math.round(window.innerWidth * 0.94), 440));
-      const H = Math.max(340, Math.min(Math.round(window.innerHeight * 0.64), 520));
+      const W = Math.max(340, Math.min(Math.round(window.innerWidth * 0.98), 510));
+      const H = Math.max(380, Math.min(Math.round(window.innerHeight * 0.74), 610));
       canvas.width = W;
       canvas.height = H;
       const ctx = canvas.getContext('2d', { alpha: true });
@@ -12967,8 +12967,8 @@
       ov.classList.remove('hidden');
 
       // V174: Partial-screen centered holographic stage (never blocks the room!)
-      const W = Math.max(320, Math.min(Math.round(window.innerWidth * 0.94), 440));
-      const H = Math.max(340, Math.min(Math.round(window.innerHeight * 0.64), 520));
+      const W = Math.max(340, Math.min(Math.round(window.innerWidth * 0.98), 510));
+      const H = Math.max(380, Math.min(Math.round(window.innerHeight * 0.74), 610));
       canvas.width = W; canvas.height = H;
       const ctx = canvas.getContext('2d', { alpha: true });
       ctx.imageSmoothingEnabled = true;
@@ -37076,8 +37076,8 @@ ${shareUrl}`;
             if (lbl) lbl.textContent = em;
             const codeInp = document.getElementById('auth-forgot-code-input');
             if (codeInp) codeInp.value = '';
-            if (typeof setAuthModalInfo === 'function') setAuthModalInfo(data.message || '✅ 6 haneli kod Gmail adresine gönderildi!');
             if (typeof switchAuthTab === 'function') switchAuthTab('forgot_code');
+            if (typeof setAuthModalInfo === 'function') setAuthModalInfo(data.message || '✅ 6 haneli kod Gmail adresine gönderildi!');
             setTimeout(() => codeInp?.focus(), 60);
           } catch (e) {
             if (typeof setAuthModalInfo === 'function') setAuthModalInfo('');
