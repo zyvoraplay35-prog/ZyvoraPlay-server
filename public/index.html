@@ -3518,11 +3518,11 @@
        ========================================================================= */
     #gift-cinema-overlay {
       inset: auto !important;
-      top: 50% !important;
+      top: 48% !important;
       left: 50% !important;
       transform: translate(-50%, -50%) !important;
-      width: min(88vw, 370px) !important;
-      height: min(48vh, 375px) !important;
+      width: min(94vw, 440px) !important;
+      height: min(64vh, 520px) !important;
       z-index: 170 !important;
       border: none !important;
       border-radius: 0 !important;
@@ -3541,16 +3541,17 @@
       pointer-events: none !important;
     }
     #gift-cinema-video {
-      inset: 4% 4% 22% 4% !important;
-      width: 92% !important;
-      height: 74% !important;
-      object-fit: contain !important;
+      inset: 0% 0% 16% 0% !important;
+      width: 100% !important;
+      height: 84% !important;
+      object-fit: cover !important;
       background: transparent !important;
       border: none !important;
       border-radius: 0 !important;
       box-shadow: none !important;
-      -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 58%, transparent 100%) !important;
-      mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 58%, transparent 100%) !important;
+      mix-blend-mode: screen !important;
+      -webkit-mask-image: radial-gradient(ellipse 46% 45% at 50% 50%, #000 44%, rgba(0,0,0,0.68) 66%, transparent 96%) !important;
+      mask-image: radial-gradient(ellipse 46% 45% at 50% 50%, #000 44%, rgba(0,0,0,0.68) 66%, transparent 96%) !important;
       animation: giftStagePop 0.35s ease-out forwards;
     }
     @keyframes giftStagePop {
@@ -3558,26 +3559,26 @@
       100% { transform: scale(1); opacity: 1; }
     }
     #gift-cinema-stage {
-      padding-bottom: 6px !important;
+      padding-bottom: 4px !important;
     }
     #gift-cinema-plate {
       padding: 7px 14px !important;
       border-radius: 18px !important;
-      max-width: 94% !important;
-      background: rgba(11, 6, 29, 0.84) !important;
+      max-width: 92% !important;
+      background: rgba(11, 6, 29, 0.82) !important;
     }
     #gift-photo-overlay {
       z-index: 170 !important;
     }
 
-    /* V176: Frameless Partial-Screen VIP Entrance Effect (no box, no border, not full-screen!) */
+    /* V177: Bigger Frameless Zero-Corner VIP Entrance Effect (no box, no 4 corners, not full-screen!) */
     #entrance-fx-overlay {
       inset: auto !important;
-      top: 50% !important;
+      top: 48% !important;
       left: 50% !important;
       transform: translate(-50%, -50%) !important;
-      width: min(88vw, 370px) !important;
-      height: min(48vh, 375px) !important;
+      width: min(94vw, 440px) !important;
+      height: min(64vh, 520px) !important;
       z-index: 165 !important;
       border: none !important;
       border-radius: 0 !important;
@@ -3593,9 +3594,9 @@
       pointer-events: none !important;
     }
     #entrance-fx-video-stage {
-      inset: 4% 4% 22% 4% !important;
-      width: 92% !important;
-      height: 74% !important;
+      inset: 0% 0% 16% 0% !important;
+      width: 100% !important;
+      height: 84% !important;
       border: none !important;
       border-radius: 0 !important;
       background: transparent !important;
@@ -3606,12 +3607,13 @@
     #entrance-fx-video-stage video {
       width: 100% !important;
       height: 100% !important;
-      object-fit: contain !important;
+      object-fit: cover !important;
       background: transparent !important;
       border: none !important;
       border-radius: 0 !important;
-      -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 58%, transparent 100%) !important;
-      mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 58%, transparent 100%) !important;
+      mix-blend-mode: screen !important;
+      -webkit-mask-image: radial-gradient(ellipse 46% 45% at 50% 50%, #000 44%, rgba(0,0,0,0.68) 66%, transparent 96%) !important;
+      mask-image: radial-gradient(ellipse 46% 45% at 50% 50%, #000 44%, rgba(0,0,0,0.68) 66%, transparent 96%) !important;
     }
     #entrance-fx-banner {
       padding: 7px 12px !important;
@@ -10858,8 +10860,8 @@
       }
 
       // V175: Partial-screen centered holographic entrance stage (never full-screen!)
-      const W = Math.max(280, Math.min(Math.round(window.innerWidth * 0.88), 380));
-      const H = Math.max(280, Math.min(Math.round(window.innerHeight * 0.50), 395));
+      const W = Math.max(320, Math.min(Math.round(window.innerWidth * 0.94), 440));
+      const H = Math.max(340, Math.min(Math.round(window.innerHeight * 0.64), 520));
       canvas.width = W;
       canvas.height = H;
       const ctx = canvas.getContext('2d', { alpha: true });
@@ -12965,8 +12967,8 @@
       ov.classList.remove('hidden');
 
       // V174: Partial-screen centered holographic stage (never blocks the room!)
-      const W = Math.max(280, Math.min(Math.round(window.innerWidth * 0.88), 380));
-      const H = Math.max(280, Math.min(Math.round(window.innerHeight * 0.50), 395));
+      const W = Math.max(320, Math.min(Math.round(window.innerWidth * 0.94), 440));
+      const H = Math.max(340, Math.min(Math.round(window.innerHeight * 0.64), 520));
       canvas.width = W; canvas.height = H;
       const ctx = canvas.getContext('2d', { alpha: true });
       ctx.imageSmoothingEnabled = true;
@@ -37191,6 +37193,65 @@ ${shareUrl}`;
 
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindForgotFlow);
       else bindForgotFlow();
+    })();
+  </script>
+
+  <script>
+    // =========================================================================
+    // V177: OFFLINE CP & YAKIN DOST FOTOĞRAF YÜKLEYİCİ (Çevrimdışı Olsa Bile Fotoğraf Görünür)
+    // =========================================================================
+    (function initOfflineBondPhotoHydrator() {
+      let lastHydrateTs = 0;
+      async function hydrateOfflineBondPhotos(force = false) {
+        try {
+          if (typeof profile === 'undefined' || !profile || !profile.id) return;
+          const now = Date.now();
+          if (!force && (now - lastHydrateTs) < 25000) return;
+          const hasMissing = (profile.cpBond && !profile.cpBond.partnerPhoto) ||
+            (Array.isArray(profile.closeFriends) && profile.closeFriends.some(f => f && !f.partnerPhoto));
+          if (!force && !hasMissing) return;
+          lastHydrateTs = now;
+          const resp = await fetch('/api/auth/bond-profile', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ playerId: profile.id })
+          });
+          const data = await resp.json();
+          if (!data || !data.ok) return;
+          let changed = false;
+          if (data.cpBond && data.cpBond.partnerPhoto && profile.cpBond) {
+            if (profile.cpBond.partnerPhoto !== data.cpBond.partnerPhoto) {
+              profile.cpBond.partnerPhoto = data.cpBond.partnerPhoto;
+              if (data.cpBond.partnerName) profile.cpBond.partnerName = data.cpBond.partnerName;
+              if (data.cpBond.partnerAvatar) profile.cpBond.partnerAvatar = data.cpBond.partnerAvatar;
+              changed = true;
+            }
+          }
+          if (Array.isArray(data.closeFriends) && Array.isArray(profile.closeFriends)) {
+            data.closeFriends.forEach(sf => {
+              if (!sf || !sf.partnerId || !sf.partnerPhoto) return;
+              const localF = profile.closeFriends.find(x => x && String(x.partnerId || '').toUpperCase() === String(sf.partnerId).toUpperCase());
+              if (localF && localF.partnerPhoto !== sf.partnerPhoto) {
+                localF.partnerPhoto = sf.partnerPhoto;
+                if (sf.partnerName) localF.partnerName = sf.partnerName;
+                if (sf.partnerAvatar) localF.partnerAvatar = sf.partnerAvatar;
+                changed = true;
+              }
+            });
+          }
+          if (changed) {
+            try { if (typeof safeSave === 'function') safeSave('nerd_real_profile', profile); } catch {}
+            try { if (typeof renderProfileUI === 'function') renderProfileUI(); } catch {}
+          }
+        } catch {}
+      }
+
+      window.hydrateOfflineBondPhotos = hydrateOfflineBondPhotos;
+      setTimeout(() => hydrateOfflineBondPhotos(true), 2200);
+      document.addEventListener('click', (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest('[data-nav="profile"], #btn-nav-profile, #btn-bottom-profile') : null;
+        if (btn) setTimeout(() => hydrateOfflineBondPhotos(false), 250);
+      }, true);
     })();
   </script>
 
