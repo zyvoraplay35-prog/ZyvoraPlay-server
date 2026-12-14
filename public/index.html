@@ -3516,13 +3516,14 @@
     /* =========================================================================
        V176: FRAMELESS FLOATING GIFT & ENTRANCE FX + ZERO-LAG 60FPS MAFIA 3D CARD
        ========================================================================= */
+    /* V180: Frameless Partial-Screen Full-Fit (object-fit: contain, zero cropping, auto-audio, no unmute button) */
     #gift-cinema-overlay {
       inset: auto !important;
-      top: 48% !important;
+      top: 47% !important;
       left: 50% !important;
       transform: translate(-50%, -50%) !important;
-      width: min(98vw, 510px) !important;
-      height: min(74vh, 610px) !important;
+      width: min(94vw, 480px) !important;
+      height: min(68vh, 560px) !important;
       z-index: 170 !important;
       border: none !important;
       border-radius: 0 !important;
@@ -3541,21 +3542,22 @@
       pointer-events: none !important;
     }
     #gift-cinema-video {
-      inset: 0% 0% 16% 0% !important;
+      inset: 0% 0% 15% 0% !important;
       width: 100% !important;
-      height: 84% !important;
-      object-fit: cover !important;
+      height: 85% !important;
+      object-fit: contain !important;
+      object-position: center center !important;
       background: transparent !important;
       border: none !important;
       border-radius: 0 !important;
       box-shadow: none !important;
       mix-blend-mode: screen !important;
-      -webkit-mask-image: radial-gradient(ellipse 46% 45% at 50% 50%, #000 44%, rgba(0,0,0,0.68) 66%, transparent 96%) !important;
-      mask-image: radial-gradient(ellipse 46% 45% at 50% 50%, #000 44%, rgba(0,0,0,0.68) 66%, transparent 96%) !important;
+      -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 72%, rgba(0,0,0,0.88) 86%, transparent 100%) !important;
+      mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 72%, rgba(0,0,0,0.88) 86%, transparent 100%) !important;
       animation: giftStagePop 0.35s ease-out forwards;
     }
     @keyframes giftStagePop {
-      0% { transform: scale(0.84); opacity: 0; }
+      0% { transform: scale(0.86); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
     #gift-cinema-stage {
@@ -3571,14 +3573,14 @@
       z-index: 170 !important;
     }
 
-    /* V177: Bigger Frameless Zero-Corner VIP Entrance Effect (no box, no 4 corners, not full-screen!) */
+    /* V180: Frameless Partial-Screen Full-Fit VIP Entrance Effect (object-fit: contain, zero cropping, auto-audio) */
     #entrance-fx-overlay {
       inset: auto !important;
-      top: 48% !important;
+      top: 47% !important;
       left: 50% !important;
       transform: translate(-50%, -50%) !important;
-      width: min(98vw, 510px) !important;
-      height: min(74vh, 610px) !important;
+      width: min(94vw, 480px) !important;
+      height: min(68vh, 560px) !important;
       z-index: 165 !important;
       border: none !important;
       border-radius: 0 !important;
@@ -3594,9 +3596,9 @@
       pointer-events: none !important;
     }
     #entrance-fx-video-stage {
-      inset: 0% 0% 16% 0% !important;
+      inset: 0% 0% 15% 0% !important;
       width: 100% !important;
-      height: 84% !important;
+      height: 85% !important;
       border: none !important;
       border-radius: 0 !important;
       background: transparent !important;
@@ -3607,22 +3609,26 @@
     #entrance-fx-video-stage video {
       width: 100% !important;
       height: 100% !important;
-      object-fit: cover !important;
+      object-fit: contain !important;
+      object-position: center center !important;
       background: transparent !important;
       border: none !important;
       border-radius: 0 !important;
       mix-blend-mode: screen !important;
-      -webkit-mask-image: radial-gradient(ellipse 46% 45% at 50% 50%, #000 44%, rgba(0,0,0,0.68) 66%, transparent 96%) !important;
-      mask-image: radial-gradient(ellipse 46% 45% at 50% 50%, #000 44%, rgba(0,0,0,0.68) 66%, transparent 96%) !important;
+      -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 72%, rgba(0,0,0,0.88) 86%, transparent 100%) !important;
+      mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 72%, rgba(0,0,0,0.88) 86%, transparent 100%) !important;
     }
     #entrance-fx-banner {
       padding: 7px 12px !important;
       border-radius: 18px !important;
       max-width: 96% !important;
     }
-    #entrance-fx-unmute {
-      top: 8px !important;
-      right: 8px !important;
+    #entrance-fx-unmute,
+    #gift-cinema-unmute {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
     }
 
     /* Mafia Dynamic Atmospheric Lighting (Gece / Gündüz / Oylama / Savunma) */
@@ -10817,21 +10823,27 @@
         };
         vid.onended = finishEntVideo;
         vid.onerror = finishEntVideo;
-        if (unmuteBtn) {
-          unmuteBtn.onclick = () => {
+        if (unmuteBtn) unmuteBtn.classList.add('hidden');
+        loadGuard = setTimeout(finishEntVideo, 18000);
+        const tryAutoUnmuteEnt = () => {
+          try {
             vid.muted = false;
             vid.volume = 1.0;
-            vid.play().catch(() => {});
-            unmuteBtn.classList.add('hidden');
-          };
-        }
-        loadGuard = setTimeout(finishEntVideo, 18000);
+            if (vid.paused && !finished) vid.play().catch(() => {});
+          } catch {}
+        };
         const playPromise = vid.play();
         if (playPromise && typeof playPromise.catch === 'function') {
           playPromise.catch(() => {
             vid.muted = true;
-            if (unmuteBtn) unmuteBtn.classList.remove('hidden');
-            vid.play().catch(finishEntVideo);
+            const p2 = vid.play();
+            if (p2 && typeof p2.then === 'function') {
+              p2.then(() => {
+                setTimeout(tryAutoUnmuteEnt, 120);
+                window.addEventListener('pointerdown', tryAutoUnmuteEnt, { once: true, passive: true });
+                window.addEventListener('touchstart', tryAutoUnmuteEnt, { once: true, passive: true });
+              }).catch(finishEntVideo);
+            }
           });
         }
         return;
@@ -12926,21 +12938,27 @@
         };
         vid.onended = finishGiftVideo;
         vid.onerror = finishGiftVideo;
-        if (unmuteBtn) {
-          unmuteBtn.onclick = () => {
+        if (unmuteBtn) unmuteBtn.classList.add('hidden');
+        loadGuard = setTimeout(finishGiftVideo, 18000);
+        const tryAutoUnmuteGift = () => {
+          try {
             vid.muted = false;
             vid.volume = 1.0;
-            vid.play().catch(() => {});
-            unmuteBtn.classList.add('hidden');
-          };
-        }
-        loadGuard = setTimeout(finishGiftVideo, 18000);
+            if (vid.paused && !finished) vid.play().catch(() => {});
+          } catch {}
+        };
         const playPromise = vid.play();
         if (playPromise && typeof playPromise.catch === 'function') {
           playPromise.catch(() => {
             vid.muted = true;
-            if (unmuteBtn) unmuteBtn.classList.remove('hidden');
-            vid.play().catch(finishGiftVideo);
+            const p2 = vid.play();
+            if (p2 && typeof p2.then === 'function') {
+              p2.then(() => {
+                setTimeout(tryAutoUnmuteGift, 120);
+                window.addEventListener('pointerdown', tryAutoUnmuteGift, { once: true, passive: true });
+                window.addEventListener('touchstart', tryAutoUnmuteGift, { once: true, passive: true });
+              }).catch(finishGiftVideo);
+            }
           });
         }
         return;
@@ -27153,6 +27171,32 @@
         };
         const closeVoiceMoreDrawer = () => document.getElementById('modal-voice-more')?.classList.add('hidden');
         document.getElementById('btn-voice-more-menu')?.addEventListener('click', () => { if (typeof syncVoicePersonalFxTogglesUI === 'function') syncVoicePersonalFxTogglesUI(); openVoiceMoreDrawer(); });
+            // V180: Global first-gesture media audio unlocker so gift & entrance videos ALWAYS play with automatic sound
+      (function setupCinemaAutoAudioUnlock() {
+        let unlocked = false;
+        const unlockVideos = () => {
+          ['gift-cinema-video', 'entrance-fx-video'].forEach((id) => {
+            const v = document.getElementById(id);
+            if (!v) return;
+            try {
+              v.muted = false;
+              v.volume = 1.0;
+            } catch {}
+          });
+          if (unlocked) return;
+          unlocked = true;
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC && window._zyvoraAudioCtx && window._zyvoraAudioCtx.state === 'suspended') {
+              window._zyvoraAudioCtx.resume().catch(() => {});
+            }
+          } catch {}
+        };
+        ['pointerdown', 'touchstart', 'click'].forEach((ev) => {
+          window.addEventListener(ev, unlockVideos, { passive: true });
+        });
+      })();
+
       document.getElementById('btn-toggle-entrance-fx')?.addEventListener('click', () => {
         const nextHide = !isEntranceFxHiddenByUser();
         try { localStorage.setItem('zyvora_hide_entrance_fx', nextHide ? '1' : '0'); } catch {}
