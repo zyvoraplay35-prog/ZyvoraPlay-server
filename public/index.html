@@ -4595,6 +4595,229 @@
       } catch {}
     })();
   </script>
+
+  <style id="v210-aaa-minigames-css">
+    .mg-aaa-viewport {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #070305;
+      overflow: hidden;
+      position: relative;
+    }
+    .mg-aaa-stage {
+      position: relative;
+      height: 100%;
+      max-height: 100%;
+      max-width: 100%;
+      aspect-ratio: 9 / 16;
+      background-size: 100% 100%;
+      background-position: center;
+      background-repeat: no-repeat;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    .mg-aaa-stage.is-zar { background-image: url('/assets/minigames/zar_stage.jpg'); }
+    .mg-aaa-stage.is-kazi { background-image: url('/assets/minigames/kazi_stage.jpg'); }
+
+    /* Shared ambient shimmer & typography */
+    .mg-aaa-val {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-weight: 900;
+      color: #fff6d6;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.95), 0 0 8px rgba(255,206,84,0.38);
+      pointer-events: none;
+      white-space: nowrap;
+      transition: transform 0.22s ease, color 0.22s ease;
+    }
+    .mg-aaa-val.win-bump {
+      transform: scale(1.12);
+      color: #ffe77a;
+      text-shadow: 0 0 12px rgba(255,224,92,0.95), 0 1px 3px #000;
+    }
+
+    /* Invisible interactive hitboxes over AAA stage art */
+    .mg-aaa-hit {
+      position: absolute;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      z-index: 15;
+    }
+    .mg-aaa-hit:active {
+      filter: brightness(1.25);
+    }
+    .mg-aaa-chip-ring {
+      border-radius: 50%;
+      transition: box-shadow 0.18s ease, transform 0.18s ease;
+    }
+    .mg-aaa-chip-ring.is-selected {
+      box-shadow: 0 0 0 2.5px #ffe57f, 0 0 14px rgba(255, 220, 80, 0.95);
+      transform: scale(1.08);
+    }
+
+    /* VIP Zar Duellosu specific overlays */
+    .zar-hist-grid {
+      position: absolute;
+      left: 73.7%; top: 26.05%; width: 22.6%; height: 2.55%;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1px;
+      align-items: center;
+      justify-items: center;
+      pointer-events: none;
+      z-index: 8;
+    }
+    .zar-hist-num {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: clamp(8px, 1.5vh, 11.5px);
+      font-weight: 900;
+      color: #ffefc2;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.95);
+    }
+    .zar-hist-num.is-new {
+      color: #ffd84d;
+      text-shadow: 0 0 8px rgba(255,215,70,0.95), 0 1px 2px #000;
+    }
+    .zar-zone-glow {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 4;
+      mix-blend-mode: screen;
+    }
+    .zar-zone-glow.active {
+      opacity: 1;
+      animation: zarZonePulse 0.7s ease-in-out infinite alternate;
+    }
+    @keyframes zarZonePulse {
+      from { filter: brightness(1) drop-shadow(0 0 10px rgba(255,215,80,0.85)); }
+      to   { filter: brightness(1.35) drop-shadow(0 0 22px rgba(255,230,110,1)); }
+    }
+    .zar-bet-pill {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(18, 6, 8, 0.88);
+      border: 1.5px solid #f6cf65;
+      color: #ffe89e;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: clamp(8.5px, 1.45vh, 11px);
+      font-weight: 900;
+      pointer-events: none;
+      z-index: 14;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.75);
+    }
+    .zar-bet-pill.show { opacity: 1; }
+
+    .mg-aaa-win-banner {
+      position: absolute;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.75);
+      width: 72%;
+      padding: 10px 14px 12px;
+      border-radius: 16px;
+      border: 2px solid #f7d26c;
+      box-shadow: 0 14px 34px rgba(0,0,0,0.85), 0 0 26px rgba(255,205,65,0.58), inset 0 1px 0 rgba(255,248,205,0.7);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 24;
+      transition: opacity 0.28s ease, transform 0.38s cubic-bezier(.18,1.35,.32,1);
+    }
+    .mg-aaa-win-banner.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .mg-aaa-win-sub {
+      font-family: 'Segoe UI', sans-serif;
+      font-size: clamp(8.5px, 1.45vh, 11.5px);
+      font-weight: 900;
+      letter-spacing: 0.9px;
+      color: #ffe594;
+      text-transform: uppercase;
+    }
+    .mg-aaa-win-amt {
+      font-family: 'Segoe UI', sans-serif;
+      font-size: clamp(18px, 3.2vh, 26px);
+      font-weight: 900;
+      background: linear-gradient(180deg, #fffce3 0%, #ffd859 48%, #e3961b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.92));
+      line-height: 1.12;
+      margin-top: 2px;
+    }
+    .mg-aaa-win-tag {
+      font-family: 'Segoe UI', sans-serif;
+      font-size: clamp(9.5px, 1.6vh, 13px);
+      font-weight: 900;
+      letter-spacing: 1.8px;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.95);
+    }
+
+    /* Altin Kazi Kazan 3x3 Scratch Grid */
+    .kazi-grid {
+      position: absolute;
+      left: 16.0%; top: 36.1%; width: 68.0%; height: 38.2%;
+      padding: 1.6%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 2.2%;
+      z-index: 12;
+    }
+    .kazi-tile {
+      position: relative;
+      border-radius: 9px;
+      overflow: hidden;
+      background: #1a0b05;
+      box-shadow: inset 0 0 0 1.5px rgba(255,224,130,0.55), 0 3px 8px rgba(0,0,0,0.55);
+      transition: transform 0.3s cubic-bezier(.2,1.4,.4,1), box-shadow 0.3s ease;
+      cursor: crosshair;
+    }
+    .kazi-tile.is-win {
+      transform: scale(1.045);
+      z-index: 5;
+      box-shadow: inset 0 0 0 2.5px #fff2a6, 0 0 18px rgba(255,215,70,0.95), 0 0 32px rgba(255,185,30,0.55);
+    }
+    .kazi-tile img, .kazi-tile canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .kazi-tile img { object-fit: cover; pointer-events: none; }
+    .kazi-tile canvas { touch-action: none; }
+
+    .mg-aaa-btn-flare {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 18;
+      transition: opacity 0.2s ease;
+    }
+    .mg-aaa-btn-flare.show { opacity: 1; }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- Preloaded Zero-Latency Audio for Bakü Alev Kuleleri Gift -->
@@ -5220,13 +5443,6 @@
         </div>
       </div>
 
-      <!-- V209: LOBİ MİNİ OYUNLAR İKONU -->
-      <div class="flex items-center justify-start px-0.5">
-        <button id="btn-lobby-minigames-icon" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-gradient-to-r from-amber-500/90 via-orange-500/85 to-fuchsia-600/90 hover:brightness-110 active:scale-95 border border-amber-300/75 text-white text-xs font-black shadow-[0_6px_20px_rgba(245,158,11,0.35)] transition cursor-pointer">
-          <span class="text-base leading-none">🎰</span>
-          <span>Mini Oyunlar</span>
-        </button>
-      </div>
 
       <!-- KURDUĞUM ODALAR (Kalıcı, sıfırlanmaz) -->
       <div id="home-owned-rooms-wrap" class="hidden np-panel rounded-3xl p-3.5 border border-amber-400/35 space-y-2.5">
@@ -8386,11 +8602,13 @@
             <button id="btn-close-minigame-shell" type="button" class="w-7 h-7 rounded-full bg-white/10 hover:bg-rose-500/40 text-slate-200 text-xs font-black flex items-center justify-center transition">✕</button>
           </div>
         </div>
-        <div class="grid grid-cols-4 gap-1.5">
-          <button id="mg-tab-hub" type="button" class="px-1.5 py-1.5 rounded-xl text-[10px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition whitespace-nowrap text-center">🎰 Oyunlar</button>
-          <button id="mg-tab-crash" type="button" class="px-1.5 py-1.5 rounded-xl text-[10px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition whitespace-nowrap text-center">🚀 Roket</button>
-          <button id="mg-tab-roulette" type="button" class="px-1.5 py-1.5 rounded-xl text-[10px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition whitespace-nowrap text-center">🎡 Rulet</button>
-          <button id="mg-tab-blackjack" type="button" class="px-1.5 py-1.5 rounded-xl text-[10px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition whitespace-nowrap text-center">🃏 21</button>
+        <div class="grid grid-cols-6 gap-1">
+          <button id="mg-tab-hub" type="button" class="px-0.5 py-1.5 rounded-xl text-[9.5px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition whitespace-nowrap text-center">🎰 Tümü</button>
+          <button id="mg-tab-crash" type="button" class="px-0.5 py-1.5 rounded-xl text-[9.5px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition whitespace-nowrap text-center">🚀 Roket</button>
+          <button id="mg-tab-roulette" type="button" class="px-0.5 py-1.5 rounded-xl text-[9.5px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition whitespace-nowrap text-center">🎡 Rulet</button>
+          <button id="mg-tab-blackjack" type="button" class="px-0.5 py-1.5 rounded-xl text-[9.5px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition whitespace-nowrap text-center">🃏 21</button>
+          <button id="mg-tab-zar" type="button" class="px-0.5 py-1.5 rounded-xl text-[9.5px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition whitespace-nowrap text-center">🎲 Zar</button>
+          <button id="mg-tab-kazi" type="button" class="px-0.5 py-1.5 rounded-xl text-[9.5px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition whitespace-nowrap text-center">🎫 Kazı</button>
         </div>
       </div>
 
@@ -8440,6 +8658,34 @@
             </div>
             <div class="pt-1 flex items-center justify-between text-[10px] font-black text-amber-300">
               <span>Min: 100 🪙 • Blackjack 3:2</span>
+              <span>Oyna →</span>
+            </div>
+          </button>
+          <button id="mg-hub-open-zar" type="button" class="rounded-3xl p-4 text-left bg-gradient-to-br from-[#5c0a18] via-[#3a0710] to-[#1a0408] border border-amber-400/70 hover:border-amber-200 shadow-xl transition active:scale-[0.98] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-600 via-red-700 to-amber-500 flex items-center justify-center text-3xl shadow-lg border border-amber-300/60">🎲</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/75 text-amber-200 text-[10px] font-black">x150 ÜÇLÜ</span>
+            </div>
+            <div>
+              <p class="text-base font-black text-white">VIP Zar Düellosu</p>
+              <p class="text-[11px] text-amber-100/85 mt-0.5">Cam kubbede 3D yakut zarlar! KÜÇÜK (x2), BÜYÜK (x2) ve ÜÇLÜ (x150).</p>
+            </div>
+            <div class="pt-1 flex items-center justify-between text-[10px] font-black text-amber-300">
+              <span>Min: 100 🪙 • %100 Rastgele</span>
+              <span>Oyna →</span>
+            </div>
+          </button>
+          <button id="mg-hub-open-kazi" type="button" class="rounded-3xl p-4 text-left bg-gradient-to-br from-[#084c2e] via-[#063822] to-[#041d12] border border-amber-400/70 hover:border-amber-200 shadow-xl transition active:scale-[0.98] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-300 via-yellow-500 to-emerald-600 flex items-center justify-center text-3xl shadow-lg border border-amber-200/70">🎫</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-400/25 border border-emerald-300/75 text-emerald-200 text-[10px] font-black">x50 ÖDÜL</span>
+            </div>
+            <div>
+              <p class="text-base font-black text-white">Altın Kazı Kazan</p>
+              <p class="text-[11px] text-emerald-100/85 mt-0.5">Altın folyoyu kazı, 3× Kraliyet Tacı &amp; x50 büyük ödülü anında kap!</p>
+            </div>
+            <div class="pt-1 flex items-center justify-between text-[10px] font-black text-amber-300">
+              <span>Min: 100 🪙 • Anında Kazanç</span>
               <span>Oyna →</span>
             </div>
           </button>
@@ -8910,6 +9156,94 @@
               <button id="btn-bj-custom-apply" type="button" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-stone-950 text-xs font-black shadow">Tokeni Ekle</button>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- VIEW E: V210 VIP ZAR DÜELLOSU (AAA HD) -->
+      <div id="mg-view-zar" class="hidden mg-aaa-viewport">
+        <div id="zar-stage" class="mg-aaa-stage is-zar">
+          <div id="zar-balance-val" class="mg-aaa-val" style="left:12.6%;top:19.3%;width:18.2%;height:2.35%;font-size:clamp(9px,1.65vh,13.5px);">₺0</div>
+          <div id="zar-bet-val" class="mg-aaa-val" style="left:76.5%;top:19.3%;width:18.2%;height:2.35%;font-size:clamp(9px,1.65vh,13.5px);">₺0</div>
+
+          <div id="zar-history-grid" class="zar-hist-grid">
+            <span class="zar-hist-num">6</span>
+            <span class="zar-hist-num">12</span>
+            <span class="zar-hist-num">10</span>
+            <span class="zar-hist-num">8</span>
+            <span class="zar-hist-num">14</span>
+          </div>
+
+          <canvas id="zar-dome-canvas" width="378" height="392" style="position:absolute;left:29%;top:20.5%;width:42%;height:24.5%;pointer-events:none;z-index:6;"></canvas>
+
+          <div id="zar-glow-small" class="zar-zone-glow" style="left:3.5%;top:50.6%;width:31%;height:23.5%;background:radial-gradient(ellipse at 50% 48%,rgba(255,222,95,0.55),rgba(255,190,40,0.16) 62%,transparent 78%);border-radius:18px;transform:skewX(-6deg);"></div>
+          <div id="zar-glow-triple" class="zar-zone-glow" style="left:34.8%;top:54.4%;width:30.4%;height:22.8%;background:radial-gradient(ellipse at 50% 48%,rgba(255,215,90,0.58),rgba(255,160,40,0.16) 62%,transparent 78%);border-radius:16px;"></div>
+          <div id="zar-glow-big" class="zar-zone-glow" style="left:65.5%;top:50.6%;width:31%;height:23.5%;background:radial-gradient(ellipse at 50% 48%,rgba(255,222,95,0.55),rgba(255,190,40,0.16) 62%,transparent 78%);border-radius:18px;transform:skewX(6deg);"></div>
+
+          <div id="zar-pill-small" class="zar-bet-pill" style="left:20.5%;top:59.5%;">₺0</div>
+          <div id="zar-pill-triple" class="zar-bet-pill" style="left:50%;top:62.5%;">₺0</div>
+          <div id="zar-pill-big" class="zar-bet-pill" style="left:79.5%;top:59.5%;">₺0</div>
+
+          <div id="zar-flare-bet" class="mg-aaa-btn-flare" style="left:68.5%;top:88.2%;width:18.5%;height:10.4%;border-radius:50%;background:radial-gradient(circle,rgba(255,244,178,0.9),rgba(255,196,45,0.4) 48%,transparent 72%);"></div>
+
+          <div id="zar-win-banner" class="mg-aaa-win-banner" style="top:43.5%;background:linear-gradient(160deg,rgba(66,12,16,0.96),rgba(34,6,10,0.97) 55%,rgba(78,22,12,0.96));">
+            <div id="zar-win-sub" class="mg-aaa-win-sub">TOPLAM: 15 • BÜYÜK</div>
+            <div id="zar-win-amt" class="mg-aaa-win-amt">+₺0</div>
+            <div id="zar-win-tag" class="mg-aaa-win-tag">KAZANDIN!</div>
+          </div>
+
+          <canvas id="zar-fx-canvas" width="900" height="1600" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:12;"></canvas>
+
+          <!-- Interactive Hitboxes aligned 1-to-1 with zar_stage.jpg -->
+          <button id="btn-zar-lobby" type="button" title="Mini Oyunlar" class="mg-aaa-hit" style="left:2.5%;top:1.2%;width:16%;height:4%;"></button>
+          <button id="btn-zar-zone-small" type="button" title="KÜÇÜK 4-10 (x2)" class="mg-aaa-hit" style="left:4%;top:51%;width:30%;height:23%;"></button>
+          <button id="btn-zar-zone-triple" type="button" title="ÜÇLÜ (x150)" class="mg-aaa-hit" style="left:35%;top:54.5%;width:30%;height:22.5%;"></button>
+          <button id="btn-zar-zone-big" type="button" title="BÜYÜK 11-17 (x2)" class="mg-aaa-hit" style="left:66%;top:51%;width:30%;height:23%;"></button>
+
+          <button id="btn-zar-2x" type="button" title="Bahsi 2x Katla" class="mg-aaa-hit" style="left:3%;top:86.5%;width:9.2%;height:3.6%;"></button>
+          <button id="btn-zar-max" type="button" title="MAX Bahis" class="mg-aaa-hit" style="left:13%;top:86.5%;width:9.2%;height:3.6%;"></button>
+
+          <button type="button" class="mg-aaa-hit mg-aaa-chip-ring zar-chip-btn" data-val="100"   style="left:4.6%;top:91.6%;width:9.6%;height:5.4%;"></button>
+          <button type="button" class="mg-aaa-hit mg-aaa-chip-ring zar-chip-btn" data-val="500"   style="left:14.6%;top:91.6%;width:9.6%;height:5.4%;"></button>
+          <button type="button" class="mg-aaa-hit mg-aaa-chip-ring zar-chip-btn is-selected" data-val="1000"  style="left:24.5%;top:91.6%;width:9.6%;height:5.4%;"></button>
+          <button type="button" class="mg-aaa-hit mg-aaa-chip-ring zar-chip-btn" data-val="5000"  style="left:34.4%;top:91.6%;width:9.6%;height:5.4%;"></button>
+          <button type="button" class="mg-aaa-hit mg-aaa-chip-ring zar-chip-btn" data-val="25000" style="left:44.4%;top:91.6%;width:9.6%;height:5.4%;"></button>
+
+          <button id="btn-zar-repeat" type="button" title="Son Bahsi Tekrarla" class="mg-aaa-hit" style="left:57.5%;top:90.5%;width:11.5%;height:6.8%;"></button>
+          <button id="btn-zar-roll" type="button" title="Zarları At" class="mg-aaa-hit" style="left:69.5%;top:89%;width:16.5%;height:9.2%;"></button>
+          <button id="btn-zar-clear" type="button" title="Bahisleri Temizle" class="mg-aaa-hit" style="left:86.5%;top:90.5%;width:11.5%;height:6.8%;"></button>
+        </div>
+      </div>
+
+      <!-- VIEW F: V210 ALTIN KAZI KAZAN (AAA HD) -->
+      <div id="mg-view-kazi" class="hidden mg-aaa-viewport" style="background:#051910;">
+        <div id="kazi-stage" class="mg-aaa-stage is-kazi">
+          <div id="kazi-balance-val" class="mg-aaa-val" style="left:17.5%;top:23.0%;width:28.5%;height:3.4%;font-size:clamp(11px,2.2vh,18px);">₺0</div>
+          <div id="kazi-bet-val" class="mg-aaa-val" style="left:60.5%;top:23.0%;width:20.5%;height:3.4%;font-size:clamp(11px,2.1vh,17px);">₺1.000</div>
+
+          <div id="kazi-scratch-grid" class="kazi-grid"></div>
+
+          <div id="kazi-flare-all" class="mg-aaa-btn-flare" style="left:15.8%;top:82.0%;width:40.0%;height:7.4%;border-radius:14px;background:radial-gradient(ellipse at center,rgba(185,255,210,0.82),rgba(45,220,120,0.35) 55%,transparent 78%);box-shadow:0 0 24px rgba(100,255,165,0.9);"></div>
+
+          <div id="kazi-win-banner" class="mg-aaa-win-banner" style="top:55.2%;background:linear-gradient(155deg,rgba(16,62,36,0.96),rgba(8,34,20,0.97) 55%,rgba(56,34,8,0.96));">
+            <div id="kazi-win-sub" class="mg-aaa-win-sub">3× KRALİYET TACI + x50</div>
+            <div id="kazi-win-amt" class="mg-aaa-win-amt">+₺0</div>
+            <div id="kazi-win-tag" class="mg-aaa-win-tag">KAZANDIN!</div>
+          </div>
+
+          <canvas id="kazi-fx-canvas" width="900" height="1600" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:16;"></canvas>
+
+          <!-- Interactive Hitboxes aligned 1-to-1 with kazi_stage.jpg -->
+          <button id="btn-kazi-minus" type="button" title="Bahsi Azalt" class="mg-aaa-hit" style="left:53.5%;top:22.5%;width:7.2%;height:4.2%;"></button>
+          <button id="btn-kazi-plus" type="button" title="Bahsi Artır" class="mg-aaa-hit" style="left:81.2%;top:22.5%;width:7.2%;height:4.2%;"></button>
+
+          <button id="btn-kazi-all" type="button" title="Hepsini Kazı" class="mg-aaa-hit" style="left:16%;top:82.2%;width:39.5%;height:7.2%;"></button>
+          <button id="btn-kazi-new" type="button" title="Yeni Kart Al" class="mg-aaa-hit" style="left:60%;top:82.2%;width:24.5%;height:7.2%;"></button>
+
+          <button type="button" class="mg-aaa-hit mg-aaa-chip-ring kazi-chip-btn" data-val="100"  style="left:17.5%;top:91.8%;width:12.2%;height:6.9%;"></button>
+          <button type="button" class="mg-aaa-hit mg-aaa-chip-ring kazi-chip-btn" data-val="250"  style="left:30.6%;top:91.8%;width:12.2%;height:6.9%;"></button>
+          <button type="button" class="mg-aaa-hit mg-aaa-chip-ring kazi-chip-btn" data-val="500"  style="left:43.8%;top:91.8%;width:12.2%;height:6.9%;"></button>
+          <button type="button" class="mg-aaa-hit mg-aaa-chip-ring kazi-chip-btn is-selected" data-val="1000" style="left:57.0%;top:91.8%;width:12.2%;height:6.9%;"></button>
+          <button type="button" class="mg-aaa-hit mg-aaa-chip-ring kazi-chip-btn" data-val="5000" style="left:70.2%;top:91.8%;width:12.2%;height:6.9%;"></button>
         </div>
       </div>
     </div>
@@ -41715,6 +42049,15 @@ ${shareUrl}`;
         socket.on('mg-bj-state', (d) => {
           if (typeof handleBlackjackState === 'function') handleBlackjackState(d);
         });
+        socket.on('mg-zar-result', (d) => {
+          if (typeof handleZarServerResult === 'function') handleZarServerResult(d);
+        });
+        socket.on('mg-kazi-card', (d) => {
+          if (typeof handleKaziServerCard === 'function') handleKaziServerCard(d);
+        });
+        socket.on('mg-kazi-claimed', (d) => {
+          if (typeof handleKaziServerClaimed === 'function') handleKaziServerClaimed(d);
+        });
       }
 
       let rafId = 0;
@@ -41733,20 +42076,24 @@ ${shareUrl}`;
           hub: document.getElementById('mg-view-hub'),
           crash: document.getElementById('mg-view-crash'),
           roulette: document.getElementById('mg-view-roulette'),
-          blackjack: document.getElementById('mg-view-blackjack')
+          blackjack: document.getElementById('mg-view-blackjack'),
+          zar: document.getElementById('mg-view-zar'),
+          kazi: document.getElementById('mg-view-kazi')
         };
         const tabs = {
           hub: document.getElementById('mg-tab-hub'),
           crash: document.getElementById('mg-tab-crash'),
           roulette: document.getElementById('mg-tab-roulette'),
-          blackjack: document.getElementById('mg-tab-blackjack')
+          blackjack: document.getElementById('mg-tab-blackjack'),
+          zar: document.getElementById('mg-tab-zar'),
+          kazi: document.getElementById('mg-tab-kazi')
         };
         Object.keys(views).forEach(k => {
           if (views[k]) views[k].classList.toggle('hidden', k !== tab);
           if (tabs[k]) {
             tabs[k].className = k === tab
-              ? 'shrink-0 whitespace-nowrap px-2 py-1.5 rounded-xl text-[10px] font-black bg-gradient-to-r from-amber-500 to-fuchsia-600 text-white shadow transition'
-              : 'shrink-0 whitespace-nowrap px-2 py-1.5 rounded-xl text-[10px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition';
+              ? 'px-0.5 py-1.5 rounded-xl text-[9.5px] font-black bg-gradient-to-r from-amber-500 to-fuchsia-600 text-white shadow transition whitespace-nowrap text-center'
+              : 'px-0.5 py-1.5 rounded-xl text-[9.5px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition whitespace-nowrap text-center';
           }
         });
         refreshWalletDisplay();
@@ -41759,6 +42106,12 @@ ${shareUrl}`;
         }
         if (tab === 'blackjack' && typeof renderBlackjackTable === 'function') {
           renderBlackjackTable();
+        }
+        if (tab === 'zar' && typeof initZarView === 'function') {
+          initZarView();
+        }
+        if (tab === 'kazi' && typeof initKaziView === 'function') {
+          initKaziView();
         }
       }
 
@@ -41809,7 +42162,6 @@ ${shareUrl}`;
       });
       document.getElementById('btn-voice-open-minigames')?.addEventListener('click', () => window.openMiniGamesShell('hub'));
       document.getElementById('btn-hero-minigames')?.addEventListener('click', () => window.openMiniGamesShell('hub'));
-      document.getElementById('btn-lobby-minigames-icon')?.addEventListener('click', () => window.openMiniGamesShell('hub'));
       document.getElementById('mg-hub-open-crash')?.addEventListener('click', () => setMiniGameTab('crash'));
       document.getElementById('mg-hub-open-roulette')?.addEventListener('click', () => setMiniGameTab('roulette'));
       document.getElementById('mg-tab-hub')?.addEventListener('click', () => setMiniGameTab('hub'));
@@ -42587,6 +42939,763 @@ ${shareUrl}`;
       document.getElementById('btn-bj-hit')?.addEventListener('click', () => triggerBlackjackAction('hit'));
       document.getElementById('btn-bj-stand')?.addEventListener('click', () => triggerBlackjackAction('stand'));
       document.getElementById('btn-bj-double')?.addEventListener('click', () => triggerBlackjackAction('double'));
+
+      // =========================================================================
+      // V210: VIP ZAR DÜELLOSU — AAA 3D RUBY CRYSTAL DICE ENGINE
+      // =========================================================================
+      const zarState = {
+        selectedChip: 1000,
+        bets: { small: 0, triple: 0, big: 0 },
+        lastBets: { small: 0, triple: 0, big: 1000 },
+        history: [6, 12, 10, 8, 14],
+        rolling: false,
+        rafStarted: false,
+        swirlEnergy: 0.4,
+        chipStacks: [],
+        flyingChips: [],
+        coins: [],
+        dice: [
+          { x: 142, y: 176, rx: 0.42, ry: -1.25, rz: 0.18 },
+          { x: 242, y: 138, rx: 0.42, ry:  2.80, rz: -0.12 },
+          { x: 204, y: 236, rx: -1.15, ry: -0.28, rz: 0.20 }
+        ],
+        sparkles: Array.from({ length: 24 }, (_, i) => ({
+          a: (i / 24) * Math.PI * 2,
+          r: 36 + (i % 5) * 22,
+          yOff: -55 + (i % 7) * 20,
+          speed: 0.018 + (i % 4) * 0.009,
+          size: 1.8 + (i % 3) * 1.1,
+          phase: i * 0.7
+        }))
+      };
+
+      const ZAR_VERTS = [
+        [-1,-1, 1], [ 1,-1, 1], [ 1, 1, 1], [-1, 1, 1],
+        [-1,-1,-1], [ 1,-1,-1], [ 1, 1,-1], [-1, 1,-1]
+      ];
+      const ZAR_FACES = [
+        { idx: [0,1,2,3], val: 1 }, { idx: [5,4,7,6], val: 6 },
+        { idx: [1,5,6,2], val: 3 }, { idx: [4,0,3,7], val: 4 },
+        { idx: [4,5,1,0], val: 2 }, { idx: [3,2,6,7], val: 5 }
+      ];
+      const ZAR_FACE_ANG = {
+        1: [ 0.42, -0.35,  0.10], 2: [ 1.15,  0.30, -0.25],
+        3: [ 0.42, -1.25,  0.18], 4: [ 0.42,  1.22, -0.15],
+        5: [-1.15, -0.28,  0.20], 6: [ 0.42,  2.80, -0.12]
+      };
+      const ZAR_PIPS = {
+        1: [[0,0]],
+        2: [[-0.5,-0.5],[0.5,0.5]],
+        3: [[-0.5,-0.5],[0,0],[0.5,0.5]],
+        4: [[-0.5,-0.5],[0.5,-0.5],[-0.5,0.5],[0.5,0.5]],
+        5: [[-0.5,-0.5],[0.5,-0.5],[0,0],[-0.5,0.5],[0.5,0.5]],
+        6: [[-0.5,-0.52],[0.5,-0.52],[-0.5,0],[0.5,0],[-0.5,0.52],[0.5,0.52]]
+      };
+
+      function fmtTL(n) { return '₺' + Math.round(Number(n) || 0).toLocaleString('tr-TR'); }
+
+      function zarRotVec(v, rx, ry, rz) {
+        let [x, y, z] = v;
+        let cy = Math.cos(rx), sy = Math.sin(rx);
+        let y1 = y * cy - z * sy, z1 = y * sy + z * cy; y = y1; z = z1;
+        let cx = Math.cos(ry), sx = Math.sin(ry);
+        let x2 = x * cx + z * sx, z2 = -x * sx + z * cx; x = x2; z = z2;
+        let cz = Math.cos(rz), sz = Math.sin(rz);
+        return [x * cz - y * sz, x * sz + y * cz, z];
+      }
+
+      function zarDrawDie(ctx, cx, cy, size, rx, ry, rz) {
+        const tVerts = ZAR_VERTS.map(v => zarRotVec(v, rx, ry, rz));
+        const proj = (v) => {
+          const fov = 4.8, s = fov / (fov - v[2] * 0.45);
+          return [cx + v[0] * size * s, cy + v[1] * size * s, v[2]];
+        };
+        ctx.save();
+        const shadowY = Math.min(305, cy + size * 1.42);
+        const shScale = Math.max(0.45, 1 - (shadowY - cy) / 220);
+        const sg = ctx.createRadialGradient(cx, shadowY, 2, cx, shadowY, size * 1.35 * shScale);
+        sg.addColorStop(0, 'rgba(30,6,4,0.58)'); sg.addColorStop(0.6, 'rgba(40,12,6,0.22)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath(); ctx.ellipse(cx, shadowY, size * 1.35 * shScale, size * 0.46 * shScale, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        const faces = ZAR_FACES.map(f => {
+          const p = f.idx.map(i => tVerts[i]);
+          const ux = p[1][0]-p[0][0], uy = p[1][1]-p[0][1], uz = p[1][2]-p[0][2];
+          const vx = p[2][0]-p[0][0], vy = p[2][1]-p[0][1], vz = p[2][2]-p[0][2];
+          return { f, p, nx: uy*vz-uz*vy, ny: uz*vx-ux*vz, nz: ux*vy-uy*vx, avgZ: (p[0][2]+p[1][2]+p[2][2]+p[3][2])/4 };
+        }).filter(o => o.nz > 0.02).sort((a, b) => a.avgZ - b.avgZ);
+
+        for (const face of faces) {
+          const pts = face.p.map(proj);
+          const len = Math.hypot(face.nx, face.ny, face.nz) || 1;
+          const ndl = Math.max(0, (face.nx * -0.35 + face.ny * -0.58 + face.nz * 0.74) / len);
+          ctx.save();
+          ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < 4; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+          ctx.closePath();
+          const grad = ctx.createLinearGradient(pts[0][0], pts[0][1], pts[2][0], pts[2][1]);
+          const rHi = Math.min(255, Math.round(165 + ndl * 90));
+          const gHi = Math.min(95,  Math.round(14 + ndl * 52));
+          const bHi = Math.min(85,  Math.round(22 + ndl * 40));
+          const rLo = Math.round(78 + ndl * 45);
+          grad.addColorStop(0, `rgba(${rHi},${gHi},${bHi},0.94)`);
+          grad.addColorStop(0.52, `rgba(${Math.round((rHi+rLo)/2)},${Math.round(gHi*0.55)},${Math.round(bHi*0.6)},0.93)`);
+          grad.addColorStop(1, `rgba(${rLo},8,16,0.96)`);
+          ctx.fillStyle = grad; ctx.fill();
+          ctx.lineWidth = 2.1; ctx.lineJoin = 'round';
+          ctx.strokeStyle = `rgba(255,215,130,${0.38 + ndl * 0.48})`; ctx.stroke();
+
+          const p0 = face.p[0], p1 = face.p[1], p3 = face.p[3];
+          for (const [pu, pv] of ZAR_PIPS[face.f.val]) {
+            const u = 0.5 + pu * 0.58, v = 0.5 + pv * 0.58;
+            const [px, py] = proj([
+              p0[0] + (p1[0]-p0[0])*u + (p3[0]-p0[0])*v,
+              p0[1] + (p1[1]-p0[1])*u + (p3[1]-p0[1])*v,
+              p0[2] + (p1[2]-p0[2])*u + (p3[2]-p0[2])*v
+            ]);
+            const pipR = size * 0.175 * (0.72 + 0.28 * (face.nz / len));
+            ctx.beginPath(); ctx.arc(px, py, pipR * 1.18, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(55,4,10,0.78)'; ctx.fill();
+            const pg = ctx.createRadialGradient(px - pipR*0.32, py - pipR*0.32, pipR*0.1, px, py, pipR);
+            pg.addColorStop(0, '#fffbe6'); pg.addColorStop(0.45, '#ffd859'); pg.addColorStop(0.85, '#c98612'); pg.addColorStop(1, '#784405');
+            ctx.beginPath(); ctx.arc(px, py, pipR, 0, Math.PI * 2); ctx.fillStyle = pg; ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+
+      function zarDraw3DChip(ctx, x, y, r, style) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(0,0,0,0.42)';
+        ctx.beginPath(); ctx.ellipse(x + 2, y + 6, r * 1.02, r * 0.64, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = style === 'crimson' ? '#5e0a14' : '#111318';
+        ctx.beginPath(); ctx.ellipse(x, y + 5, r, r * 0.62, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#f5cb5c'; ctx.lineWidth = 2.5; ctx.setLineDash([5, 6]);
+        ctx.beginPath(); ctx.ellipse(x, y + 3.5, r * 0.96, r * 0.58, 0, 0.1, Math.PI - 0.1); ctx.stroke(); ctx.setLineDash([]);
+        const tg = ctx.createRadialGradient(x - r*0.3, y - r*0.2, 2, x, y, r);
+        tg.addColorStop(0, style === 'crimson' ? '#cf2338' : '#353d4d');
+        tg.addColorStop(1, style === 'crimson' ? '#9e1324' : '#1b2029');
+        ctx.fillStyle = tg;
+        ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.62, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#f8d777'; ctx.lineWidth = 2.2; ctx.stroke();
+        const cg = ctx.createRadialGradient(x - 4, y - 3, 1, x, y, r * 0.45);
+        cg.addColorStop(0, '#fff7cc'); cg.addColorStop(0.55, '#f2c14e'); cg.addColorStop(1, '#a86b0d');
+        ctx.fillStyle = cg;
+        ctx.beginPath(); ctx.ellipse(x, y, r * 0.46, r * 0.28, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      function zarRenderUI() {
+        const bEl = document.getElementById('zar-balance-val');
+        const betEl = document.getElementById('zar-bet-val');
+        const total = zarState.bets.small + zarState.bets.triple + zarState.bets.big;
+        if (bEl) bEl.textContent = fmtTL(getMyGold());
+        if (betEl) betEl.textContent = fmtTL(total);
+        ['small', 'triple', 'big'].forEach(z => {
+          const pill = document.getElementById('zar-pill-' + z);
+          if (pill) {
+            pill.textContent = fmtTL(zarState.bets[z]);
+            pill.classList.toggle('show', zarState.bets[z] > 0);
+          }
+        });
+        const hg = document.getElementById('zar-history-grid');
+        if (hg) {
+          hg.innerHTML = zarState.history.slice(-5).map((v, i) =>
+            `<span class="zar-hist-num${i === 4 ? ' is-new' : ''}">${v}</span>`
+          ).join('');
+        }
+      }
+
+      function zarSpawnChipToZone(zone) {
+        const targets = {
+          small:  { x: 184 + (Math.random()-0.5)*36, y: 896 + (Math.random()-0.5)*26, style: 'dark' },
+          triple: { x: 450 + (Math.random()-0.5)*36, y: 944 + (Math.random()-0.5)*26, style: 'crimson' },
+          big:    { x: 716 + (Math.random()-0.5)*36, y: 896 + (Math.random()-0.5)*26, style: 'dark' }
+        };
+        const t = targets[zone];
+        if (!t) return;
+        zarState.flyingChips.push({
+          sx: 270, sy: 1495, ex: t.x, ey: t.y, t: 0, dur: 0.28, style: t.style,
+          onDone: () => {
+            if (zarState.chipStacks.length > 24) zarState.chipStacks.shift();
+            zarState.chipStacks.push({ x: t.x, y: t.y, style: t.style });
+          }
+        });
+      }
+
+      function zarSpawnCoins(count = 46) {
+        for (let i = 0; i < count; i++) {
+          const ang = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7;
+          const spd = 280 + Math.random() * 520;
+          zarState.coins.push({
+            x: 450 + (Math.random() - 0.5) * 140, y: 760,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 140,
+            rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 14,
+            r: 13 + Math.random() * 7, life: 1.0
+          });
+        }
+      }
+
+      let zarLastTs = performance.now();
+      function zarLoop(now) {
+        if (activeTab === 'zar' && shellOpen) {
+          const dt = Math.min(0.05, (now - zarLastTs) / 1000);
+          zarLastTs = now;
+          const dome = document.getElementById('zar-dome-canvas');
+          if (dome) {
+            const dctx = dome.getContext('2d');
+            const DW = dome.width, DH = dome.height, t = now * 0.001;
+            dctx.clearRect(0, 0, DW, DH);
+            dctx.save();
+            dctx.beginPath();
+            dctx.arc(DW / 2, 168, 146, Math.PI, 0, false);
+            dctx.lineTo(DW / 2 + 146, 305);
+            dctx.ellipse(DW / 2, 305, 146, 46, 0, 0, Math.PI, false);
+            dctx.closePath(); dctx.clip();
+
+            dctx.save(); dctx.globalCompositeOperation = 'lighter';
+            for (let k = 0; k < 2; k++) {
+              dctx.beginPath();
+              for (let i = 0; i <= 36; i++) {
+                const p = i / 36;
+                const ang = t * (2.2 + zarState.swirlEnergy * 3.8) + p * Math.PI * 2.4 + k * Math.PI;
+                const px = DW / 2 + Math.cos(ang) * (62 + p * 68);
+                const py = 262 - p * 125 + Math.sin(ang) * 26;
+                if (i === 0) dctx.moveTo(px, py); else dctx.lineTo(px, py);
+              }
+              dctx.strokeStyle = `rgba(255,218,112,${0.14 + zarState.swirlEnergy * 0.25})`;
+              dctx.lineWidth = 3; dctx.stroke();
+            }
+            dctx.restore();
+
+            [...zarState.dice].sort((a, b) => a.y - b.y).forEach(d => zarDrawDie(dctx, d.x, d.y, 35, d.rx, d.ry, d.rz));
+
+            dctx.save(); dctx.globalCompositeOperation = 'lighter';
+            for (const sp of zarState.sparkles) {
+              sp.a += sp.speed * (1 + zarState.swirlEnergy * 2.4);
+              const sx = DW / 2 + Math.cos(sp.a) * sp.r;
+              const sy = 205 + sp.yOff + Math.sin(sp.a * 1.4) * 18;
+              const alpha = (0.35 + 0.65 * Math.abs(Math.sin(t * 3.5 + sp.phase))) * (0.45 + zarState.swirlEnergy * 0.55);
+              dctx.fillStyle = `rgba(255,240,170,${alpha})`;
+              dctx.beginPath(); dctx.arc(sx, sy, sp.size, 0, Math.PI * 2); dctx.fill();
+            }
+            dctx.restore();
+            dctx.restore();
+          }
+
+          const fx = document.getElementById('zar-fx-canvas');
+          if (fx) {
+            const fctx = fx.getContext('2d');
+            fctx.clearRect(0, 0, 900, 1600);
+            for (const st of zarState.chipStacks) zarDraw3DChip(fctx, st.x, st.y, 27, st.style);
+            for (let i = zarState.flyingChips.length - 1; i >= 0; i--) {
+              const fc = zarState.flyingChips[i]; fc.t += dt;
+              const p = Math.min(1, fc.t / fc.dur), ease = 1 - Math.pow(1 - p, 3);
+              zarDraw3DChip(fctx, fc.sx + (fc.ex - fc.sx) * ease, fc.sy + (fc.ey - fc.sy) * ease - Math.sin(p * Math.PI) * 90, 29, fc.style);
+              if (p >= 1) { fc.onDone(); zarState.flyingChips.splice(i, 1); }
+            }
+            for (let i = zarState.coins.length - 1; i >= 0; i--) {
+              const c = zarState.coins[i];
+              c.vy += 980 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.rot += c.vrot * dt; c.life -= dt * 0.45;
+              if (c.life <= 0 || c.y > 1640) { zarState.coins.splice(i, 1); continue; }
+              fctx.save(); fctx.globalAlpha = Math.min(1, c.life * 1.4);
+              fctx.translate(c.x, c.y); fctx.scale(Math.max(0.22, Math.abs(Math.cos(c.rot))), 1);
+              const cg = fctx.createRadialGradient(-c.r*0.3, -c.r*0.3, 1, 0, 0, c.r);
+              cg.addColorStop(0, '#fffce0'); cg.addColorStop(0.5, '#ffd449'); cg.addColorStop(1, '#b56e08');
+              fctx.fillStyle = cg; fctx.beginPath(); fctx.arc(0, 0, c.r, 0, Math.PI * 2); fctx.fill();
+              fctx.restore();
+            }
+          }
+        }
+        requestAnimationFrame(zarLoop);
+      }
+
+      function initZarView() {
+        zarRenderUI();
+        if (!zarState.rafStarted) {
+          zarState.rafStarted = true;
+          zarLastTs = performance.now();
+          requestAnimationFrame(zarLoop);
+        }
+      }
+
+      function zarAnimateRoll(vals) {
+        return new Promise(resolve => {
+          const start = performance.now(), dur = 1550;
+          const sPos = zarState.dice.map(d => ({ ...d }));
+          const ePos = [{ x: 136, y: 205 }, { x: 242, y: 158 }, { x: 206, y: 256 }];
+          const tAng = vals.map(v => ZAR_FACE_ANG[v] || ZAR_FACE_ANG[1]);
+          const spins = [[Math.PI*6, Math.PI*8, Math.PI*4], [Math.PI*8, Math.PI*6, Math.PI*6], [Math.PI*6, Math.PI*10, Math.PI*4]];
+          zarState.swirlEnergy = 1.0;
+          function step(now) {
+            const t = Math.min(1, (now - start) / dur), ease = 1 - Math.pow(1 - t, 3.2);
+            const bounce = Math.sin(t * Math.PI * 3.5) * Math.pow(1 - t, 1.8) * 56;
+            const swirl = (1 - ease) * 30;
+            for (let i = 0; i < 3; i++) {
+              const ang = t * Math.PI * 5 + i * 2.1;
+              zarState.dice[i].x = sPos[i].x + (ePos[i].x - sPos[i].x) * ease + Math.cos(ang) * swirl;
+              zarState.dice[i].y = sPos[i].y + (ePos[i].y - sPos[i].y) * ease - Math.abs(bounce) * (0.7 + i * 0.15);
+              zarState.dice[i].rx = sPos[i].rx + (tAng[i][0] + spins[i][0] - sPos[i].rx) * ease;
+              zarState.dice[i].ry = sPos[i].ry + (tAng[i][1] + spins[i][1] - sPos[i].ry) * ease;
+              zarState.dice[i].rz = sPos[i].rz + (tAng[i][2] + spins[i][2] - sPos[i].rz) * ease;
+            }
+            zarState.swirlEnergy = 0.35 + (1 - ease) * 0.85;
+            if (t < 1) requestAnimationFrame(step); else resolve();
+          }
+          requestAnimationFrame(step);
+        });
+      }
+
+      async function handleZarServerResult(d) {
+        if (!d) return;
+        if (d.rejected) {
+          zarState.rolling = false;
+          if (typeof d.gold === 'number') applyServerGold(d.gold, d.seq);
+          if (typeof showToast === 'function') showToast('🎲 ' + (d.reason || 'Bahis reddedildi!'), 'warn');
+          zarRenderUI();
+          return;
+        }
+        const vals = Array.isArray(d.dice) && d.dice.length === 3 ? d.dice : [1, 2, 3];
+        await zarAnimateRoll(vals);
+        if (typeof d.gold === 'number') applyServerGold(d.gold, d.seq);
+        zarState.history.push(d.total);
+        if (zarState.history.length > 10) zarState.history.shift();
+        zarRenderUI();
+
+        ['small', 'triple', 'big'].forEach(z => document.getElementById('zar-glow-' + z)?.classList.toggle('active', z === d.winZone));
+        const banner = document.getElementById('zar-win-banner');
+        const subEl = document.getElementById('zar-win-sub');
+        const amtEl = document.getElementById('zar-win-amt');
+        const tagEl = document.getElementById('zar-win-tag');
+        const zoneLabel = d.isTriple ? 'ÜÇLÜ (x150)' : (d.winZone === 'small' ? 'KÜÇÜK (4-10)' : 'BÜYÜK (11-17)');
+        if (subEl) subEl.textContent = `TOPLAM: ${d.total} • ${zoneLabel}`;
+        if (d.payout > 0) {
+          if (amtEl) amtEl.textContent = '+' + fmtTL(d.payout);
+          if (tagEl) tagEl.textContent = 'KAZANDIN!';
+          zarSpawnCoins(52);
+          mgAudio.playWin();
+          document.getElementById('zar-balance-val')?.classList.add('win-bump');
+          setTimeout(() => document.getElementById('zar-balance-val')?.classList.remove('win-bump'), 750);
+        } else {
+          if (amtEl) amtEl.textContent = fmtTL(d.totalBet);
+          if (tagEl) tagEl.textContent = 'ŞANSINI TEKRAR DENE';
+        }
+        banner?.classList.add('show');
+        setTimeout(() => {
+          banner?.classList.remove('show');
+          ['small', 'triple', 'big'].forEach(z => document.getElementById('zar-glow-' + z)?.classList.remove('active'));
+          zarState.rolling = false;
+        }, 2100);
+      }
+
+      function zarAddBet(zone) {
+        if (zarState.rolling) return;
+        const curTotal = zarState.bets.small + zarState.bets.triple + zarState.bets.big;
+        if (curTotal + zarState.selectedChip > getMyGold()) {
+          if (typeof showToast === 'function') showToast('🪙 Yeterli altının yok!', 'warn');
+          return;
+        }
+        zarState.bets[zone] += zarState.selectedChip;
+        mgAudio.playChipClick();
+        zarSpawnChipToZone(zone);
+        zarRenderUI();
+      }
+
+      function zarTriggerRoll() {
+        if (zarState.rolling) return;
+        const total = zarState.bets.small + zarState.bets.triple + zarState.bets.big;
+        if (total < 100) {
+          if (typeof showToast === 'function') showToast('🎲 Önce KÜÇÜK, ÜÇLÜ veya BÜYÜK alanına bahis koy (min 100)!', 'warn');
+          return;
+        }
+        if (total > getMyGold()) {
+          if (typeof showToast === 'function') showToast('🪙 Yeterli altının yok!', 'warn');
+          return;
+        }
+        zarState.rolling = true;
+        zarState.lastBets = { ...zarState.bets };
+        const flare = document.getElementById('zar-flare-bet');
+        flare?.classList.add('show');
+        setTimeout(() => flare?.classList.remove('show'), 280);
+        mgAudio.playChipClick();
+
+        if (typeof socket !== 'undefined' && socket && socket.connected) {
+          socket.emit('mg_zar_roll', {
+            token: getMyAuthToken(),
+            playerId: (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : '',
+            bets: zarState.bets
+          });
+        } else {
+          // Offline crypto-random fallback
+          const rArr = new Uint32Array(3); crypto.getRandomValues(rArr);
+          const d1 = (rArr[0] % 6) + 1, d2 = (rArr[1] % 6) + 1, d3 = (rArr[2] % 6) + 1;
+          const sum = d1 + d2 + d3, isTriple = (d1 === d2 && d2 === d3);
+          const winZone = isTriple ? 'triple' : (sum <= 10 ? 'small' : 'big');
+          const payout = isTriple ? zarState.bets.triple * 150 : (winZone === 'small' ? zarState.bets.small * 2 : zarState.bets.big * 2);
+          adjustMyGold(-total + payout, false);
+          handleZarServerResult({ dice: [d1, d2, d3], total: sum, isTriple, winZone, totalBet: total, payout });
+        }
+      }
+
+      document.getElementById('mg-hub-open-zar')?.addEventListener('click', () => setMiniGameTab('zar'));
+      document.getElementById('mg-tab-zar')?.addEventListener('click', () => setMiniGameTab('zar'));
+      document.getElementById('btn-zar-lobby')?.addEventListener('click', () => setMiniGameTab('hub'));
+      document.getElementById('btn-zar-zone-small')?.addEventListener('click', () => zarAddBet('small'));
+      document.getElementById('btn-zar-zone-triple')?.addEventListener('click', () => zarAddBet('triple'));
+      document.getElementById('btn-zar-zone-big')?.addEventListener('click', () => zarAddBet('big'));
+      document.querySelectorAll('.zar-chip-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.zar-chip-btn').forEach(b => b.classList.remove('is-selected'));
+          btn.classList.add('is-selected');
+          zarState.selectedChip = Number(btn.dataset.val) || 1000;
+          mgAudio.playChipClick();
+        });
+      });
+      document.getElementById('btn-zar-clear')?.addEventListener('click', () => {
+        if (zarState.rolling) return;
+        zarState.bets = { small: 0, triple: 0, big: 0 };
+        zarState.chipStacks = [];
+        zarRenderUI();
+      });
+      document.getElementById('btn-zar-2x')?.addEventListener('click', () => {
+        if (zarState.rolling) return;
+        const tot = zarState.bets.small + zarState.bets.triple + zarState.bets.big;
+        if (tot <= 0 || tot * 2 > getMyGold()) return;
+        zarState.bets.small *= 2; zarState.bets.triple *= 2; zarState.bets.big *= 2;
+        mgAudio.playChipClick(); zarRenderUI();
+      });
+      document.getElementById('btn-zar-max')?.addEventListener('click', () => {
+        if (zarState.rolling) return;
+        const maxG = Math.min(Math.floor(getMyGold()), 10000000);
+        if (maxG < 100) return;
+        zarState.bets = { small: 0, triple: 0, big: maxG };
+        zarSpawnChipToZone('big');
+        mgAudio.playChipClick(); zarRenderUI();
+      });
+      document.getElementById('btn-zar-repeat')?.addEventListener('click', () => {
+        if (zarState.rolling) return;
+        const tot = zarState.lastBets.small + zarState.lastBets.triple + zarState.lastBets.big;
+        if (tot < 100 || tot > getMyGold()) return;
+        zarState.bets = { ...zarState.lastBets };
+        ['small', 'triple', 'big'].forEach(z => { if (zarState.bets[z] > 0) zarSpawnChipToZone(z); });
+        mgAudio.playChipClick(); zarRenderUI();
+      });
+      document.getElementById('btn-zar-roll')?.addEventListener('click', zarTriggerRoll);
+
+      // =========================================================================
+      // V210: ALTIN KAZI KAZAN — AAA PHYSICAL FOIL SCRATCH ENGINE
+      // =========================================================================
+      const KAZI_BETS = [100, 250, 500, 1000, 5000];
+      const KAZI_IMGS = {
+        crown:   '/assets/minigames/tile_crown.png',
+        diamond: '/assets/minigames/tile_diamond.png',
+        x50:     '/assets/minigames/tile_x50.png'
+      };
+      const kaziFoilImg = new Image();
+      kaziFoilImg.src = '/assets/minigames/tile_foil.png';
+
+      const kaziState = {
+        bet: 1000,
+        activeCard: null, // { cardId, bet, board, winIndices, payout, label, scratched: Set }
+        busy: false,
+        rafStarted: false,
+        tiles: [],
+        flakes: [],
+        coins: [],
+        scratchingIdx: -1
+      };
+
+      function kaziRenderUI() {
+        const bEl = document.getElementById('kazi-balance-val');
+        const betEl = document.getElementById('kazi-bet-val');
+        if (bEl) bEl.textContent = fmtTL(getMyGold());
+        if (betEl) betEl.textContent = fmtTL(kaziState.bet);
+        document.querySelectorAll('.kazi-chip-btn').forEach(btn => {
+          btn.classList.toggle('is-selected', Number(btn.dataset.val) === kaziState.bet);
+        });
+      }
+
+      function kaziSpawnFlakes(stageX, stageY, count = 6) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2, spd = 55 + Math.random() * 175;
+          kaziState.flakes.push({
+            x: stageX * 900, y: stageY * 1600,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 60,
+            size: 4 + Math.random() * 6, rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 14,
+            life: 0.55 + Math.random() * 0.3, spark: Math.random() < 0.45
+          });
+        }
+      }
+
+      function kaziSpawnCoins(count = 54) {
+        for (let i = 0; i < count; i++) {
+          const ang = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7, spd = 280 + Math.random() * 520;
+          kaziState.coins.push({
+            x: 450 + (Math.random() - 0.5) * 180, y: 880,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 160,
+            rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 15,
+            r: 13 + Math.random() * 7, life: 1.15
+          });
+        }
+      }
+
+      let kaziLastTs = performance.now();
+      function kaziLoop(now) {
+        if (activeTab === 'kazi' && shellOpen) {
+          const dt = Math.min(0.05, (now - kaziLastTs) / 1000);
+          kaziLastTs = now;
+          const fx = document.getElementById('kazi-fx-canvas');
+          if (fx) {
+            const fctx = fx.getContext('2d');
+            fctx.clearRect(0, 0, 900, 1600);
+            for (let i = kaziState.flakes.length - 1; i >= 0; i--) {
+              const p = kaziState.flakes[i];
+              p.vy += 460 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vrot * dt; p.life -= dt;
+              if (p.life <= 0) { kaziState.flakes.splice(i, 1); continue; }
+              fctx.save(); fctx.globalAlpha = Math.min(1, p.life * 2.2);
+              fctx.translate(p.x, p.y); fctx.rotate(p.rot);
+              if (p.spark) { fctx.fillStyle = '#fff9cc'; fctx.beginPath(); fctx.arc(0, 0, p.size*0.55, 0, Math.PI*2); fctx.fill(); }
+              else { fctx.fillStyle = '#f2c14e'; fctx.fillRect(-p.size/2, -p.size*0.32, p.size, p.size*0.64); }
+              fctx.restore();
+            }
+            for (let i = kaziState.coins.length - 1; i >= 0; i--) {
+              const c = kaziState.coins[i];
+              c.vy += 980 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.rot += c.vrot * dt; c.life -= dt * 0.42;
+              if (c.life <= 0 || c.y > 1650) { kaziState.coins.splice(i, 1); continue; }
+              fctx.save(); fctx.globalAlpha = Math.min(1, c.life * 1.4);
+              fctx.translate(c.x, c.y); fctx.scale(Math.max(0.22, Math.abs(Math.cos(c.rot))), 1);
+              const cg = fctx.createRadialGradient(-c.r*0.3, -c.r*0.3, 1, 0, 0, c.r);
+              cg.addColorStop(0, '#fffce0'); cg.addColorStop(0.5, '#ffd449'); cg.addColorStop(1, '#b56e08');
+              fctx.fillStyle = cg; fctx.beginPath(); fctx.arc(0, 0, c.r, 0, Math.PI * 2); fctx.fill();
+              fctx.restore();
+            }
+          }
+        }
+        requestAnimationFrame(kaziLoop);
+      }
+
+      function kaziPaintFoils() {
+        kaziState.tiles.forEach(t => {
+          t.el.classList.remove('is-win');
+          t.ctx.globalCompositeOperation = 'source-over';
+          t.ctx.clearRect(0, 0, 200, 200);
+          if (kaziFoilImg.complete && kaziFoilImg.naturalWidth > 0) {
+            t.ctx.drawImage(kaziFoilImg, 0, 0, 200, 200);
+          } else {
+            const g = t.ctx.createLinearGradient(0, 0, 200, 200);
+            g.addColorStop(0, '#f3d179'); g.addColorStop(0.5, '#cfa037'); g.addColorStop(1, '#9d6c16');
+            t.ctx.fillStyle = g; t.ctx.fillRect(0, 0, 200, 200);
+          }
+          t.strokes = 0;
+          t.revealed = false;
+        });
+      }
+
+      function kaziCheckAllRevealed() {
+        if (!kaziState.activeCard || kaziState.activeCard.claimed) return;
+        const allDone = kaziState.tiles.every(t => t.revealed);
+        if (!allDone) return;
+        kaziState.activeCard.claimed = true;
+        const card = kaziState.activeCard;
+
+        if (card.winIndices && card.winIndices.length) {
+          card.winIndices.forEach(idx => kaziState.tiles[idx]?.el.classList.add('is-win'));
+        }
+
+        if (typeof socket !== 'undefined' && socket && socket.connected) {
+          socket.emit('mg_kazi_claim', {
+            token: getMyAuthToken(),
+            playerId: (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : '',
+            cardId: card.cardId
+          });
+        } else if (card.payout > 0) {
+          adjustMyGold(card.payout, false);
+          handleKaziServerClaimed({ cardId: card.cardId, payout: card.payout });
+        }
+
+        const banner = document.getElementById('kazi-win-banner');
+        const subEl = document.getElementById('kazi-win-sub');
+        const amtEl = document.getElementById('kazi-win-amt');
+        const tagEl = document.getElementById('kazi-win-tag');
+        if (card.payout > 0) {
+          if (subEl) subEl.textContent = card.label || 'BÜYÜK ÖDÜL';
+          if (amtEl) amtEl.textContent = '+' + fmtTL(card.payout);
+          if (tagEl) tagEl.textContent = 'KAZANDIN!';
+          banner?.classList.add('show');
+          kaziSpawnCoins(56);
+          mgAudio.playWin();
+          setTimeout(() => banner?.classList.remove('show'), 2500);
+        } else {
+          if (typeof showToast === 'function') showToast('🎫 Bu kartta eşleşme yok — YENİ KART ile tekrar dene!');
+        }
+      }
+
+      function kaziBuildGridOnce() {
+        const grid = document.getElementById('kazi-scratch-grid');
+        if (!grid || kaziState.tiles.length === 9) return;
+        grid.innerHTML = '';
+        for (let i = 0; i < 9; i++) {
+          const el = document.createElement('div');
+          el.className = 'kazi-tile';
+          const img = document.createElement('img');
+          img.src = KAZI_IMGS.diamond;
+          const cvs = document.createElement('canvas');
+          cvs.width = 200; cvs.height = 200;
+          el.appendChild(img); el.appendChild(cvs);
+          grid.appendChild(el);
+          const tileObj = { idx: i, el, img, cvs, ctx: cvs.getContext('2d'), strokes: 0, revealed: false };
+
+          const doScratchAt = (clientX, clientY) => {
+            if (!kaziState.activeCard) {
+              kaziBuyNewCard();
+              return;
+            }
+            if (tileObj.revealed) return;
+            const r = cvs.getBoundingClientRect();
+            const x = ((clientX - r.left) / r.width) * 200;
+            const y = ((clientY - r.top) / r.height) * 200;
+            tileObj.ctx.globalCompositeOperation = 'destination-out';
+            tileObj.ctx.beginPath();
+            tileObj.ctx.arc(x, y, 32, 0, Math.PI * 2);
+            tileObj.ctx.fill();
+            tileObj.strokes++;
+            const stageRect = document.getElementById('kazi-stage')?.getBoundingClientRect();
+            if (stageRect) kaziSpawnFlakes((clientX - stageRect.left) / stageRect.width, (clientY - stageRect.top) / stageRect.height, 4);
+            if (tileObj.strokes >= 6) {
+              tileObj.revealed = true;
+              tileObj.ctx.clearRect(0, 0, 200, 200);
+              kaziCheckAllRevealed();
+            }
+          };
+
+          cvs.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            kaziState.scratchingIdx = i;
+            doScratchAt(e.clientX, e.clientY);
+          });
+          cvs.addEventListener('pointermove', (e) => {
+            if (e.buttons > 0 || kaziState.scratchingIdx === i) doScratchAt(e.clientX, e.clientY);
+          });
+          window.addEventListener('pointerup', () => { kaziState.scratchingIdx = -1; });
+          kaziState.tiles.push(tileObj);
+        }
+        kaziFoilImg.onload = () => { if (!kaziState.activeCard) kaziPaintFoils(); };
+        kaziPaintFoils();
+      }
+
+      function kaziBuyNewCard() {
+        if (kaziState.busy) return;
+        if (getMyGold() < kaziState.bet) {
+          if (typeof showToast === 'function') showToast('🪙 Yeterli altının yok!', 'warn');
+          return;
+        }
+        kaziState.busy = true;
+        document.getElementById('kazi-win-banner')?.classList.remove('show');
+        mgAudio.playChipClick();
+
+        if (typeof socket !== 'undefined' && socket && socket.connected) {
+          socket.emit('mg_kazi_buy', {
+            token: getMyAuthToken(),
+            playerId: (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : '',
+            amount: kaziState.bet
+          });
+        } else {
+          // Offline crypto-random fallback
+          adjustMyGold(-kaziState.bet, false);
+          const rv = new Uint32Array(1); crypto.getRandomValues(rv);
+          const roll = rv[0] % 1000;
+          let payout = 0, label = '', board = ['crown','diamond','x50','diamond','x50','diamond','crown','x50','diamond'], winIndices = [];
+          if (roll < 15) { payout = kaziState.bet * 50; label = '3× KRALİYET TACI + x50 BÜYÜK ÖDÜL'; board = ['crown','diamond','diamond','crown','x50','crown','diamond','x50','diamond']; winIndices = [0,3,4,5]; }
+          else if (roll < 90) { payout = kaziState.bet * 10; label = '3× KRALİYET TACI'; board = ['crown','diamond','x50','diamond','crown','diamond','x50','diamond','crown']; winIndices = [0,4,8]; }
+          else if (roll < 240) { payout = kaziState.bet * 3; label = '3× ZÜMRÜT ELMAS'; board = ['diamond','crown','x50','crown','diamond','x50','crown','diamond','x50']; winIndices = [0,4,7]; }
+          handleKaziServerCard({ cardId: 'LOC-' + Date.now(), bet: kaziState.bet, board, winIndices, payout, label });
+        }
+      }
+
+      function handleKaziServerCard(d) {
+        kaziState.busy = false;
+        if (!d) return;
+        if (d.rejected) {
+          if (typeof d.gold === 'number') applyServerGold(d.gold, d.seq);
+          if (typeof showToast === 'function') showToast('🎫 ' + (d.reason || 'Kart alınamadı!'), 'warn');
+          kaziRenderUI();
+          return;
+        }
+        if (typeof d.gold === 'number') applyServerGold(d.gold, d.seq);
+        kaziBuildGridOnce();
+        kaziState.activeCard = { ...d, claimed: false };
+        (d.board || []).forEach((sym, idx) => {
+          if (kaziState.tiles[idx]) kaziState.tiles[idx].img.src = KAZI_IMGS[sym] || KAZI_IMGS.diamond;
+        });
+        kaziPaintFoils();
+        kaziRenderUI();
+      }
+
+      function handleKaziServerClaimed(d) {
+        if (!d) return;
+        if (typeof d.gold === 'number') applyServerGold(d.gold, d.seq);
+        kaziRenderUI();
+        if (d.payout > 0) {
+          document.getElementById('kazi-balance-val')?.classList.add('win-bump');
+          setTimeout(() => document.getElementById('kazi-balance-val')?.classList.remove('win-bump'), 750);
+        }
+      }
+
+      async function kaziScratchAll() {
+        if (!kaziState.activeCard || kaziState.activeCard.claimed) {
+          kaziBuyNewCard();
+          return;
+        }
+        const flare = document.getElementById('kazi-flare-all');
+        flare?.classList.add('show');
+        setTimeout(() => flare?.classList.remove('show'), 260);
+        const stageRect = document.getElementById('kazi-stage')?.getBoundingClientRect();
+        for (let i = 0; i < 9; i++) {
+          const t = kaziState.tiles[i];
+          if (!t || t.revealed) continue;
+          t.ctx.globalCompositeOperation = 'destination-out';
+          t.ctx.clearRect(0, 0, 200, 200);
+          t.revealed = true;
+          if (stageRect) {
+            const tr = t.el.getBoundingClientRect();
+            kaziSpawnFlakes((tr.left + tr.width/2 - stageRect.left) / stageRect.width, (tr.top + tr.height/2 - stageRect.top) / stageRect.height, 8);
+          }
+          await new Promise(r => setTimeout(r, 75));
+        }
+        kaziCheckAllRevealed();
+      }
+
+      function initKaziView() {
+        kaziBuildGridOnce();
+        kaziRenderUI();
+        if (!kaziState.rafStarted) {
+          kaziState.rafStarted = true;
+          kaziLastTs = performance.now();
+          requestAnimationFrame(kaziLoop);
+        }
+      }
+
+      document.getElementById('mg-hub-open-kazi')?.addEventListener('click', () => setMiniGameTab('kazi'));
+      document.getElementById('mg-tab-kazi')?.addEventListener('click', () => setMiniGameTab('kazi'));
+      document.getElementById('btn-kazi-all')?.addEventListener('click', kaziScratchAll);
+      document.getElementById('btn-kazi-new')?.addEventListener('click', kaziBuyNewCard);
+      document.getElementById('btn-kazi-minus')?.addEventListener('click', () => {
+        const idx = KAZI_BETS.indexOf(kaziState.bet);
+        kaziState.bet = KAZI_BETS[Math.max(0, (idx < 0 ? 3 : idx) - 1)];
+        mgAudio.playChipClick(); kaziRenderUI();
+      });
+      document.getElementById('btn-kazi-plus')?.addEventListener('click', () => {
+        const idx = KAZI_BETS.indexOf(kaziState.bet);
+        kaziState.bet = KAZI_BETS[Math.min(KAZI_BETS.length - 1, (idx < 0 ? 3 : idx) + 1)];
+        mgAudio.playChipClick(); kaziRenderUI();
+      });
+      document.querySelectorAll('.kazi-chip-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          kaziState.bet = Number(btn.dataset.val) || 1000;
+          mgAudio.playChipClick(); kaziRenderUI();
+        });
+      });
     })();
   </script>
 </body>
