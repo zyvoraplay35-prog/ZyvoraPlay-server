@@ -4030,31 +4030,33 @@
     .mg-roul-wheel-wrap {
       position: relative;
       z-index: 10;
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
+      will-change: transform;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
       transform-origin: center center;
     }
     .mg-roul-wheel-wrap.is-zoomed {
       z-index: 45;
-      transform: translateY(84px) scale(1.56);
-      filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.98));
+      transform: translate3d(0, 82px, 0) scale(1.52);
     }
     @media (max-width: 400px) {
       .mg-roul-wheel-wrap.is-zoomed {
-        transform: translateY(74px) scale(1.42);
+        transform: translate3d(0, 72px, 0) scale(1.40);
       }
     }
     .mg-rzone {
       position: relative;
       min-height: 92px;
       border-radius: 13px;
-      background: linear-gradient(180deg, rgba(112, 14, 38, 0.88) 0%, rgba(64, 6, 20, 0.96) 100%);
+      background: linear-gradient(180deg, rgba(112, 14, 38, 0.90) 0%, rgba(64, 6, 20, 0.98) 100%);
       border: 1.5px solid rgba(251, 191, 36, 0.42);
-      box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.28), inset 0 -10px 20px rgba(0, 0, 0, 0.32), 0 4px 12px rgba(0, 0, 0, 0.42);
+      box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.25), 0 3px 8px rgba(0, 0, 0, 0.38);
       padding: 6px 4px 8px;
       text-align: center;
       cursor: pointer;
       overflow: hidden;
-      transition: transform 0.12s ease, border-color 0.18s ease, box-shadow 0.2s ease, opacity 0.25s ease;
+      contain: layout style paint;
+      transition: transform 0.1s ease, border-color 0.15s ease, opacity 0.2s ease;
       user-select: none;
     }
     .mg-rzone:hover { border-color: rgba(253, 224, 71, 0.95); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 0 16px rgba(251,191,36,0.42); }
@@ -4087,16 +4089,15 @@
       z-index: 2;
     }
     @keyframes mgChipLand {
-      0% { transform: translate(-50%, -50%) scale(1.45); opacity: 0.4; }
-      65% { transform: translate(-50%, -50%) scale(0.92); opacity: 1; }
-      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      0% { transform: translate3d(-50%, -50%, 0) scale(1.28); opacity: 0.6; }
+      100% { transform: translate3d(-50%, -50%, 0) scale(1); opacity: 1; }
     }
     .mg-table-chip {
       position: absolute;
-      width: 26px;
-      height: 26px;
+      width: 25px;
+      height: 25px;
       border-radius: 9999px;
-      transform: translate(-50%, -50%);
+      transform: translate3d(-50%, -50%, 0);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -4104,33 +4105,150 @@
       font-weight: 900;
       letter-spacing: -0.03em;
       color: #ffffff;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.9);
       border: 2px dashed rgba(255, 255, 255, 0.92);
-      box-shadow: 0 3px 7px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(251, 191, 36, 0.6), inset 0 2px 3px rgba(255, 255, 255, 0.55), inset 0 -2px 4px rgba(0, 0, 0, 0.48);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.72);
       pointer-events: none;
-      animation: mgChipLand 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: mgChipLand 0.18s ease-out forwards;
     }
     .mg-table-chip.is-mine {
-      box-shadow: 0 0 10px rgba(254, 240, 138, 0.85), 0 3px 7px rgba(0, 0, 0, 0.85), 0 0 0 1.5px #fde047, inset 0 2px 3px rgba(255, 255, 255, 0.6);
+      box-shadow: 0 0 0 1.5px #fde047, 0 2px 6px rgba(0, 0, 0, 0.8);
     }
     .mg-fly-chip {
       position: fixed;
+      left: 0;
+      top: 0;
       z-index: 9999;
-      width: 34px;
-      height: 34px;
+      width: 30px;
+      height: 30px;
+      margin-left: -15px;
+      margin-top: -15px;
       border-radius: 9999px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 8.5px;
+      font-size: 8px;
       font-weight: 900;
       color: #ffffff;
-      text-shadow: 0 1px 2px rgba(0,0,0,0.9);
-      border: 2.5px dashed rgba(255, 255, 255, 0.95);
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.78), 0 0 14px rgba(251, 191, 36, 0.7), inset 0 2px 4px rgba(255,255,255,0.6);
+      border: 2px dashed rgba(255, 255, 255, 0.95);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65);
       pointer-events: none;
-      transform: translate(-50%, -50%) scale(1.1);
-      transition: left 0.36s cubic-bezier(0.22, 1, 0.36, 1), top 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      will-change: transform, opacity;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease;
+    }
+
+    /* V206: OLYMPUS TUMBLE (6x5) HIGH-GRAPHICS TEMPLE & JEWELS */
+    .oly-bg {
+      background:
+        radial-gradient(ellipse at 50% 8%, rgba(251, 191, 36, 0.26) 0%, transparent 48%),
+        radial-gradient(ellipse at 50% 45%, #2d145c 0%, #160a33 56%, #090418 100%);
+    }
+    .oly-frame {
+      position: relative;
+      border-radius: 18px;
+      padding: 6px;
+      background: linear-gradient(180deg, rgba(254, 240, 138, 0.28) 0%, rgba(180, 83, 9, 0.35) 50%, rgba(251, 191, 36, 0.28) 100%);
+      border: 2px solid rgba(251, 191, 36, 0.72);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75), inset 0 0 24px rgba(251, 191, 36, 0.15);
+    }
+    .oly-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 4px;
+      padding: 5px;
+      border-radius: 13px;
+      background: linear-gradient(180deg, rgba(16, 8, 40, 0.95) 0%, rgba(9, 4, 24, 0.98) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      contain: layout style;
+    }
+    .oly-cell {
+      position: relative;
+      aspect-ratio: 1 / 0.92;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      will-change: transform, opacity;
+      user-select: none;
+    }
+    @keyframes olyDropIn {
+      0% { transform: translate3d(0, -140%, 0) scale(0.85); opacity: 0; }
+      75% { transform: translate3d(0, 5%, 0) scale(1.03); opacity: 1; }
+      100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+    }
+    .oly-cell.is-drop {
+      animation: olyDropIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes olyWinGlow {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); border-color: #fef08a; box-shadow: 0 0 14px rgba(250, 204, 21, 0.95), inset 0 0 12px rgba(254, 240, 138, 0.65); }
+      50% { transform: translate3d(0, 0, 0) scale(1.08); border-color: #ffffff; box-shadow: 0 0 22px rgba(253, 224, 71, 1), inset 0 0 18px rgba(255, 255, 255, 0.85); }
+    }
+    .oly-cell.is-win {
+      z-index: 5;
+      border: 2px solid #fef08a !important;
+      animation: olyWinGlow 0.36s ease-in-out infinite;
+    }
+    @keyframes olyPopOut {
+      0% { transform: translate3d(0, 0, 0) scale(1.1); opacity: 1; }
+      100% { transform: translate3d(0, 0, 0) scale(0.15); opacity: 0; }
+    }
+    .oly-cell.is-pop {
+      animation: olyPopOut 0.24s ease-in forwards;
+    }
+    @keyframes olyMultFlash {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(0, 0, 0) scale(1.22); box-shadow: 0 0 26px #fef08a; }
+    }
+    .oly-cell.is-mult-ignite {
+      z-index: 6;
+      border: 2px solid #ffffff !important;
+      animation: olyMultFlash 0.42s ease-in-out 2;
+    }
+    .oly-gem-ico {
+      font-size: 23px;
+      line-height: 1;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
+    }
+    .oly-mult-badge {
+      position: relative;
+      z-index: 2;
+      font-size: 13px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 8px rgba(254, 240, 138, 0.9);
+      letter-spacing: -0.02em;
+    }
+    .oly-scatter-tag {
+      font-size: 7px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #fef08a;
+      background: rgba(120, 53, 15, 0.9);
+      border: 1px solid rgba(254, 240, 138, 0.8);
+      border-radius: 999px;
+      padding: 0 4px;
+      margin-top: 1px;
+    }
+    .oly-bet-pill {
+      padding: 5px 9px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 900;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      transition: transform 0.12s ease, background 0.15s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .oly-bet-pill.is-selected {
+      background: linear-gradient(180deg, #fbbf24, #d97706);
+      color: #1c1917;
+      border-color: #fef08a;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.65);
     }
     .mg-mini-chip-stack {
       position: absolute;
@@ -8032,14 +8150,15 @@
 
   <!-- MODAL: Active Room Members List -->
   <!-- V195: CANLI MİNİ OYUNLAR MERKEZİ (YARI EKRAN OVERLAY — ROKET CRASH & AVRUPA RULETİ) -->
-  <div id="modal-minigame-shell" class="hidden fixed inset-0 z-[96] flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-[2px] p-0 sm:p-3">
+  <div id="modal-minigame-shell" class="hidden fixed inset-0 z-[96] flex items-end sm:items-center justify-center bg-black/68 p-0 sm:p-3">
     <div class="w-full max-w-lg max-h-[82vh] sm:max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-3xl overflow-hidden border border-violet-400/45 bg-[#0c0820] shadow-[0_-16px_60px_rgba(0,0,0,0.92)]">
       <!-- Top Bar: Hub / Crash / Roulette Switcher + Live Gold + Close -->
       <div class="flex items-center justify-between gap-2 px-3 py-2.5 bg-gradient-to-r from-[#1a103d] via-[#130b2e] to-[#1a103d] border-b border-white/10 shrink-0">
         <div class="flex items-center gap-1.5 min-w-0">
-          <button id="mg-tab-hub" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition">🎰 Oyunlar</button>
-          <button id="mg-tab-crash" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition">🚀 Roket</button>
-          <button id="mg-tab-roulette" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition">🎡 Rulet</button>
+          <button id="mg-tab-hub" type="button" class="px-2 py-1.5 rounded-xl text-[10px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition">🎰 Oyunlar</button>
+          <button id="mg-tab-crash" type="button" class="px-2 py-1.5 rounded-xl text-[10px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition">🚀 Roket</button>
+          <button id="mg-tab-roulette" type="button" class="px-2 py-1.5 rounded-xl text-[10px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition">🎡 Rulet</button>
+          <button id="mg-tab-olympus" type="button" class="px-2 py-1.5 rounded-xl text-[10px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition">⚡ Olympus</button>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="btn-mg-sound-toggle" type="button" title="Oyun Sesleri Aç/Kapat" class="w-7 h-7 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs flex items-center justify-center transition">🔊</button>
@@ -8082,6 +8201,20 @@
             </div>
             <div class="pt-1 flex items-center justify-between text-[10px] font-black text-amber-300">
               <span>Max Çarpan: x36</span>
+              <span>Oyna →</span>
+            </div>
+          </button>
+          <button id="mg-hub-open-olympus" type="button" class="sm:col-span-2 rounded-3xl p-4 text-left bg-gradient-to-br from-[#3b1578] via-[#6b21a8] to-[#1e0b38] border border-amber-400/65 hover:border-amber-200 shadow-xl transition active:scale-[0.98] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-300 via-yellow-500 to-orange-600 flex items-center justify-center text-3xl shadow-lg">⚡</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/70 text-amber-200 text-[10px] font-black">6×5 TUMBLE • BONUS</span>
+            </div>
+            <div>
+              <p class="text-base font-black text-white">Olympus Tumble (6×5)</p>
+              <p class="text-[11px] text-amber-100/85 mt-0.5">8+ aynı mücevher patlar, yenileri düşer! 2x–100x çarpan taşları &amp; 4+ Scatter ile 10 Free Spin.</p>
+            </div>
+            <div class="pt-1 flex items-center justify-between text-[10px] font-black text-amber-300">
+              <span>Max Çarpan: 5000x</span>
               <span>Oyna →</span>
             </div>
           </button>
@@ -8161,8 +8294,8 @@
 
       <!-- VIEW C: ROYAL AVRUPA RULETİ (V205 HIGH-GRAPHICS) -->
       <div id="mg-view-roulette" class="hidden relative flex-1 flex flex-col overflow-y-auto custom-scroll mg-roul-table-bg p-2.5 space-y-2">
-        <!-- Dimmed Backdrop when Roulette Wheel Zooms into Center during Spin -->
-        <div id="mg-roul-spin-backdrop" class="hidden pointer-events-none absolute inset-0 z-[35] bg-black/68 backdrop-blur-[2px] transition-opacity duration-300"></div>
+        <!-- Dimmed Backdrop when Roulette Wheel Zooms into Center during Spin (0-Lag No Blur) -->
+        <div id="mg-roul-spin-backdrop" class="hidden pointer-events-none absolute inset-0 z-[35] bg-black/74"></div>
 
         <!-- Top Info Strip: History + Round -->
         <div class="relative z-[12] flex items-center justify-between gap-2 px-2.5 py-1 rounded-2xl bg-black/50 border border-amber-400/35 shadow-inner">
@@ -8178,8 +8311,7 @@
         <!-- Curved Gold-Trimmed Roulette Wheel Arch + Zoomable Ultra-HD 560x560 Canvas -->
         <div class="mg-roul-arch">
           <div id="mg-roul-wheel-wrap" class="mg-roul-wheel-wrap">
-            <div class="pointer-events-none absolute -inset-3 rounded-full bg-[radial-gradient(circle,rgba(251,191,36,0.26)_0%,rgba(225,29,72,0.12)_50%,transparent_72%)] blur-sm"></div>
-            <canvas id="mg-roulette-canvas" width="560" height="560" class="relative z-[1] w-[166px] h-[166px] sm:w-[184px] sm:h-[184px] block drop-shadow-[0_14px_30px_rgba(0,0,0,0.92)]"></canvas>
+            <canvas id="mg-roulette-canvas" width="440" height="440" class="relative z-[1] w-[166px] h-[166px] sm:w-[184px] sm:h-[184px] block"></canvas>
           </div>
           <!-- Royal Status Pill right under the wheel (Başla 30 / Dönüyor / Ara ver 4) -->
           <div id="mg-roul-status-pill" class="relative z-[14] -mt-2 inline-flex items-center gap-2 px-4 py-1 rounded-full bg-gradient-to-b from-[#5e2a10] to-[#2c1106] border border-amber-300/75 shadow-[0_6px_18px_rgba(0,0,0,0.75)]">
@@ -8299,6 +8431,56 @@
             <button id="btn-mg-roul-clear" type="button" class="px-3 py-2 rounded-xl bg-gradient-to-b from-rose-500 to-rose-800 hover:brightness-110 border border-amber-300/60 text-white text-[10px] font-black shadow-lg transition active:scale-95">Temizle</button>
           </div>
         </div>
+      </div>
+      <!-- VIEW D: ⚡ OLYMPUS TUMBLE (6x5) HIGH-GRAPHICS -->
+      <div id="mg-view-olympus" class="hidden relative flex-1 flex flex-col overflow-y-auto custom-scroll oly-bg p-2.5 space-y-2">
+        <!-- Temple Top HUD: Title, Global Multiplier, Free Spins, Tur Kazancı -->
+        <div class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-2xl bg-black/50 border border-amber-400/40">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="w-7 h-7 rounded-xl bg-gradient-to-br from-amber-300 to-orange-600 flex items-center justify-center text-base shadow">⚡</span>
+            <div class="leading-tight">
+              <p class="text-[11px] font-black text-amber-200 tracking-wide">OLYMPUS 6×5</p>
+              <p id="mg-oly-status" class="text-[9px] font-bold text-violet-200/80">8+ aynı mücevher kazanır!</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="mg-oly-fs-badge" class="hidden px-2 py-0.5 rounded-full bg-fuchsia-600/80 border border-amber-300 text-[10px] font-black text-white">🎁 FS: <span id="mg-oly-fs-cnt">0</span></span>
+            <span class="px-2 py-0.5 rounded-xl bg-amber-500/20 border border-amber-400/55 text-[10px] font-black text-amber-200">⚡ <span id="mg-oly-mult">1x</span></span>
+            <span class="px-2 py-0.5 rounded-xl bg-emerald-500/20 border border-emerald-400/55 text-[10px] font-black text-emerald-300">+<span id="mg-oly-win">0</span></span>
+          </div>
+        </div>
+
+        <!-- 6x5 Golden Temple Grid -->
+        <div class="oly-frame">
+          <div id="mg-olympus-grid" class="oly-grid"></div>
+          <!-- Celebration / Big Win / Free Spin Overlay Banner -->
+          <div id="mg-olympus-banner" class="hidden pointer-events-none absolute inset-x-4 top-1/2 -translate-y-1/2 z-[20] rounded-2xl p-3 bg-gradient-to-b from-[#7c2d12]/96 via-[#451a03]/98 to-[#1c0a02]/98 border-2 border-amber-300 shadow-[0_14px_40px_rgba(0,0,0,0.95)] text-center space-y-0.5">
+            <p id="mg-oly-banner-title" class="text-sm font-black text-amber-300 tracking-wider uppercase">⚡ SÜPER KAZANÇ ⚡</p>
+            <p id="mg-oly-banner-val" class="text-2xl font-black text-white drop-shadow">+0 🪙</p>
+            <p id="mg-oly-banner-sub" class="text-[10px] font-bold text-amber-200/90"></p>
+          </div>
+        </div>
+
+        <!-- Bet Chips Selector + Turbo / Auto Toggles -->
+        <div class="flex items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
+            <button type="button" class="oly-bet-pill is-selected" data-val="1000">1K</button>
+            <button type="button" class="oly-bet-pill" data-val="5000">5K</button>
+            <button type="button" class="oly-bet-pill" data-val="25000">25K</button>
+            <button type="button" class="oly-bet-pill" data-val="100000">100K</button>
+            <button type="button" class="oly-bet-pill" data-val="500000">500K</button>
+            <button type="button" class="oly-bet-pill" data-val="1000000">1M</button>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="btn-mg-oly-turbo" type="button" class="px-2 py-1.5 rounded-xl bg-white/10 border border-white/15 text-[10px] font-black text-slate-200 transition">⚡ Hızlı</button>
+            <button id="btn-mg-oly-auto" type="button" class="px-2 py-1.5 rounded-xl bg-white/10 border border-white/15 text-[10px] font-black text-slate-200 transition">🔄 Oto</button>
+          </div>
+        </div>
+
+        <!-- Main Spin Button -->
+        <button id="btn-mg-oly-spin" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-500 to-orange-500 hover:brightness-110 active:scale-[0.98] border border-amber-200/80 text-[#1c1004] text-sm font-black shadow-[0_6px_22px_rgba(245,158,11,0.5)] transition cursor-pointer">
+          ⚡ DÖNDÜR (1K 🪙)
+        </button>
       </div>
     </div>
   </div>
@@ -40351,18 +40533,15 @@ ${shareUrl}`;
           fly.style.background = st.bg;
           fly.style.color = st.color;
           if (st.color === '#1c1917') fly.style.textShadow = 'none';
-          fly.style.left = startX + 'px';
-          fly.style.top = startY + 'px';
+          fly.style.transform = `translate3d(${startX}px, ${startY}px, 0) scale(1.05)`;
           document.body.appendChild(fly);
           requestAnimationFrame(() => {
             requestAnimationFrame(() => {
-              fly.style.left = endX + 'px';
-              fly.style.top = endY + 'px';
-              fly.style.transform = 'translate(-50%, -50%) scale(0.76) rotate(360deg)';
+              fly.style.transform = `translate3d(${endX}px, ${endY}px, 0) scale(0.8)`;
             });
           });
-          setTimeout(() => { fly.style.opacity = '0'; }, 310);
-          setTimeout(() => { fly.remove(); }, 460);
+          setTimeout(() => { fly.style.opacity = '0'; }, 240);
+          setTimeout(() => { fly.remove(); }, 380);
         } catch (_) {}
       }
 
@@ -40409,7 +40588,7 @@ ${shareUrl}`;
                 if (!chips.some(c => String(c.id) === cid)) el.remove();
                 else existingIds.add(cid);
               });
-              chips.slice(-18).forEach((c) => {
+              chips.slice(-12).forEach((c) => {
                 const cid = String(c.id);
                 if (existingIds.has(cid)) return;
                 const el = document.createElement('span');
@@ -40552,7 +40731,135 @@ ${shareUrl}`;
         renderRouletteZones();
       }
 
-      // Ultra-HD 440x440 Retina European Roulette Canvas
+      // Ultra-Smooth 60FPS Offscreen-Sprite-Cached European Roulette Canvas (Zero Lag!)
+      let _roulBowlSprite = null;
+      let _roulWheelSprite = null;
+      let _roulLastClk = '';
+      let _roulLastPhase = '';
+      let _roulLastZoom = null;
+
+      function ensureRouletteSprites(W, H) {
+        if (_roulBowlSprite && _roulWheelSprite && _roulBowlSprite.width === W) return;
+        const cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.48;
+        const slice = (Math.PI * 2) / 37;
+
+        // 1. Static Mahogany Bowl + Gold Rim + 8 Diamond Deflectors (drawn ONCE!)
+        const bowl = document.createElement('canvas');
+        bowl.width = W; bowl.height = H;
+        const bctx = bowl.getContext('2d');
+        const woodGrad = bctx.createRadialGradient(cx - 26, cy - 26, R * 0.62, cx, cy, R);
+        woodGrad.addColorStop(0, '#c27130');
+        woodGrad.addColorStop(0.55, '#7c3912');
+        woodGrad.addColorStop(0.85, '#471d06');
+        woodGrad.addColorStop(1, '#1e0b02');
+        bctx.fillStyle = woodGrad;
+        bctx.beginPath(); bctx.arc(cx, cy, R, 0, Math.PI * 2); bctx.fill();
+        bctx.strokeStyle = '#f59e0b';
+        bctx.lineWidth = 5;
+        bctx.stroke();
+
+        bctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+        bctx.lineWidth = 10;
+        bctx.beginPath(); bctx.arc(cx, cy, R * 0.85, 0, Math.PI * 2); bctx.stroke();
+
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI) / 4;
+          const dx = cx + Math.cos(a) * (R * 0.90);
+          const dy = cy + Math.sin(a) * (R * 0.90);
+          bctx.save();
+          bctx.translate(dx, dy);
+          bctx.rotate(a);
+          bctx.fillStyle = '#fef08a';
+          bctx.beginPath();
+          bctx.moveTo(0, -6); bctx.lineTo(4, 0); bctx.lineTo(0, 6); bctx.lineTo(-4, 0);
+          bctx.closePath();
+          bctx.fill();
+          bctx.restore();
+        }
+        _roulBowlSprite = bowl;
+
+        // 2. Rotating 37-Pocket Wheel + Numbers + Center Cone + Brass Turret + Ruby Jewel (drawn ONCE!)
+        const wheel = document.createElement('canvas');
+        wheel.width = W; wheel.height = H;
+        const wctx = wheel.getContext('2d');
+        wctx.translate(cx, cy);
+        const outerP = R * 0.80;
+        const innerP = R * 0.55;
+        for (let i = 0; i < 37; i++) {
+          const num = EU_WHEEL_ORDER[i];
+          const a0 = i * slice;
+          const a1 = a0 + slice;
+          wctx.beginPath();
+          wctx.moveTo(Math.cos(a0) * innerP, Math.sin(a0) * innerP);
+          wctx.arc(0, 0, outerP, a0, a1);
+          wctx.arc(0, 0, innerP, a1, a0, true);
+          wctx.closePath();
+          wctx.fillStyle = num === 0 ? '#15803d' : (EU_RED_SET.has(num) ? '#b91c1c' : '#0f172a');
+          wctx.fill();
+          wctx.strokeStyle = '#fbbf24';
+          wctx.lineWidth = 1.4;
+          wctx.stroke();
+
+          wctx.save();
+          wctx.rotate(a0 + slice / 2);
+          wctx.translate(outerP * 0.87, 0);
+          wctx.rotate(Math.PI / 2);
+          wctx.fillStyle = '#ffffff';
+          wctx.font = '900 14px system-ui, sans-serif';
+          wctx.textAlign = 'center';
+          wctx.textBaseline = 'middle';
+          wctx.fillText(String(num), 0, 0);
+          wctx.restore();
+        }
+        wctx.strokeStyle = '#fde047';
+        wctx.lineWidth = 4;
+        wctx.beginPath(); wctx.arc(0, 0, innerP, 0, Math.PI * 2); wctx.stroke();
+
+        const coneGrad = wctx.createRadialGradient(-14, -14, 8, 0, 0, innerP);
+        coneGrad.addColorStop(0, '#d98a42');
+        coneGrad.addColorStop(0.55, '#8c4416');
+        coneGrad.addColorStop(1, '#3b1805');
+        wctx.fillStyle = coneGrad;
+        wctx.beginPath(); wctx.arc(0, 0, innerP - 2, 0, Math.PI * 2); wctx.fill();
+
+        for (let i = 0; i < 4; i++) {
+          const a = (i * Math.PI) / 2;
+          wctx.strokeStyle = '#fef08a';
+          wctx.lineWidth = 6;
+          wctx.lineCap = 'round';
+          wctx.beginPath();
+          wctx.moveTo(0, 0);
+          wctx.lineTo(Math.cos(a) * (innerP * 0.70), Math.sin(a) * (innerP * 0.70));
+          wctx.stroke();
+          wctx.fillStyle = '#fbbf24';
+          wctx.beginPath();
+          wctx.arc(Math.cos(a) * (innerP * 0.70), Math.sin(a) * (innerP * 0.70), 8, 0, Math.PI * 2);
+          wctx.fill();
+          wctx.fillStyle = '#ffffff';
+          wctx.beginPath();
+          wctx.arc(Math.cos(a) * (innerP * 0.70) - 2, Math.sin(a) * (innerP * 0.70) - 2, 2.5, 0, Math.PI * 2);
+          wctx.fill();
+        }
+        const capGrad = wctx.createRadialGradient(-6, -6, 2, 0, 0, 22);
+        capGrad.addColorStop(0, '#fffbeb');
+        capGrad.addColorStop(0.45, '#fbbf24');
+        capGrad.addColorStop(0.85, '#b45309');
+        capGrad.addColorStop(1, '#451a03');
+        wctx.fillStyle = capGrad;
+        wctx.beginPath(); wctx.arc(0, 0, 22, 0, Math.PI * 2); wctx.fill();
+        wctx.strokeStyle = '#fef08a';
+        wctx.lineWidth = 2;
+        wctx.stroke();
+
+        const gemGrad = wctx.createRadialGradient(-2, -2, 1, 0, 0, 7);
+        gemGrad.addColorStop(0, '#fecdd3');
+        gemGrad.addColorStop(0.5, '#e11d48');
+        gemGrad.addColorStop(1, '#881337');
+        wctx.fillStyle = gemGrad;
+        wctx.beginPath(); wctx.arc(0, 0, 7, 0, Math.PI * 2); wctx.fill();
+        _roulWheelSprite = wheel;
+      }
+
       function drawRouletteCanvas(perfNow) {
         const canvas = document.getElementById('mg-roulette-canvas');
         if (!canvas) return;
@@ -40561,27 +40868,38 @@ ${shareUrl}`;
         const cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.48;
         const sNow = getServerNowMs();
 
-        const clk = document.getElementById('mg-roulette-clock');
-        const phLbl = document.getElementById('mg-roulette-phase-lbl');
-        const wheelWrap = document.getElementById('mg-roul-wheel-wrap');
-        const spinBg = document.getElementById('mg-roul-spin-backdrop');
-        const isSpinning = roul.phase === 'spinning';
-        if (wheelWrap) wheelWrap.classList.toggle('is-zoomed', isSpinning);
-        if (spinBg) spinBg.classList.toggle('hidden', !isSpinning);
+        ensureRouletteSprites(W, H);
 
-        if (clk) {
-          if (roul.phase === 'betting') {
-            const rem = Math.max(0, Math.min(30, Math.ceil((roul.phaseEndsAt - sNow) / 1000)));
-            clk.textContent = String(rem);
-            if (phLbl) phLbl.textContent = 'Başla';
-          } else if (roul.phase === 'spinning') {
-            clk.textContent = '••';
-            if (phLbl) phLbl.textContent = 'Dönüyor';
-          } else {
-            const remRes = Math.max(0, Math.ceil((roul.phaseEndsAt - sNow) / 1000));
-            clk.textContent = String(remRes);
-            if (phLbl) phLbl.textContent = 'Ara ver';
-          }
+        // Only mutate DOM when values actually change (zero per-frame DOM thrash!)
+        const isSpinning = roul.phase === 'spinning';
+        if (_roulLastZoom !== isSpinning) {
+          _roulLastZoom = isSpinning;
+          const wheelWrap = document.getElementById('mg-roul-wheel-wrap');
+          const spinBg = document.getElementById('mg-roul-spin-backdrop');
+          if (wheelWrap) wheelWrap.classList.toggle('is-zoomed', isSpinning);
+          if (spinBg) spinBg.classList.toggle('hidden', !isSpinning);
+        }
+
+        let nextClk = '30', nextPh = 'Başla';
+        if (roul.phase === 'betting') {
+          nextClk = String(Math.max(0, Math.min(30, Math.ceil((roul.phaseEndsAt - sNow) / 1000))));
+          nextPh = 'Başla';
+        } else if (roul.phase === 'spinning') {
+          nextClk = '••';
+          nextPh = 'Dönüyor';
+        } else {
+          nextClk = String(Math.max(0, Math.ceil((roul.phaseEndsAt - sNow) / 1000)));
+          nextPh = 'Ara ver';
+        }
+        if (nextClk !== _roulLastClk) {
+          _roulLastClk = nextClk;
+          const clk = document.getElementById('mg-roulette-clock');
+          if (clk) clk.textContent = nextClk;
+        }
+        if (nextPh !== _roulLastPhase) {
+          _roulLastPhase = nextPh;
+          const phLbl = document.getElementById('mg-roulette-phase-lbl');
+          if (phLbl) phLbl.textContent = nextPh;
         }
 
         const slice = (Math.PI * 2) / 37;
@@ -40597,7 +40915,6 @@ ${shareUrl}`;
           const targetPocketAngle = roul.wheelAngle + winIdx * slice + slice / 2;
           const extraRevs = (1 - easeOut) * Math.PI * 10;
           roul.ballAngle = targetPocketAngle - extraRevs;
-          // Realistic drop + tiny bounce at t=0.80..0.95
           if (t < 0.68) roul.ballRadiusPct = 0.85;
           else if (t < 0.84) roul.ballRadiusPct = 0.85 - ((t - 0.68) / 0.16) * 0.22;
           else roul.ballRadiusPct = 0.63 + Math.abs(Math.sin((t - 0.84) * Math.PI * 14)) * 0.03 * (1 - t);
@@ -40609,156 +40926,26 @@ ${shareUrl}`;
         }
 
         ctx.clearRect(0, 0, W, H);
-
-        // 1. Luxury Polished Burl-Mahogany Rim with Metallic Gold Trim
-        const woodGrad = ctx.createRadialGradient(cx - 28, cy - 28, R * 0.62, cx, cy, R);
-        woodGrad.addColorStop(0, '#b8682b');
-        woodGrad.addColorStop(0.55, '#7c3912');
-        woodGrad.addColorStop(0.85, '#471d06');
-        woodGrad.addColorStop(1, '#1e0b02');
-        ctx.fillStyle = woodGrad;
-        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
-
-        ctx.strokeStyle = '#f59e0b';
-        ctx.lineWidth = 5;
-        ctx.stroke();
-
-        // Recessed Ball Track Ring
-        ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
-        ctx.lineWidth = 10;
-        ctx.beginPath(); ctx.arc(cx, cy, R * 0.85, 0, Math.PI * 2); ctx.stroke();
-
-        // 8 Polished Gold Diamond Deflectors
-        for (let i = 0; i < 8; i++) {
-          const a = (i * Math.PI) / 4;
-          const dx = cx + Math.cos(a) * (R * 0.90);
-          const dy = cy + Math.sin(a) * (R * 0.90);
-          ctx.save();
-          ctx.translate(dx, dy);
-          ctx.rotate(a);
-          ctx.fillStyle = '#fef08a';
-          ctx.beginPath();
-          ctx.moveTo(0, -6); ctx.lineTo(4, 0); ctx.lineTo(0, 6); ctx.lineTo(-4, 0);
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
-        }
-
-        // 2. Rotating 37 European Number Pockets
+        // Draw cached bowl (1 drawImage!)
+        ctx.drawImage(_roulBowlSprite, 0, 0);
+        // Draw cached rotating wheel (1 drawImage!)
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(roul.wheelAngle);
-
-        const outerP = R * 0.80;
-        const innerP = R * 0.55;
-        for (let i = 0; i < 37; i++) {
-          const num = EU_WHEEL_ORDER[i];
-          const a0 = i * slice;
-          const a1 = a0 + slice;
-          const isWinPocket = roul.phase === 'result' && Number(roul.winningNumber) === num;
-
-          ctx.beginPath();
-          ctx.moveTo(Math.cos(a0) * innerP, Math.sin(a0) * innerP);
-          ctx.arc(0, 0, outerP, a0, a1);
-          ctx.arc(0, 0, innerP, a1, a0, true);
-          ctx.closePath();
-
-          if (isWinPocket) {
-            ctx.fillStyle = '#eab308';
-          } else {
-            ctx.fillStyle = num === 0 ? '#15803d' : (EU_RED_SET.has(num) ? '#b91c1c' : '#0f172a');
-          }
-          ctx.fill();
-          ctx.strokeStyle = '#fbbf24';
-          ctx.lineWidth = 1.4;
-          ctx.stroke();
-
-          // Crisp Pocket Number
-          ctx.save();
-          ctx.rotate(a0 + slice / 2);
-          ctx.translate(outerP * 0.87, 0);
-          ctx.rotate(Math.PI / 2);
-          ctx.fillStyle = isWinPocket ? '#1c1917' : '#ffffff';
-          ctx.font = '900 17px system-ui, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(String(num), 0, 0);
-          ctx.restore();
-        }
-
-        // Inner Brushed-Gold Separator Ring
-        ctx.strokeStyle = '#fde047';
-        ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.arc(0, 0, innerP, 0, Math.PI * 2); ctx.stroke();
-
-        // Mahogany Center Cone with Specular Sheen
-        const coneGrad = ctx.createRadialGradient(-14, -14, 8, 0, 0, innerP);
-        coneGrad.addColorStop(0, '#d98a42');
-        coneGrad.addColorStop(0.55, '#8c4416');
-        coneGrad.addColorStop(1, '#3b1805');
-        ctx.fillStyle = coneGrad;
-        ctx.beginPath(); ctx.arc(0, 0, innerP - 2, 0, Math.PI * 2); ctx.fill();
-
-        // 4-Arm Gleaming Brass Turret
-        for (let i = 0; i < 4; i++) {
-          const a = (i * Math.PI) / 2;
-          ctx.strokeStyle = '#fef08a';
-          ctx.lineWidth = 6;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.lineTo(Math.cos(a) * (innerP * 0.70), Math.sin(a) * (innerP * 0.70));
-          ctx.stroke();
-          ctx.fillStyle = '#fbbf24';
-          ctx.beginPath();
-          ctx.arc(Math.cos(a) * (innerP * 0.70), Math.sin(a) * (innerP * 0.70), 8, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(Math.cos(a) * (innerP * 0.70) - 2, Math.sin(a) * (innerP * 0.70) - 2, 2.5, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        const capGrad = ctx.createRadialGradient(-6, -6, 2, 0, 0, 22);
-        capGrad.addColorStop(0, '#fffbeb');
-        capGrad.addColorStop(0.45, '#fbbf24');
-        capGrad.addColorStop(0.85, '#b45309');
-        capGrad.addColorStop(1, '#451a03');
-        ctx.fillStyle = capGrad;
-        ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#fef08a';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        // Center Ruby Jewel
-        const gemGrad = ctx.createRadialGradient(-2, -2, 1, 0, 0, 7);
-        gemGrad.addColorStop(0, '#fecdd3');
-        gemGrad.addColorStop(0.5, '#e11d48');
-        gemGrad.addColorStop(1, '#881337');
-        ctx.fillStyle = gemGrad;
-        ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.drawImage(_roulWheelSprite, -cx, -cy);
         ctx.restore();
 
-        // 3. Gleaming 3D Ivory Ball with Luminous Motion Trail
+        // Draw gleaming 3D Ivory Ball
         if (roul.phase === 'spinning' || roul.phase === 'result') {
-          if (roul.phase === 'spinning') {
-            for (let tr = 4; tr >= 1; tr--) {
-              const ta = roul.ballAngle + tr * 0.14;
-              const tx = cx + Math.cos(ta) * (R * roul.ballRadiusPct);
-              const ty = cy + Math.sin(ta) * (R * roul.ballRadiusPct);
-              ctx.fillStyle = `rgba(254, 240, 138, ${(0.22 - tr * 0.045).toFixed(2)})`;
-              ctx.beginPath(); ctx.arc(tx, ty, 8.5 - tr * 1.1, 0, Math.PI * 2); ctx.fill();
-            }
-          }
           const bx = cx + Math.cos(roul.ballAngle) * (R * roul.ballRadiusPct);
           const by = cy + Math.sin(roul.ballAngle) * (R * roul.ballRadiusPct);
-          ctx.fillStyle = 'rgba(0,0,0,0.55)';
-          ctx.beginPath(); ctx.arc(bx + 3, by + 4, 9.8, 0, Math.PI * 2); ctx.fill();
-          const bGrad = ctx.createRadialGradient(bx - 3, by - 3, 1.5, bx, by, 9.8);
-          bGrad.addColorStop(0, '#ffffff');
-          bGrad.addColorStop(0.6, '#f8fafc');
-          bGrad.addColorStop(1, '#64748b');
-          ctx.fillStyle = bGrad;
-          ctx.beginPath(); ctx.arc(bx, by, 9.8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(0,0,0,0.48)';
+          ctx.beginPath(); ctx.arc(bx + 2.5, by + 3.5, 9, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(bx, by, 9, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
         }
       }
 
@@ -41095,6 +41282,9 @@ ${shareUrl}`;
           document.getElementById('mg-roulette-result-card')?.classList.add('hidden');
           renderRouletteZones();
         });
+        socket.on('mg-olympus-result', (d) => {
+          if (typeof handleOlympusServerResult === 'function') handleOlympusServerResult(d);
+        });
       }
 
       let rafId = 0;
@@ -41112,19 +41302,21 @@ ${shareUrl}`;
         const views = {
           hub: document.getElementById('mg-view-hub'),
           crash: document.getElementById('mg-view-crash'),
-          roulette: document.getElementById('mg-view-roulette')
+          roulette: document.getElementById('mg-view-roulette'),
+          olympus: document.getElementById('mg-view-olympus')
         };
         const tabs = {
           hub: document.getElementById('mg-tab-hub'),
           crash: document.getElementById('mg-tab-crash'),
-          roulette: document.getElementById('mg-tab-roulette')
+          roulette: document.getElementById('mg-tab-roulette'),
+          olympus: document.getElementById('mg-tab-olympus')
         };
         Object.keys(views).forEach(k => {
           if (views[k]) views[k].classList.toggle('hidden', k !== tab);
           if (tabs[k]) {
             tabs[k].className = k === tab
-              ? 'px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-gradient-to-r from-amber-500 to-fuchsia-600 text-white shadow transition'
-              : 'px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition';
+              ? 'px-2 py-1.5 rounded-xl text-[10px] font-black bg-gradient-to-r from-amber-500 to-fuchsia-600 text-white shadow transition'
+              : 'px-2 py-1.5 rounded-xl text-[10px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition';
           }
         });
         refreshWalletDisplay();
@@ -41134,6 +41326,9 @@ ${shareUrl}`;
         }
         if (tab === 'roulette') {
           renderRouletteHistory(); renderRouletteLivePlayers(); renderRouletteZones();
+        }
+        if (tab === 'olympus' && typeof initOlympusBoardIfNeeded === 'function') {
+          initOlympusBoardIfNeeded();
         }
       }
 
@@ -41233,6 +41428,374 @@ ${shareUrl}`;
         if (pid && typeof socket !== 'undefined' && socket && socket.connected) {
           socket.emit('mg_crash_set_auto', { playerId: pid, autoCashout: Number(e.target.value || 0) });
         }
+      });
+
+      // =========================================================
+      // V206: OLYMPUS TUMBLE (6x5) HIGH-GRAPHICS CLIENT ENGINE
+      // =========================================================
+      const OLY_SYMBOLS = [
+        { ico: '💎', bg: 'radial-gradient(circle at 32% 28%, #38bdf8, #1d4ed8 65%, #0f172a)', bd: 'rgba(56,189,248,0.55)' },
+        { ico: '💚', bg: 'radial-gradient(circle at 32% 28%, #4ade80, #15803d 65%, #052e16)', bd: 'rgba(74,222,128,0.55)' },
+        { ico: '💛', bg: 'radial-gradient(circle at 32% 28%, #fde047, #ca8a04 65%, #422006)', bd: 'rgba(250,204,21,0.55)' },
+        { ico: '💜', bg: 'radial-gradient(circle at 32% 28%, #c084fc, #7e22ce 65%, #2e1065)', bd: 'rgba(192,132,252,0.55)' },
+        { ico: '❤️', bg: 'radial-gradient(circle at 32% 28%, #fb7185, #be123c 65%, #4c0519)', bd: 'rgba(251,113,133,0.55)' },
+        { ico: '🏆', bg: 'radial-gradient(circle at 32% 28%, #fcd34d, #b45309 65%, #451a03)', bd: 'rgba(251,191,36,0.72)' },
+        { ico: '💍', bg: 'radial-gradient(circle at 32% 28%, #f472b6, #9d174d 65%, #3b0764)', bd: 'rgba(244,114,182,0.72)' },
+        { ico: '⏳', bg: 'radial-gradient(circle at 32% 28%, #22d3ee, #0e7490 65%, #083344)', bd: 'rgba(34,211,238,0.72)' },
+        { ico: '👑', bg: 'radial-gradient(circle at 32% 28%, #fef08a, #d97706 62%, #78350f)', bd: 'rgba(254,240,138,0.92)' },
+        { ico: '⚡', bg: 'radial-gradient(circle at 32% 28%, #fef08a, #ea580c 60%, #7c2d12)', bd: '#fef08a', isScatter: true },
+        { ico: '✨', bg: 'radial-gradient(circle at 32% 28%, #34d399, #059669 60%, #064e3b)', bd: '#6ee7b7', isMult: true }
+      ];
+      const OLY_OFF_PAY = {
+        0: [0.25, 0.75, 2.0], 1: [0.40, 0.90, 4.0], 2: [0.50, 1.00, 5.0],
+        3: [0.80, 1.20, 8.0], 4: [1.00, 1.50, 10.0], 5: [1.50, 2.00, 12.0],
+        6: [2.00, 5.00, 15.0], 7: [2.50, 10.0, 25.0], 8: [10.0, 25.0, 50.0]
+      };
+      const oly = {
+        bet: 1000,
+        spinning: false,
+        turbo: false,
+        auto: false,
+        freeSpins: 0,
+        globalMult: 0,
+        boardReady: false,
+        pendingGold: null
+      };
+
+      function playOlyTone(freq, dur, type) {
+        try {
+          if (!soundEnabled) return;
+          const ac = mgAudio.ensure();
+          if (!ac) return;
+          const o = ac.createOscillator(), g = ac.createGain();
+          o.type = type || 'triangle';
+          o.frequency.setValueAtTime(freq, ac.currentTime);
+          g.gain.setValueAtTime(0.11, ac.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+          o.connect(g); g.connect(ac.destination);
+          o.start(); o.stop(ac.currentTime + dur);
+        } catch (_) {}
+      }
+
+      function getOlyMultStyle(m) {
+        if (m >= 50) return { bg: 'radial-gradient(circle at 32% 28%, #fef08a, #dc2626 62%, #450a0a)', bd: '#fef08a' };
+        if (m >= 20) return { bg: 'radial-gradient(circle at 32% 28%, #e879f9, #9333ea 62%, #3b0764)', bd: '#f0abfc' };
+        if (m >= 8)  return { bg: 'radial-gradient(circle at 32% 28%, #38bdf8, #1d4ed8 62%, #172554)', bd: '#7dd3fc' };
+        return { bg: 'radial-gradient(circle at 32% 28%, #4ade80, #15803d 62%, #052e16)', bd: '#86efac' };
+      }
+
+      function renderOlympusCell(cell, idx, dropDelayMs) {
+        const sym = OLY_SYMBOLS[cell.s] || OLY_SYMBOLS[0];
+        const el = document.createElement('div');
+        el.className = 'oly-cell' + (dropDelayMs >= 0 ? ' is-drop' : '');
+        el.dataset.idx = String(idx);
+        if (dropDelayMs >= 0) el.style.animationDelay = dropDelayMs + 'ms';
+        if (cell.s === 10) {
+          const ms = getOlyMultStyle(cell.m || 2);
+          el.style.background = ms.bg;
+          el.style.borderColor = ms.bd;
+          el.innerHTML = `<span class="oly-mult-badge">${cell.m || 2}x</span>`;
+        } else if (cell.s === 9) {
+          el.style.background = sym.bg;
+          el.style.borderColor = sym.bd;
+          el.innerHTML = `<span class="oly-gem-ico">⚡</span><span class="oly-scatter-tag">SCATTER</span>`;
+        } else {
+          el.style.background = sym.bg;
+          el.style.borderColor = sym.bd;
+          el.innerHTML = `<span class="oly-gem-ico">${sym.ico}</span>`;
+        }
+        return el;
+      }
+
+      function renderOlympusGrid(grid, withDrop) {
+        const wrap = document.getElementById('mg-olympus-grid');
+        if (!wrap) return;
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < 30; i++) {
+          const col = i % 6;
+          const row = Math.floor(i / 6);
+          const delay = withDrop ? (col * 28 + (4 - row) * 14) : -1;
+          frag.appendChild(renderOlympusCell(grid[i] || { s: 0, m: 0 }, i, delay));
+        }
+        wrap.innerHTML = '';
+        wrap.appendChild(frag);
+      }
+
+      function updateOlympusControls() {
+        const btn = document.getElementById('btn-mg-oly-spin');
+        const fsBadge = document.getElementById('mg-oly-fs-badge');
+        const fsCnt = document.getElementById('mg-oly-fs-cnt');
+        if (fsBadge) fsBadge.classList.toggle('hidden', oly.freeSpins <= 0);
+        if (fsCnt) fsCnt.textContent = String(oly.freeSpins);
+        if (!btn) return;
+        if (oly.spinning) {
+          btn.disabled = true;
+          btn.textContent = '⚡ DÖNÜYOR...';
+          btn.className = 'w-full py-3 rounded-2xl bg-slate-800/90 border border-amber-400/40 text-amber-200 text-sm font-black cursor-default';
+        } else if (oly.freeSpins > 0) {
+          btn.disabled = false;
+          btn.textContent = `🎁 ÜCRETSİZ DÖNDÜR (${oly.freeSpins} Kaldı)`;
+          btn.className = 'w-full py-3 rounded-2xl bg-gradient-to-r from-fuchsia-500 via-purple-500 to-amber-400 hover:brightness-110 active:scale-[0.98] border border-amber-200 text-white text-sm font-black shadow-[0_6px_22px_rgba(217,70,239,0.55)] transition cursor-pointer';
+        } else {
+          btn.disabled = false;
+          btn.textContent = `⚡ DÖNDÜR (${fmtShort(oly.bet)} 🪙)`;
+          btn.className = 'w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-500 to-orange-500 hover:brightness-110 active:scale-[0.98] border border-amber-200/80 text-[#1c1004] text-sm font-black shadow-[0_6px_22px_rgba(245,158,11,0.5)] transition cursor-pointer';
+        }
+      }
+
+      function initOlympusBoardIfNeeded() {
+        if (oly.boardReady) { updateOlympusControls(); return; }
+        oly.boardReady = true;
+        const initGrid = Array.from({ length: 30 }, () => ({ s: cryptoRandInt(9), m: 0 }));
+        initGrid[7] = { s: 9, m: 0 };
+        initGrid[14] = { s: 10, m: 10 };
+        initGrid[22] = { s: 8, m: 0 };
+        renderOlympusGrid(initGrid, false);
+        updateOlympusControls();
+      }
+
+      function runOfflineOlympusSpin(betAmt, isFS) {
+        const roll = () => {
+          const r = cryptoRandInt(100);
+          if (r < 3) return { s: 9, m: 0 };
+          if (r < 6) {
+            const mp = [2, 2, 3, 3, 5, 8, 10, 15, 25, 50];
+            return { s: 10, m: mp[cryptoRandInt(mp.length)] };
+          }
+          return { s: cryptoRandInt(9), m: 0 };
+        };
+        let grid = Array.from({ length: 30 }, roll);
+        const steps = [];
+        let rawWin = 0;
+        for (let c = 0; c < 12; c++) {
+          const counts = {};
+          for (let i = 0; i < 30; i++) {
+            const s = grid[i].s;
+            if (s <= 8) { if (!counts[s]) counts[s] = []; counts[s].push(i); }
+          }
+          const wins = [], rem = new Set();
+          let stepWin = 0;
+          for (const [ks, idxs] of Object.entries(counts)) {
+            if (idxs.length >= 8) {
+              const t = OLY_OFF_PAY[Number(ks)];
+              const m = idxs.length >= 12 ? t[2] : (idxs.length >= 10 ? t[1] : t[0]);
+              const pay = Math.round(betAmt * m);
+              stepWin += pay;
+              wins.push({ s: Number(ks), count: idxs.length, payout: pay });
+              idxs.forEach(x => rem.add(x));
+            }
+          }
+          if (!wins.length) {
+            steps.push({ grid: grid.map(x => ({ ...x })), wins: [], removed: [], stepWin: 0 });
+            break;
+          }
+          rawWin += stepWin;
+          steps.push({ grid: grid.map(x => ({ ...x })), wins, removed: Array.from(rem), stepWin });
+          const next = new Array(30);
+          for (let col = 0; col < 6; col++) {
+            const surv = [];
+            for (let row = 4; row >= 0; row--) {
+              if (!rem.has(row * 6 + col)) surv.push(grid[row * 6 + col]);
+            }
+            let wr = 4;
+            for (const x of surv) next[(wr--) * 6 + col] = x;
+            while (wr >= 0) next[(wr--) * 6 + col] = roll();
+          }
+          grid = next;
+        }
+        let sc = 0, bMult = 0, mOrbs = [];
+        for (let i = 0; i < 30; i++) {
+          if (grid[i].s === 9) sc++;
+          else if (grid[i].s === 10) { bMult += grid[i].m; mOrbs.push({ idx: i, m: grid[i].m }); }
+        }
+        const fsAward = (!isFS && sc >= 4) ? 10 : ((isFS && sc >= 3) ? 5 : 0);
+        const scWin = (!isFS && sc >= 4) ? Math.round(betAmt * (sc >= 6 ? 10 : (sc === 5 ? 5 : 3))) : 0;
+        let nextGMult = isFS ? oly.globalMult : 0;
+        let appliedMult = 1;
+        if (rawWin > 0) {
+          if (isFS) { nextGMult += bMult; appliedMult = Math.max(1, nextGMult); }
+          else appliedMult = Math.max(1, bMult);
+        }
+        const totalWin = Math.round(rawWin * appliedMult) + scWin;
+        let remFS = Math.max(0, (isFS ? oly.freeSpins - 1 : 0) + fsAward);
+        return {
+          ok: true, betAmount: betAmt, wasFreeSpin: isFS, steps,
+          rawTumbleWin: rawWin, boardMultSum: bMult, appliedMult, multOrbs: mOrbs,
+          scatterCount: sc, scatterWin: scWin, freeSpinsAwarded: fsAward,
+          freeSpinsRemaining: remFS, globalMult: remFS > 0 ? nextGMult : 0, totalWin
+        };
+      }
+
+      const olySleep = (ms) => new Promise(r => setTimeout(r, ms));
+      async function playOlympusAnimation(d) {
+        const speed = oly.turbo ? 0.55 : 1;
+        const winEl = document.getElementById('mg-oly-win');
+        const multEl = document.getElementById('mg-oly-mult');
+        const stEl = document.getElementById('mg-oly-status');
+        const banner = document.getElementById('mg-olympus-banner');
+        const bTitle = document.getElementById('mg-oly-banner-title');
+        const bVal = document.getElementById('mg-oly-banner-val');
+        const bSub = document.getElementById('mg-oly-banner-sub');
+        if (banner) banner.classList.add('hidden');
+        if (winEl) winEl.textContent = '0';
+        if (multEl) multEl.textContent = (d.wasFreeSpin && oly.globalMult > 0 ? oly.globalMult : 1) + 'x';
+        if (stEl) stEl.textContent = d.wasFreeSpin ? '🎁 Ücretsiz Döndürme!' : '⚡ Mücevherler düşüyor...';
+
+        let runningWin = 0;
+        const steps = Array.isArray(d.steps) ? d.steps : [];
+        for (let si = 0; si < steps.length; si++) {
+          const st = steps[si];
+          renderOlympusGrid(st.grid, true);
+          playOlyTone(280 + si * 45, 0.08, 'sine');
+          await olySleep(Math.round(340 * speed));
+          if (st.removed && st.removed.length > 0) {
+            const gridEl = document.getElementById('mg-olympus-grid');
+            st.removed.forEach(idx => {
+              gridEl?.querySelector(`.oly-cell[data-idx="${idx}"]`)?.classList.add('is-win');
+            });
+            runningWin += Number(st.stepWin || 0);
+            if (winEl) winEl.textContent = runningWin.toLocaleString('tr-TR');
+            if (stEl) stEl.textContent = `💥 Kombo #${si + 1}: +${Number(st.stepWin || 0).toLocaleString('tr-TR')} 🪙`;
+            playOlyTone(520 + si * 90, 0.16, 'triangle');
+            await olySleep(Math.round(420 * speed));
+            st.removed.forEach(idx => {
+              const c = gridEl?.querySelector(`.oly-cell[data-idx="${idx}"]`);
+              if (c) { c.classList.remove('is-win'); c.classList.add('is-pop'); }
+            });
+            await olySleep(Math.round(230 * speed));
+          }
+        }
+
+        // Ignite Multiplier Orbs if there was a tumble win!
+        if (d.rawTumbleWin > 0 && d.multOrbs && d.multOrbs.length > 0) {
+          const gridEl = document.getElementById('mg-olympus-grid');
+          d.multOrbs.forEach(o => {
+            gridEl?.querySelector(`.oly-cell[data-idx="${o.idx}"]`)?.classList.add('is-mult-ignite');
+          });
+          if (multEl) multEl.textContent = d.appliedMult + 'x';
+          if (stEl) stEl.textContent = `⚡ ZEUS ÇARPANI: ${d.appliedMult}x AKTİF!`;
+          playOlyTone(880, 0.25, 'sawtooth');
+          await olySleep(Math.round(520 * speed));
+        }
+
+        oly.freeSpins = Number(d.freeSpinsRemaining || 0);
+        oly.globalMult = Number(d.globalMult || 0);
+        if (multEl) multEl.textContent = (oly.freeSpins > 0 && oly.globalMult > 0 ? oly.globalMult : (d.appliedMult || 1)) + 'x';
+        if (winEl) winEl.textContent = Number(d.totalWin || 0).toLocaleString('tr-TR');
+
+        if (typeof d.gold === 'number') {
+          setExactMyGold(d.gold);
+        } else if (d.totalWin > 0) {
+          adjustMyGold(d.totalWin, false);
+        }
+
+        if (d.freeSpinsAwarded > 0 && banner) {
+          if (bTitle) bTitle.textContent = '⚡ SCATTER BONUSU! ⚡';
+          if (bVal) bVal.textContent = `+${d.freeSpinsAwarded} FREE SPIN`;
+          if (bSub) bSub.textContent = d.totalWin > 0 ? `Anlık Kazanç: +${d.totalWin.toLocaleString('tr-TR')} 🪙` : 'Çarpanlar birikerek artar!';
+          banner.classList.remove('hidden');
+          mgAudio.playWinChime();
+          await olySleep(Math.round(1400 * speed));
+          banner.classList.add('hidden');
+        } else if (d.totalWin >= d.betAmount * 5 && banner) {
+          if (bTitle) bTitle.textContent = d.totalWin >= d.betAmount * 20 ? '👑 MEGA ZEUS KAZANCI 👑' : '⚡ SÜPER KAZANÇ ⚡';
+          if (bVal) bVal.textContent = `+${d.totalWin.toLocaleString('tr-TR')} 🪙`;
+          if (bSub) bSub.textContent = d.appliedMult > 1 ? `${d.appliedMult}x Çarpan ile!` : 'Harika kombo!';
+          banner.classList.remove('hidden');
+          mgAudio.playWinChime();
+          await olySleep(Math.round(1250 * speed));
+          banner.classList.add('hidden');
+        } else if (d.totalWin > 0) {
+          mgAudio.playWinChime();
+          if (stEl) stEl.textContent = `✅ Kazanç: +${d.totalWin.toLocaleString('tr-TR')} 🪙`;
+        } else {
+          if (stEl) stEl.textContent = '8+ aynı mücevher kazanır!';
+        }
+
+        oly.spinning = false;
+        updateOlympusControls();
+
+        if (shellOpen && activeTab === 'olympus' && (oly.auto || oly.freeSpins > 0)) {
+          setTimeout(() => {
+            if (shellOpen && activeTab === 'olympus' && !oly.spinning && (oly.auto || oly.freeSpins > 0)) {
+              triggerOlympusSpin();
+            }
+          }, oly.turbo ? 260 : 520);
+        }
+      }
+
+      function handleOlympusServerResult(d) {
+        if (!d) return;
+        if (d.rejected) {
+          oly.spinning = false;
+          oly.auto = false;
+          document.getElementById('btn-mg-oly-auto')?.classList.remove('bg-amber-500/40', 'border-amber-300', 'text-amber-200');
+          if (typeof d.gold === 'number') setExactMyGold(d.gold);
+          if (typeof showToast === 'function') showToast(`🪙 ${d.reason || 'Yeterli altının yok!'}`, 'warn');
+          updateOlympusControls();
+          return;
+        }
+        playOlympusAnimation(d);
+      }
+
+      function triggerOlympusSpin() {
+        if (oly.spinning) return;
+        const isFS = oly.freeSpins > 0;
+        const myGold = getMyGold();
+        if (!isFS && (myGold <= 0 || myGold < oly.bet)) {
+          oly.auto = false;
+          if (typeof showToast === 'function') showToast(`🪙 Yeterli altının yok! (Mevcut: ${myGold.toLocaleString('tr-TR')} 🪙)`, 'warn');
+          updateOlympusControls();
+          return;
+        }
+        oly.spinning = true;
+        updateOlympusControls();
+        const isOnline = typeof socket !== 'undefined' && socket && socket.connected;
+        if (!isFS) adjustMyGold(-oly.bet, isOnline);
+        if (isOnline) {
+          const pid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : 'SELF';
+          socket.emit('mg_olympus_spin', {
+            token: getMyAuthToken(),
+            playerId: pid,
+            amount: oly.bet
+          });
+        } else {
+          const res = runOfflineOlympusSpin(oly.bet, isFS);
+          setTimeout(() => playOlympusAnimation(res), 80);
+        }
+      }
+
+      document.getElementById('mg-hub-open-olympus')?.addEventListener('click', () => setMiniGameTab('olympus'));
+      document.getElementById('mg-tab-olympus')?.addEventListener('click', () => setMiniGameTab('olympus'));
+      document.getElementById('btn-mg-oly-spin')?.addEventListener('click', triggerOlympusSpin);
+      document.querySelectorAll('.oly-bet-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (oly.spinning) return;
+          document.querySelectorAll('.oly-bet-pill').forEach(b => b.classList.remove('is-selected'));
+          btn.classList.add('is-selected');
+          oly.bet = Number(btn.dataset.val) || 1000;
+          mgAudio.playChipClick();
+          updateOlympusControls();
+        });
+      });
+      document.getElementById('btn-mg-oly-turbo')?.addEventListener('click', () => {
+        oly.turbo = !oly.turbo;
+        const b = document.getElementById('btn-mg-oly-turbo');
+        if (b) {
+          b.className = oly.turbo
+            ? 'px-2 py-1.5 rounded-xl bg-amber-500/35 border border-amber-300 text-[10px] font-black text-amber-200 transition'
+            : 'px-2 py-1.5 rounded-xl bg-white/10 border border-white/15 text-[10px] font-black text-slate-200 transition';
+        }
+      });
+      document.getElementById('btn-mg-oly-auto')?.addEventListener('click', () => {
+        oly.auto = !oly.auto;
+        const b = document.getElementById('btn-mg-oly-auto');
+        if (b) {
+          b.className = oly.auto
+            ? 'px-2 py-1.5 rounded-xl bg-amber-500/35 border border-amber-300 text-[10px] font-black text-amber-200 transition'
+            : 'px-2 py-1.5 rounded-xl bg-white/10 border border-white/15 text-[10px] font-black text-slate-200 transition';
+        }
+        if (oly.auto && !oly.spinning) triggerOlympusSpin();
       });
     })();
   </script>
