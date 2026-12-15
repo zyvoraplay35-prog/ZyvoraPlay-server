@@ -3975,55 +3975,162 @@
       filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
     }
 
-    /* V195: MINI OYUNLAR (ROKET CRASH & AVRUPA RULETI) */
+    /* V205: HIGH-GRAPHICS MINI OYUNLAR (ROKET CRASH & ROYAL AVRUPA RULETİ) */
     .mg-chip-btn {
       position: relative;
       width: 42px;
       height: 42px;
       border-radius: 9999px;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 900;
+      letter-spacing: -0.02em;
       color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 2.5px dashed rgba(255, 255, 255, 0.72);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55), inset 0 2px 4px rgba(255, 255, 255, 0.35);
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      border: 3px dashed rgba(255, 255, 255, 0.92);
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.72), 0 0 0 2px rgba(251, 191, 36, 0.45), inset 0 3px 6px rgba(255, 255, 255, 0.52), inset 0 -4px 7px rgba(0, 0, 0, 0.48);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
       cursor: pointer;
       flex-shrink: 0;
     }
+    .mg-chip-btn::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      pointer-events: none;
+    }
     .mg-chip-btn.is-selected {
-      transform: translateY(-4px) scale(1.1);
-      box-shadow: 0 0 18px rgba(251, 191, 36, 0.95), 0 6px 14px rgba(0, 0, 0, 0.65);
+      transform: translateY(-5px) scale(1.14);
+      box-shadow: 0 0 22px rgba(253, 224, 71, 0.98), 0 0 0 2.5px #fef08a, 0 10px 18px rgba(0, 0, 0, 0.78), inset 0 3px 7px rgba(255, 255, 255, 0.65);
       border-color: #fef08a;
     }
     .mg-chip-btn:active { transform: scale(0.92); }
+    .mg-roul-table-bg {
+      background:
+        radial-gradient(ellipse at 50% 14%, rgba(168, 28, 62, 0.55) 0%, transparent 56%),
+        repeating-linear-gradient(135deg, rgba(251, 191, 36, 0.028) 0px, rgba(251, 191, 36, 0.028) 2px, transparent 2px, transparent 16px),
+        radial-gradient(ellipse at 50% 40%, #630c22 0%, #3d0614 55%, #1e0209 100%);
+    }
+    .mg-roul-arch {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px 12px;
+      border-radius: 0 0 50% 50% / 0 0 26px 26px;
+      background: radial-gradient(circle at 50% 45%, rgba(120, 48, 18, 0.55), rgba(38, 10, 14, 0.88) 72%);
+      border-bottom: 2px solid rgba(251, 191, 36, 0.55);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), inset 0 -10px 24px rgba(0, 0, 0, 0.45);
+    }
+    .mg-roul-wheel-wrap {
+      position: relative;
+      z-index: 10;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
+      transform-origin: center center;
+    }
+    .mg-roul-wheel-wrap.is-zoomed {
+      z-index: 45;
+      transform: translateY(84px) scale(1.56);
+      filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.98));
+    }
+    @media (max-width: 400px) {
+      .mg-roul-wheel-wrap.is-zoomed {
+        transform: translateY(74px) scale(1.42);
+      }
+    }
     .mg-rzone {
       position: relative;
-      border-radius: 12px;
-      background: linear-gradient(180deg, rgba(16, 122, 64, 0.88), rgba(9, 78, 41, 0.96));
-      border: 1.5px solid rgba(134, 239, 172, 0.45);
-      padding: 6px 4px;
+      min-height: 92px;
+      border-radius: 13px;
+      background: linear-gradient(180deg, rgba(112, 14, 38, 0.88) 0%, rgba(64, 6, 20, 0.96) 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.42);
+      box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.28), inset 0 -10px 20px rgba(0, 0, 0, 0.32), 0 4px 12px rgba(0, 0, 0, 0.42);
+      padding: 6px 4px 8px;
       text-align: center;
       cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      overflow: hidden;
+      transition: transform 0.12s ease, border-color 0.18s ease, box-shadow 0.2s ease, opacity 0.25s ease;
       user-select: none;
     }
-    .mg-rzone:hover { border-color: rgba(253, 224, 71, 0.85); }
+    .mg-rzone:hover { border-color: rgba(253, 224, 71, 0.95); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 0 16px rgba(251,191,36,0.42); }
     .mg-rzone:active { transform: scale(0.96); }
+    @keyframes mgWinPulse {
+      0%, 100% { box-shadow: 0 0 18px rgba(254, 240, 138, 0.95), inset 0 0 22px rgba(251, 191, 36, 0.65); border-color: #ffffff; }
+      50% { box-shadow: 0 0 32px rgba(250, 204, 21, 1), inset 0 0 34px rgba(254, 240, 138, 0.88); border-color: #fde047; }
+    }
     .mg-rzone.is-win {
-      border-color: #fde047 !important;
-      box-shadow: 0 0 20px rgba(250, 204, 21, 0.95), inset 0 0 16px rgba(250, 204, 21, 0.55) !important;
-      background: linear-gradient(180deg, rgba(202, 138, 4, 0.82), rgba(133, 77, 14, 0.95)) !important;
+      border: 2.5px solid #fef08a !important;
+      background: linear-gradient(180deg, rgba(217, 119, 6, 0.82), rgba(120, 38, 12, 0.95)) !important;
+      animation: mgWinPulse 0.8s ease-in-out infinite;
+      z-index: 4;
+    }
+    .mg-rzone.is-lose {
+      opacity: 0.62;
     }
     .mg-rzone-red {
-      background: linear-gradient(180deg, rgba(185, 28, 28, 0.9), rgba(127, 29, 29, 0.96));
-      border-color: rgba(252, 165, 165, 0.5);
+      background: linear-gradient(180deg, rgba(168, 18, 42, 0.92) 0%, rgba(96, 8, 22, 0.98) 100%);
+      border-color: rgba(252, 165, 165, 0.52);
     }
     .mg-rzone-black {
-      background: linear-gradient(180deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
-      border-color: rgba(148, 163, 184, 0.45);
+      background: linear-gradient(180deg, rgba(44, 18, 34, 0.95) 0%, rgba(16, 6, 14, 0.99) 100%);
+      border-color: rgba(226, 232, 240, 0.36);
+    }
+    .mg-zone-chips-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+    @keyframes mgChipLand {
+      0% { transform: translate(-50%, -50%) scale(1.45); opacity: 0.4; }
+      65% { transform: translate(-50%, -50%) scale(0.92); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+    .mg-table-chip {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 7.5px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+      border: 2px dashed rgba(255, 255, 255, 0.92);
+      box-shadow: 0 3px 7px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(251, 191, 36, 0.6), inset 0 2px 3px rgba(255, 255, 255, 0.55), inset 0 -2px 4px rgba(0, 0, 0, 0.48);
+      pointer-events: none;
+      animation: mgChipLand 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .mg-table-chip.is-mine {
+      box-shadow: 0 0 10px rgba(254, 240, 138, 0.85), 0 3px 7px rgba(0, 0, 0, 0.85), 0 0 0 1.5px #fde047, inset 0 2px 3px rgba(255, 255, 255, 0.6);
+    }
+    .mg-fly-chip {
+      position: fixed;
+      z-index: 9999;
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8.5px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.9);
+      border: 2.5px dashed rgba(255, 255, 255, 0.95);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.78), 0 0 14px rgba(251, 191, 36, 0.7), inset 0 2px 4px rgba(255,255,255,0.6);
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(1.1);
+      transition: left 0.36s cubic-bezier(0.22, 1, 0.36, 1), top 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
     }
     .mg-mini-chip-stack {
       position: absolute;
@@ -8052,104 +8159,144 @@
         </button>
       </div>
 
-      <!-- VIEW C: AVRUPA RULETİ -->
-      <div id="mg-view-roulette" class="hidden flex-1 flex flex-col overflow-y-auto custom-scroll bg-gradient-to-b from-[#0f172a] via-[#063624] to-[#042317] p-2.5 space-y-2">
-        <!-- Top Info Strip: History + Round + Digital Clock -->
-        <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-2xl bg-black/40 border border-emerald-400/30">
+      <!-- VIEW C: ROYAL AVRUPA RULETİ (V205 HIGH-GRAPHICS) -->
+      <div id="mg-view-roulette" class="hidden relative flex-1 flex flex-col overflow-y-auto custom-scroll mg-roul-table-bg p-2.5 space-y-2">
+        <!-- Dimmed Backdrop when Roulette Wheel Zooms into Center during Spin -->
+        <div id="mg-roul-spin-backdrop" class="hidden pointer-events-none absolute inset-0 z-[35] bg-black/68 backdrop-blur-[2px] transition-opacity duration-300"></div>
+
+        <!-- Top Info Strip: History + Round -->
+        <div class="relative z-[12] flex items-center justify-between gap-2 px-2.5 py-1 rounded-2xl bg-black/50 border border-amber-400/35 shadow-inner">
           <div class="flex items-center gap-1.5 min-w-0 flex-1">
-            <span class="text-[9px] font-black text-emerald-300 shrink-0">NEW ▸</span>
+            <span class="text-[9px] font-black text-amber-300 tracking-wide shrink-0">NEW ▸</span>
             <div id="mg-roulette-history" class="flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span id="mg-roulette-round-lbl" class="text-[10px] font-black text-amber-200">Tur: 848</span>
-            <span id="mg-roulette-clock" class="px-2.5 py-0.5 rounded-lg bg-[#061822] border border-cyan-400/60 text-cyan-300 font-mono text-xs font-black shadow-[0_0_10px_rgba(34,211,238,0.4)]">30</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="mg-roulette-round-lbl" class="text-[10px] font-black text-amber-200/90">Tur: 848</span>
           </div>
         </div>
 
-        <!-- Center High-Graphics Roulette Wheel Canvas + Result Overlay -->
-        <div class="relative flex items-center justify-center py-0.5">
-          <canvas id="mg-roulette-canvas" width="440" height="440" class="w-[204px] h-[204px] sm:w-[224px] sm:h-[224px] block drop-shadow-[0_12px_32px_rgba(0,0,0,0.9)]"></canvas>
-          <div id="mg-roulette-result-card" class="hidden absolute inset-x-4 top-1/2 -translate-y-1/2 rounded-2xl p-3 bg-gradient-to-b from-[#5c2c0e]/96 to-[#2c1204]/98 border-2 border-amber-400/80 shadow-[0_14px_40px_rgba(0,0,0,0.9)] text-center space-y-1">
+        <!-- Curved Gold-Trimmed Roulette Wheel Arch + Zoomable Ultra-HD 560x560 Canvas -->
+        <div class="mg-roul-arch">
+          <div id="mg-roul-wheel-wrap" class="mg-roul-wheel-wrap">
+            <div class="pointer-events-none absolute -inset-3 rounded-full bg-[radial-gradient(circle,rgba(251,191,36,0.26)_0%,rgba(225,29,72,0.12)_50%,transparent_72%)] blur-sm"></div>
+            <canvas id="mg-roulette-canvas" width="560" height="560" class="relative z-[1] w-[166px] h-[166px] sm:w-[184px] sm:h-[184px] block drop-shadow-[0_14px_30px_rgba(0,0,0,0.92)]"></canvas>
+          </div>
+          <!-- Royal Status Pill right under the wheel (Başla 30 / Dönüyor / Ara ver 4) -->
+          <div id="mg-roul-status-pill" class="relative z-[14] -mt-2 inline-flex items-center gap-2 px-4 py-1 rounded-full bg-gradient-to-b from-[#5e2a10] to-[#2c1106] border border-amber-300/75 shadow-[0_6px_18px_rgba(0,0,0,0.75)]">
+            <span id="mg-roulette-phase-lbl" class="text-xs font-black text-amber-100 tracking-wide">Başla</span>
+            <span id="mg-roulette-clock" class="min-w-[24px] h-6 px-1.5 rounded-full bg-gradient-to-b from-amber-300 to-amber-500 text-[#2b1003] font-mono text-xs font-black inline-flex items-center justify-center shadow-[0_0_10px_rgba(251,191,36,0.7)]">30</span>
+          </div>
+          <!-- Result Overlay Card -->
+          <div id="mg-roulette-result-card" class="hidden absolute z-[25] inset-x-6 top-1/2 -translate-y-1/2 rounded-2xl p-2.5 bg-gradient-to-b from-[#662612]/96 to-[#290b05]/98 border-2 border-amber-300/90 shadow-[0_16px_42px_rgba(0,0,0,0.95)] text-center space-y-1">
             <div class="flex items-center justify-center gap-2">
-              <span id="mg-roulette-res-badge" class="w-9 h-9 rounded-xl flex items-center justify-center text-base font-black text-white border-2 border-amber-300 shadow">34</span>
+              <span id="mg-roulette-res-badge" class="w-9 h-9 rounded-xl flex items-center justify-center text-base font-black text-white border-2 border-amber-200 shadow-lg">34</span>
               <div class="text-left">
-                <p class="text-[10px] text-amber-200/80 font-bold leading-none">Kazanan Sayı</p>
+                <p class="text-[10px] text-amber-200/85 font-bold leading-none">Kazanan Sayı</p>
                 <p id="mg-roulette-res-num" class="text-lg font-black text-white leading-tight">Sayı 34</p>
               </div>
             </div>
-            <div class="flex items-center justify-center gap-4 pt-1 text-xs font-black">
-              <span class="text-slate-200">Bahsim: <span id="mg-roulette-res-bet" class="text-amber-300">0</span></span>
-              <span class="text-slate-200">Kazancım: <span id="mg-roulette-res-win" class="text-emerald-300">+0</span></span>
+            <div class="flex items-center justify-center gap-4 pt-0.5 text-xs font-black">
+              <span class="text-amber-100/90">Bahsim: <span id="mg-roulette-res-bet" class="text-amber-300">0</span></span>
+              <span class="text-amber-100/90">Kazancım: <span id="mg-roulette-res-win" class="text-emerald-300">+0</span></span>
             </div>
           </div>
         </div>
 
-        <!-- Totals Strip -->
-        <div class="flex items-center justify-between text-[11px] font-black px-1">
-          <span class="text-emerald-200">Toplam bahis: <span id="mg-roulette-total-all" class="text-amber-300">0</span></span>
-          <span class="text-emerald-200">Toplam bahsim: <span id="mg-roulette-total-me" class="text-cyan-300">0</span></span>
+        <!-- Totals & Live Online Players Strip -->
+        <div class="relative z-[12] flex items-center justify-between text-[11px] font-black px-1">
+          <span class="text-amber-100/85">Masa: <span id="mg-roulette-total-all" class="text-amber-300">0</span> 🪙</span>
+          <span class="text-amber-100/85">Bahsim: <span id="mg-roulette-total-me" class="text-cyan-300">0</span> 🪙</span>
         </div>
+        <div id="mg-roulette-live-players" class="relative z-[12] flex items-center gap-1.5 overflow-x-auto no-scrollbar px-1 min-h-[24px]"></div>
 
-        <!-- Live Online Roulette Players Strip -->
-        <div id="mg-roulette-live-players" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-1 min-h-[24px]"></div>
-
-        <!-- 8 European Roulette Betting Zones -->
-        <div id="mg-roulette-zones" class="grid grid-cols-4 gap-1.5">
+        <!-- 8 Luxury European Roulette Betting Zones (Live Animated Tokens Inside Each Box!) -->
+        <div id="mg-roulette-zones" class="relative z-[12] grid grid-cols-4 gap-1.5">
           <div class="mg-rzone" data-zone="zero">
-            <p class="text-[9px] font-black text-amber-200"><span class="mg-z-me">0</span>/<span class="mg-z-all">0</span></p>
-            <p class="text-sm font-black text-white leading-tight">0</p>
-            <p class="text-[10px] font-black text-emerald-200">x36</p>
+            <div class="relative z-[3] flex items-center justify-between px-0.5 text-[9px] font-black">
+              <span class="mg-z-me-wrap hidden px-1 rounded bg-amber-400/25 text-amber-200"><span class="mg-z-me">0</span></span>
+              <span class="ml-auto text-amber-200/90 mg-z-all">0</span>
+            </div>
+            <p class="relative z-[3] mt-1 text-base font-black text-white leading-tight drop-shadow">0</p>
+            <p class="relative z-[3] text-[10px] font-black text-amber-300">x36</p>
+            <div class="mg-zone-chips-layer"></div>
           </div>
           <div class="mg-rzone" data-zone="d1">
-            <p class="text-[9px] font-black text-amber-200"><span class="mg-z-me">0</span>/<span class="mg-z-all">0</span></p>
-            <p class="text-sm font-black text-white leading-tight">1-12</p>
-            <p class="text-[10px] font-black text-emerald-200">x2</p>
+            <div class="relative z-[3] flex items-center justify-between px-0.5 text-[9px] font-black">
+              <span class="mg-z-me-wrap hidden px-1 rounded bg-amber-400/25 text-amber-200"><span class="mg-z-me">0</span></span>
+              <span class="ml-auto text-amber-200/90 mg-z-all">0</span>
+            </div>
+            <p class="relative z-[3] mt-1 text-sm font-black text-white leading-tight drop-shadow">1-12</p>
+            <p class="relative z-[3] text-[10px] font-black text-amber-300">x2</p>
+            <div class="mg-zone-chips-layer"></div>
           </div>
           <div class="mg-rzone" data-zone="d2">
-            <p class="text-[9px] font-black text-amber-200"><span class="mg-z-me">0</span>/<span class="mg-z-all">0</span></p>
-            <p class="text-sm font-black text-white leading-tight">13-24</p>
-            <p class="text-[10px] font-black text-emerald-200">x2</p>
+            <div class="relative z-[3] flex items-center justify-between px-0.5 text-[9px] font-black">
+              <span class="mg-z-me-wrap hidden px-1 rounded bg-amber-400/25 text-amber-200"><span class="mg-z-me">0</span></span>
+              <span class="ml-auto text-amber-200/90 mg-z-all">0</span>
+            </div>
+            <p class="relative z-[3] mt-1 text-sm font-black text-white leading-tight drop-shadow">13-24</p>
+            <p class="relative z-[3] text-[10px] font-black text-amber-300">x2</p>
+            <div class="mg-zone-chips-layer"></div>
           </div>
           <div class="mg-rzone" data-zone="d3">
-            <p class="text-[9px] font-black text-amber-200"><span class="mg-z-me">0</span>/<span class="mg-z-all">0</span></p>
-            <p class="text-sm font-black text-white leading-tight">25-36</p>
-            <p class="text-[10px] font-black text-emerald-200">x2</p>
+            <div class="relative z-[3] flex items-center justify-between px-0.5 text-[9px] font-black">
+              <span class="mg-z-me-wrap hidden px-1 rounded bg-amber-400/25 text-amber-200"><span class="mg-z-me">0</span></span>
+              <span class="ml-auto text-amber-200/90 mg-z-all">0</span>
+            </div>
+            <p class="relative z-[3] mt-1 text-sm font-black text-white leading-tight drop-shadow">25-36</p>
+            <p class="relative z-[3] text-[10px] font-black text-amber-300">x2</p>
+            <div class="mg-zone-chips-layer"></div>
           </div>
           <div class="mg-rzone mg-rzone-red" data-zone="red">
-            <p class="text-[9px] font-black text-amber-200"><span class="mg-z-me">0</span>/<span class="mg-z-all">0</span></p>
-            <p class="text-xs sm:text-sm font-black text-white leading-tight">Kırmızı</p>
-            <p class="text-[10px] font-black text-rose-200">x3</p>
+            <div class="relative z-[3] flex items-center justify-between px-0.5 text-[9px] font-black">
+              <span class="mg-z-me-wrap hidden px-1 rounded bg-amber-400/25 text-amber-200"><span class="mg-z-me">0</span></span>
+              <span class="ml-auto text-amber-200/90 mg-z-all">0</span>
+            </div>
+            <p class="relative z-[3] mt-1 text-xs sm:text-sm font-black text-white leading-tight drop-shadow">Kırmızı</p>
+            <p class="relative z-[3] text-[10px] font-black text-rose-200">x3</p>
+            <div class="mg-zone-chips-layer"></div>
           </div>
           <div class="mg-rzone mg-rzone-black" data-zone="black">
-            <p class="text-[9px] font-black text-amber-200"><span class="mg-z-me">0</span>/<span class="mg-z-all">0</span></p>
-            <p class="text-xs sm:text-sm font-black text-white leading-tight">Siyah</p>
-            <p class="text-[10px] font-black text-slate-300">x3</p>
+            <div class="relative z-[3] flex items-center justify-between px-0.5 text-[9px] font-black">
+              <span class="mg-z-me-wrap hidden px-1 rounded bg-amber-400/25 text-amber-200"><span class="mg-z-me">0</span></span>
+              <span class="ml-auto text-amber-200/90 mg-z-all">0</span>
+            </div>
+            <p class="relative z-[3] mt-1 text-xs sm:text-sm font-black text-white leading-tight drop-shadow">Siyah</p>
+            <p class="relative z-[3] text-[10px] font-black text-slate-300">x3</p>
+            <div class="mg-zone-chips-layer"></div>
           </div>
           <div class="mg-rzone" data-zone="odd">
-            <p class="text-[9px] font-black text-amber-200"><span class="mg-z-me">0</span>/<span class="mg-z-all">0</span></p>
-            <p class="text-xs sm:text-sm font-black text-white leading-tight">Tek</p>
-            <p class="text-[10px] font-black text-emerald-200">x3</p>
+            <div class="relative z-[3] flex items-center justify-between px-0.5 text-[9px] font-black">
+              <span class="mg-z-me-wrap hidden px-1 rounded bg-amber-400/25 text-amber-200"><span class="mg-z-me">0</span></span>
+              <span class="ml-auto text-amber-200/90 mg-z-all">0</span>
+            </div>
+            <p class="relative z-[3] mt-1 text-xs sm:text-sm font-black text-white leading-tight drop-shadow">Tek</p>
+            <p class="relative z-[3] text-[10px] font-black text-amber-300">x3</p>
+            <div class="mg-zone-chips-layer"></div>
           </div>
           <div class="mg-rzone" data-zone="even">
-            <p class="text-[9px] font-black text-amber-200"><span class="mg-z-me">0</span>/<span class="mg-z-all">0</span></p>
-            <p class="text-xs sm:text-sm font-black text-white leading-tight">Çift</p>
-            <p class="text-[10px] font-black text-emerald-200">x3</p>
+            <div class="relative z-[3] flex items-center justify-between px-0.5 text-[9px] font-black">
+              <span class="mg-z-me-wrap hidden px-1 rounded bg-amber-400/25 text-amber-200"><span class="mg-z-me">0</span></span>
+              <span class="ml-auto text-amber-200/90 mg-z-all">0</span>
+            </div>
+            <p class="relative z-[3] mt-1 text-xs sm:text-sm font-black text-white leading-tight drop-shadow">Çift</p>
+            <p class="relative z-[3] text-[10px] font-black text-amber-300">x3</p>
+            <div class="mg-zone-chips-layer"></div>
           </div>
         </div>
 
-        <!-- Bottom Chips (1K, 5K, 25K, 100K, 500K, MAX) + Repeat + Clear -->
-        <div class="flex items-center justify-between gap-1.5 pt-1">
-          <div class="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
-            <button type="button" class="mg-chip-btn mg-roul-chip is-selected" data-val="1000" style="background:radial-gradient(circle at 35% 30%,#22c55e,#15803d);">1K</button>
-            <button type="button" class="mg-chip-btn mg-roul-chip" data-val="5000" style="background:radial-gradient(circle at 35% 30%,#38bdf8,#1d4ed8);">5K</button>
-            <button type="button" class="mg-chip-btn mg-roul-chip" data-val="25000" style="background:radial-gradient(circle at 35% 30%,#c084fc,#7e22ce);">25K</button>
-            <button type="button" class="mg-chip-btn mg-roul-chip" data-val="100000" style="background:radial-gradient(circle at 35% 30%,#f87171,#b91c1c);">100K</button>
-            <button type="button" class="mg-chip-btn mg-roul-chip" data-val="500000" style="background:radial-gradient(circle at 35% 30%,#f472b6,#9d174d);">500K</button>
-            <button type="button" class="mg-chip-btn mg-roul-chip" data-val="MAX" style="background:radial-gradient(circle at 35% 30%,#fde047,#ea580c);color:#1c1917;">MAX</button>
+        <!-- Bottom High-Graphics 3D Casino Chips + Clear -->
+        <div class="relative z-[12] flex items-center justify-between gap-1.5 pt-1">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 px-0.5">
+            <button type="button" class="mg-chip-btn mg-roul-chip is-selected" data-val="1000" style="background:radial-gradient(circle at 35% 28%,#4ade80,#16a34a 58%,#14532d);">1K</button>
+            <button type="button" class="mg-chip-btn mg-roul-chip" data-val="5000" style="background:radial-gradient(circle at 35% 28%,#38bdf8,#2563eb 58%,#1e3a8a);">5K</button>
+            <button type="button" class="mg-chip-btn mg-roul-chip" data-val="25000" style="background:radial-gradient(circle at 35% 28%,#c084fc,#9333ea 58%,#581c87);">25K</button>
+            <button type="button" class="mg-chip-btn mg-roul-chip" data-val="100000" style="background:radial-gradient(circle at 35% 28%,#fb7185,#e11d48 58%,#881337);">100K</button>
+            <button type="button" class="mg-chip-btn mg-roul-chip" data-val="500000" style="background:radial-gradient(circle at 35% 28%,#f472b6,#db2777 58%,#831843);">500K</button>
+            <button type="button" class="mg-chip-btn mg-roul-chip" data-val="MAX" style="background:radial-gradient(circle at 35% 28%,#fef08a,#f59e0b 58%,#9a3412);color:#1c1917;text-shadow:none;">MAX</button>
           </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button id="btn-mg-roul-repeat" type="button" class="px-2.5 py-2 rounded-xl bg-emerald-600/85 hover:bg-emerald-500 border border-emerald-300/60 text-white text-[10px] font-black transition active:scale-95">Tekrar</button>
-            <button id="btn-mg-roul-clear" type="button" class="px-2.5 py-2 rounded-xl bg-rose-600/75 hover:bg-rose-500 border border-rose-300/55 text-white text-[10px] font-black transition active:scale-95">Temizle</button>
+          <div class="flex items-center shrink-0">
+            <button id="btn-mg-roul-clear" type="button" class="px-3 py-2 rounded-xl bg-gradient-to-b from-rose-500 to-rose-800 hover:brightness-110 border border-amber-300/60 text-white text-[10px] font-black shadow-lg transition active:scale-95">Temizle</button>
           </div>
         </div>
       </div>
@@ -39802,13 +39949,15 @@ ${shareUrl}`;
         }
         const pid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : 'SELF';
         if (isOnline) {
+          const autoCoVal = Number(document.getElementById('mg-crash-auto-cashout')?.value || 0);
           socket.emit('mg_crash_bet', {
             token: getMyAuthToken(),
             playerId: pid,
             name: profile ? profile.name : 'Oyuncu',
             avatar: profile ? profile.avatar : '🎮',
             avatarPhoto: profile ? (profile.avatarPhoto || '') : '',
-            amount: amt
+            amount: amt,
+            autoCashout: autoCoVal
           });
         } else {
           let ex = crash.bets.find(b => b.playerId === pid);
@@ -39830,7 +39979,8 @@ ${shareUrl}`;
         }
         const pid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : 'SELF';
         if (typeof socket !== 'undefined' && socket && socket.connected) {
-          socket.emit('mg_crash_cashout', { token: getMyAuthToken(), playerId: pid });
+          const tappedMult = Number(Math.max(1.01, crash.multiplier).toFixed(2));
+          socket.emit('mg_crash_cashout', { token: getMyAuthToken(), playerId: pid, clientMult: tappedMult });
         } else {
           const mult = Math.max(1.01, crash.multiplier);
           const win = Math.round(crash.myBetAmount * mult);
@@ -40087,6 +40237,8 @@ ${shareUrl}`;
         winningNumber: 0,
         winningZones: [],
         zoneTotals: { zero: 0, d1: 0, d2: 0, d3: 0, red: 0, black: 0, odd: 0, even: 0 },
+        zoneChips: { zero: [], d1: [], d2: [], d3: [], red: [], black: [], odd: [], even: [] },
+        localChipSeq: 1,
         myBets: {},
         lastRoundBets: {},
         settledRound: 0,
@@ -40155,9 +40307,69 @@ ${shareUrl}`;
         }).join('');
       }
 
+      function getChipVisualStyle(amt) {
+        const v = Number(amt) || 0;
+        if (v >= 1000000) return { bg: 'radial-gradient(circle at 35% 28%,#fef08a,#f59e0b 58%,#9a3412)', color: '#1c1917' };
+        if (v >= 500000) return { bg: 'radial-gradient(circle at 35% 28%,#f472b6,#db2777 58%,#831843)', color: '#ffffff' };
+        if (v >= 100000) return { bg: 'radial-gradient(circle at 35% 28%,#fb7185,#e11d48 58%,#881337)', color: '#ffffff' };
+        if (v >= 25000) return { bg: 'radial-gradient(circle at 35% 28%,#c084fc,#9333ea 58%,#581c87)', color: '#ffffff' };
+        if (v >= 5000) return { bg: 'radial-gradient(circle at 35% 28%,#38bdf8,#2563eb 58%,#1e3a8a)', color: '#ffffff' };
+        return { bg: 'radial-gradient(circle at 35% 28%,#4ade80,#16a34a 58%,#14532d)', color: '#ffffff' };
+      }
+
+      function animateFlyingChipToZone(zone, amount, isMine, targetX, targetY) {
+        try {
+          if (!shellOpen || activeTab !== 'roulette') return;
+          const box = document.querySelector(`#mg-roulette-zones .mg-rzone[data-zone="${zone}"]`);
+          if (!box) return;
+          const dstRect = box.getBoundingClientRect();
+          let startX = dstRect.left + dstRect.width / 2;
+          let startY = dstRect.top - 56;
+          if (isMine) {
+            const selBtn = document.querySelector('.mg-roul-chip.is-selected');
+            if (selBtn) {
+              const sRect = selBtn.getBoundingClientRect();
+              startX = sRect.left + sRect.width / 2;
+              startY = sRect.top + sRect.height / 2;
+            } else {
+              startY = dstRect.bottom + 48;
+            }
+          } else {
+            const playersEl = document.getElementById('mg-roulette-live-players');
+            if (playersEl) {
+              const pRect = playersEl.getBoundingClientRect();
+              startX = pRect.left + 40 + Math.random() * Math.max(40, pRect.width - 80);
+              startY = pRect.top + pRect.height / 2;
+            }
+          }
+          const endX = dstRect.left + dstRect.width * ((Number(targetX) || 50) / 100);
+          const endY = dstRect.top + dstRect.height * ((Number(targetY) || 64) / 100);
+          const st = getChipVisualStyle(amount);
+          const fly = document.createElement('div');
+          fly.className = 'mg-fly-chip';
+          fly.textContent = fmtShort(amount);
+          fly.style.background = st.bg;
+          fly.style.color = st.color;
+          if (st.color === '#1c1917') fly.style.textShadow = 'none';
+          fly.style.left = startX + 'px';
+          fly.style.top = startY + 'px';
+          document.body.appendChild(fly);
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              fly.style.left = endX + 'px';
+              fly.style.top = endY + 'px';
+              fly.style.transform = 'translate(-50%, -50%) scale(0.76) rotate(360deg)';
+            });
+          });
+          setTimeout(() => { fly.style.opacity = '0'; }, 310);
+          setTimeout(() => { fly.remove(); }, 460);
+        } catch (_) {}
+      }
+
       function renderRouletteZones() {
         const container = document.getElementById('mg-roulette-zones');
         if (!container) return;
+        const myPid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : 'SELF';
         let totalAll = 0;
         let totalMe = 0;
         Object.values(roul.zoneTotals).forEach(v => totalAll += (Number(v) || 0));
@@ -40173,22 +40385,47 @@ ${shareUrl}`;
           const z = box.dataset.zone;
           const myV = Number(roul.myBets[z] || 0);
           const totV = Math.max(myV, Number(roul.zoneTotals[z] || 0));
+          const mWrap = box.querySelector('.mg-z-me-wrap');
           const mSpan = box.querySelector('.mg-z-me');
           const aSpan = box.querySelector('.mg-z-all');
           if (mSpan) mSpan.textContent = fmtShort(myV);
+          if (mWrap) mWrap.classList.toggle('hidden', myV <= 0);
           if (aSpan) aSpan.textContent = fmtShort(totV);
+
           const isWin = roul.phase === 'result' && roul.winningZones.includes(z);
+          const isLose = roul.phase === 'result' && !isWin;
           box.classList.toggle('is-win', isWin);
-          let chipEl = box.querySelector('.mg-mini-chip-stack');
-          if (myV > 0) {
-            if (!chipEl) {
-              chipEl = document.createElement('span');
-              chipEl.className = 'mg-mini-chip-stack';
-              box.appendChild(chipEl);
+          box.classList.toggle('is-lose', isLose);
+
+          const layer = box.querySelector('.mg-zone-chips-layer');
+          if (layer) {
+            const chips = (roul.zoneChips && Array.isArray(roul.zoneChips[z])) ? roul.zoneChips[z] : [];
+            if (isLose) {
+              layer.innerHTML = '';
+            } else {
+              const existingIds = new Set();
+              layer.querySelectorAll('.mg-table-chip').forEach(el => {
+                const cid = el.dataset.cid;
+                if (!chips.some(c => String(c.id) === cid)) el.remove();
+                else existingIds.add(cid);
+              });
+              chips.slice(-18).forEach((c) => {
+                const cid = String(c.id);
+                if (existingIds.has(cid)) return;
+                const el = document.createElement('span');
+                const isMineChip = String(c.playerId || '').toUpperCase() === myPid;
+                const st = getChipVisualStyle(c.amount);
+                el.className = 'mg-table-chip' + (isMineChip ? ' is-mine' : '');
+                el.dataset.cid = cid;
+                el.textContent = fmtShort(c.amount);
+                el.style.left = (Number(c.x) || 50) + '%';
+                el.style.top = (Number(c.y) || 68) + '%';
+                el.style.background = st.bg;
+                el.style.color = st.color;
+                if (st.color === '#1c1917') el.style.textShadow = 'none';
+                layer.appendChild(el);
+              });
             }
-            chipEl.textContent = fmtShort(myV);
-          } else if (chipEl) {
-            chipEl.remove();
           }
         });
       }
@@ -40219,6 +40456,13 @@ ${shareUrl}`;
         roul.myBets[zone] = (roul.myBets[zone] || 0) + amt;
         roul.zoneTotals[zone] = (roul.zoneTotals[zone] || 0) + amt;
         const pid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : 'SELF';
+        const tx = 18 + Math.floor(Math.random() * 64);
+        const ty = 44 + Math.floor(Math.random() * 40);
+        animateFlyingChipToZone(zone, amt, true, tx, ty);
+        if (!isOnline) {
+          if (!roul.zoneChips[zone]) roul.zoneChips[zone] = [];
+          roul.zoneChips[zone].push({ id: 'loc_' + (roul.localChipSeq++), zone, amount: amt, playerId: pid, x: tx, y: ty });
+        }
         if (isOnline) {
           socket.emit('mg_roulette_bet', {
             token: getMyAuthToken(),
@@ -40245,6 +40489,9 @@ ${shareUrl}`;
         roul.myBets = {};
         adjustMyGold(refund, isOnline);
         const pid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : 'SELF';
+        for (const z of Object.keys(roul.zoneChips || {})) {
+          roul.zoneChips[z] = (roul.zoneChips[z] || []).filter(c => String(c.playerId || '').toUpperCase() !== pid);
+        }
         if (isOnline) {
           socket.emit('mg_roulette_clear', { token: getMyAuthToken(), playerId: pid });
         }
@@ -40315,14 +40562,25 @@ ${shareUrl}`;
         const sNow = getServerNowMs();
 
         const clk = document.getElementById('mg-roulette-clock');
+        const phLbl = document.getElementById('mg-roulette-phase-lbl');
+        const wheelWrap = document.getElementById('mg-roul-wheel-wrap');
+        const spinBg = document.getElementById('mg-roul-spin-backdrop');
+        const isSpinning = roul.phase === 'spinning';
+        if (wheelWrap) wheelWrap.classList.toggle('is-zoomed', isSpinning);
+        if (spinBg) spinBg.classList.toggle('hidden', !isSpinning);
+
         if (clk) {
           if (roul.phase === 'betting') {
             const rem = Math.max(0, Math.min(30, Math.ceil((roul.phaseEndsAt - sNow) / 1000)));
-            clk.textContent = String(rem).padStart(2, '0');
+            clk.textContent = String(rem);
+            if (phLbl) phLbl.textContent = 'Başla';
           } else if (roul.phase === 'spinning') {
             clk.textContent = '••';
+            if (phLbl) phLbl.textContent = 'Dönüyor';
           } else {
-            clk.textContent = String(roul.winningNumber);
+            const remRes = Math.max(0, Math.ceil((roul.phaseEndsAt - sNow) / 1000));
+            clk.textContent = String(remRes);
+            if (phLbl) phLbl.textContent = 'Ara ver';
           }
         }
 
@@ -40421,7 +40679,7 @@ ${shareUrl}`;
           ctx.translate(outerP * 0.87, 0);
           ctx.rotate(Math.PI / 2);
           ctx.fillStyle = isWinPocket ? '#1c1917' : '#ffffff';
-          ctx.font = '900 14px system-ui, sans-serif';
+          ctx.font = '900 17px system-ui, sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(String(num), 0, 0);
@@ -40461,26 +40719,46 @@ ${shareUrl}`;
           ctx.fill();
         }
 
-        const capGrad = ctx.createRadialGradient(-5, -5, 3, 0, 0, 20);
-        capGrad.addColorStop(0, '#fef9c3');
-        capGrad.addColorStop(0.5, '#f59e0b');
-        capGrad.addColorStop(1, '#92400e');
+        const capGrad = ctx.createRadialGradient(-6, -6, 2, 0, 0, 22);
+        capGrad.addColorStop(0, '#fffbeb');
+        capGrad.addColorStop(0.45, '#fbbf24');
+        capGrad.addColorStop(0.85, '#b45309');
+        capGrad.addColorStop(1, '#451a03');
         ctx.fillStyle = capGrad;
-        ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        // Center Ruby Jewel
+        const gemGrad = ctx.createRadialGradient(-2, -2, 1, 0, 0, 7);
+        gemGrad.addColorStop(0, '#fecdd3');
+        gemGrad.addColorStop(0.5, '#e11d48');
+        gemGrad.addColorStop(1, '#881337');
+        ctx.fillStyle = gemGrad;
+        ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
 
-        // 3. Gleaming 3D Ivory Ball
+        // 3. Gleaming 3D Ivory Ball with Luminous Motion Trail
         if (roul.phase === 'spinning' || roul.phase === 'result') {
+          if (roul.phase === 'spinning') {
+            for (let tr = 4; tr >= 1; tr--) {
+              const ta = roul.ballAngle + tr * 0.14;
+              const tx = cx + Math.cos(ta) * (R * roul.ballRadiusPct);
+              const ty = cy + Math.sin(ta) * (R * roul.ballRadiusPct);
+              ctx.fillStyle = `rgba(254, 240, 138, ${(0.22 - tr * 0.045).toFixed(2)})`;
+              ctx.beginPath(); ctx.arc(tx, ty, 8.5 - tr * 1.1, 0, Math.PI * 2); ctx.fill();
+            }
+          }
           const bx = cx + Math.cos(roul.ballAngle) * (R * roul.ballRadiusPct);
           const by = cy + Math.sin(roul.ballAngle) * (R * roul.ballRadiusPct);
-          ctx.fillStyle = 'rgba(0,0,0,0.5)';
-          ctx.beginPath(); ctx.arc(bx + 3, by + 4, 9.5, 0, Math.PI * 2); ctx.fill();
-          const bGrad = ctx.createRadialGradient(bx - 3, by - 3, 1.5, bx, by, 9.5);
+          ctx.fillStyle = 'rgba(0,0,0,0.55)';
+          ctx.beginPath(); ctx.arc(bx + 3, by + 4, 9.8, 0, Math.PI * 2); ctx.fill();
+          const bGrad = ctx.createRadialGradient(bx - 3, by - 3, 1.5, bx, by, 9.8);
           bGrad.addColorStop(0, '#ffffff');
-          bGrad.addColorStop(0.65, '#f1f5f9');
+          bGrad.addColorStop(0.6, '#f8fafc');
           bGrad.addColorStop(1, '#64748b');
           ctx.fillStyle = bGrad;
-          ctx.beginPath(); ctx.arc(bx, by, 9.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(bx, by, 9.8, 0, Math.PI * 2); ctx.fill();
         }
       }
 
@@ -40590,6 +40868,7 @@ ${shareUrl}`;
           roul.livePlayers = [];
           roul.topWinners = [];
           roul.zoneTotals = { zero: 0, d1: 0, d2: 0, d3: 0, red: 0, black: 0, odd: 0, even: 0 };
+          roul.zoneChips = { zero: [], d1: [], d2: [], d3: [], red: [], black: [], odd: [], even: [] };
           document.getElementById('mg-roulette-result-card')?.classList.add('hidden');
           renderRouletteLivePlayers();
           renderRouletteZones();
@@ -40612,6 +40891,16 @@ ${shareUrl}`;
           crash.jackpot = snap.crash.jackpot || crash.jackpot;
           crash.bets = snap.crash.bets || [];
           crash.history = snap.crash.history || crash.history;
+          const myPidSnapC = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : '';
+          if (myPidSnapC) {
+            const myActiveCrash = crash.bets.find(b => String(b.playerId || '').toUpperCase() === myPidSnapC);
+            if (myActiveCrash) {
+              crash.myBetRound = crash.roundId;
+              crash.myBetAmount = Number(myActiveCrash.amount || 0);
+              crash.myCashedOut = Boolean(myActiveCrash.cashedOut);
+              crash.myCashoutPending = false;
+            }
+          }
           renderCrashHistory();
           renderCrashBetsList();
           updateCrashActionBtn();
@@ -40623,9 +40912,15 @@ ${shareUrl}`;
           roul.winningNumber = snap.roulette.winningNumber ?? 0;
           roul.winningZones = snap.roulette.winningZones || [];
           roul.zoneTotals = snap.roulette.zoneTotals || roul.zoneTotals;
+          if (snap.roulette.zoneChips) roul.zoneChips = snap.roulette.zoneChips;
           roul.livePlayers = snap.roulette.livePlayers || [];
           roul.topWinners = snap.roulette.topWinners || [];
           roul.history = snap.roulette.history || roul.history;
+          const myPidSnapR = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : '';
+          if (myPidSnapR) {
+            const myRoulEntry = roul.livePlayers.find(p => String(p.playerId || '').toUpperCase() === myPidSnapR);
+            roul.myBets = myRoulEntry && myRoulEntry.zones ? { ...myRoulEntry.zones } : {};
+          }
           if (roul.phase === 'spinning') roul.spinStartAt = performance.now();
           renderRouletteHistory();
           renderRouletteLivePlayers();
@@ -40663,6 +40958,13 @@ ${shareUrl}`;
           }
           if (typeof d.gold === 'number') {
             setExactMyGold(d.gold);
+          }
+          if (!shellOpen && typeof showToast === 'function') {
+            if (Number(d.rouletteWin) > 0) {
+              showToast(`🎡 Rulet arka planda kazandı! Sayı ${d.winningNumber ?? ''} • +${Number(d.rouletteWin).toLocaleString('tr-TR')} 🪙 hesabına eklendi!`);
+            } else if (Number(d.crashWin) > 0) {
+              showToast(`🚀 Roket arka planda kazandı! +${Number(d.crashWin).toLocaleString('tr-TR')} 🪙 hesabına eklendi!`);
+            }
           }
           if (d.rejected) {
             if (typeof showToast === 'function') showToast(`🪙 ${d.reason || 'Yeterli altının yok!'} (Mevcut: ${getMyGold().toLocaleString('tr-TR')} 🪙)`, 'warn');
@@ -40744,6 +41046,13 @@ ${shareUrl}`;
               }
             }
           }
+          if (d.zoneChips) roul.zoneChips = d.zoneChips;
+          if (d.lastChip) {
+            const myPidB = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : '';
+            if (String(d.lastChip.playerId || '').toUpperCase() !== myPidB) {
+              animateFlyingChipToZone(d.lastChip.zone, d.lastChip.amount, false, d.lastChip.x, d.lastChip.y);
+            }
+          }
           if (Array.isArray(d.livePlayers)) roul.livePlayers = d.livePlayers;
           renderRouletteLivePlayers();
           renderRouletteZones();
@@ -40782,6 +41091,7 @@ ${shareUrl}`;
           roul.phaseEndsAt = d.phaseEndsAt;
           roul.myBets = {};
           roul.zoneTotals = { zero: 0, d1: 0, d2: 0, d3: 0, red: 0, black: 0, odd: 0, even: 0 };
+          roul.zoneChips = { zero: [], d1: [], d2: [], d3: [], red: [], black: [], odd: [], even: [] };
           document.getElementById('mg-roulette-result-card')?.classList.add('hidden');
           renderRouletteZones();
         });
@@ -40842,42 +41152,22 @@ ${shareUrl}`;
         if (!rafId) rafId = requestAnimationFrame(tickLoop);
       };
 
-      function forfeitActiveMiniGameBets(showNotice) {
+      window.closeMiniGamesShell = function() {
         const hasActiveCrash = crash.myBetRound === crash.roundId && crash.myBetAmount > 0 && !crash.myCashedOut && (crash.phase === 'betting' || crash.phase === 'flying');
         const hasActiveRoul = Object.values(roul.myBets || {}).some(v => Number(v) > 0) && (roul.phase === 'betting' || roul.phase === 'spinning');
-        if (!hasActiveCrash && !hasActiveRoul) return;
-        const pid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : 'SELF';
-        if (typeof socket !== 'undefined' && socket && socket.connected) {
-          socket.emit('mg_forfeit', { playerId: pid });
-        }
-        // NO REFUND: player exiting mid-round loses active bets immediately
-        if (hasActiveCrash) {
-          crash.myBetAmount = 0;
-          crash.myBetRound = 0;
-          crash.myCashedOut = false;
-          crash.myCashoutPending = false;
-        }
-        if (hasActiveRoul) {
-          roul.myBets = {};
-        }
-        if (showNotice && typeof showToast === 'function') {
-          showToast('⚠️ Oyundan çıktığın için aktif bahsin kaybedildi (iade yok).', 'warn');
-        }
-      }
-
-      window.addEventListener('beforeunload', () => forfeitActiveMiniGameBets(false));
-      window.addEventListener('pagehide', () => forfeitActiveMiniGameBets(false));
-
-      window.closeMiniGamesShell = function() {
-        forfeitActiveMiniGameBets(true);
         const pid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : '';
         if (pid && typeof socket !== 'undefined' && socket && socket.connected) {
           socket.emit('mg_unsubscribe', { playerId: pid });
         }
         mgAudio.stopAll();
+        document.getElementById('mg-roul-wheel-wrap')?.classList.remove('is-zoomed');
+        document.getElementById('mg-roul-spin-backdrop')?.classList.add('hidden');
         document.getElementById('modal-minigame-shell')?.classList.add('hidden');
         shellOpen = false;
         window._mgShellOpen = false;
+        if ((hasActiveCrash || hasActiveRoul) && typeof showToast === 'function') {
+          showToast('🎮 Oyunun arka planda devam ediyor! Kazanırsan altının hesabına otomatik eklenecek.');
+        }
       };
 
       // Wire UI Events
@@ -40937,8 +41227,13 @@ ${shareUrl}`;
       document.querySelectorAll('#mg-roulette-zones .mg-rzone').forEach(box => {
         box.addEventListener('click', () => placeRouletteBet(box.dataset.zone));
       });
-      document.getElementById('btn-mg-roul-repeat')?.addEventListener('click', repeatRouletteBets);
       document.getElementById('btn-mg-roul-clear')?.addEventListener('click', clearRouletteBets);
+      document.getElementById('mg-crash-auto-cashout')?.addEventListener('change', (e) => {
+        const pid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : '';
+        if (pid && typeof socket !== 'undefined' && socket && socket.connected) {
+          socket.emit('mg_crash_set_auto', { playerId: pid, autoCashout: Number(e.target.value || 0) });
+        }
+      });
     })();
   </script>
 </body>
