@@ -9222,6 +9222,7 @@
 
           <div id="kazi-scratch-grid" class="kazi-grid"></div>
 
+          <div id="kazi-scratch-coin" style="position:absolute;width:34px;height:34px;border-radius:50%;pointer-events:none;z-index:20;opacity:0;transform:translate(-50%,-50%);background:radial-gradient(circle at 32% 30%,#fffbe3,#ffd859 42%,#c98612 78%,#6e4103 100%);border:2.5px solid #fff2b2;box-shadow:0 6px 14px rgba(0,0,0,0.65),0 0 18px rgba(255,218,90,0.9);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#5e3404;transition:opacity 0.14s ease;">₺</div>
           <div id="kazi-flare-all" class="mg-aaa-btn-flare" style="left:15.8%;top:82.0%;width:40.0%;height:7.4%;border-radius:14px;background:radial-gradient(ellipse at center,rgba(185,255,210,0.82),rgba(45,220,120,0.35) 55%,transparent 78%);box-shadow:0 0 24px rgba(100,255,165,0.9);"></div>
 
           <div id="kazi-win-banner" class="mg-aaa-win-banner" style="top:55.2%;background:linear-gradient(155deg,rgba(16,62,36,0.96),rgba(8,34,20,0.97) 55%,rgba(56,34,8,0.96));">
@@ -40739,8 +40740,13 @@ ${shareUrl}`;
         refreshWalletDisplay();
       }
       function refreshWalletDisplay() {
+        const g = getMyGold();
         const el = document.getElementById('mg-wallet-gold');
-        if (el) el.textContent = getMyGold().toLocaleString('tr-TR');
+        if (el) el.textContent = g.toLocaleString('tr-TR');
+        const zb = document.getElementById('zar-balance-val');
+        if (zb) zb.textContent = '₺' + g.toLocaleString('tr-TR');
+        const kb = document.getElementById('kazi-balance-val');
+        if (kb) kb.textContent = '₺' + g.toLocaleString('tr-TR');
       }
       window.refreshMgWallet = refreshWalletDisplay;
       function fmtShort(n) {
@@ -42941,7 +42947,7 @@ ${shareUrl}`;
       document.getElementById('btn-bj-double')?.addEventListener('click', () => triggerBlackjackAction('double'));
 
       // =========================================================================
-      // V210: VIP ZAR DÜELLOSU — AAA 3D RUBY CRYSTAL DICE ENGINE
+      // V211: VIP ZAR DÜELLOSU — AAA 3D RUBY CRYSTAL DICE ENGINE (ZERO-FREEZE)
       // =========================================================================
       const zarState = {
         selectedChip: 1000,
@@ -42949,6 +42955,7 @@ ${shareUrl}`;
         lastBets: { small: 0, triple: 0, big: 1000 },
         history: [6, 12, 10, 8, 14],
         rolling: false,
+        rollFallbackTimer: null,
         rafStarted: false,
         swirlEnergy: 0.4,
         chipStacks: [],
@@ -43116,7 +43123,7 @@ ${shareUrl}`;
         const t = targets[zone];
         if (!t) return;
         zarState.flyingChips.push({
-          sx: 270, sy: 1495, ex: t.x, ey: t.y, t: 0, dur: 0.28, style: t.style,
+          sx: 270, sy: 1495, ex: t.x, ey: t.y, t: 0, dur: 0.26, style: t.style,
           onDone: () => {
             if (zarState.chipStacks.length > 24) zarState.chipStacks.shift();
             zarState.chipStacks.push({ x: t.x, y: t.y, style: t.style });
@@ -43212,6 +43219,8 @@ ${shareUrl}`;
       }
 
       function initZarView() {
+        zarState.rolling = false;
+        if (zarState.rollFallbackTimer) { clearTimeout(zarState.rollFallbackTimer); zarState.rollFallbackTimer = null; }
         zarRenderUI();
         if (!zarState.rafStarted) {
           zarState.rafStarted = true;
@@ -43222,7 +43231,7 @@ ${shareUrl}`;
 
       function zarAnimateRoll(vals) {
         return new Promise(resolve => {
-          const start = performance.now(), dur = 1550;
+          const start = performance.now(), dur = 1450;
           const sPos = zarState.dice.map(d => ({ ...d }));
           const ePos = [{ x: 136, y: 205 }, { x: 242, y: 158 }, { x: 206, y: 256 }];
           const tAng = vals.map(v => ZAR_FACE_ANG[v] || ZAR_FACE_ANG[1]);
@@ -43248,45 +43257,60 @@ ${shareUrl}`;
       }
 
       async function handleZarServerResult(d) {
-        if (!d) return;
-        if (d.rejected) {
-          zarState.rolling = false;
-          if (typeof d.gold === 'number') applyServerGold(d.gold, d.seq);
-          if (typeof showToast === 'function') showToast('🎲 ' + (d.reason || 'Bahis reddedildi!'), 'warn');
+        if (zarState.rollFallbackTimer) { clearTimeout(zarState.rollFallbackTimer); zarState.rollFallbackTimer = null; }
+        if (!d) { zarState.rolling = false; return; }
+        try {
+          if (d.rejected) {
+            if (typeof d.gold === 'number') setExactMyGold(d.gold);
+            if (typeof showToast === 'function') showToast('🎲 ' + (d.reason || 'Bahis reddedildi!'), 'warn');
+            zarRenderUI();
+            zarState.rolling = false;
+            return;
+          }
+          const vals = Array.isArray(d.dice) && d.dice.length === 3 ? d.dice : [1, 2, 3];
+          await zarAnimateRoll(vals);
+          if (typeof d.gold === 'number') setExactMyGold(d.gold);
+          zarState.history.push(d.total);
+          if (zarState.history.length > 10) zarState.history.shift();
           zarRenderUI();
-          return;
-        }
-        const vals = Array.isArray(d.dice) && d.dice.length === 3 ? d.dice : [1, 2, 3];
-        await zarAnimateRoll(vals);
-        if (typeof d.gold === 'number') applyServerGold(d.gold, d.seq);
-        zarState.history.push(d.total);
-        if (zarState.history.length > 10) zarState.history.shift();
-        zarRenderUI();
 
-        ['small', 'triple', 'big'].forEach(z => document.getElementById('zar-glow-' + z)?.classList.toggle('active', z === d.winZone));
-        const banner = document.getElementById('zar-win-banner');
-        const subEl = document.getElementById('zar-win-sub');
-        const amtEl = document.getElementById('zar-win-amt');
-        const tagEl = document.getElementById('zar-win-tag');
-        const zoneLabel = d.isTriple ? 'ÜÇLÜ (x150)' : (d.winZone === 'small' ? 'KÜÇÜK (4-10)' : 'BÜYÜK (11-17)');
-        if (subEl) subEl.textContent = `TOPLAM: ${d.total} • ${zoneLabel}`;
-        if (d.payout > 0) {
-          if (amtEl) amtEl.textContent = '+' + fmtTL(d.payout);
-          if (tagEl) tagEl.textContent = 'KAZANDIN!';
-          zarSpawnCoins(52);
-          mgAudio.playWin();
-          document.getElementById('zar-balance-val')?.classList.add('win-bump');
-          setTimeout(() => document.getElementById('zar-balance-val')?.classList.remove('win-bump'), 750);
-        } else {
-          if (amtEl) amtEl.textContent = fmtTL(d.totalBet);
-          if (tagEl) tagEl.textContent = 'ŞANSINI TEKRAR DENE';
-        }
-        banner?.classList.add('show');
-        setTimeout(() => {
+          ['small', 'triple', 'big'].forEach(z => document.getElementById('zar-glow-' + z)?.classList.toggle('active', z === d.winZone));
+          const banner = document.getElementById('zar-win-banner');
+          const subEl = document.getElementById('zar-win-sub');
+          const amtEl = document.getElementById('zar-win-amt');
+          const tagEl = document.getElementById('zar-win-tag');
+          const zoneLabel = d.isTriple ? 'ÜÇLÜ (x150)' : (d.winZone === 'small' ? 'KÜÇÜK (4-10)' : 'BÜYÜK (11-17)');
+          if (subEl) subEl.textContent = `ZARLAR: ${vals.join(' • ')} | TOPLAM: ${d.total} (${zoneLabel})`;
+          if (d.payout > 0) {
+            if (amtEl) amtEl.textContent = '+' + fmtTL(d.payout);
+            if (tagEl) tagEl.textContent = 'KAZANDIN!';
+            zarSpawnCoins(52);
+            try { mgAudio.playWinChime(); } catch {}
+            document.getElementById('zar-balance-val')?.classList.add('win-bump');
+            setTimeout(() => document.getElementById('zar-balance-val')?.classList.remove('win-bump'), 750);
+          } else {
+            if (amtEl) amtEl.textContent = '-' + fmtTL(d.totalBet);
+            if (tagEl) tagEl.textContent = 'KAYBETTİN • TEKRAR DENE';
+          }
+          banner?.classList.add('show');
+          await new Promise(r => setTimeout(r, 1750));
           banner?.classList.remove('show');
           ['small', 'triple', 'big'].forEach(z => document.getElementById('zar-glow-' + z)?.classList.remove('active'));
+        } catch (err) {
+          console.error('[VIP Zar] result error:', err);
+        } finally {
           zarState.rolling = false;
-        }, 2100);
+        }
+      }
+
+      function zarRunLocalRoll(betsSnap, total) {
+        const rArr = new Uint32Array(3); crypto.getRandomValues(rArr);
+        const d1 = (rArr[0] % 6) + 1, d2 = (rArr[1] % 6) + 1, d3 = (rArr[2] % 6) + 1;
+        const sum = d1 + d2 + d3, isTriple = (d1 === d2 && d2 === d3);
+        const winZone = isTriple ? 'triple' : (sum <= 10 ? 'small' : 'big');
+        const payout = isTriple ? betsSnap.triple * 150 : (winZone === 'small' ? betsSnap.small * 2 : betsSnap.big * 2);
+        adjustMyGold(-total + payout, false);
+        handleZarServerResult({ dice: [d1, d2, d3], total: sum, isTriple, winZone, totalBet: total, payout });
       }
 
       function zarAddBet(zone) {
@@ -43297,7 +43321,7 @@ ${shareUrl}`;
           return;
         }
         zarState.bets[zone] += zarState.selectedChip;
-        mgAudio.playChipClick();
+        try { mgAudio.playChipClick(); } catch {}
         zarSpawnChipToZone(zone);
         zarRenderUI();
       }
@@ -43314,27 +43338,28 @@ ${shareUrl}`;
           return;
         }
         zarState.rolling = true;
-        zarState.lastBets = { ...zarState.bets };
+        const betsSnap = { ...zarState.bets };
+        zarState.lastBets = betsSnap;
         const flare = document.getElementById('zar-flare-bet');
         flare?.classList.add('show');
-        setTimeout(() => flare?.classList.remove('show'), 280);
-        mgAudio.playChipClick();
+        setTimeout(() => flare?.classList.remove('show'), 260);
+        try { mgAudio.playChipClick(); } catch {}
 
-        if (typeof socket !== 'undefined' && socket && socket.connected) {
+        const isOnline = typeof socket !== 'undefined' && socket && socket.connected;
+        if (isOnline) {
+          const pid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : 'SELF';
           socket.emit('mg_zar_roll', {
             token: getMyAuthToken(),
-            playerId: (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : '',
-            bets: zarState.bets
+            playerId: pid,
+            clientGold: getMyGold(),
+            bets: betsSnap
           });
+          // 2.6s zero-freeze fallback if server does not reply
+          zarState.rollFallbackTimer = setTimeout(() => {
+            if (zarState.rolling) zarRunLocalRoll(betsSnap, total);
+          }, 2600);
         } else {
-          // Offline crypto-random fallback
-          const rArr = new Uint32Array(3); crypto.getRandomValues(rArr);
-          const d1 = (rArr[0] % 6) + 1, d2 = (rArr[1] % 6) + 1, d3 = (rArr[2] % 6) + 1;
-          const sum = d1 + d2 + d3, isTriple = (d1 === d2 && d2 === d3);
-          const winZone = isTriple ? 'triple' : (sum <= 10 ? 'small' : 'big');
-          const payout = isTriple ? zarState.bets.triple * 150 : (winZone === 'small' ? zarState.bets.small * 2 : zarState.bets.big * 2);
-          adjustMyGold(-total + payout, false);
-          handleZarServerResult({ dice: [d1, d2, d3], total: sum, isTriple, winZone, totalBet: total, payout });
+          zarRunLocalRoll(betsSnap, total);
         }
       }
 
@@ -43349,7 +43374,7 @@ ${shareUrl}`;
           document.querySelectorAll('.zar-chip-btn').forEach(b => b.classList.remove('is-selected'));
           btn.classList.add('is-selected');
           zarState.selectedChip = Number(btn.dataset.val) || 1000;
-          mgAudio.playChipClick();
+          try { mgAudio.playChipClick(); } catch {}
         });
       });
       document.getElementById('btn-zar-clear')?.addEventListener('click', () => {
@@ -43361,17 +43386,25 @@ ${shareUrl}`;
       document.getElementById('btn-zar-2x')?.addEventListener('click', () => {
         if (zarState.rolling) return;
         const tot = zarState.bets.small + zarState.bets.triple + zarState.bets.big;
-        if (tot <= 0 || tot * 2 > getMyGold()) return;
+        if (tot <= 0 || tot * 2 > getMyGold()) {
+          if (typeof showToast === 'function') showToast('🪙 Önce bir bahis koy veya yeterli altın kontrol et!', 'warn');
+          return;
+        }
         zarState.bets.small *= 2; zarState.bets.triple *= 2; zarState.bets.big *= 2;
-        mgAudio.playChipClick(); zarRenderUI();
+        try { mgAudio.playChipClick(); } catch {}
+        zarRenderUI();
       });
       document.getElementById('btn-zar-max')?.addEventListener('click', () => {
         if (zarState.rolling) return;
         const maxG = Math.min(Math.floor(getMyGold()), 10000000);
-        if (maxG < 100) return;
+        if (maxG < 100) {
+          if (typeof showToast === 'function') showToast('🪙 MAX bahis için en az 100 altının olmalı!', 'warn');
+          return;
+        }
         zarState.bets = { small: 0, triple: 0, big: maxG };
         zarSpawnChipToZone('big');
-        mgAudio.playChipClick(); zarRenderUI();
+        try { mgAudio.playChipClick(); } catch {}
+        zarRenderUI();
       });
       document.getElementById('btn-zar-repeat')?.addEventListener('click', () => {
         if (zarState.rolling) return;
@@ -43379,12 +43412,13 @@ ${shareUrl}`;
         if (tot < 100 || tot > getMyGold()) return;
         zarState.bets = { ...zarState.lastBets };
         ['small', 'triple', 'big'].forEach(z => { if (zarState.bets[z] > 0) zarSpawnChipToZone(z); });
-        mgAudio.playChipClick(); zarRenderUI();
+        try { mgAudio.playChipClick(); } catch {}
+        zarRenderUI();
       });
       document.getElementById('btn-zar-roll')?.addEventListener('click', zarTriggerRoll);
 
       // =========================================================================
-      // V210: ALTIN KAZI KAZAN — AAA PHYSICAL FOIL SCRATCH ENGINE
+      // V211: ALTIN KAZI KAZAN — AAA ANIMATED FOIL SCRATCH ENGINE (ZERO-FREEZE)
       // =========================================================================
       const KAZI_BETS = [100, 250, 500, 1000, 5000];
       const KAZI_IMGS = {
@@ -43397,8 +43431,11 @@ ${shareUrl}`;
 
       const kaziState = {
         bet: 1000,
-        activeCard: null, // { cardId, bet, board, winIndices, payout, label, scratched: Set }
+        activeCard: null,
         busy: false,
+        scratchingAll: false,
+        buyFallbackTimer: null,
+        pendingActionAfterBuy: null, // 'all' | tileIndex | null
         rafStarted: false,
         tiles: [],
         flakes: [],
@@ -43489,13 +43526,64 @@ ${shareUrl}`;
           }
           t.strokes = 0;
           t.revealed = false;
+          t.animating = false;
         });
+      }
+
+      // Smooth animated diagonal zigzag foil scratching with gleaming ₺ Gold Coin + gold dust!
+      async function kaziAnimateScratchTile(idx, fast = false, showCoin = true) {
+        const t = kaziState.tiles[idx];
+        if (!t || t.revealed || t.animating) return;
+        t.animating = true;
+        const stage = document.getElementById('kazi-stage');
+        const stageRect = stage ? stage.getBoundingClientRect() : null;
+        const rect = t.el.getBoundingClientRect();
+        const coinEl = document.getElementById('kazi-scratch-coin');
+        const ctx = t.ctx;
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const pts = [
+          [18, 22], [116, 16], [16, 88], [182, 28],
+          [22, 152], [186, 92], [62, 186], [184, 156], [148, 190]
+        ];
+        if (showCoin && coinEl) coinEl.style.opacity = '1';
+
+        const stepsPerSeg = fast ? 3 : 4;
+        const stepDelay = fast ? 14 : 18;
+
+        for (let s = 0; s < pts.length - 1; s++) {
+          const [x0, y0] = pts[s], [x1, y1] = pts[s + 1];
+          for (let k = 1; k <= stepsPerSeg; k++) {
+            const p = k / stepsPerSeg;
+            const cx = x0 + (x1 - x0) * p, cy = y0 + (y1 - y0) * p;
+            const px = x0 + (x1 - x0) * ((k - 1) / stepsPerSeg), py = y0 + (y1 - y0) * ((k - 1) / stepsPerSeg);
+            ctx.lineWidth = fast ? 58 : 50;
+            ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(cx, cy); ctx.stroke();
+
+            if (stageRect && rect.width > 0) {
+              const sx = (rect.left - stageRect.left + (cx / 200) * rect.width) / stageRect.width;
+              const sy = (rect.top - stageRect.top + (cy / 200) * rect.height) / stageRect.height;
+              if (showCoin && coinEl) {
+                coinEl.style.left = (sx * 100) + '%';
+                coinEl.style.top  = (sy * 100) + '%';
+              }
+              if (k % 2 === 0) kaziSpawnFlakes(sx, sy, fast ? 4 : 6);
+            }
+            await new Promise(r => setTimeout(r, stepDelay));
+          }
+        }
+        ctx.clearRect(0, 0, 200, 200);
+        t.revealed = true;
+        t.animating = false;
+        if (showCoin && coinEl) coinEl.style.opacity = '0';
+        kaziCheckAllRevealed();
       }
 
       function kaziCheckAllRevealed() {
         if (!kaziState.activeCard || kaziState.activeCard.claimed) return;
-        const allDone = kaziState.tiles.every(t => t.revealed);
-        if (!allDone) return;
+        if (!kaziState.tiles.every(t => t.revealed)) return;
         kaziState.activeCard.claimed = true;
         const card = kaziState.activeCard;
 
@@ -43503,12 +43591,10 @@ ${shareUrl}`;
           card.winIndices.forEach(idx => kaziState.tiles[idx]?.el.classList.add('is-win'));
         }
 
-        if (typeof socket !== 'undefined' && socket && socket.connected) {
-          socket.emit('mg_kazi_claim', {
-            token: getMyAuthToken(),
-            playerId: (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : '',
-            cardId: card.cardId
-          });
+        const isOnline = typeof socket !== 'undefined' && socket && socket.connected;
+        if (isOnline && !String(card.cardId || '').startsWith('LOC-')) {
+          const pid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : 'SELF';
+          socket.emit('mg_kazi_claim', { token: getMyAuthToken(), playerId: pid, cardId: card.cardId });
         } else if (card.payout > 0) {
           adjustMyGold(card.payout, false);
           handleKaziServerClaimed({ cardId: card.cardId, payout: card.payout });
@@ -43524,10 +43610,14 @@ ${shareUrl}`;
           if (tagEl) tagEl.textContent = 'KAZANDIN!';
           banner?.classList.add('show');
           kaziSpawnCoins(56);
-          mgAudio.playWin();
-          setTimeout(() => banner?.classList.remove('show'), 2500);
+          try { mgAudio.playWinChime(); } catch {}
+          setTimeout(() => banner?.classList.remove('show'), 2200);
         } else {
-          if (typeof showToast === 'function') showToast('🎫 Bu kartta eşleşme yok — YENİ KART ile tekrar dene!');
+          if (subEl) subEl.textContent = 'EŞLEŞME YOK';
+          if (amtEl) amtEl.textContent = '-' + fmtTL(card.bet || kaziState.bet);
+          if (tagEl) tagEl.textContent = 'KAYBETTİN • YENİ KART AL';
+          banner?.classList.add('show');
+          setTimeout(() => banner?.classList.remove('show'), 1600);
         }
       }
 
@@ -43544,129 +43634,187 @@ ${shareUrl}`;
           cvs.width = 200; cvs.height = 200;
           el.appendChild(img); el.appendChild(cvs);
           grid.appendChild(el);
-          const tileObj = { idx: i, el, img, cvs, ctx: cvs.getContext('2d'), strokes: 0, revealed: false };
+          const tileObj = { idx: i, el, img, cvs, ctx: cvs.getContext('2d'), strokes: 0, revealed: false, animating: false, moved: false };
 
-          const doScratchAt = (clientX, clientY) => {
-            if (!kaziState.activeCard) {
-              kaziBuyNewCard();
-              return;
-            }
-            if (tileObj.revealed) return;
+          const eraseAt = (clientX, clientY) => {
+            if (!kaziState.activeCard || kaziState.activeCard.claimed || tileObj.revealed || tileObj.animating) return;
             const r = cvs.getBoundingClientRect();
             const x = ((clientX - r.left) / r.width) * 200;
             const y = ((clientY - r.top) / r.height) * 200;
             tileObj.ctx.globalCompositeOperation = 'destination-out';
-            tileObj.ctx.beginPath();
-            tileObj.ctx.arc(x, y, 32, 0, Math.PI * 2);
-            tileObj.ctx.fill();
+            tileObj.ctx.beginPath(); tileObj.ctx.arc(x, y, 34, 0, Math.PI * 2); tileObj.ctx.fill();
             tileObj.strokes++;
             const stageRect = document.getElementById('kazi-stage')?.getBoundingClientRect();
-            if (stageRect) kaziSpawnFlakes((clientX - stageRect.left) / stageRect.width, (clientY - stageRect.top) / stageRect.height, 4);
+            const coinEl = document.getElementById('kazi-scratch-coin');
+            if (stageRect) {
+              const sx = (clientX - stageRect.left) / stageRect.width;
+              const sy = (clientY - stageRect.top) / stageRect.height;
+              if (coinEl) { coinEl.style.opacity = '1'; coinEl.style.left = (sx * 100) + '%'; coinEl.style.top = (sy * 100) + '%'; }
+              kaziSpawnFlakes(sx, sy, 4);
+            }
             if (tileObj.strokes >= 6) {
               tileObj.revealed = true;
               tileObj.ctx.clearRect(0, 0, 200, 200);
+              if (coinEl) coinEl.style.opacity = '0';
               kaziCheckAllRevealed();
             }
           };
 
           cvs.addEventListener('pointerdown', (e) => {
             e.preventDefault();
+            tileObj.moved = false;
             kaziState.scratchingIdx = i;
-            doScratchAt(e.clientX, e.clientY);
+            if (!kaziState.activeCard || kaziState.activeCard.claimed) {
+              kaziBuyNewCard(i);
+              return;
+            }
+            eraseAt(e.clientX, e.clientY);
           });
           cvs.addEventListener('pointermove', (e) => {
-            if (e.buttons > 0 || kaziState.scratchingIdx === i) doScratchAt(e.clientX, e.clientY);
+            if (e.buttons > 0 || kaziState.scratchingIdx === i) {
+              tileObj.moved = true;
+              eraseAt(e.clientX, e.clientY);
+            }
           });
-          window.addEventListener('pointerup', () => { kaziState.scratchingIdx = -1; });
+          cvs.addEventListener('pointerup', () => {
+            const coinEl = document.getElementById('kazi-scratch-coin');
+            if (coinEl && !tileObj.animating) coinEl.style.opacity = '0';
+            // Single tap without dragging -> trigger smooth animated zigzag foil scratch!
+            if (kaziState.activeCard && !kaziState.activeCard.claimed && !tileObj.revealed && !tileObj.animating && !tileObj.moved) {
+              kaziAnimateScratchTile(i, false, true);
+            }
+            kaziState.scratchingIdx = -1;
+          });
           kaziState.tiles.push(tileObj);
         }
+        window.addEventListener('pointerup', () => {
+          kaziState.scratchingIdx = -1;
+          const coinEl = document.getElementById('kazi-scratch-coin');
+          if (coinEl && !kaziState.tiles.some(t => t.animating)) coinEl.style.opacity = '0';
+        });
         kaziFoilImg.onload = () => { if (!kaziState.activeCard) kaziPaintFoils(); };
         kaziPaintFoils();
       }
 
-      function kaziBuyNewCard() {
-        if (kaziState.busy) return;
+      function kaziRunLocalBuy(betAmt) {
+        adjustMyGold(-betAmt, false);
+        const rv = new Uint32Array(1); crypto.getRandomValues(rv);
+        const roll = rv[0] % 1000;
+        let payout = 0, label = '', board = ['crown','diamond','x50','diamond','x50','diamond','crown','x50','diamond'], winIndices = [];
+        if (roll < 15) { payout = betAmt * 50; label = '3× KRALİYET TACI + x50 BÜYÜK ÖDÜL'; board = ['crown','diamond','diamond','crown','x50','crown','diamond','x50','diamond']; winIndices = [0,3,4,5]; }
+        else if (roll < 90) { payout = betAmt * 10; label = '3× KRALİYET TACI'; board = ['crown','diamond','x50','diamond','crown','diamond','x50','diamond','crown']; winIndices = [0,4,8]; }
+        else if (roll < 240) { payout = betAmt * 3; label = '3× ZÜMRÜT ELMAS'; board = ['diamond','crown','x50','crown','diamond','x50','crown','diamond','x50']; winIndices = [0,4,7]; }
+        else if (roll < 430) { payout = Math.round(betAmt * 1.5); label = 'ALTIN ŞANS ÖDÜLÜ'; board = ['crown','diamond','x50','diamond','x50','crown','diamond','x50','diamond']; winIndices = [0,5]; }
+        handleKaziServerCard({ cardId: 'LOC-' + Date.now(), bet: betAmt, board, winIndices, payout, label });
+      }
+
+      function kaziBuyNewCard(afterAction = null) {
+        if (kaziState.busy || kaziState.scratchingAll) return;
         if (getMyGold() < kaziState.bet) {
           if (typeof showToast === 'function') showToast('🪙 Yeterli altının yok!', 'warn');
           return;
         }
         kaziState.busy = true;
+        kaziState.pendingActionAfterBuy = afterAction;
         document.getElementById('kazi-win-banner')?.classList.remove('show');
-        mgAudio.playChipClick();
+        try { mgAudio.playChipClick(); } catch {}
 
-        if (typeof socket !== 'undefined' && socket && socket.connected) {
-          socket.emit('mg_kazi_buy', {
-            token: getMyAuthToken(),
-            playerId: (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : '',
-            amount: kaziState.bet
-          });
+        const betAmt = kaziState.bet;
+        const isOnline = typeof socket !== 'undefined' && socket && socket.connected;
+        if (isOnline) {
+          const pid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : 'SELF';
+          socket.emit('mg_kazi_buy', { token: getMyAuthToken(), playerId: pid, clientGold: getMyGold(), amount: betAmt });
+          kaziState.buyFallbackTimer = setTimeout(() => {
+            if (kaziState.busy) kaziRunLocalBuy(betAmt);
+          }, 2600);
         } else {
-          // Offline crypto-random fallback
-          adjustMyGold(-kaziState.bet, false);
-          const rv = new Uint32Array(1); crypto.getRandomValues(rv);
-          const roll = rv[0] % 1000;
-          let payout = 0, label = '', board = ['crown','diamond','x50','diamond','x50','diamond','crown','x50','diamond'], winIndices = [];
-          if (roll < 15) { payout = kaziState.bet * 50; label = '3× KRALİYET TACI + x50 BÜYÜK ÖDÜL'; board = ['crown','diamond','diamond','crown','x50','crown','diamond','x50','diamond']; winIndices = [0,3,4,5]; }
-          else if (roll < 90) { payout = kaziState.bet * 10; label = '3× KRALİYET TACI'; board = ['crown','diamond','x50','diamond','crown','diamond','x50','diamond','crown']; winIndices = [0,4,8]; }
-          else if (roll < 240) { payout = kaziState.bet * 3; label = '3× ZÜMRÜT ELMAS'; board = ['diamond','crown','x50','crown','diamond','x50','crown','diamond','x50']; winIndices = [0,4,7]; }
-          handleKaziServerCard({ cardId: 'LOC-' + Date.now(), bet: kaziState.bet, board, winIndices, payout, label });
+          kaziRunLocalBuy(betAmt);
         }
       }
 
       function handleKaziServerCard(d) {
+        if (kaziState.buyFallbackTimer) { clearTimeout(kaziState.buyFallbackTimer); kaziState.buyFallbackTimer = null; }
         kaziState.busy = false;
+        const nextAct = kaziState.pendingActionAfterBuy;
+        kaziState.pendingActionAfterBuy = null;
         if (!d) return;
-        if (d.rejected) {
-          if (typeof d.gold === 'number') applyServerGold(d.gold, d.seq);
-          if (typeof showToast === 'function') showToast('🎫 ' + (d.reason || 'Kart alınamadı!'), 'warn');
+        try {
+          if (d.rejected) {
+            if (typeof d.gold === 'number') setExactMyGold(d.gold);
+            if (typeof showToast === 'function') showToast('🎫 ' + (d.reason || 'Kart alınamadı!'), 'warn');
+            kaziRenderUI();
+            return;
+          }
+          if (typeof d.gold === 'number') setExactMyGold(d.gold);
+          kaziBuildGridOnce();
+          kaziState.activeCard = { ...d, claimed: false };
+          (d.board || []).forEach((sym, idx) => {
+            if (kaziState.tiles[idx]) kaziState.tiles[idx].img.src = KAZI_IMGS[sym] || KAZI_IMGS.diamond;
+          });
+          kaziPaintFoils();
           kaziRenderUI();
-          return;
+
+          if (nextAct === 'all') {
+            kaziScratchAll();
+          } else if (typeof nextAct === 'number' && nextAct >= 0 && nextAct < 9) {
+            kaziAnimateScratchTile(nextAct, false, true);
+          }
+        } catch (err) {
+          console.error('[Altin Kazi] card error:', err);
         }
-        if (typeof d.gold === 'number') applyServerGold(d.gold, d.seq);
-        kaziBuildGridOnce();
-        kaziState.activeCard = { ...d, claimed: false };
-        (d.board || []).forEach((sym, idx) => {
-          if (kaziState.tiles[idx]) kaziState.tiles[idx].img.src = KAZI_IMGS[sym] || KAZI_IMGS.diamond;
-        });
-        kaziPaintFoils();
-        kaziRenderUI();
       }
 
       function handleKaziServerClaimed(d) {
         if (!d) return;
-        if (typeof d.gold === 'number') applyServerGold(d.gold, d.seq);
-        kaziRenderUI();
-        if (d.payout > 0) {
-          document.getElementById('kazi-balance-val')?.classList.add('win-bump');
-          setTimeout(() => document.getElementById('kazi-balance-val')?.classList.remove('win-bump'), 750);
+        try {
+          if (typeof d.gold === 'number') setExactMyGold(d.gold);
+          kaziRenderUI();
+          if (d.payout > 0) {
+            document.getElementById('kazi-balance-val')?.classList.add('win-bump');
+            setTimeout(() => document.getElementById('kazi-balance-val')?.classList.remove('win-bump'), 750);
+          }
+        } catch (err) {
+          console.error('[Altin Kazi] claim error:', err);
         }
       }
 
       async function kaziScratchAll() {
+        if (kaziState.scratchingAll || kaziState.busy) return;
         if (!kaziState.activeCard || kaziState.activeCard.claimed) {
-          kaziBuyNewCard();
+          kaziBuyNewCard('all');
           return;
         }
-        const flare = document.getElementById('kazi-flare-all');
-        flare?.classList.add('show');
-        setTimeout(() => flare?.classList.remove('show'), 260);
-        const stageRect = document.getElementById('kazi-stage')?.getBoundingClientRect();
-        for (let i = 0; i < 9; i++) {
-          const t = kaziState.tiles[i];
-          if (!t || t.revealed) continue;
-          t.ctx.globalCompositeOperation = 'destination-out';
-          t.ctx.clearRect(0, 0, 200, 200);
-          t.revealed = true;
-          if (stageRect) {
-            const tr = t.el.getBoundingClientRect();
-            kaziSpawnFlakes((tr.left + tr.width/2 - stageRect.left) / stageRect.width, (tr.top + tr.height/2 - stageRect.top) / stageRect.height, 8);
+        kaziState.scratchingAll = true;
+        try {
+          const flare = document.getElementById('kazi-flare-all');
+          flare?.classList.add('show');
+          setTimeout(() => flare?.classList.remove('show'), 260);
+          try { mgAudio.playChipClick(); } catch {}
+
+          // Animated staggered diagonal zigzag foil-scratching wave across all remaining tiles!
+          const tasks = [];
+          let delay = 0;
+          for (let i = 0; i < 9; i++) {
+            const t = kaziState.tiles[i];
+            if (!t || t.revealed || t.animating) continue;
+            const myDelay = delay;
+            delay += 85;
+            tasks.push((async () => {
+              await new Promise(r => setTimeout(r, myDelay));
+              await kaziAnimateScratchTile(i, true, false);
+            })());
           }
-          await new Promise(r => setTimeout(r, 75));
+          await Promise.all(tasks);
+          kaziCheckAllRevealed();
+        } finally {
+          kaziState.scratchingAll = false;
         }
-        kaziCheckAllRevealed();
       }
 
       function initKaziView() {
+        kaziState.busy = false;
+        kaziState.scratchingAll = false;
+        if (kaziState.buyFallbackTimer) { clearTimeout(kaziState.buyFallbackTimer); kaziState.buyFallbackTimer = null; }
         kaziBuildGridOnce();
         kaziRenderUI();
         if (!kaziState.rafStarted) {
@@ -43679,21 +43827,27 @@ ${shareUrl}`;
       document.getElementById('mg-hub-open-kazi')?.addEventListener('click', () => setMiniGameTab('kazi'));
       document.getElementById('mg-tab-kazi')?.addEventListener('click', () => setMiniGameTab('kazi'));
       document.getElementById('btn-kazi-all')?.addEventListener('click', kaziScratchAll);
-      document.getElementById('btn-kazi-new')?.addEventListener('click', kaziBuyNewCard);
+      document.getElementById('btn-kazi-new')?.addEventListener('click', () => kaziBuyNewCard(null));
       document.getElementById('btn-kazi-minus')?.addEventListener('click', () => {
+        if (kaziState.scratchingAll) return;
         const idx = KAZI_BETS.indexOf(kaziState.bet);
         kaziState.bet = KAZI_BETS[Math.max(0, (idx < 0 ? 3 : idx) - 1)];
-        mgAudio.playChipClick(); kaziRenderUI();
+        try { mgAudio.playChipClick(); } catch {}
+        kaziRenderUI();
       });
       document.getElementById('btn-kazi-plus')?.addEventListener('click', () => {
+        if (kaziState.scratchingAll) return;
         const idx = KAZI_BETS.indexOf(kaziState.bet);
         kaziState.bet = KAZI_BETS[Math.min(KAZI_BETS.length - 1, (idx < 0 ? 3 : idx) + 1)];
-        mgAudio.playChipClick(); kaziRenderUI();
+        try { mgAudio.playChipClick(); } catch {}
+        kaziRenderUI();
       });
       document.querySelectorAll('.kazi-chip-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (kaziState.scratchingAll) return;
           kaziState.bet = Number(btn.dataset.val) || 1000;
-          mgAudio.playChipClick(); kaziRenderUI();
+          try { mgAudio.playChipClick(); } catch {}
+          kaziRenderUI();
         });
       });
     })();
