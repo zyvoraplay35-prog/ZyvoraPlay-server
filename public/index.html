@@ -3864,108 +3864,115 @@
       display: none;
     }
 
-    /* V193: Seat Reactions (5s Live In-Avatar 3D High-Graphics Animation) */
-    @keyframes zySeatInAvatarEnter {
-      0%   { opacity: 0; transform: scale(0.35); }
-      10%  { opacity: 1; transform: scale(1.08); }
-      18%  { opacity: 1; transform: scale(1.0); }
-      88%  { opacity: 1; transform: scale(1.0); }
-      100% { opacity: 0; transform: scale(0.55); }
+    /* V194: Reference-Style Frameless Glossy 3D Seat Emojis (5s Live In-Avatar) */
+    @keyframes zyEmojiLife {
+      0%   { opacity: 0; transform: scale(0.25); }
+      7%   { opacity: 1; transform: scale(1.14); }
+      13%  { opacity: 1; transform: scale(1.0); }
+      90%  { opacity: 1; transform: scale(1.0); }
+      100% { opacity: 0; transform: scale(0.45); }
     }
-    @keyframes zySeatGraphicDance {
-      0%, 100% { transform: scale(1) rotate(-4deg) translateY(0px); }
-      25%      { transform: scale(1.12) rotate(5deg) translateY(-2px); }
-      50%      { transform: scale(0.96) rotate(-3deg) translateY(1px); }
-      75%      { transform: scale(1.10) rotate(4deg) translateY(-2px); }
+    @keyframes zyAnimBounce {
+      0%, 100% { transform: scale(1) translateY(0px) rotate(-3deg); }
+      25%      { transform: scale(1.10) translateY(-4px) rotate(4deg); }
+      50%      { transform: scale(0.95) translateY(2px) rotate(-2deg); }
+      75%      { transform: scale(1.08) translateY(-3px) rotate(3deg); }
     }
-    @keyframes zySeatRingPulse5s {
-      0%, 100% { opacity: 0.95; transform: scale(1.0); box-shadow: 0 0 18px rgba(251, 191, 36, 0.9), inset 0 0 14px rgba(244, 114, 182, 0.65); }
-      50%      { opacity: 0.55; transform: scale(1.16); box-shadow: 0 0 28px rgba(236, 72, 153, 0.95), inset 0 0 18px rgba(56, 189, 248, 0.65); }
+    @keyframes zyAnimPulse {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.14); }
     }
-    @keyframes zySeatSparkleOrbit {
-      0%   { opacity: 0; transform: translate(0, 0) scale(0.3); }
-      20%  { opacity: 1; transform: translate(var(--sx, 14px), var(--sy, -14px)) scale(1.1); }
-      80%  { opacity: 0.9; transform: translate(calc(var(--sx, 14px) * 1.35), calc(var(--sy, -14px) * 1.35)) scale(0.85); }
-      100% { opacity: 0; transform: translate(calc(var(--sx, 14px) * 1.65), calc(var(--sy, -14px) * 1.65)) scale(0.2); }
+    @keyframes zyAnimShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1.02); }
+      15%      { transform: translate(-3px, -1px) rotate(-6deg) scale(1.07); }
+      30%      { transform: translate(3px, 1px) rotate(6deg) scale(1.07); }
+      45%      { transform: translate(-3px, 1px) rotate(-5deg) scale(1.05); }
+      60%      { transform: translate(3px, -1px) rotate(5deg) scale(1.07); }
+      75%      { transform: translate(-2px, 0) rotate(-3deg) scale(1.03); }
+    }
+    @keyframes zyAnimSway {
+      0%, 100% { transform: rotate(-9deg) scale(1.02); }
+      50%      { transform: rotate(9deg) scale(1.08); }
+    }
+    @keyframes zyAnimKiss {
+      0%, 100% { transform: scale(1) rotate(-2deg); }
+      35%      { transform: scale(1.12, 0.94) rotate(4deg); }
+      65%      { transform: scale(0.97, 1.08) rotate(-3deg); }
+    }
+    @keyframes zyFloatHeart {
+      0%   { opacity: 0; transform: translate(0, 4px) scale(0.35); }
+      25%  { opacity: 1; transform: translate(12px, -8px) scale(1.05); }
+      80%  { opacity: 0.9; transform: translate(22px, -22px) scale(0.85); }
+      100% { opacity: 0; transform: translate(28px, -30px) scale(0.3); }
+    }
+    @keyframes zyAnimDiceTumble {
+      0%   { transform: rotate(0deg) scale(0.85); }
+      25%  { transform: rotate(95deg) scale(1.14); }
+      50%  { transform: rotate(190deg) scale(0.95); }
+      75%  { transform: rotate(280deg) scale(1.12); }
+      100% { transform: rotate(360deg) scale(1.02); }
     }
     .zy-seat-circle-anchor {
       overflow: visible !important;
     }
-    .zy-seat-react-ring {
-      position: absolute;
-      inset: -4px;
-      border-radius: 9999px;
-      border: 2.5px solid #fbbf24;
-      pointer-events: none;
-      z-index: 62;
-      will-change: transform, opacity;
-      animation: zySeatRingPulse5s 1.25s ease-in-out 4;
-    }
     .zy-seat-react-inavatar {
       position: absolute;
-      inset: 0;
-      border-radius: 9999px;
-      background: radial-gradient(circle at 35% 28%, rgba(45, 22, 92, 0.96) 0%, rgba(13, 7, 34, 0.98) 72%, rgba(8, 4, 22, 1) 100%);
-      border: 2px solid rgba(251, 191, 36, 0.88);
-      box-shadow: 0 0 24px rgba(251, 191, 36, 0.65), inset 0 0 16px rgba(168, 85, 247, 0.55);
-      z-index: 65;
+      inset: -12%;
+      width: 124%;
+      height: 124%;
+      z-index: 95;
       pointer-events: none;
       display: flex;
       align-items: center;
       justify-content: center;
       will-change: transform, opacity;
-      animation: zySeatInAvatarEnter 5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: zyEmojiLife 5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    .zy-seat-react-inavatar svg {
-      width: 78%;
-      height: 78%;
+    .zy-seat-react-inavatar > svg {
+      width: 100%;
+      height: 100%;
       display: block;
-      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 10px rgba(251, 191, 36, 0.55));
-      animation: zySeatGraphicDance 1.15s ease-in-out infinite;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.72));
     }
-    .zy-seat-react-tag {
+    .zy-anim-bounce > svg { animation: zyAnimBounce 0.95s ease-in-out infinite; }
+    .zy-anim-pulse > svg  { animation: zyAnimPulse 0.78s ease-in-out infinite; }
+    .zy-anim-shake > svg  { animation: zyAnimShake 0.48s ease-in-out infinite; }
+    .zy-anim-sway > svg   { animation: zyAnimSway 1.05s ease-in-out infinite; }
+    .zy-anim-kiss > svg   { animation: zyAnimKiss 1.1s ease-in-out infinite; }
+    .zy-anim-tumble > svg { animation: zyAnimDiceTumble 0.42s linear infinite; }
+    .zy-float-mini-heart {
       position: absolute;
-      left: 50%;
-      bottom: -8px;
-      transform: translateX(-50%);
-      padding: 1px 7px;
-      border-radius: 9999px;
-      background: linear-gradient(135deg, #1e103d, #4c1d95);
-      border: 1px solid rgba(251, 191, 36, 0.9);
-      color: #fef08a;
-      font-size: 9px;
-      font-weight: 900;
-      letter-spacing: 0.02em;
-      white-space: nowrap;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.75);
-      z-index: 68;
-    }
-    .zy-seat-sparkle {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 7px;
-      height: 7px;
-      border-radius: 9999px;
-      background: radial-gradient(circle, #fff 0%, #fbbf24 55%, #ec4899 100%);
+      right: -2px;
+      top: 10%;
+      font-size: 16px;
+      line-height: 1;
       pointer-events: none;
-      z-index: 66;
-      will-change: transform, opacity;
-      animation: zySeatSparkleOrbit 1.6s ease-out 3;
+      filter: drop-shadow(0 2px 6px rgba(244, 63, 94, 0.85));
+      animation: zyFloatHeart 1.35s ease-out infinite;
     }
-    .zy-react-btn-3d {
-      background: linear-gradient(160deg, rgba(35, 22, 74, 0.95), rgba(14, 9, 34, 0.98));
-      border: 1px solid rgba(167, 139, 250, 0.32);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    .zy-emoji-sheet-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      border-radius: 18px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.14s ease, background-color 0.14s ease;
     }
-    .zy-react-btn-3d:hover {
-      border-color: rgba(251, 191, 36, 0.7);
-      box-shadow: 0 6px 16px rgba(139, 92, 246, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-      transform: translateY(-2px);
+    .zy-emoji-sheet-cell:hover {
+      background: rgba(255, 255, 255, 0.08);
+      transform: scale(1.12);
     }
-    .zy-react-btn-3d:active {
-      transform: scale(0.93);
+    .zy-emoji-sheet-cell:active {
+      transform: scale(0.9);
+    }
+    .zy-emoji-sheet-cell svg {
+      width: 52px;
+      height: 52px;
+      display: block;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
     }
   </style>
   <script>
@@ -6057,13 +6064,16 @@
             <div id="voice-chat-messages" class="h-[220px] sm:h-[340px] overflow-y-auto space-y-1.5 pr-1 custom-scroll text-xs bg-[#090618]/75 rounded-2xl p-2.5 border border-violet-500/15"></div>
             <div id="voice-mention-suggest" class="hidden flex flex-wrap gap-1.5 px-2 py-1.5 rounded-xl bg-[#120d29] border border-violet-400/40"></div>
 
-            <!-- V193: Koltuk İçi Mini Tepkiler (Sessiz, Yüksek Grafikli 3D) -->
-            <div id="voice-seat-react-tray" class="hidden rounded-2xl p-2.5 bg-[#120a2c]/95 backdrop-blur-xl border border-amber-400/40 shadow-[0_12px_36px_rgba(12,6,34,0.85)] space-y-2">
-              <div class="flex items-center justify-between gap-2 px-0.5">
-                <span class="text-[11px] font-black text-amber-200 flex items-center gap-1.5">✨ Koltuk Tepkileri</span>
-                <button id="btn-close-seat-react-tray" type="button" class="w-5 h-5 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 text-[10px] font-black flex items-center justify-center">✕</button>
+            <!-- V194: Referans Tarzı Canlı 3D Koltuk Emoji Paneli -->
+            <div id="voice-seat-react-tray" class="hidden rounded-3xl bg-[#141626]/98 backdrop-blur-xl border border-white/10 shadow-[0_16px_48px_rgba(0,0,0,0.85)] overflow-hidden">
+              <div class="flex items-center justify-between px-3.5 py-2 border-b border-white/10 bg-[#1a1d32]/90">
+                <div class="flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center text-lg shadow-inner">😊</span>
+                  <span class="text-xs font-black text-slate-200">Koltuk Emojileri</span>
+                </div>
+                <button id="btn-close-seat-react-tray" type="button" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 text-xs font-black flex items-center justify-center transition">✕</button>
               </div>
-              <div id="voice-seat-react-grid" class="grid grid-cols-4 gap-1.5"></div>
+              <div id="voice-seat-react-grid" class="grid grid-cols-4 gap-2 p-3 max-h-[250px] overflow-y-auto custom-scroll"></div>
             </div>
 
             <!-- V76: Pill Chat Input + Big Circular One-Tap Mic Button (Exact Reference Style) -->
@@ -18839,6 +18849,7 @@
       }
 
       try { if (typeof renderAdjacentCpHearts === 'function') renderAdjacentCpHearts(grid, seats); } catch {}
+      try { if (typeof window.reapplyActiveSeatReactions === 'function') window.reapplyActiveSeatReactions(); } catch {}
       // Update V76 Horizontal Dinleyiciler Bar (Avatars + Count) & Inline Chat Spectators Strip
       const totalRoomPeople = seatedCount + spectators.length;
       const barCountEl = document.getElementById('voice-listeners-bar-count');
@@ -38722,33 +38733,48 @@ ${shareUrl}`;
       });
 
       // =========================================================
-      // KOLTUK ICI MINI TEPKILER (SESSIZ • 5 SN • YUKSEK GRAFIKLI 3D)
+      // V194: REFERANS TARZI CANLI 3D KOLTUK EMOJILERI (5 SN • SESSIZ)
       // =========================================================
+      window._activeSeatReactions = window._activeSeatReactions || new Map();
       const _seatReactTimers = new Map();
       const _seatReactCooldownMap = new Map();
+
+      function makeGlossyFaceBase(idPrefix, c1, c2, c3) {
+        return `<defs>
+          <radialGradient id="${idPrefix}_face" cx="35%" cy="26%" r="72%">
+            <stop offset="0%" stop-color="${c1 || '#fff7a1'}"/>
+            <stop offset="52%" stop-color="${c2 || '#ffcf26'}"/>
+            <stop offset="100%" stop-color="${c3 || '#e08a00'}"/>
+          </radialGradient>
+          <radialGradient id="${idPrefix}_cheek" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ff6b81" stop-opacity="0.72"/>
+            <stop offset="100%" stop-color="#ff6b81" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="32" cy="32" r="28" fill="url(#${idPrefix}_face)"/>
+        <ellipse cx="24" cy="14" rx="13" ry="6.5" fill="#ffffff" opacity="0.45"/>`;
+      }
 
       function getDicePipsSvg(val) {
         const pipCoords = {
           1: [[32, 32]],
-          2: [[20, 20], [44, 44]],
-          3: [[20, 20], [32, 32], [44, 44]],
-          4: [[20, 20], [44, 20], [20, 44], [44, 44]],
-          5: [[20, 20], [44, 20], [32, 32], [20, 44], [44, 44]],
-          6: [[20, 18], [44, 18], [20, 32], [44, 32], [20, 46], [44, 46]]
-        }[val || 6] || [[20, 20], [44, 44]];
+          2: [[19, 19], [45, 45]],
+          3: [[19, 19], [32, 32], [45, 45]],
+          4: [[19, 19], [45, 19], [19, 45], [45, 45]],
+          5: [[19, 19], [45, 19], [32, 32], [19, 45], [45, 45]],
+          6: [[19, 17], [45, 17], [19, 32], [45, 32], [19, 47], [45, 47]]
+        }[val || 6] || [[19, 19], [45, 45]];
         const pips = pipCoords.map(([cx, cy]) =>
-          `<circle cx="${cx}" cy="${cy}" r="4.5" fill="${val === 1 ? '#e11d48' : '#1e1b4b'}"/><circle cx="${cx - 1.1}" cy="${cy - 1.1}" r="1.3" fill="#ffffff" opacity="0.55"/>`
+          `<circle cx="${cx}" cy="${cy}" r="5.2" fill="${val === 1 ? '#e11d48' : '#1e1b4b'}"/><circle cx="${cx - 1.4}" cy="${cy - 1.4}" r="1.5" fill="#ffffff" opacity="0.55"/>`
         ).join('');
         return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <linearGradient id="diceBodyG3" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#ffffff"/>
-              <stop offset="60%" stop-color="#e2e8f0"/>
-              <stop offset="100%" stop-color="#94a3b8"/>
+            <linearGradient id="v194_dice" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/><stop offset="65%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#94a3b8"/>
             </linearGradient>
           </defs>
-          <rect x="6" y="6" width="52" height="52" rx="14" fill="url(#diceBodyG3)" stroke="#f8fafc" stroke-width="2.5"/>
-          <path d="M10 14 Q32 7 54 14 L54 22 Q32 15 10 22 Z" fill="#ffffff" opacity="0.6"/>
+          <rect x="4" y="4" width="56" height="56" rx="15" fill="url(#v194_dice)" stroke="#f8fafc" stroke-width="2.5"/>
+          <path d="M9 12 Q32 5 55 12 L55 21 Q32 14 9 21 Z" fill="#ffffff" opacity="0.65"/>
           ${pips}
         </svg>`;
       }
@@ -38756,156 +38782,205 @@ ${shareUrl}`;
       function getRpsSvg(choice) {
         if (choice === 'paper') {
           return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="rpsPaperG3" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#fef9c3"/><stop offset="55%" stop-color="#fde047"/><stop offset="100%" stop-color="#ca8a04"/>
-              </linearGradient>
-            </defs>
-            <rect x="13" y="7" width="38" height="50" rx="8" fill="url(#rpsPaperG3)" stroke="#fef08a" stroke-width="2.2"/>
-            <path d="M21 20 H43 M21 29 H43 M21 38 H37" stroke="#854d0e" stroke-width="3.4" stroke-linecap="round"/>
-            <ellipse cx="26" cy="14" rx="10" ry="3" fill="#ffffff" opacity="0.55"/>
+            <defs><linearGradient id="v194_pap" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="60%" stop-color="#facc15"/><stop offset="100%" stop-color="#ca8a04"/></linearGradient></defs>
+            <path d="M18 32 V16 C18 13 23 13 23 16 V28 V11 C23 8 28 8 28 11 V28 V9 C28 6 33 6 33 9 V28 V12 C33 9 38 9 38 12 V30 L43 24 C46 21 50 24 47 28 L39 44 C36 52 28 56 21 54 C15 52 13 45 14 38 Z" fill="url(#v194_pap)" stroke="#fef9c3" stroke-width="2"/>
           </svg>`;
         }
         if (choice === 'scissors') {
           return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="rpsBladeG3" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#64748b"/>
-              </linearGradient>
-              <linearGradient id="rpsRingG3" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#fb7185"/><stop offset="100%" stop-color="#be123c"/>
-              </linearGradient>
-            </defs>
-            <path d="M24 34 L50 12 C53 15 51 20 47 23 L29 38 Z" fill="url(#rpsBladeG3)" stroke="#e2e8f0" stroke-width="1.6"/>
-            <path d="M24 30 L50 52 C53 49 51 44 47 41 L29 26 Z" fill="url(#rpsBladeG3)" stroke="#e2e8f0" stroke-width="1.6"/>
-            <circle cx="18" cy="21" r="8.5" fill="none" stroke="url(#rpsRingG3)" stroke-width="5"/>
-            <circle cx="18" cy="43" r="8.5" fill="none" stroke="url(#rpsRingG3)" stroke-width="5"/>
-            <circle cx="29" cy="32" r="2.8" fill="#fbbf24"/>
+            <defs><linearGradient id="v194_sci" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="60%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs>
+            <path d="M20 34 L14 14 C13 10 18 8 20 12 L27 29 L36 11 C38 7 43 9 41 14 L34 32 C41 32 45 37 43 44 C41 52 33 56 24 55 C17 54 14 48 15 41 Z" fill="url(#v194_sci)" stroke="#fef9c3" stroke-width="2"/>
           </svg>`;
         }
         return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <radialGradient id="rpsRockG3" cx="35%" cy="30%" r="70%">
-              <stop offset="0%" stop-color="#f1f5f9"/><stop offset="55%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#334155"/>
-            </radialGradient>
-          </defs>
-          <path d="M14 40 C10 28 18 14 33 13 C48 12 56 23 53 38 C50 50 38 53 26 52 C19 51 16 46 14 40 Z" fill="url(#rpsRockG3)" stroke="#e2e8f0" stroke-width="2"/>
-          <ellipse cx="26" cy="22" rx="8.5" ry="4.2" transform="rotate(-20 26 22)" fill="#ffffff" opacity="0.5"/>
+          <defs><radialGradient id="v194_rck" cx="35%" cy="28%" r="72%"><stop offset="0%" stop-color="#fef08a"/><stop offset="60%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></radialGradient></defs>
+          <rect x="13" y="18" width="38" height="34" rx="16" fill="url(#v194_rck)" stroke="#fef9c3" stroke-width="2.2"/>
+          <path d="M22 18 V32 M31 18 V32 M40 18 V32" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>
+          <ellipse cx="26" cy="24" rx="9" ry="4" fill="#ffffff" opacity="0.35"/>
         </svg>`;
       }
 
       const SEAT_REACTIONS_CATALOG = [
         {
-          id: 'clap',
-          label: 'Alkış',
+          id: 'kiss_blow',
+          anim: 'zy-anim-kiss',
+          extraHtml: '<span class="zy-float-mini-heart">❤️</span>',
           svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <radialGradient id="clapSkinG3" cx="35%" cy="28%" r="75%">
-                <stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#d97706"/>
-              </radialGradient>
-            </defs>
-            <path d="M17 14 L23 8 M32 10 L32 3 M47 14 L41 8" stroke="#fde047" stroke-width="3.2" stroke-linecap="round"/>
-            <path d="M19 34 C15 28 19 20 24 23 L27 26 L27 17 C27 13 32 13 32 17 L32 25 L35 16 C36 12 41 14 40 18 L37 28 L42 21 C45 18 49 21 47 25 L40 37 C43 35 48 37 46 41 L37 51 C31 56 22 55 18 48 Z" fill="url(#clapSkinG3)" stroke="#fef9c3" stroke-width="1.8"/>
-            <ellipse cx="26" cy="36" rx="4.5" ry="7" fill="#ffffff" opacity="0.32"/>
+            ${makeGlossyFaceBase('kb')}
+            <circle cx="17" cy="36" r="8" fill="url(#kb_cheek)"/>
+            <circle cx="47" cy="36" r="8" fill="url(#kb_cheek)"/>
+            <circle cx="22" cy="27" r="4.2" fill="#3b1d0a"/><circle cx="20.6" cy="25.5" r="1.4" fill="#ffffff"/>
+            <path d="M36 27 Q42 22 48 27" fill="none" stroke="#3b1d0a" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M31 38 C35 36 37 40 33 42 C37 44 35 48 30 46" fill="none" stroke="#9f1239" stroke-width="3.4" stroke-linecap="round"/>
+            <path d="M47 42 C47 38 52 36 55 39 C58 36 63 38 63 42 C63 47 55 53 55 53 C55 53 47 47 47 42 Z" fill="#f43f5e" stroke="#ffe4e6" stroke-width="1.2"/>
           </svg>`
         },
         {
-          id: 'laugh',
-          label: 'Kahkaha',
+          id: 'rose_flirt',
+          anim: 'zy-anim-sway',
           svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <radialGradient id="laughFaceG3" cx="35%" cy="28%" r="72%">
-                <stop offset="0%" stop-color="#fef08a"/><stop offset="60%" stop-color="#facc15"/><stop offset="100%" stop-color="#ca8a04"/>
-              </radialGradient>
-              <linearGradient id="tearG3" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#bae6fd"/><stop offset="100%" stop-color="#0284c7"/>
-              </linearGradient>
-            </defs>
-            <circle cx="32" cy="32" r="25" fill="url(#laughFaceG3)" stroke="#fef9c3" stroke-width="2.2"/>
-            <ellipse cx="24" cy="18" rx="9" ry="4" fill="#ffffff" opacity="0.5"/>
-            <path d="M19 25 L26 22 L19 19 M45 25 L38 22 L45 19" fill="none" stroke="#713f12" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M19 35 Q32 33 45 35 C44 47 38 51 32 51 C26 51 20 47 19 35 Z" fill="#7f1d1d"/>
-            <path d="M21 35 Q32 34 43 35 L42 39 Q32 38 22 39 Z" fill="#ffffff"/>
-            <ellipse cx="14" cy="34" rx="4.2" ry="6.8" transform="rotate(-24 14 34)" fill="url(#tearG3)"/>
-            <ellipse cx="50" cy="34" rx="4.2" ry="6.8" transform="rotate(24 50 34)" fill="url(#tearG3)"/>
+            ${makeGlossyFaceBase('rf')}
+            <circle cx="17" cy="36" r="8" fill="url(#rf_cheek)"/>
+            <circle cx="47" cy="36" r="8" fill="url(#rf_cheek)"/>
+            <path d="M17 26 Q22 21 27 26" fill="none" stroke="#3b1d0a" stroke-width="3.4" stroke-linecap="round"/>
+            <circle cx="42" cy="26" r="4.2" fill="#3b1d0a"/><circle cx="40.6" cy="24.5" r="1.4" fill="#ffffff"/>
+            <path d="M24 41 Q32 47 41 40" fill="none" stroke="#3b1d0a" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M14 48 L38 41" stroke="#16a34a" stroke-width="3.6" stroke-linecap="round"/>
+            <ellipse cx="24" cy="48" rx="6" ry="3" transform="rotate(24 24 48)" fill="#22c55e"/>
+            <circle cx="13" cy="45" r="8.5" fill="#e11d48" stroke="#fda4af" stroke-width="1.5"/>
+            <path d="M9 44 Q13 39 17 44 Q13 49 9 44 Z" fill="#be123c"/>
           </svg>`
         },
         {
-          id: 'drum',
-          label: 'Davul',
+          id: 'heart_eyes',
+          anim: 'zy-anim-pulse',
+          extraHtml: '<span class="zy-float-mini-heart">💖</span>',
           svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="drumBodyG3" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#be123c"/><stop offset="50%" stop-color="#fb7185"/><stop offset="100%" stop-color="#881337"/>
-              </linearGradient>
-              <linearGradient id="drumTopG3" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#cbd5e1"/>
-              </linearGradient>
-            </defs>
-            <path d="M12 24 L12 44 C12 51 52 51 52 44 L52 24 Z" fill="url(#drumBodyG3)" stroke="#fecdd3" stroke-width="1.8"/>
-            <ellipse cx="32" cy="24" rx="20" ry="8.5" fill="url(#drumTopG3)" stroke="#fbbf24" stroke-width="2.6"/>
-            <path d="M16 30 L24 46 M32 32 L32 49 M48 30 L40 46" stroke="#fde047" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M14 10 L29 22 M50 10 L35 22" stroke="#f59e0b" stroke-width="3.4" stroke-linecap="round"/>
-            <circle cx="29" cy="22" r="3.2" fill="#fef08a"/><circle cx="35" cy="22" r="3.2" fill="#fef08a"/>
+            ${makeGlossyFaceBase('he')}
+            <circle cx="16" cy="38" r="7.5" fill="url(#he_cheek)"/>
+            <circle cx="48" cy="38" r="7.5" fill="url(#he_cheek)"/>
+            <path d="M12 24 C12 19 17 17 20 20 C23 17 28 19 28 24 C28 30 20 35 20 35 C20 35 12 30 12 24 Z" fill="#e11d48" stroke="#fecdd3" stroke-width="1.2"/>
+            <path d="M36 24 C36 19 41 17 44 20 C47 17 52 19 52 24 C52 30 44 35 44 35 C44 35 36 30 36 24 Z" fill="#e11d48" stroke="#fecdd3" stroke-width="1.2"/>
+            <path d="M20 40 Q32 43 44 40 C43 51 37 54 32 54 C27 54 21 51 20 40 Z" fill="#7f1d1d"/>
+            <path d="M24 49 Q32 45 40 49 C37 53 27 53 24 49 Z" fill="#fb7185"/>
           </svg>`
         },
         {
-          id: 'heart',
-          label: 'Kalp',
+          id: 'laugh_tears',
+          anim: 'zy-anim-bounce',
           svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <radialGradient id="heartRubyG3" cx="35%" cy="28%" r="75%">
-                <stop offset="0%" stop-color="#fecdd3"/><stop offset="45%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#9f1239"/>
-              </radialGradient>
-            </defs>
-            <path d="M32 54 C32 54 9 40 9 23 C9 15 15 10 22 10 C27 10 30 13 32 16 C34 13 37 10 42 10 C49 10 55 15 55 23 C55 40 32 54 32 54 Z" fill="url(#heartRubyG3)" stroke="#ffe4e6" stroke-width="2.2"/>
-            <ellipse cx="21" cy="19" rx="5.8" ry="3.4" transform="rotate(-30 21 19)" fill="#ffffff" opacity="0.72"/>
+            ${makeGlossyFaceBase('lt')}
+            <path d="M16 27 L25 23 L16 19 M48 27 L39 23 L48 19" fill="none" stroke="#3b1d0a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M17 35 Q32 33 47 35 C46 50 39 54 32 54 C25 54 18 50 17 35 Z" fill="#7f1d1d"/>
+            <path d="M19 35 Q32 34 45 35 L44 40 Q32 39 20 40 Z" fill="#ffffff"/>
+            <ellipse cx="11" cy="34" rx="5" ry="8" transform="rotate(-28 11 34)" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.2"/>
+            <ellipse cx="53" cy="34" rx="5" ry="8" transform="rotate(28 53 34)" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.2"/>
           </svg>`
         },
         {
-          id: 'fire',
-          label: 'Alev',
+          id: 'cool_shades',
+          anim: 'zy-anim-sway',
           svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="fireOuterG3" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f97316"/><stop offset="100%" stop-color="#dc2626"/>
-              </linearGradient>
-              <linearGradient id="fireInnerG3" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#fde047"/>
-              </linearGradient>
-            </defs>
-            <path d="M34 6 C36 16 48 22 48 36 C48 47 41 56 31 56 C21 56 14 48 14 37 C14 27 21 20 24 14 C25 20 29 22 30 18 C31 14 32 10 34 6 Z" fill="url(#fireOuterG3)" stroke="#fed7aa" stroke-width="1.8"/>
-            <path d="M32 28 C37 33 40 39 39 45 C38 50 35 53 31 53 C26 53 23 48 24 42 C25 36 29 32 32 28 Z" fill="url(#fireInnerG3)"/>
+            ${makeGlossyFaceBase('cs')}
+            <rect x="8" y="20" width="22" height="14" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+            <rect x="34" y="20" width="22" height="14" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+            <path d="M30 25 H34" stroke="#0f172a" stroke-width="3.5"/>
+            <path d="M12 24 L19 22 L15 30 Z M38 24 L45 22 L41 30 Z" fill="#38bdf8" opacity="0.55"/>
+            <path d="M23 44 Q33 50 43 42" fill="none" stroke="#3b1d0a" stroke-width="3.6" stroke-linecap="round"/>
           </svg>`
         },
         {
-          id: 'crown',
-          label: 'Kral',
+          id: 'angry_fume',
+          anim: 'zy-anim-shake',
           svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="crownGoldG3" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#fef9c3"/><stop offset="50%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#b45309"/>
-              </linearGradient>
-            </defs>
-            <path d="M10 46 L14 20 L25 31 L32 14 L39 31 L50 20 L54 46 Z" fill="url(#crownGoldG3)" stroke="#fef08a" stroke-width="2.2" stroke-linejoin="round"/>
-            <rect x="10" y="45" width="44" height="7" rx="3.5" fill="url(#crownGoldG3)" stroke="#fef08a" stroke-width="1.6"/>
-            <circle cx="32" cy="14" r="3.4" fill="#f43f5e"/><circle cx="14" cy="20" r="3" fill="#38bdf8"/><circle cx="50" cy="20" r="3" fill="#38bdf8"/>
-            <circle cx="32" cy="36" r="3.8" fill="#e11d48" stroke="#fef08a" stroke-width="1.2"/>
+            ${makeGlossyFaceBase('af', '#fdba74', '#f97316', '#dc2626')}
+            <path d="M14 21 L28 27 M50 21 L36 27" stroke="#450a0a" stroke-width="4.2" stroke-linecap="round"/>
+            <circle cx="22" cy="30" r="4" fill="#ffffff"/><circle cx="23" cy="30" r="2.2" fill="#1c1917"/>
+            <circle cx="42" cy="30" r="4" fill="#ffffff"/><circle cx="41" cy="30" r="2.2" fill="#1c1917"/>
+            <path d="M22 47 Q32 39 42 47" fill="none" stroke="#450a0a" stroke-width="4" stroke-linecap="round"/>
+            <path d="M46 10 L51 15 L46 18 L52 21" fill="none" stroke="#fef08a" stroke-width="2.6" stroke-linecap="round"/>
           </svg>`
         },
-        { id: 'dice', label: 'Zar At', svg: getDicePipsSvg(6) },
-        { id: 'rps', label: 'Taş-Kağıt', svg: getRpsSvg('scissors') }
+        {
+          id: 'rainbow_puke',
+          anim: 'zy-anim-bounce',
+          svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            ${makeGlossyFaceBase('rp')}
+            <circle cx="21" cy="25" r="4.3" fill="#3b1d0a"/><circle cx="19.6" cy="23.6" r="1.4" fill="#ffffff"/>
+            <circle cx="43" cy="25" r="4.3" fill="#3b1d0a"/><circle cx="41.6" cy="23.6" r="1.4" fill="#ffffff"/>
+            <rect x="21" y="36" width="22" height="26" rx="6" fill="#7f1d1d"/>
+            <rect x="23" y="38" width="3.6" height="24" fill="#ef4444"/>
+            <rect x="26.6" y="38" width="3.6" height="24" fill="#f97316"/>
+            <rect x="30.2" y="38" width="3.6" height="24" fill="#facc15"/>
+            <rect x="33.8" y="38" width="3.6" height="24" fill="#22c55e"/>
+            <rect x="37.4" y="38" width="3.6" height="24" fill="#3b82f6"/>
+          </svg>`
+        },
+        {
+          id: 'crying_flood',
+          anim: 'zy-anim-shake',
+          svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            ${makeGlossyFaceBase('cf')}
+            <rect x="16" y="29" width="9" height="28" rx="4.5" fill="#38bdf8" opacity="0.9"/>
+            <rect x="39" y="29" width="9" height="28" rx="4.5" fill="#38bdf8" opacity="0.9"/>
+            <path d="M15 27 Q21 22 27 27 M37 27 Q43 22 49 27" fill="none" stroke="#3b1d0a" stroke-width="3.6" stroke-linecap="round"/>
+            <ellipse cx="32" cy="46" rx="8.5" ry="6.5" fill="#7f1d1d"/>
+          </svg>`
+        },
+        {
+          id: 'shy_blush',
+          anim: 'zy-anim-sway',
+          svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            ${makeGlossyFaceBase('sb')}
+            <circle cx="15" cy="36" r="8.5" fill="url(#sb_cheek)"/>
+            <circle cx="49" cy="36" r="8.5" fill="url(#sb_cheek)"/>
+            <path d="M16 28 Q21 22 26 28 M38 28 Q43 22 48 28" fill="none" stroke="#3b1d0a" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M23 48 C23 39 30 35 37 38 C43 40 44 48 39 54 C33 58 24 55 23 48 Z" fill="#fcd34d" stroke="#d97706" stroke-width="2"/>
+          </svg>`
+        },
+        {
+          id: 'wink_smile',
+          anim: 'zy-anim-bounce',
+          svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            ${makeGlossyFaceBase('ws')}
+            <circle cx="16" cy="37" r="7.5" fill="url(#ws_cheek)"/>
+            <circle cx="48" cy="37" r="7.5" fill="url(#ws_cheek)"/>
+            <circle cx="22" cy="26" r="4.5" fill="#3b1d0a"/><circle cx="20.5" cy="24.5" r="1.5" fill="#ffffff"/>
+            <path d="M36 27 Q42 21 48 27" fill="none" stroke="#3b1d0a" stroke-width="3.8" stroke-linecap="round"/>
+            <path d="M18 37 Q32 41 46 37 C45 50 38 54 32 54 C26 54 19 50 18 37 Z" fill="#7f1d1d"/>
+            <path d="M20 37 Q32 40 44 37 L43 42 Q32 44 21 42 Z" fill="#ffffff"/>
+          </svg>`
+        },
+        {
+          id: 'yes_cheer',
+          anim: 'zy-anim-pulse',
+          svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            ${makeGlossyFaceBase('yc')}
+            <path d="M16 23 Q21 17 26 23 M38 23 Q43 17 48 23" fill="none" stroke="#3b1d0a" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="6" y="33" width="52" height="22" rx="11" fill="#16a34a" stroke="#bbf7d0" stroke-width="2.5"/>
+            <text x="32" y="49" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-weight="900" font-size="16" letter-spacing="1">YES!</text>
+          </svg>`
+        },
+        {
+          id: 'see_no_evil',
+          anim: 'zy-anim-sway',
+          svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            ${makeGlossyFaceBase('sne')}
+            <circle cx="15" cy="39" r="7" fill="url(#sne_cheek)"/>
+            <circle cx="49" cy="39" r="7" fill="url(#sne_cheek)"/>
+            <ellipse cx="21" cy="27" rx="10" ry="12" transform="rotate(-14 21 27)" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/>
+            <ellipse cx="43" cy="27" rx="10" ry="12" transform="rotate(14 43 27)" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/>
+            <path d="M26 46 Q32 51 38 46" fill="none" stroke="#3b1d0a" stroke-width="3.4" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'wave_hi',
+          anim: 'zy-anim-sway',
+          svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <defs><radialGradient id="wh_g" cx="35%" cy="28%" r="72%"><stop offset="0%" stop-color="#fef08a"/><stop offset="60%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></radialGradient></defs>
+            <path d="M12 18 Q8 24 12 30 M52 14 Q56 20 52 26" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+            <path d="M19 36 L14 22 C13 18 18 16 20 20 L24 30 L22 14 C22 10 27 10 28 14 L30 29 L32 12 C33 8 38 9 38 13 L37 30 L42 18 C44 14 49 16 47 21 L42 38 C46 37 50 40 48 45 L40 54 C33 59 23 57 19 49 Z" fill="url(#wh_g)" stroke="#fef9c3" stroke-width="2"/>
+          </svg>`
+        },
+        {
+          id: 'clap_hands',
+          anim: 'zy-anim-bounce',
+          svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <defs><radialGradient id="ch_g" cx="35%" cy="28%" r="75%"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#d97706"/></radialGradient></defs>
+            <path d="M16 14 L22 7 M32 10 L32 3 M48 14 L42 7" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M18 35 C14 28 18 20 24 23 L27 26 L27 16 C27 12 32 12 32 16 L32 25 L36 15 C37 11 42 13 41 18 L38 28 L43 21 C46 18 50 21 48 25 L41 38 C44 36 49 38 47 42 L38 53 C31 58 21 56 18 48 Z" fill="url(#ch_g)" stroke="#fef9c3" stroke-width="2"/>
+          </svg>`
+        },
+        { id: 'dice', anim: 'zy-anim-bounce', svg: getDicePipsSvg(6) },
+        { id: 'rps', anim: 'zy-anim-pulse', svg: getRpsSvg('scissors') }
       ];
 
-      window.playSeatReactionOnAvatar = function(payload) {
-        if (!payload || !payload.reaction) return;
+      function findSeatAnchorForPayload(payload) {
         const senderPid = String(payload.senderId || '').trim().toUpperCase();
-        const now = Date.now();
-        const cdKey = senderPid || String(payload.seatIndex ?? 'x');
-        if (now - (_seatReactCooldownMap.get(cdKey) || 0) < 300) return;
-        _seatReactCooldownMap.set(cdKey, now);
-
-        const containers = [document.getElementById('voice-host-slot'), document.getElementById('voice-seats-grid')];
+        const containers = [
+          document.getElementById('voice-host-seat-slot'),
+          document.getElementById('voice-stage-grid')
+        ];
         let targetCard = null;
         for (const c of containers) {
           if (!c) continue;
@@ -38917,58 +38992,79 @@ ${shareUrl}`;
           }
           if (targetCard) break;
         }
-        if (!targetCard) return;
-        const anchor = targetCard.querySelector('.zy-seat-circle-anchor');
+        return targetCard ? targetCard.querySelector('.zy-seat-circle-anchor') : null;
+      }
+
+      function renderSeatReactionDom(payload, remainingMs) {
+        const anchor = findSeatAnchorForPayload(payload);
         if (!anchor) return;
+        anchor.querySelectorAll('.zy-seat-react-inavatar').forEach(el => el.remove());
+
+        const item = SEAT_REACTIONS_CATALOG.find(x => x.id === payload.reaction);
+        const overlay = document.createElement('div');
+        const animCls = item ? item.anim : 'zy-anim-bounce';
+        overlay.className = `zy-seat-react-inavatar ${animCls}`;
+        if (remainingMs && remainingMs < 4800) {
+          overlay.style.animationDuration = `${Math.max(0.5, remainingMs / 1000)}s`;
+        }
+
+        if (payload.reaction === 'dice') {
+          const finalVal = Math.max(1, Math.min(6, Number(payload.diceValue) || 6));
+          if (remainingMs > 4000) {
+            overlay.className = 'zy-seat-react-inavatar zy-anim-tumble';
+            overlay.innerHTML = getDicePipsSvg(((finalVal + 2) % 6) + 1);
+            anchor.appendChild(overlay);
+            setTimeout(() => {
+              if (!overlay.isConnected) return;
+              overlay.className = 'zy-seat-react-inavatar zy-anim-bounce';
+              overlay.innerHTML = getDicePipsSvg(finalVal);
+            }, 650);
+            return;
+          }
+          overlay.innerHTML = getDicePipsSvg(finalVal);
+        } else if (payload.reaction === 'rps') {
+          const rc = payload.rpsChoice || 'rock';
+          overlay.innerHTML = getRpsSvg(rc);
+        } else {
+          overlay.innerHTML = (item ? item.svg : '') + (item && item.extraHtml ? item.extraHtml : '');
+        }
+        anchor.appendChild(overlay);
+      }
+
+      window.reapplyActiveSeatReactions = function() {
+        const now = Date.now();
+        for (const [key, rec] of window._activeSeatReactions.entries()) {
+          const rem = rec.expiresAt - now;
+          if (rem <= 150) {
+            window._activeSeatReactions.delete(key);
+            continue;
+          }
+          renderSeatReactionDom(rec.payload, rem);
+        }
+      };
+
+      window.playSeatReactionOnAvatar = function(payload) {
+        if (!payload || !payload.reaction) return;
+        const senderPid = String(payload.senderId || '').trim().toUpperCase();
+        const now = Date.now();
+        const cdKey = senderPid || String(payload.seatIndex ?? 'x');
+        if (now - (_seatReactCooldownMap.get(cdKey) || 0) < 250) return;
+        _seatReactCooldownMap.set(cdKey, now);
+
+        const expiresAt = now + 5000;
+        window._activeSeatReactions.set(cdKey, { payload, expiresAt });
 
         if (_seatReactTimers.has(cdKey)) {
           clearTimeout(_seatReactTimers.get(cdKey));
           _seatReactTimers.delete(cdKey);
         }
-        anchor.querySelectorAll('.zy-seat-react-inavatar, .zy-seat-react-ring, .zy-seat-sparkle').forEach(el => el.remove());
 
-        const ring = document.createElement('span');
-        ring.className = 'zy-seat-react-ring';
-        anchor.appendChild(ring);
-
-        let svgHtml = '';
-        let tagText = '';
-        if (payload.reaction === 'dice') {
-          const dv = Math.max(1, Math.min(6, Number(payload.diceValue) || 6));
-          svgHtml = getDicePipsSvg(dv);
-          tagText = `🎲 ${dv}`;
-        } else if (payload.reaction === 'rps') {
-          const rc = payload.rpsChoice || 'rock';
-          svgHtml = getRpsSvg(rc);
-          tagText = rc === 'paper' ? '📄 Kağıt' : (rc === 'scissors' ? '✂️ Makas' : '🪨 Taş');
-        } else {
-          const item = SEAT_REACTIONS_CATALOG.find(x => x.id === payload.reaction);
-          svgHtml = item ? item.svg : '';
-          tagText = item ? item.label : '';
-        }
-
-        const overlay = document.createElement('div');
-        overlay.className = 'zy-seat-react-inavatar';
-        overlay.innerHTML = svgHtml + (tagText ? `<span class="zy-seat-react-tag">${tagText}</span>` : '');
-        anchor.appendChild(overlay);
-
-        const sparkleOffsets = [
-          ['-26px', '-22px'], ['26px', '-22px'], ['-28px', '18px'], ['28px', '18px']
-        ];
-        sparkleOffsets.forEach(([sx, sy]) => {
-          const sp = document.createElement('span');
-          sp.className = 'zy-seat-sparkle';
-          sp.style.setProperty('--sx', sx);
-          sp.style.setProperty('--sy', sy);
-          anchor.appendChild(sp);
-        });
+        renderSeatReactionDom(payload, 5000);
 
         const tid = setTimeout(() => {
-          try {
-            overlay.remove();
-            ring.remove();
-            anchor.querySelectorAll('.zy-seat-sparkle').forEach(s => s.remove());
-          } catch {}
+          window._activeSeatReactions.delete(cdKey);
+          const anchor = findSeatAnchorForPayload(payload);
+          if (anchor) anchor.querySelectorAll('.zy-seat-react-inavatar').forEach(el => el.remove());
           _seatReactTimers.delete(cdKey);
         }, 5000);
         _seatReactTimers.set(cdKey, tid);
@@ -38977,7 +39073,7 @@ ${shareUrl}`;
       window.sendSeatReaction = function(reactionId) {
         if (typeof myVoiceSeat === 'undefined' || myVoiceSeat < 0) {
           if (typeof showToast === 'function') {
-            showToast('🎙️ Tepkiyi profilinde canlandırmak için önce bir koltuğa otur!');
+            showToast('🎙️ Emojiyi profilinde canlandırmak için önce bir koltuğa otur!');
           }
           return;
         }
@@ -39011,11 +39107,8 @@ ${shareUrl}`;
         SEAT_REACTIONS_CATALOG.forEach((item) => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'zy-react-btn-3d rounded-2xl py-2 px-1 flex flex-col items-center justify-center gap-1 cursor-pointer';
-          btn.innerHTML = `
-            <span class="w-8 h-8 flex items-center justify-center drop-shadow-[0_4px_8px_rgba(0,0,0,0.55)]">${item.svg}</span>
-            <span class="text-[10px] font-black text-violet-100 leading-none">${item.label}</span>
-          `;
+          btn.className = 'zy-emoji-sheet-cell';
+          btn.innerHTML = item.svg;
           btn.addEventListener('click', () => {
             window.sendSeatReaction(item.id);
             tray.classList.add('hidden');
