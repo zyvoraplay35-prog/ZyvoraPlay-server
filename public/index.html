@@ -24075,13 +24075,13 @@
         const amt = Math.max(0, Number(msg.amount) || 0);
         profile.gold = (profile.gold || 0) + amt;
         safeSave('nerd_real_profile', profile);
-        try { renderProfileUI(); } catch {}
+        try { renderProfileUI(); if (typeof window.refreshMgWallet === 'function') window.refreshMgWallet(); } catch {}
         showToast(`🪙 Yetkili tarafından hesabına +${amt.toLocaleString('tr-TR')} Altın tanımlandı!`, 'success');
       } else if (msg.action === 'take_gold') {
         const amt = Math.max(0, Number(msg.amount) || 0);
         profile.gold = Math.max(0, (profile.gold || 0) - amt);
         safeSave('nerd_real_profile', profile);
-        try { renderProfileUI(); } catch {}
+        try { renderProfileUI(); if (typeof window.refreshMgWallet === 'function') window.refreshMgWallet(); } catch {}
         showToast(`🪙 Yetkili tarafından hesabından -${amt.toLocaleString('tr-TR')} Altın geri alındı (Kalan: ${profile.gold.toLocaleString('tr-TR')} 🪙).`, 'info');
       } else if (msg.action === 'give_diamonds') {
         const _dedupId = msg.actionId || msg._mid || `give_diamonds:${msg.targetId}:${msg.ts || ''}:${msg.amount || 0}`;
@@ -40633,8 +40633,12 @@ ${shareUrl}`;
         socket.on('mg-gold-sync', (d) => {
           if (!d) return;
           if (typeof d.seq === 'number' && d.seq > 0) {
-            if (d.seq < lastGoldSyncSeq && !d.rejected) return; // Ignore stale out-of-order packets
-            if (d.seq > lastGoldSyncSeq) lastGoldSyncSeq = d.seq;
+            if (d.isInit) {
+              lastGoldSyncSeq = d.seq;
+            } else {
+              if (d.seq < lastGoldSyncSeq && !d.rejected) return; // Ignore stale out-of-order packets
+              if (d.seq > lastGoldSyncSeq) lastGoldSyncSeq = d.seq;
+            }
           }
           if (d.rouletteRoundId) roul.serverCreditedRound = d.rouletteRoundId;
           if (d.rejected) {
@@ -40858,6 +40862,10 @@ ${shareUrl}`;
 
       window.closeMiniGamesShell = function() {
         forfeitActiveMiniGameBets(true);
+        const pid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : '';
+        if (pid && typeof socket !== 'undefined' && socket && socket.connected) {
+          socket.emit('mg_unsubscribe', { playerId: pid });
+        }
         mgAudio.stopAll();
         document.getElementById('modal-minigame-shell')?.classList.add('hidden');
         shellOpen = false;
