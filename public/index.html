@@ -40505,7 +40505,7 @@ ${shareUrl}`;
           const roulStalled = sNow > roul.phaseEndsAt + 2200;
           if ((crashStalled || roulStalled) && (Date.now() - lastResyncAt > 2500)) {
             lastResyncAt = Date.now();
-            socket.emit('mg_subscribe', { token: getMyAuthToken(), playerId: (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : '' });
+            socket.emit('mg_subscribe', { token: getMyAuthToken(), playerId: (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : '', clientGold: getMyGold() });
           }
           return;
         }
@@ -40822,7 +40822,7 @@ ${shareUrl}`;
       window.openMiniGamesShell = function(initialTab) {
         bindMiniGameSockets();
         if (typeof socket !== 'undefined' && socket && socket.connected) {
-          socket.emit('mg_subscribe', { token: getMyAuthToken(), playerId: (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : '' });
+          socket.emit('mg_subscribe', { token: getMyAuthToken(), playerId: (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : '', clientGold: getMyGold() });
         }
         const modal = document.getElementById('modal-minigame-shell');
         if (!modal) return;
