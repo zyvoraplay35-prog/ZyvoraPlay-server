@@ -5208,6 +5208,9 @@ const activeDamaStates = new Map();
     socket.on('mg_roulette_clear', (d) => {
       if (typeof handleRouletteClear === 'function') handleRouletteClear(socket, d);
     });
+    socket.on('mg_olympus_spin', (d) => {
+      if (typeof handleOlympusSpin === 'function') handleOlympusSpin(socket, d);
+    });
     socket.on('mg_forfeit', (d) => {
       const pid = d && d.playerId ? normPlayerIdUpper(d.playerId) : '';
       if (pid && typeof flushMgGoldNow === 'function') flushMgGoldNow(pid);
@@ -6351,3 +6354,262 @@ setInterval(() => {
     console.error('[MiniGames] Tick error:', mgErr);
   }
 }, 40);
+
+
+// =========================================================
+// V206: OLYMPUS TUMBLE (6x5) — SERVER-AUTHORITATIVE ENGINE
+// =========================================================
+const OLYMPUS_PAYTABLE = {
+  0: [0.25, 0.75, 2.0],   // Safir
+  1: [0.40, 0.90, 4.0],   // Zümrüt
+  2: [0.50, 1.00, 5.0],   // Topaz
+  3: [0.80, 1.20, 8.0],   // Ametist
+  4: [1.00, 1.50, 10.0],  // Yakut
+  5: [1.50, 2.00, 12.0],  // Kadeh
+  6: [2.00, 5.00, 15.0],  // Yüzük
+  7: [2.50, 10.0, 25.0],  // Kum Saati
+  8: [10.0, 25.0, 50.0]   // Zeus Tacı
+};
+// Weighted symbol pool (balanced ~95% RTP with exciting tumbles & bonuses)
+const OLYMPUS_SYM_WEIGHTS = [
+  { s: 0, w: 185 }, { s: 1, w: 175 }, { s: 2, w: 165 },
+  { s: 3, w: 145 }, { s: 4, w: 130 }, { s: 5, w: 92 },
+  { s: 6, w: 68 },  { s: 7, w: 48 },  { s: 8, w: 28 },
+  { s: 9, w: 26 },  // Scatter (Zeus Şimşeği)
+  { s: 10, w: 24 }  // Multiplier Orb (Çarpan Taşı)
+];
+const OLYMPUS_TOTAL_WEIGHT = OLYMPUS_SYM_WEIGHTS.reduce((a, b) => a + b.w, 0);
+
+const OLYMPUS_MULT_POOL = [
+  { v: 2, w: 320 }, { v: 3, w: 230 }, { v: 4, w: 150 },
+  { v: 5, w: 110 }, { v: 6, w: 65 },  { v: 8, w: 45 },
+  { v: 10, w: 35 }, { v: 12, w: 18 }, { v: 15, w: 12 },
+  { v: 20, w: 7 },  { v: 25, w: 4 },  { v: 50, w: 3 },
+  { v: 100, w: 1 }
+];
+const OLYMPUS_MULT_WEIGHT = OLYMPUS_MULT_POOL.reduce((a, b) => a + b.w, 0);
+
+const olympusFreeSpinsMap = new Map(); // pid -> { remaining, betAmount, globalMult }
+
+function rollOlympusCell(isFreeSpin) {
+  const r = crypto.randomInt(OLYMPUS_TOTAL_WEIGHT);
+  let acc = 0;
+  let sym = 0;
+  for (const item of OLYMPUS_SYM_WEIGHTS) {
+    acc += item.w;
+    if (r < acc) { sym = item.s; break; }
+  }
+  // Slightly higher multiplier orb presence in Free Spins
+  if (isFreeSpin && sym === 0 && crypto.randomInt(100) < 4) sym = 10;
+  if (sym === 10) {
+    const mr = crypto.randomInt(OLYMPUS_MULT_WEIGHT);
+    let mAcc = 0, mv = 2;
+    for (const m of OLYMPUS_MULT_POOL) {
+      mAcc += m.w;
+      if (mr < mAcc) { mv = m.v; break; }
+    }
+    return { s: 10, m: mv };
+  }
+  return { s: sym, m: 0 };
+}
+
+function runOlympusCascade(betAmount, isFreeSpin, currentGlobalMult) {
+  // 6 columns x 5 rows (index = row * 6 + col)
+  let grid = Array.from({ length: 30 }, () => rollOlympusCell(isFreeSpin));
+  const steps = [];
+  let rawTumbleWin = 0;
+
+  for (let cascade = 0; cascade < 16; cascade++) {
+    const counts = {};
+    for (let i = 0; i < 30; i++) {
+      const s = grid[i].s;
+      if (s >= 0 && s <= 8) {
+        if (!counts[s]) counts[s] = [];
+        counts[s].push(i);
+      }
+    }
+    const wins = [];
+    const removedSet = new Set();
+    let stepWin = 0;
+
+    for (const [sStr, idxs] of Object.entries(counts)) {
+      const s = Number(sStr);
+      if (idxs.length >= 8) {
+        const tiers = OLYMPUS_PAYTABLE[s];
+        const mult = idxs.length >= 12 ? tiers[2] : (idxs.length >= 10 ? tiers[1] : tiers[0]);
+        const payout = Math.round(betAmount * mult);
+        stepWin += payout;
+        wins.push({ s, count: idxs.length, payout });
+        idxs.forEach(idx => removedSet.add(idx));
+      }
+    }
+
+    if (!wins.length) {
+      steps.push({
+        grid: grid.map(c => ({ s: c.s, m: c.m })),
+        wins: [],
+        removed: [],
+        stepWin: 0
+      });
+      break;
+    }
+
+    rawTumbleWin += stepWin;
+    steps.push({
+      grid: grid.map(c => ({ s: c.s, m: c.m })),
+      wins,
+      removed: Array.from(removedSet),
+      stepWin
+    });
+
+    // Gravity drop per column + refill from top
+    const nextGrid = new Array(30);
+    for (let col = 0; col < 6; col++) {
+      const survivors = [];
+      for (let row = 4; row >= 0; row--) {
+        const idx = row * 6 + col;
+        if (!removedSet.has(idx)) survivors.push(grid[idx]);
+      }
+      let writeRow = 4;
+      for (const cell of survivors) {
+        nextGrid[writeRow * 6 + col] = cell;
+        writeRow--;
+      }
+      while (writeRow >= 0) {
+        nextGrid[writeRow * 6 + col] = rollOlympusCell(isFreeSpin);
+        writeRow--;
+      }
+    }
+    grid = nextGrid;
+  }
+
+  // Final board: collect Scatters (9) and Multiplier Orbs (10)
+  let scatterCount = 0;
+  let boardMultSum = 0;
+  const multOrbs = [];
+  for (let i = 0; i < 30; i++) {
+    if (grid[i].s === 9) scatterCount++;
+    else if (grid[i].s === 10 && grid[i].m > 0) {
+      boardMultSum += grid[i].m;
+      multOrbs.push({ idx: i, m: grid[i].m });
+    }
+  }
+
+  let scatterWin = 0;
+  let freeSpinsAwarded = 0;
+  if (!isFreeSpin && scatterCount >= 4) {
+    const sMult = scatterCount >= 6 ? 10 : (scatterCount === 5 ? 5 : 3);
+    scatterWin = Math.round(betAmount * sMult);
+    freeSpinsAwarded = 10;
+  } else if (isFreeSpin && scatterCount >= 3) {
+    freeSpinsAwarded = 5;
+  }
+
+  let newGlobalMult = currentGlobalMult;
+  let appliedMult = 1;
+  if (rawTumbleWin > 0) {
+    if (isFreeSpin) {
+      if (boardMultSum > 0) newGlobalMult = Math.min(500, currentGlobalMult + boardMultSum);
+      appliedMult = Math.max(1, newGlobalMult);
+    } else {
+      appliedMult = boardMultSum > 0 ? boardMultSum : 1;
+    }
+  }
+
+  const maxCap = Math.round(betAmount * 5000);
+  const totalWin = Math.min(maxCap, Math.round(rawTumbleWin * appliedMult) + scatterWin);
+
+  return {
+    steps,
+    rawTumbleWin,
+    boardMultSum,
+    appliedMult,
+    newGlobalMult,
+    multOrbs,
+    scatterCount,
+    scatterWin,
+    freeSpinsAwarded,
+    totalWin
+  };
+}
+
+async function handleOlympusSpin(socket, d) {
+  try {
+    if (!d) return;
+    const pid = normPlayerIdUpper(d.playerId || '');
+    const tok = String(d.token || '').trim();
+    if (!pid) return;
+
+    let entry = mgGoldCache.get(pid);
+    if (!entry) entry = await ensureMgGoldLoaded(tok, pid);
+
+    const fsState = olympusFreeSpinsMap.get(pid);
+    const useFreeSpin = Boolean(fsState && fsState.remaining > 0);
+    const betAmount = useFreeSpin
+      ? fsState.betAmount
+      : Math.max(1000, Math.min(1000000, Math.floor(Number(d.amount) || 1000)));
+
+    if (!useFreeSpin && entry) {
+      if (entry.gold < betAmount) {
+        socket.emit('mg-olympus-result', {
+          rejected: true,
+          reason: 'Yeterli altının yok!',
+          gold: entry.gold,
+          seq: entry.seq
+        });
+        return;
+      }
+      entry.gold -= betAmount;
+      entry.seq += 1;
+      updateOnlineUsersGoldCache(pid, entry.gold);
+    }
+
+    const prevGlobalMult = useFreeSpin ? (fsState.globalMult || 0) : 0;
+    const res = runOlympusCascade(betAmount, useFreeSpin, prevGlobalMult);
+
+    let remainingFS = useFreeSpin ? Math.max(0, fsState.remaining - 1) : 0;
+    let nextGlobalMult = useFreeSpin ? res.newGlobalMult : 0;
+    if (res.freeSpinsAwarded > 0) {
+      remainingFS += res.freeSpinsAwarded;
+    }
+    if (remainingFS > 0) {
+      olympusFreeSpinsMap.set(pid, { remaining: remainingFS, betAmount, globalMult: nextGlobalMult });
+    } else {
+      olympusFreeSpinsMap.delete(pid);
+    }
+
+    let newGold = entry ? entry.gold : null;
+    let newSeq = entry ? entry.seq : 0;
+    if (entry) {
+      if (res.totalWin > 0) {
+        entry.gold += res.totalWin;
+        entry.seq += 1;
+        updateOnlineUsersGoldCache(pid, entry.gold);
+      }
+      newGold = entry.gold;
+      newSeq = entry.seq;
+      scheduleMgGoldFlush(pid, 450);
+    }
+
+    socket.emit('mg-olympus-result', {
+      ok: true,
+      betAmount,
+      wasFreeSpin: useFreeSpin,
+      steps: res.steps,
+      rawTumbleWin: res.rawTumbleWin,
+      boardMultSum: res.boardMultSum,
+      appliedMult: res.appliedMult,
+      multOrbs: res.multOrbs,
+      scatterCount: res.scatterCount,
+      scatterWin: res.scatterWin,
+      freeSpinsAwarded: res.freeSpinsAwarded,
+      freeSpinsRemaining: remainingFS,
+      globalMult: nextGlobalMult,
+      totalWin: res.totalWin,
+      gold: newGold,
+      seq: newSeq
+    });
+  } catch (e) {
+    console.error('[MiniGames] handleOlympusSpin error:', e);
+  }
+}
