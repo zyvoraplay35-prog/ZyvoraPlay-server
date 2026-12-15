@@ -5457,7 +5457,7 @@ const EU_RED_NUMS = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 const zyCrashState = {
   roundId: 1001,
   phase: 'betting', // 'betting' | 'flying' | 'crashed'
-  phaseEndsAt: Date.now() + 10000,
+  phaseEndsAt: Date.now() + 30000,
   startedAt: 0,
   multiplier: 1.00,
   crashPoint: 2.00,
@@ -5469,7 +5469,7 @@ const zyCrashState = {
 const zyRouletteState = {
   roundId: 848,
   phase: 'betting', // 'betting' | 'spinning' | 'result'
-  phaseEndsAt: Date.now() + 15000,
+  phaseEndsAt: Date.now() + 30000,
   winningNumber: 0,
   winningZones: [],
   zoneTotals: { zero: 0, d1: 0, d2: 0, d3: 0, red: 0, black: 0, odd: 0, even: 0 },
@@ -5667,7 +5667,7 @@ setInterval(() => {
     if (now >= zyCrashState.phaseEndsAt) {
       zyCrashState.roundId += 1;
       zyCrashState.phase = 'betting';
-      zyCrashState.phaseEndsAt = now + 10000;
+      zyCrashState.phaseEndsAt = now + 30000;
       zyCrashState.multiplier = 1.00;
       zyCrashState.bets = [];
       if (globalIoRef) {
@@ -5736,7 +5736,7 @@ setInterval(() => {
     if (now >= zyRouletteState.phaseEndsAt) {
       zyRouletteState.roundId += 1;
       zyRouletteState.phase = 'betting';
-      zyRouletteState.phaseEndsAt = now + 15000;
+      zyRouletteState.phaseEndsAt = now + 30000;
       zyRouletteState.zoneTotals = { zero: 0, d1: 0, d2: 0, d3: 0, red: 0, black: 0, odd: 0, even: 0 };
       zyRouletteState.playerBets = {};
       zyRouletteState.topWinners = [];
