@@ -191,7 +191,14 @@ async function storeGetUserByEmail(email) {
       const rows = await sbRequest('zyvora_users', 'GET', `email=eq.${encodeURIComponent(email)}&select=*&limit=1`);
       if (Array.isArray(rows) && rows[0]) {
         const r = rows[0];
-        return { email: r.email, passwordHash: r.password_hash, token: r.token, profile: r.profile || {} };
+        const p = (r.profile && typeof r.profile === 'object') ? { ...r.profile } : {};
+        if (r.player_id) p.id = formatAzPlayerId(r.player_id);
+        if (r.player_name && !p.name) p.name = r.player_name;
+        if (typeof r.gold === 'number' && !Number.isNaN(r.gold)) p.gold = r.gold;
+        if (typeof r.diamonds === 'number' && !Number.isNaN(r.diamonds)) p.diamonds = r.diamonds;
+        if (typeof r.xp === 'number' && !Number.isNaN(r.xp)) p.xp = r.xp;
+        if (typeof r.vip_level === 'number' && !Number.isNaN(r.vip_level)) p.vipLevel = r.vip_level;
+        return { email: r.email, passwordHash: r.password_hash, token: r.token, profile: p };
       }
     } catch (e) {
       console.warn('[Store] Supabase okuma hatasi, yerel DB kontrol ediliyor:', e.message);
@@ -5176,7 +5183,7 @@ const activeDamaStates = new Map();
     // =========================================================
     socket.on('mg_subscribe', (d) => {
       if (typeof preloadMgUserGold === 'function' && d && (d.token || d.playerId)) {
-        preloadMgUserGold(socket, d.token, d.playerId);
+        preloadMgUserGold(socket, d.token, d.playerId, d.clientGold);
       }
       if (typeof getMiniGamesSnapshot === 'function') {
         socket.emit('mg-init', getMiniGamesSnapshot());
@@ -5577,8 +5584,8 @@ async function ensureMgGoldLoaded(token, rawPid, forceFreshIfClean) {
   const p = (async () => {
     try {
       const cleanTok = String(token || '').trim();
-      let rec = cleanTok ? await storeGetUserByToken(cleanTok) : null;
-      if (!rec) rec = await storeGetUserByPlayerId(pid);
+      let rec = await storeGetUserByPlayerId(pid);
+      if (!rec && cleanTok) rec = await storeGetUserByToken(cleanTok);
       if (!rec || !rec.profile) return null;
       const prev = mgGoldCache.get(pid);
       if (prev && prev.dirty) {
@@ -5608,10 +5615,24 @@ async function ensureMgGoldLoaded(token, rawPid, forceFreshIfClean) {
   return p;
 }
 
-async function preloadMgUserGold(socket, token, rawPid) {
-  // Always pull fresh DB gold on Mini Games open (unless an unsaved Mini Games write is pending)
+async function preloadMgUserGold(socket, token, rawPid, rawClientGold) {
+  const pid = normPlayerIdUpper(rawPid || '');
+  const prevEntry = pid ? mgGoldCache.get(pid) : null;
+  const hadActiveMgPending = Boolean(prevEntry && (prevEntry.dirty || prevEntry.flushing));
   const entry = await ensureMgGoldLoaded(token, rawPid, true);
-  if (entry && socket && socket.connected) {
+  if (!entry) return;
+
+  // If client arrived with freshly earned gold (e.g. before 750ms profile sync completed)
+  // and server DB hasn't received it yet (and no Mini Games deduction is pending), preserve & persist it!
+  const cGold = (rawClientGold !== undefined && rawClientGold !== null) ? Math.max(0, Math.floor(Number(rawClientGold) || 0)) : null;
+  if (!hadActiveMgPending && cGold !== null && cGold > 0 && entry.gold === 0) {
+    entry.gold = cGold;
+    entry.seq += 1;
+    updateOnlineUsersGoldCache(pid, entry.gold);
+    scheduleMgGoldFlush(pid, 200);
+  }
+
+  if (socket && socket.connected) {
     socket.emit('mg-gold-sync', { gold: entry.gold, seq: entry.seq, isInit: true });
   }
 }
