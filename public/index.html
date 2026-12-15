@@ -9220,7 +9220,46 @@
           <div id="kazi-balance-val" class="mg-aaa-val" style="left:17.5%;top:23.0%;width:28.5%;height:3.4%;font-size:clamp(11px,2.2vh,18px);">₺0</div>
           <div id="kazi-bet-val" class="mg-aaa-val" style="left:60.5%;top:23.0%;width:20.5%;height:3.4%;font-size:clamp(11px,2.1vh,17px);">₺1.000</div>
 
+          <!-- V212: Kazi Kazan Kurallar Butonu & Ozet Kurallar Seridi -->
+          <button id="btn-kazi-rules" type="button" style="position:absolute;left:3.5%;top:5.4%;padding:3px 9px;border-radius:999px;background:rgba(8,36,22,0.88);border:1.5px solid #f5cf68;color:#ffe99e;font-family:'Segoe UI',sans-serif;font-size:clamp(8.5px,1.45vh,11px);font-weight:900;letter-spacing:0.4px;box-shadow:0 3px 10px rgba(0,0,0,0.65);cursor:pointer;z-index:25;">❓ KURALLAR</button>
+
+          <div id="kazi-rules-strip" style="position:absolute;left:50%;top:28.3%;transform:translateX(-50%);width:86%;padding:2.5px 8px;border-radius:999px;background:rgba(5,28,18,0.9);border:1px solid rgba(247,210,108,0.68);color:#ffefc2;font-family:'Segoe UI',sans-serif;font-size:clamp(7.5px,1.25vh,9.8px);font-weight:900;text-align:center;white-space:nowrap;letter-spacing:0.2px;box-shadow:0 2px 8px rgba(0,0,0,0.65);pointer-events:none;z-index:14;">
+            Yatay / Dikey / Çapraz 3'lü Yap: <span style="color:#ffd859;">x50×3 = x50</span> • <span style="color:#ffb4a2;">👑×3 = x10</span> • <span style="color:#6ee7b7;">💎×3 = x3</span>
+          </div>
+
           <div id="kazi-scratch-grid" class="kazi-grid"></div>
+          <svg id="kazi-win-line-svg" viewBox="0 0 300 300" style="position:absolute;left:16.0%;top:36.1%;width:68.0%;height:38.2%;pointer-events:none;z-index:15;opacity:0;transition:opacity 0.28s ease;">
+            <line id="kazi-win-line-glow" x1="50" y1="50" x2="250" y2="250" stroke="#ffd859" stroke-width="14" stroke-linecap="round" opacity="0.45"/>
+            <line id="kazi-win-line-core" x1="50" y1="50" x2="250" y2="250" stroke="#fffbe0" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+
+          <!-- V212: Kazi Kazan Kurallar Penceresi -->
+          <div id="kazi-rules-modal" style="display:none;position:absolute;inset:0;background:rgba(3,14,9,0.88);z-index:40;align-items:center;justify-content:center;padding:16px;">
+            <div style="width:92%;max-width:320px;border-radius:18px;padding:16px;background:linear-gradient(160deg,#0f3f29,#062115);border:2px solid #f7d26c;box-shadow:0 16px 40px rgba(0,0,0,0.85);color:#fff6d6;font-family:'Segoe UI',sans-serif;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                <span style="font-size:14px;font-weight:900;color:#ffd859;">🎫 ALTIN KAZI KAZAN KURALLARI</span>
+                <button id="btn-kazi-rules-close" type="button" style="width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,0.12);border:1px solid rgba(255,220,120,0.5);color:#fff;font-weight:900;cursor:pointer;">✕</button>
+              </div>
+              <p style="font-size:11.5px;line-height:1.45;color:#d1fae5;margin-bottom:10px;">
+                3×3 altın kartı kazı. <b>Yatay, Dikey veya Çapraz</b> aynı 3 sembolü sıraya dizdiğinde anında kazanırsın!
+              </p>
+              <div style="display:grid;gap:6px;margin-bottom:12px;font-size:11.5px;font-weight:800;">
+                <div style="display:flex;justify-content:space-between;padding:6px 10px;border-radius:10px;background:rgba(255,215,80,0.14);border:1px solid rgba(255,215,80,0.45);">
+                  <span>⭐ 3'lü x50 Sırası</span><span style="color:#ffd859;">Bahsin × 50</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:6px 10px;border-radius:10px;background:rgba(244,63,94,0.14);border:1px solid rgba(251,191,36,0.4);">
+                  <span>👑 3'lü Kraliyet Tacı</span><span style="color:#fde68a;">Bahsin × 10</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:6px 10px;border-radius:10px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);">
+                  <span>💎 3'lü Zümrüt Elmas</span><span style="color:#6ee7b7;">Bahsin × 3</span>
+                </div>
+              </div>
+              <p style="font-size:10.5px;color:#a7f3d0;margin-bottom:12px;">
+                Yatay, dikey veya çapraz 3'lü sıra oluşmazsa kart kaybeder.
+              </p>
+              <button id="btn-kazi-rules-ok" type="button" style="width:100%;padding:9px;border-radius:12px;background:linear-gradient(90deg,#f59e0b,#eab308);border:0;color:#1c1104;font-size:12px;font-weight:900;cursor:pointer;">ANLADIM, OYNA!</button>
+            </div>
+          </div>
 
           <div id="kazi-scratch-coin" style="position:absolute;width:34px;height:34px;border-radius:50%;pointer-events:none;z-index:20;opacity:0;transform:translate(-50%,-50%);background:radial-gradient(circle at 32% 30%,#fffbe3,#ffd859 42%,#c98612 78%,#6e4103 100%);border:2.5px solid #fff2b2;box-shadow:0 6px 14px rgba(0,0,0,0.65),0 0 18px rgba(255,218,90,0.9);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#5e3404;transition:opacity 0.14s ease;">₺</div>
           <div id="kazi-flare-all" class="mg-aaa-btn-flare" style="left:15.8%;top:82.0%;width:40.0%;height:7.4%;border-radius:14px;background:radial-gradient(ellipse at center,rgba(185,255,210,0.82),rgba(45,220,120,0.35) 55%,transparent 78%);box-shadow:0 0 24px rgba(100,255,165,0.9);"></div>
@@ -42955,6 +42994,7 @@ ${shareUrl}`;
         lastBets: { small: 0, triple: 0, big: 1000 },
         history: [6, 12, 10, 8, 14],
         rolling: false,
+        spinningFast: false,
         rollFallbackTimer: null,
         rafStarted: false,
         swirlEnergy: 0.4,
@@ -43176,6 +43216,18 @@ ${shareUrl}`;
             }
             dctx.restore();
 
+            if (zarState.spinningFast) {
+              zarState.swirlEnergy = 1.0;
+              for (let i = 0; i < 3; i++) {
+                const d = zarState.dice[i];
+                const ang = t * 9.5 + i * 2.1;
+                d.rx += dt * (11.5 + i * 2.2);
+                d.ry += dt * (13.0 + i * 1.8);
+                d.rz += dt * (7.5 + i * 1.4);
+                d.x = 189 + Math.cos(ang) * 48;
+                d.y = 175 + Math.sin(ang * 1.3) * 34;
+              }
+            }
             [...zarState.dice].sort((a, b) => a.y - b.y).forEach(d => zarDrawDie(dctx, d.x, d.y, 35, d.rx, d.ry, d.rz));
 
             dctx.save(); dctx.globalCompositeOperation = 'lighter';
@@ -43220,6 +43272,7 @@ ${shareUrl}`;
 
       function initZarView() {
         zarState.rolling = false;
+        zarState.spinningFast = false;
         if (zarState.rollFallbackTimer) { clearTimeout(zarState.rollFallbackTimer); zarState.rollFallbackTimer = null; }
         zarRenderUI();
         if (!zarState.rafStarted) {
@@ -43230,21 +43283,25 @@ ${shareUrl}`;
       }
 
       function zarAnimateRoll(vals) {
+        zarState.spinningFast = false;
+        const TAU = Math.PI * 2;
+        const normA = (a) => ((a % TAU) + TAU) % TAU;
         return new Promise(resolve => {
           const start = performance.now(), dur = 1450;
-          const sPos = zarState.dice.map(d => ({ ...d }));
+          // Normalize starting angles mod 2*PI so EVERY single roll spins full 3-5 rotations!
+          const sPos = zarState.dice.map(d => ({ x: d.x, y: d.y, rx: normA(d.rx), ry: normA(d.ry), rz: normA(d.rz) }));
           const ePos = [{ x: 136, y: 205 }, { x: 242, y: 158 }, { x: 206, y: 256 }];
           const tAng = vals.map(v => ZAR_FACE_ANG[v] || ZAR_FACE_ANG[1]);
-          const spins = [[Math.PI*6, Math.PI*8, Math.PI*4], [Math.PI*8, Math.PI*6, Math.PI*6], [Math.PI*6, Math.PI*10, Math.PI*4]];
+          const spins = [[TAU*3, TAU*4, TAU*2], [TAU*4, TAU*3, TAU*3], [TAU*3, TAU*5, TAU*2]];
           zarState.swirlEnergy = 1.0;
           function step(now) {
-            const t = Math.min(1, (now - start) / dur), ease = 1 - Math.pow(1 - t, 3.2);
-            const bounce = Math.sin(t * Math.PI * 3.5) * Math.pow(1 - t, 1.8) * 56;
-            const swirl = (1 - ease) * 30;
+            const t = Math.min(1, (now - start) / dur), ease = 1 - Math.pow(1 - t, 3.0);
+            const bounce = Math.sin(t * Math.PI * 3.5) * Math.pow(1 - t, 1.8) * 62;
+            const swirl = (1 - ease) * 42;
             for (let i = 0; i < 3; i++) {
-              const ang = t * Math.PI * 5 + i * 2.1;
+              const ang = t * Math.PI * 6 + i * 2.1;
               zarState.dice[i].x = sPos[i].x + (ePos[i].x - sPos[i].x) * ease + Math.cos(ang) * swirl;
-              zarState.dice[i].y = sPos[i].y + (ePos[i].y - sPos[i].y) * ease - Math.abs(bounce) * (0.7 + i * 0.15);
+              zarState.dice[i].y = sPos[i].y + (ePos[i].y - sPos[i].y) * ease - Math.abs(bounce) * (0.75 + i * 0.15);
               zarState.dice[i].rx = sPos[i].rx + (tAng[i][0] + spins[i][0] - sPos[i].rx) * ease;
               zarState.dice[i].ry = sPos[i].ry + (tAng[i][1] + spins[i][1] - sPos[i].ry) * ease;
               zarState.dice[i].rz = sPos[i].rz + (tAng[i][2] + spins[i][2] - sPos[i].rz) * ease;
@@ -43299,6 +43356,7 @@ ${shareUrl}`;
         } catch (err) {
           console.error('[VIP Zar] result error:', err);
         } finally {
+          zarState.spinningFast = false;
           zarState.rolling = false;
         }
       }
@@ -43338,6 +43396,7 @@ ${shareUrl}`;
           return;
         }
         zarState.rolling = true;
+        zarState.spinningFast = true;
         const betsSnap = { ...zarState.bets };
         zarState.lastBets = betsSnap;
         const flare = document.getElementById('zar-flare-bet');
@@ -43528,6 +43587,8 @@ ${shareUrl}`;
           t.revealed = false;
           t.animating = false;
         });
+        const wsvg = document.getElementById('kazi-win-line-svg');
+        if (wsvg) wsvg.style.opacity = '0';
       }
 
       // Smooth animated diagonal zigzag foil scratching with gleaming ₺ Gold Coin + gold dust!
@@ -43587,8 +43648,17 @@ ${shareUrl}`;
         kaziState.activeCard.claimed = true;
         const card = kaziState.activeCard;
 
-        if (card.winIndices && card.winIndices.length) {
+        if (card.winIndices && card.winIndices.length === 3) {
           card.winIndices.forEach(idx => kaziState.tiles[idx]?.el.classList.add('is-win'));
+          const coords = (i) => [50 + (i % 3) * 100, 50 + Math.floor(i / 3) * 100];
+          const [x1, y1] = coords(card.winIndices[0]);
+          const [x2, y2] = coords(card.winIndices[2]);
+          ['kazi-win-line-glow', 'kazi-win-line-core'].forEach(lid => {
+            const ln = document.getElementById(lid);
+            if (ln) { ln.setAttribute('x1', x1); ln.setAttribute('y1', y1); ln.setAttribute('x2', x2); ln.setAttribute('y2', y2); }
+          });
+          const wsvg = document.getElementById('kazi-win-line-svg');
+          if (wsvg) wsvg.style.opacity = '1';
         }
 
         const isOnline = typeof socket !== 'undefined' && socket && socket.connected;
@@ -43698,14 +43768,26 @@ ${shareUrl}`;
 
       function kaziRunLocalBuy(betAmt) {
         adjustMyGold(-betAmt, false);
-        const rv = new Uint32Array(1); crypto.getRandomValues(rv);
+        const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+        const LOSERS = [
+          ['crown','diamond','x50','x50','diamond','crown','crown','x50','diamond'],
+          ['diamond','x50','crown','crown','x50','diamond','diamond','crown','x50'],
+          ['x50','crown','diamond','diamond','crown','x50','x50','diamond','crown']
+        ];
+        const rv = new Uint32Array(2); crypto.getRandomValues(rv);
         const roll = rv[0] % 1000;
-        let payout = 0, label = '', board = ['crown','diamond','x50','diamond','x50','diamond','crown','x50','diamond'], winIndices = [];
-        if (roll < 15) { payout = betAmt * 50; label = '3× KRALİYET TACI + x50 BÜYÜK ÖDÜL'; board = ['crown','diamond','diamond','crown','x50','crown','diamond','x50','diamond']; winIndices = [0,3,4,5]; }
-        else if (roll < 90) { payout = betAmt * 10; label = '3× KRALİYET TACI'; board = ['crown','diamond','x50','diamond','crown','diamond','x50','diamond','crown']; winIndices = [0,4,8]; }
-        else if (roll < 240) { payout = betAmt * 3; label = '3× ZÜMRÜT ELMAS'; board = ['diamond','crown','x50','crown','diamond','x50','crown','diamond','x50']; winIndices = [0,4,7]; }
-        else if (roll < 430) { payout = Math.round(betAmt * 1.5); label = 'ALTIN ŞANS ÖDÜLÜ'; board = ['crown','diamond','x50','diamond','x50','crown','diamond','x50','diamond']; winIndices = [0,5]; }
-        handleKaziServerCard({ cardId: 'LOC-' + Date.now(), bet: betAmt, board, winIndices, payout, label });
+        let sym = null, mult = 0, label = '';
+        if (roll < 18) { sym = 'x50'; mult = 50; label = "3'LÜ x50 BÜYÜK ÖDÜL!"; }
+        else if (roll < 95) { sym = 'crown'; mult = 10; label = "3'LÜ KRALİYET TACI (x10)"; }
+        else if (roll < 365) { sym = 'diamond'; mult = 3; label = "3'LÜ ZÜMRÜT ELMAS (x3)"; }
+        if (!sym) {
+          handleKaziServerCard({ cardId: 'LOC-' + Date.now(), bet: betAmt, board: LOSERS[rv[1] % LOSERS.length].slice(), winIndices: [], payout: 0, label: '' });
+          return;
+        }
+        const line = LINES[rv[1] % LINES.length];
+        const board = LOSERS[0].slice();
+        line.forEach(idx => { board[idx] = sym; });
+        handleKaziServerCard({ cardId: 'LOC-' + Date.now(), bet: betAmt, board, winIndices: line.slice(), payout: betAmt * mult, label });
       }
 
       function kaziBuyNewCard(afterAction = null) {
@@ -43828,6 +43910,16 @@ ${shareUrl}`;
       document.getElementById('mg-tab-kazi')?.addEventListener('click', () => setMiniGameTab('kazi'));
       document.getElementById('btn-kazi-all')?.addEventListener('click', kaziScratchAll);
       document.getElementById('btn-kazi-new')?.addEventListener('click', () => kaziBuyNewCard(null));
+      document.getElementById('btn-kazi-rules')?.addEventListener('click', () => {
+        const m = document.getElementById('kazi-rules-modal');
+        if (m) m.style.display = 'flex';
+      });
+      ['btn-kazi-rules-close', 'btn-kazi-rules-ok'].forEach(id => {
+        document.getElementById(id)?.addEventListener('click', () => {
+          const m = document.getElementById('kazi-rules-modal');
+          if (m) m.style.display = 'none';
+        });
+      });
       document.getElementById('btn-kazi-minus')?.addEventListener('click', () => {
         if (kaziState.scratchingAll) return;
         const idx = KAZI_BETS.indexOf(kaziState.bet);
