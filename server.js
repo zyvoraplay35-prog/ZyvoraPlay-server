@@ -5211,6 +5211,12 @@ const activeDamaStates = new Map();
     socket.on('mg_olympus_spin', (d) => {
       if (typeof handleOlympusSpin === 'function') handleOlympusSpin(socket, d);
     });
+    socket.on('mg_bj_deal', (d) => {
+      if (typeof handleBlackjackDeal === 'function') handleBlackjackDeal(socket, d);
+    });
+    socket.on('mg_bj_action', (d) => {
+      if (typeof handleBlackjackAction === 'function') handleBlackjackAction(socket, d);
+    });
     socket.on('mg_forfeit', (d) => {
       const pid = d && d.playerId ? normPlayerIdUpper(d.playerId) : '';
       if (pid && typeof flushMgGoldNow === 'function') flushMgGoldNow(pid);
@@ -6360,21 +6366,21 @@ setInterval(() => {
 // V206: OLYMPUS TUMBLE (6x5) — SERVER-AUTHORITATIVE ENGINE
 // =========================================================
 const OLYMPUS_PAYTABLE = {
-  0: [0.25, 0.75, 2.0],   // Safir
-  1: [0.40, 0.90, 4.0],   // Zümrüt
-  2: [0.50, 1.00, 5.0],   // Topaz
-  3: [0.80, 1.20, 8.0],   // Ametist
-  4: [1.00, 1.50, 10.0],  // Yakut
-  5: [1.50, 2.00, 12.0],  // Kadeh
-  6: [2.00, 5.00, 15.0],  // Yüzük
-  7: [2.50, 10.0, 25.0],  // Kum Saati
-  8: [10.0, 25.0, 50.0]   // Zeus Tacı
+  0: [0.20, 0.60, 1.6],   // Safir
+  1: [0.30, 0.75, 2.5],   // Zümrüt
+  2: [0.40, 0.90, 3.5],   // Topaz
+  3: [0.60, 1.10, 5.0],   // Ametist
+  4: [0.80, 1.40, 7.0],   // Yakut
+  5: [1.20, 2.00, 10.0],  // Kadeh
+  6: [1.60, 4.00, 14.0],  // Yüzük
+  7: [2.20, 8.00, 22.0],  // Kum Saati
+  8: [8.00, 20.0, 45.0]   // Zeus Tacı
 };
-// Weighted symbol pool (balanced ~95% RTP with exciting tumbles & bonuses)
+// Weighted symbol pool (balanced ~94% combined RTP with exciting tumbles & bonuses)
 const OLYMPUS_SYM_WEIGHTS = [
-  { s: 0, w: 185 }, { s: 1, w: 175 }, { s: 2, w: 165 },
-  { s: 3, w: 145 }, { s: 4, w: 130 }, { s: 5, w: 92 },
-  { s: 6, w: 68 },  { s: 7, w: 48 },  { s: 8, w: 28 },
+  { s: 0, w: 175 }, { s: 1, w: 168 }, { s: 2, w: 160 },
+  { s: 3, w: 148 }, { s: 4, w: 136 }, { s: 5, w: 102 },
+  { s: 6, w: 80 },  { s: 7, w: 62 },  { s: 8, w: 42 },
   { s: 9, w: 26 },  // Scatter (Zeus Şimşeği)
   { s: 10, w: 24 }  // Multiplier Orb (Çarpan Taşı)
 ];
@@ -6611,5 +6617,264 @@ async function handleOlympusSpin(socket, d) {
     });
   } catch (e) {
     console.error('[MiniGames] handleOlympusSpin error:', e);
+  }
+}
+
+
+// =========================================================
+// V208: VIP BLACKJACK 21 — SERVER-AUTHORITATIVE ENGINE (100% CRYPTO 6-DECK SHOE, NO SPLIT)
+// =========================================================
+const BJ_SUITS = ['S', 'H', 'D', 'C']; // Spades, Hearts, Diamonds, Clubs
+const BJ_RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+const blackjackSessions = new Map(); // pid -> session
+const blackjackShoes = new Map(); // pid -> cryptographically shuffled 6-deck shoe
+
+function bjBuildCryptoShoe(numDecks = 6) {
+  const shoe = [];
+  for (let d = 0; d < numDecks; d++) {
+    for (const s of BJ_SUITS) {
+      for (const r of BJ_RANKS) shoe.push({ r, s });
+    }
+  }
+  // Fisher-Yates shuffle using Node crypto.randomInt (100% cryptographically random)
+  for (let i = shoe.length - 1; i > 0; i--) {
+    const j = crypto.randomInt(i + 1);
+    const tmp = shoe[i];
+    shoe[i] = shoe[j];
+    shoe[j] = tmp;
+  }
+  return shoe;
+}
+
+function bjDrawCard(pid) {
+  let shoe = pid ? blackjackShoes.get(pid) : null;
+  if (!shoe || shoe.length < 52) {
+    shoe = bjBuildCryptoShoe(6);
+    if (pid) blackjackShoes.set(pid, shoe);
+  }
+  return shoe.pop();
+}
+
+function bjCardVal(c) {
+  if (c.r === 'A') return 11;
+  if (c.r === 'K' || c.r === 'Q' || c.r === 'J' || c.r === '10') return 10;
+  return Number(c.r) || 0;
+}
+
+function bjHandScore(cards) {
+  let total = 0, aces = 0;
+  for (const c of cards) {
+    if (c.r === 'A') { total += 11; aces++; }
+    else total += bjCardVal(c);
+  }
+  while (total > 21 && aces > 0) { total -= 10; aces--; }
+  return total;
+}
+
+function bjIsNatural21(cards) {
+  return cards.length === 2 && bjHandScore(cards) === 21;
+}
+
+function bjFinishDealerAndSettle(session, entry, pid) {
+  const anyAlive = session.hands.some(h => bjHandScore(h.cards) <= 21);
+  if (anyAlive) {
+    while (bjHandScore(session.dealerCards) < 17) {
+      session.dealerCards.push(bjDrawCard(pid));
+    }
+  }
+  const dScore = bjHandScore(session.dealerCards);
+  const dNatural = bjIsNatural21(session.dealerCards);
+
+  let totalPayout = 0;
+  let totalBet = 0;
+  const handResults = [];
+
+  for (const h of session.hands) {
+    totalBet += h.bet;
+    const pScore = bjHandScore(h.cards);
+    const pNatural = bjIsNatural21(h.cards);
+    let outcome = 'lose';
+    let payout = 0;
+
+    if (pScore > 21) {
+      outcome = 'bust';
+      payout = 0;
+    } else if (pNatural && !dNatural) {
+      outcome = 'blackjack';
+      payout = Math.round(h.bet * 2.5); // 3'e 2 öder
+    } else if (dNatural && !pNatural) {
+      outcome = 'lose';
+      payout = 0;
+    } else if (dScore > 21 || pScore > dScore) {
+      outcome = 'win';
+      payout = h.bet * 2;
+    } else if (pScore === dScore) {
+      outcome = 'push';
+      payout = h.bet;
+    } else {
+      outcome = 'lose';
+      payout = 0;
+    }
+    totalPayout += payout;
+    handResults.push({ outcome, payout, score: pScore, bet: h.bet });
+  }
+
+  session.phase = 'settled';
+  session.totalPayout = totalPayout;
+  session.totalBet = totalBet;
+  session.handResults = handResults;
+
+  if (entry && totalPayout > 0) {
+    entry.gold += totalPayout;
+    entry.seq += 1;
+    updateOnlineUsersGoldCache(pid, entry.gold);
+  }
+  if (entry) scheduleMgGoldFlush(pid, 400);
+  blackjackSessions.delete(pid);
+
+  return {
+    phase: 'settled',
+    dealerCards: session.dealerCards,
+    dealerScore: dScore,
+    dealerHidden: false,
+    hands: session.hands.map((h, i) => ({
+      cards: h.cards,
+      score: bjHandScore(h.cards),
+      bet: h.bet,
+      outcome: handResults[i].outcome,
+      payout: handResults[i].payout
+    })),
+    activeHandIdx: 0,
+    totalBet,
+    totalPayout,
+    canHit: false,
+    canStand: false,
+    canDouble: false,
+    gold: entry ? entry.gold : null,
+    seq: entry ? entry.seq : 0
+  };
+}
+
+function bjBuildPlayingPayload(session, entry) {
+  const cur = session.hands[0];
+  const canDouble = cur && cur.cards.length === 2 && (!entry || entry.gold >= cur.bet);
+
+  return {
+    phase: 'playing',
+    dealerCards: [session.dealerCards[0], { r: '?', s: '?' }],
+    dealerScore: bjCardVal(session.dealerCards[0]),
+    dealerHidden: true,
+    hands: session.hands.map(h => ({
+      cards: h.cards,
+      score: bjHandScore(h.cards),
+      bet: h.bet,
+      outcome: h.outcome || null,
+      payout: 0
+    })),
+    activeHandIdx: 0,
+    totalBet: session.hands.reduce((a, h) => a + h.bet, 0),
+    totalPayout: 0,
+    canHit: true,
+    canStand: true,
+    canDouble: Boolean(canDouble),
+    gold: entry ? entry.gold : null,
+    seq: entry ? entry.seq : 0
+  };
+}
+
+async function handleBlackjackDeal(socket, d) {
+  try {
+    if (!d) return;
+    const pid = normPlayerIdUpper(d.playerId || '');
+    const tok = String(d.token || '').trim();
+    const bet = Math.max(500, Math.min(10000000, Math.floor(Number(d.amount) || 0)));
+    if (!pid || bet <= 0) return;
+
+    let entry = mgGoldCache.get(pid);
+    if (!entry) entry = await ensureMgGoldLoaded(tok, pid);
+
+    if (entry) {
+      if (entry.gold < bet) {
+        socket.emit('mg-bj-state', { rejected: true, reason: 'Yeterli altının yok!', gold: entry.gold, seq: entry.seq });
+        return;
+      }
+      entry.gold -= bet;
+      entry.seq += 1;
+      updateOnlineUsersGoldCache(pid, entry.gold);
+      scheduleMgGoldFlush(pid, 600);
+    }
+
+    // 100% cryptographically random alternating deal from 6-deck shoe
+    const p1 = bjDrawCard(pid);
+    const d1 = bjDrawCard(pid);
+    const p2 = bjDrawCard(pid);
+    const d2 = bjDrawCard(pid);
+    const pCards = [p1, p2];
+    const dCards = [d1, d2];
+
+    const session = {
+      playerId: pid,
+      phase: 'playing',
+      activeHandIdx: 0,
+      dealerCards: dCards,
+      hands: [{ cards: pCards, bet, outcome: null }]
+    };
+
+    if (bjIsNatural21(pCards) || bjIsNatural21(dCards)) {
+      const payload = bjFinishDealerAndSettle(session, entry, pid);
+      socket.emit('mg-bj-state', payload);
+      return;
+    }
+
+    blackjackSessions.set(pid, session);
+    socket.emit('mg-bj-state', bjBuildPlayingPayload(session, entry));
+  } catch (e) {
+    console.error('[MiniGames] handleBlackjackDeal error:', e);
+  }
+}
+
+async function handleBlackjackAction(socket, d) {
+  try {
+    if (!d) return;
+    const pid = normPlayerIdUpper(d.playerId || '');
+    const action = String(d.action || '').toLowerCase();
+    const session = blackjackSessions.get(pid);
+    if (!session || session.phase !== 'playing') return;
+
+    let entry = mgGoldCache.get(pid);
+    if (!entry && d.token) entry = await ensureMgGoldLoaded(d.token, pid);
+
+    const cur = session.hands[0];
+    if (!cur) return;
+
+    if (action === 'hit') {
+      cur.cards.push(bjDrawCard(pid));
+      const sc = bjHandScore(cur.cards);
+      if (sc >= 21) {
+        if (sc > 21) cur.outcome = 'bust';
+        socket.emit('mg-bj-state', bjFinishDealerAndSettle(session, entry, pid));
+      } else {
+        socket.emit('mg-bj-state', bjBuildPlayingPayload(session, entry));
+      }
+    } else if (action === 'stand') {
+      socket.emit('mg-bj-state', bjFinishDealerAndSettle(session, entry, pid));
+    } else if (action === 'double') {
+      if (cur.cards.length !== 2) return;
+      if (entry) {
+        if (entry.gold < cur.bet) {
+          socket.emit('mg-bj-state', { rejected: true, reason: 'İkiye katlamak için yeterli altının yok!', gold: entry.gold, seq: entry.seq });
+          return;
+        }
+        entry.gold -= cur.bet;
+        entry.seq += 1;
+        updateOnlineUsersGoldCache(pid, entry.gold);
+      }
+      cur.bet *= 2;
+      cur.cards.push(bjDrawCard(pid));
+      if (bjHandScore(cur.cards) > 21) cur.outcome = 'bust';
+      socket.emit('mg-bj-state', bjFinishDealerAndSettle(session, entry, pid));
+    }
+  } catch (e) {
+    console.error('[MiniGames] handleBlackjackAction error:', e);
   }
 }
