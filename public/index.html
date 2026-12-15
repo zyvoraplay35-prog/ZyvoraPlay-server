@@ -39757,7 +39757,11 @@ ${shareUrl}`;
               : `🚀 Yatırım Yap (${lbl})`;
           }
         } else if (crash.phase === 'flying') {
-          if (hasMyBet && !crash.myCashedOut) {
+          if (hasMyBet && crash.myCashoutPending && !crash.myCashedOut) {
+            btn.disabled = true;
+            btn.className = 'w-full py-3 rounded-2xl bg-emerald-600/90 border border-emerald-200/70 text-white text-sm font-black cursor-default';
+            btn.textContent = `⚡ ${crash.multiplier.toFixed(2)}x Çekiliyor...`;
+          } else if (hasMyBet && !crash.myCashedOut) {
             const liveWin = Math.round(crash.myBetAmount * crash.multiplier);
             btn.disabled = false;
             btn.className = 'w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:brightness-110 active:scale-[0.98] border border-emerald-200/70 text-white text-sm font-black shadow-[0_0_24px_rgba(16,185,129,0.75)] transition cursor-pointer';
@@ -39819,6 +39823,11 @@ ${shareUrl}`;
         if (crash.phase !== 'flying') return;
         if (crash.myBetRound !== crash.roundId || crash.myBetAmount <= 0 || crash.myCashedOut || crash.myCashoutPending) return;
         crash.myCashoutPending = true;
+        const btn = document.getElementById('btn-mg-crash-action');
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = `⚡ ${crash.multiplier.toFixed(2)}x Çekiliyor...`;
+        }
         const pid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : 'SELF';
         if (typeof socket !== 'undefined' && socket && socket.connected) {
           socket.emit('mg_crash_cashout', { token: getMyAuthToken(), playerId: pid });
@@ -40496,7 +40505,7 @@ ${shareUrl}`;
           const roulStalled = sNow > roul.phaseEndsAt + 2200;
           if ((crashStalled || roulStalled) && (Date.now() - lastResyncAt > 2500)) {
             lastResyncAt = Date.now();
-            socket.emit('mg_subscribe');
+            socket.emit('mg_subscribe', { token: getMyAuthToken(), playerId: (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : '' });
           }
           return;
         }
@@ -40620,9 +40629,26 @@ ${shareUrl}`;
         if (socketsBound || typeof socket === 'undefined' || !socket) return;
         socketsBound = true;
         socket.on('mg-init', applySnapshot);
+        let lastGoldSyncSeq = 0;
         socket.on('mg-gold-sync', (d) => {
           if (!d) return;
+          if (typeof d.seq === 'number' && d.seq > 0) {
+            if (d.seq < lastGoldSyncSeq && !d.rejected) return; // Ignore stale out-of-order packets
+            if (d.seq > lastGoldSyncSeq) lastGoldSyncSeq = d.seq;
+          }
           if (d.rouletteRoundId) roul.serverCreditedRound = d.rouletteRoundId;
+          if (d.rejected) {
+            if (d.rollbackZone && d.rollbackAmt && d.roundId === roul.roundId) {
+              roul.myBets[d.rollbackZone] = Math.max(0, (roul.myBets[d.rollbackZone] || 0) - Number(d.rollbackAmt));
+              if (roul.myBets[d.rollbackZone] <= 0) delete roul.myBets[d.rollbackZone];
+              roul.zoneTotals[d.rollbackZone] = Math.max(0, (roul.zoneTotals[d.rollbackZone] || 0) - Number(d.rollbackAmt));
+              renderRouletteZones();
+            }
+            if (d.rollbackCrashAmt && d.roundId === crash.roundId) {
+              crash.myBetAmount = Math.max(0, crash.myBetAmount - Number(d.rollbackCrashAmt));
+              if (crash.myBetAmount <= 0) crash.myBetRound = 0;
+            }
+          }
           if (typeof d.gold === 'number') {
             setExactMyGold(d.gold);
           }
@@ -40655,6 +40681,7 @@ ${shareUrl}`;
           if (pid && d.playerId === pid && !crash.myCashedOut) {
             crash.myCashedOut = true;
             crash.myCashoutPending = false;
+            if (typeof d.seq === 'number' && d.seq > lastGoldSyncSeq) lastGoldSyncSeq = d.seq;
             if (typeof d.newGold === 'number') setExactMyGold(d.newGold);
             else adjustMyGold(Number(d.win) || 0);
             if (typeof showToast === 'function') showToast(`🚀 ${Number(d.cashoutMult).toFixed(2)}x ile +${Number(d.win).toLocaleString('tr-TR')} 🪙 hesabına eklendi!`);
@@ -40791,7 +40818,7 @@ ${shareUrl}`;
       window.openMiniGamesShell = function(initialTab) {
         bindMiniGameSockets();
         if (typeof socket !== 'undefined' && socket && socket.connected) {
-          socket.emit('mg_subscribe');
+          socket.emit('mg_subscribe', { token: getMyAuthToken(), playerId: (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : '' });
         }
         const modal = document.getElementById('modal-minigame-shell');
         if (!modal) return;
@@ -40871,7 +40898,14 @@ ${shareUrl}`;
           updateCrashActionBtn();
         });
       });
-      document.getElementById('btn-mg-crash-action')?.addEventListener('click', () => {
+      const _crashActionBtn = document.getElementById('btn-mg-crash-action');
+      _crashActionBtn?.addEventListener('pointerdown', (e) => {
+        if (crash.phase === 'flying') {
+          e.preventDefault();
+          triggerCrashCashout();
+        }
+      });
+      _crashActionBtn?.addEventListener('click', () => {
         if (crash.phase === 'betting') placeCrashBet();
         else if (crash.phase === 'flying') triggerCrashCashout();
       });
