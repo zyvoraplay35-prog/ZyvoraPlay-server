@@ -7971,7 +7971,7 @@
             </div>
             <div>
               <p class="text-base font-black text-white">Avrupa Ruleti</p>
-              <p class="text-[11px] text-emerald-100/80 mt-0.5">0 (x36), 1-12/13-24/25-36 (x3), Kırmızı/Siyah/Tek/Çift (x2).</p>
+              <p class="text-[11px] text-emerald-100/80 mt-0.5">0 (x36), Kırmızı/Siyah/Tek/Çift (x3), 1-12/13-24/25-36 (x2).</p>
             </div>
             <div class="pt-1 flex items-center justify-between text-[10px] font-black text-amber-300">
               <span>Max Çarpan: x36</span>
@@ -8103,37 +8103,37 @@
           <div class="mg-rzone" data-zone="d1">
             <p class="text-[9px] font-black text-amber-200"><span class="mg-z-me">0</span>/<span class="mg-z-all">0</span></p>
             <p class="text-sm font-black text-white leading-tight">1-12</p>
-            <p class="text-[10px] font-black text-emerald-200">x3</p>
+            <p class="text-[10px] font-black text-emerald-200">x2</p>
           </div>
           <div class="mg-rzone" data-zone="d2">
             <p class="text-[9px] font-black text-amber-200"><span class="mg-z-me">0</span>/<span class="mg-z-all">0</span></p>
             <p class="text-sm font-black text-white leading-tight">13-24</p>
-            <p class="text-[10px] font-black text-emerald-200">x3</p>
+            <p class="text-[10px] font-black text-emerald-200">x2</p>
           </div>
           <div class="mg-rzone" data-zone="d3">
             <p class="text-[9px] font-black text-amber-200"><span class="mg-z-me">0</span>/<span class="mg-z-all">0</span></p>
             <p class="text-sm font-black text-white leading-tight">25-36</p>
-            <p class="text-[10px] font-black text-emerald-200">x3</p>
+            <p class="text-[10px] font-black text-emerald-200">x2</p>
           </div>
           <div class="mg-rzone mg-rzone-red" data-zone="red">
             <p class="text-[9px] font-black text-amber-200"><span class="mg-z-me">0</span>/<span class="mg-z-all">0</span></p>
             <p class="text-xs sm:text-sm font-black text-white leading-tight">Kırmızı</p>
-            <p class="text-[10px] font-black text-rose-200">x2</p>
+            <p class="text-[10px] font-black text-rose-200">x3</p>
           </div>
           <div class="mg-rzone mg-rzone-black" data-zone="black">
             <p class="text-[9px] font-black text-amber-200"><span class="mg-z-me">0</span>/<span class="mg-z-all">0</span></p>
             <p class="text-xs sm:text-sm font-black text-white leading-tight">Siyah</p>
-            <p class="text-[10px] font-black text-slate-300">x2</p>
+            <p class="text-[10px] font-black text-slate-300">x3</p>
           </div>
           <div class="mg-rzone" data-zone="odd">
             <p class="text-[9px] font-black text-amber-200"><span class="mg-z-me">0</span>/<span class="mg-z-all">0</span></p>
             <p class="text-xs sm:text-sm font-black text-white leading-tight">Tek</p>
-            <p class="text-[10px] font-black text-emerald-200">x2</p>
+            <p class="text-[10px] font-black text-emerald-200">x3</p>
           </div>
           <div class="mg-rzone" data-zone="even">
             <p class="text-[9px] font-black text-amber-200"><span class="mg-z-me">0</span>/<span class="mg-z-all">0</span></p>
             <p class="text-xs sm:text-sm font-black text-white leading-tight">Çift</p>
-            <p class="text-[10px] font-black text-emerald-200">x2</p>
+            <p class="text-[10px] font-black text-emerald-200">x3</p>
           </div>
         </div>
 
@@ -39491,7 +39491,7 @@ ${shareUrl}`;
     (function() {
       const EU_WHEEL_ORDER = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
       const EU_RED_SET = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
-      const ROUL_MULT = { zero: 36, d1: 3, d2: 3, d3: 3, red: 2, black: 2, odd: 2, even: 2 };
+      const ROUL_MULT = { zero: 36, d1: 2, d2: 2, d3: 2, red: 3, black: 3, odd: 3, even: 3 };
       const MAX_BET_CAP = 10000000;
       const BETTING_DURATION_MS = 30000;
 
@@ -40193,9 +40193,18 @@ ${shareUrl}`;
         });
       }
 
+      const ROUL_OPPOSITE = { red: 'black', black: 'red', odd: 'even', even: 'odd' };
       function placeRouletteBet(zone, customAmt) {
         if (roul.phase !== 'betting') {
           if (typeof showToast === 'function') showToast('⏳ Çark dönüyor, yeni turu bekle!');
+          return;
+        }
+        const opp = ROUL_OPPOSITE[zone];
+        if (opp && Number(roul.myBets[opp] || 0) > 0) {
+          const msg = (zone === 'red' || zone === 'black')
+            ? '⚠️ Aynı turda hem Kırmızı hem Siyah oynanamaz!'
+            : '⚠️ Aynı turda hem Tek hem Çift oynanamaz!';
+          if (typeof showToast === 'function') showToast(msg, 'warn');
           return;
         }
         const myGold = getMyGold();
@@ -40520,10 +40529,9 @@ ${shareUrl}`;
             const tail = Math.max(1e-7, (1 - u) * 100);
             crash.crashPoint = Number((40 + ((1 / tail) - 1) * 25).toFixed(2));
           } else if (u < 0.04) {
-            crash.crashPoint = Number((1.00 + (u / 0.04) * 0.05).toFixed(2));
+            crash.crashPoint = 1.00;
           } else {
-            const v = (u - 0.04) / 0.95;
-            crash.crashPoint = Number(Math.min(39.99, Math.max(1.06, 1.05 + (0.95 / (1 - v * 0.975) - 0.95))).toFixed(2));
+            crash.crashPoint = Number(Math.min(39.99, Math.max(1.01, 0.96 / Math.max(1e-6, 1 - u))).toFixed(2));
           }
           updateCrashActionBtn();
         } else if (crash.phase === 'flying') {
