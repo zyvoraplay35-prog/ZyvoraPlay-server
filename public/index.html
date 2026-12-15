@@ -3974,6 +3974,85 @@
       display: block;
       filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
     }
+
+    /* V195: MINI OYUNLAR (ROKET CRASH & AVRUPA RULETI) */
+    .mg-chip-btn {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 900;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2.5px dashed rgba(255, 255, 255, 0.72);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55), inset 0 2px 4px rgba(255, 255, 255, 0.35);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .mg-chip-btn.is-selected {
+      transform: translateY(-4px) scale(1.1);
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.95), 0 6px 14px rgba(0, 0, 0, 0.65);
+      border-color: #fef08a;
+    }
+    .mg-chip-btn:active { transform: scale(0.92); }
+    .mg-rzone {
+      position: relative;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(16, 122, 64, 0.88), rgba(9, 78, 41, 0.96));
+      border: 1.5px solid rgba(134, 239, 172, 0.45);
+      padding: 6px 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      user-select: none;
+    }
+    .mg-rzone:hover { border-color: rgba(253, 224, 71, 0.85); }
+    .mg-rzone:active { transform: scale(0.96); }
+    .mg-rzone.is-win {
+      border-color: #fde047 !important;
+      box-shadow: 0 0 20px rgba(250, 204, 21, 0.95), inset 0 0 16px rgba(250, 204, 21, 0.55) !important;
+      background: linear-gradient(180deg, rgba(202, 138, 4, 0.82), rgba(133, 77, 14, 0.95)) !important;
+    }
+    .mg-rzone-red {
+      background: linear-gradient(180deg, rgba(185, 28, 28, 0.9), rgba(127, 29, 29, 0.96));
+      border-color: rgba(252, 165, 165, 0.5);
+    }
+    .mg-rzone-black {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+      border-color: rgba(148, 163, 184, 0.45);
+    }
+    .mg-mini-chip-stack {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 4px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 65%, #b45309);
+      border: 1.5px dashed #ffffff;
+      color: #1c1917;
+      font-size: 9px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+      pointer-events: none;
+    }
+    .mg-crash-pill {
+      padding: 2px 7px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 900;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
   </style>
   <script>
     (function initZyvoraFreeCdn() {
@@ -4666,7 +4745,42 @@
             <button id="btn-hero-mafia" type="button" class="px-3 py-2 rounded-xl bg-rose-950/65 hover:bg-rose-900/75 border border-rose-400/55 text-rose-100 text-xs font-black flex items-center gap-1.5 transition">
               <img src="/lobby/mafia.webp" alt="Mafia" class="w-5 h-5 rounded-md object-cover border border-amber-400/60 shadow-sm shrink-0" /><span>Mafia</span>
             </button>
+            <button id="btn-hero-minigames" type="button" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500/85 via-orange-500/85 to-fuchsia-600/85 hover:brightness-110 border border-amber-300/70 text-white text-xs font-black flex items-center gap-1.5 shadow-[0_0_16px_rgba(245,158,11,0.4)] transition active:scale-95">
+              <span>🎰</span><span>Mini Oyunlar</span>
+            </button>
           </div>
+        </div>
+      </div>
+
+      <!-- V195: LOBİ MİNİ OYUNLAR (ROKET CRASH & AVRUPA RULETİ) -->
+      <div class="np-panel rounded-3xl p-3.5 border border-amber-400/35 bg-gradient-to-br from-[#140c30]/95 via-[#0f0824]/95 to-[#1b0c38]/95 space-y-2.5 shadow-xl">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-xl bg-gradient-to-br from-amber-400 to-fuchsia-600 flex items-center justify-center text-sm shadow">🎰</span>
+            <div>
+              <h2 class="text-xs sm:text-sm font-black text-amber-200 leading-tight">Mini Oyunlar • Canlı Şans Arenası</h2>
+              <p class="text-[10px] text-violet-200/75">Lobiden veya sesli odadan tek tıkla anlık katıl</p>
+            </div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-[9px] font-black flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>CANLI</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="btn-lobby-mg-crash" type="button" class="group relative overflow-hidden rounded-2xl p-3 text-left bg-gradient-to-br from-[#1b1046] via-[#2e1065] to-[#0f0728] border border-fuchsia-400/45 hover:border-amber-300/80 shadow-lg transition active:scale-[0.98] cursor-pointer">
+            <div class="flex items-center justify-between gap-2">
+              <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-fuchsia-500 to-amber-400 flex items-center justify-center text-2xl shadow-[0_0_16px_rgba(232,121,249,0.55)]">🚀</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-200 text-[9px] font-black">50x'e kadar</span>
+            </div>
+            <p class="text-xs sm:text-sm font-black text-white mt-2">Roket (Crash)</p>
+            <p class="text-[10px] text-violet-200/80 mt-0.5">Roket patlamadan ödülü al!</p>
+          </button>
+          <button id="btn-lobby-mg-roulette" type="button" class="group relative overflow-hidden rounded-2xl p-3 text-left bg-gradient-to-br from-[#064e3b] via-[#065f46] to-[#0c1d18] border border-emerald-400/45 hover:border-amber-300/80 shadow-lg transition active:scale-[0.98] cursor-pointer">
+            <div class="flex items-center justify-between gap-2">
+              <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 to-amber-400 flex items-center justify-center text-2xl shadow-[0_0_16px_rgba(52,211,153,0.5)]">🎡</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-200 text-[9px] font-black">x36'ya kadar</span>
+            </div>
+            <p class="text-xs sm:text-sm font-black text-white mt-2">Avrupa Ruleti</p>
+            <p class="text-[10px] text-emerald-100/80 mt-0.5">0–36 canlı çark &amp; anlık turlar!</p>
+          </button>
         </div>
       </div>
 
@@ -5614,6 +5728,11 @@
           <div class="rounded-2xl p-3 bg-black/35 border border-white/10 space-y-2">
             <p class="text-[11px] font-black text-cyan-300">👥 Oyuncu Sayısı</p>
             <div class="grid grid-cols-3 gap-2">
+            <!-- V195: Mini Oyunlar (Roket Crash & Avrupa Ruleti) -->
+            <button id="btn-voice-open-minigames" type="button" class="py-3 px-2 rounded-2xl bg-gradient-to-b from-amber-500/40 via-orange-500/35 to-fuchsia-600/40 hover:brightness-125 border border-amber-300/70 text-amber-100 flex flex-col items-center justify-center gap-1 shadow-[0_0_14px_rgba(245,158,11,0.35)] transition active:scale-95">
+              <span class="text-xl">🎰</span>
+              <span class="text-[11px] font-black">Mini Oyunlar</span>
+            </button>
               <button type="button" class="uno-size-btn py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-black border border-white/10" data-size="2">2 Kişi</button>
               <button type="button" class="uno-size-btn py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-black border border-white/10" data-size="3">3 Kişi</button>
               <button type="button" class="uno-size-btn py-2 rounded-xl bg-cyan-500 text-slate-950 text-xs font-black" data-size="4">4 Kişi</button>
@@ -7804,6 +7923,233 @@
   </div>
 
   <!-- MODAL: Active Room Members List -->
+  <!-- V195: CANLI MİNİ OYUNLAR MERKEZİ (YARI EKRAN OVERLAY — ROKET CRASH & AVRUPA RULETİ) -->
+  <div id="modal-minigame-shell" class="hidden fixed inset-0 z-[96] flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-[2px] p-0 sm:p-3">
+    <div class="w-full max-w-lg max-h-[82vh] sm:max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-3xl overflow-hidden border border-violet-400/45 bg-[#0c0820] shadow-[0_-16px_60px_rgba(0,0,0,0.92)]">
+      <!-- Top Bar: Hub / Crash / Roulette Switcher + Live Gold + Close -->
+      <div class="flex items-center justify-between gap-2 px-3 py-2.5 bg-gradient-to-r from-[#1a103d] via-[#130b2e] to-[#1a103d] border-b border-white/10 shrink-0">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <button id="mg-tab-hub" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition">🎰 Oyunlar</button>
+          <button id="mg-tab-crash" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition">🚀 Roket</button>
+          <button id="mg-tab-roulette" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition">🎡 Rulet</button>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[11px] font-black flex items-center gap-1">
+            <span>🪙</span><span id="mg-wallet-gold">0</span>
+          </span>
+          <button id="btn-close-minigame-shell" type="button" class="w-7 h-7 rounded-full bg-white/10 hover:bg-rose-500/40 text-slate-200 text-xs font-black flex items-center justify-center transition">✕</button>
+        </div>
+      </div>
+
+      <!-- VIEW A: MINI OYUNLAR HUB -->
+      <div id="mg-view-hub" class="p-4 space-y-3 overflow-y-auto custom-scroll">
+        <div class="text-center space-y-1">
+          <p class="text-sm font-black text-amber-200">🎰 Zyvora Mini Oyunlar Merkezi</p>
+          <p class="text-[11px] text-violet-200/80">Sesli sohbetin kesilmeden istediğin oyuna hemen katıl!</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button id="mg-hub-open-crash" type="button" class="rounded-3xl p-4 text-left bg-gradient-to-br from-[#231257] via-[#3b0764] to-[#0f0728] border border-fuchsia-400/55 hover:border-amber-300 shadow-xl transition active:scale-[0.98] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-fuchsia-500 to-amber-400 flex items-center justify-center text-3xl shadow-lg">🚀</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/60 text-emerald-200 text-[10px] font-black">CANLI TUR</span>
+            </div>
+            <div>
+              <p class="text-base font-black text-white">Roket (Crash)</p>
+              <p class="text-[11px] text-violet-200/80 mt-0.5">Çarpan yükselirken patlamadan Ödülü Al! Oto çekim &amp; MAX bahis.</p>
+            </div>
+            <div class="pt-1 flex items-center justify-between text-[10px] font-black text-amber-300">
+              <span>Max Çarpan: 50x</span>
+              <span>Oyna →</span>
+            </div>
+          </button>
+          <button id="mg-hub-open-roulette" type="button" class="rounded-3xl p-4 text-left bg-gradient-to-br from-[#064e3b] via-[#047857] to-[#0a1f1a] border border-emerald-400/55 hover:border-amber-300 shadow-xl transition active:scale-[0.98] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-amber-400 flex items-center justify-center text-3xl shadow-lg">🎡</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/60 text-emerald-200 text-[10px] font-black">CANLI ÇARK</span>
+            </div>
+            <div>
+              <p class="text-base font-black text-white">Avrupa Ruleti</p>
+              <p class="text-[11px] text-emerald-100/80 mt-0.5">0 (x36), 1-12/13-24/25-36 (x3), Kırmızı/Siyah/Tek/Çift (x2).</p>
+            </div>
+            <div class="pt-1 flex items-center justify-between text-[10px] font-black text-amber-300">
+              <span>Max Çarpan: x36</span>
+              <span>Oyna →</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- VIEW B: ROKET (CRASH) -->
+      <div id="mg-view-crash" class="hidden flex-1 flex flex-col overflow-y-auto custom-scroll bg-gradient-to-b from-[#120832] via-[#0b0622] to-[#070417] p-2.5 space-y-2">
+        <!-- Jackpot + History Bar -->
+        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-2xl bg-gradient-to-r from-amber-500/20 via-fuchsia-600/20 to-violet-600/20 border border-amber-400/40">
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-sm">🏆</span>
+            <div>
+              <p class="text-[8px] font-black uppercase tracking-wider text-amber-300/90 leading-none">DEV JACKPOT</p>
+              <p id="mg-crash-jackpot" class="text-xs font-black text-amber-200 leading-tight">2.321.000</p>
+            </div>
+          </div>
+          <div id="mg-crash-history" class="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5"></div>
+        </div>
+
+        <!-- Main Arena: Left Live Players + Right 60fps Rocket Canvas -->
+        <div class="grid grid-cols-12 gap-2 items-stretch">
+          <!-- Left Live Bets -->
+          <div class="col-span-4 rounded-2xl bg-[#09051a]/90 border border-violet-500/25 p-1.5 flex flex-col max-h-[215px]">
+            <div class="flex items-center justify-between text-[9px] font-black text-violet-300 px-1 pb-1 border-b border-white/10">
+              <span>👥 <span id="mg-crash-players-count">0</span></span>
+              <span id="mg-crash-round-lbl" class="text-amber-300">#1001</span>
+            </div>
+            <div id="mg-crash-bets-list" class="flex-1 overflow-y-auto custom-scroll space-y-1 pt-1 text-[10px]"></div>
+          </div>
+
+          <!-- Right Rocket Canvas -->
+          <div class="col-span-8 relative rounded-2xl overflow-hidden border border-violet-400/35 bg-[#060314] h-[215px]">
+            <canvas id="mg-crash-canvas" class="w-full h-full block"></canvas>
+            <div id="mg-crash-status-overlay" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-2">
+              <p id="mg-crash-hype" class="text-xs font-black text-amber-300 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"></p>
+              <p id="mg-crash-mult-text" class="text-4xl font-black text-white tracking-tight drop-shadow-[0_0_20px_rgba(168,85,247,0.95)]">1.00x</p>
+              <p id="mg-crash-sub-text" class="text-[11px] font-extrabold text-violet-200 mt-0.5">Yatırım bekleniyor...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chips Row (40, 100, 500, 2K, 10K, 30K, MAX) -->
+        <div class="flex items-center justify-between gap-1 px-1 py-1 overflow-x-auto no-scrollbar">
+          <button type="button" class="mg-chip-btn mg-crash-chip" data-val="40" style="background:radial-gradient(circle at 35% 30%,#38bdf8,#0284c7);">40</button>
+          <button type="button" class="mg-chip-btn mg-crash-chip is-selected" data-val="100" style="background:radial-gradient(circle at 35% 30%,#34d399,#059669);">100</button>
+          <button type="button" class="mg-chip-btn mg-crash-chip" data-val="500" style="background:radial-gradient(circle at 35% 30%,#a78bfa,#7c3aed);">500</button>
+          <button type="button" class="mg-chip-btn mg-crash-chip" data-val="2000" style="background:radial-gradient(circle at 35% 30%,#fb7185,#e11d48);">2K</button>
+          <button type="button" class="mg-chip-btn mg-crash-chip" data-val="10000" style="background:radial-gradient(circle at 35% 30%,#fbbf24,#d97706);">10K</button>
+          <button type="button" class="mg-chip-btn mg-crash-chip" data-val="30000" style="background:radial-gradient(circle at 35% 30%,#f472b6,#be185d);">30K</button>
+          <button type="button" class="mg-chip-btn mg-crash-chip" data-val="MAX" style="background:radial-gradient(circle at 35% 30%,#fde047,#ea580c);color:#1c1917;">MAX</button>
+        </div>
+
+        <!-- Auto Cashout + Action Row -->
+        <div class="flex items-center justify-between gap-2 px-1 text-[10px] font-black text-violet-200">
+          <label class="flex items-center gap-1.5 cursor-pointer">
+            <input id="mg-crash-auto-bet" type="checkbox" class="accent-fuchsia-500 w-3.5 h-3.5" />
+            <span>Oto Yatırım</span>
+          </label>
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-300">Oto Ödül Al:</span>
+            <select id="mg-crash-auto-cashout" class="bg-[#181038] border border-violet-400/45 rounded-lg px-2 py-0.5 text-[10px] font-black text-amber-200 focus:outline-none">
+              <option value="0">Kapalı</option>
+              <option value="1.5">1.50x</option>
+              <option value="2">2.00x</option>
+              <option value="3">3.00x</option>
+              <option value="5">5.00x</option>
+              <option value="10">10.00x</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="btn-mg-crash-action" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-amber-500 hover:brightness-110 active:scale-[0.98] border border-white/25 text-white text-sm font-black shadow-[0_6px_24px_rgba(192,38,211,0.5)] transition cursor-pointer">
+          🚀 Yatırım Yap (100 🪙)
+        </button>
+      </div>
+
+      <!-- VIEW C: AVRUPA RULETİ -->
+      <div id="mg-view-roulette" class="hidden flex-1 flex flex-col overflow-y-auto custom-scroll bg-gradient-to-b from-[#0f172a] via-[#063624] to-[#042317] p-2.5 space-y-2">
+        <!-- Top Info Strip: History + Round + Digital Clock -->
+        <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-2xl bg-black/40 border border-emerald-400/30">
+          <div class="flex items-center gap-1.5 min-w-0 flex-1">
+            <span class="text-[9px] font-black text-emerald-300 shrink-0">NEW ▸</span>
+            <div id="mg-roulette-history" class="flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="mg-roulette-round-lbl" class="text-[10px] font-black text-amber-200">Tur: 848</span>
+            <span id="mg-roulette-clock" class="px-2.5 py-0.5 rounded-lg bg-[#061822] border border-cyan-400/60 text-cyan-300 font-mono text-xs font-black shadow-[0_0_10px_rgba(34,211,238,0.4)]">15</span>
+          </div>
+        </div>
+
+        <!-- Center High-Graphics Roulette Wheel Canvas + Result Overlay -->
+        <div class="relative flex items-center justify-center py-0.5">
+          <canvas id="mg-roulette-canvas" width="220" height="220" class="w-[192px] h-[192px] sm:w-[216px] sm:h-[216px] block drop-shadow-[0_10px_28px_rgba(0,0,0,0.85)]"></canvas>
+          <div id="mg-roulette-result-card" class="hidden absolute inset-x-4 top-1/2 -translate-y-1/2 rounded-2xl p-3 bg-gradient-to-b from-[#5c2c0e]/96 to-[#2c1204]/98 border-2 border-amber-400/80 shadow-[0_14px_40px_rgba(0,0,0,0.9)] text-center space-y-1">
+            <div class="flex items-center justify-center gap-2">
+              <span id="mg-roulette-res-badge" class="w-9 h-9 rounded-xl flex items-center justify-center text-base font-black text-white border-2 border-amber-300 shadow">34</span>
+              <div class="text-left">
+                <p class="text-[10px] text-amber-200/80 font-bold leading-none">Kazanan Sayı</p>
+                <p id="mg-roulette-res-num" class="text-lg font-black text-white leading-tight">Sayı 34</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-center gap-4 pt-1 text-xs font-black">
+              <span class="text-slate-200">Bahsim: <span id="mg-roulette-res-bet" class="text-amber-300">0</span></span>
+              <span class="text-slate-200">Kazancım: <span id="mg-roulette-res-win" class="text-emerald-300">+0</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Totals Strip -->
+        <div class="flex items-center justify-between text-[11px] font-black px-1">
+          <span class="text-emerald-200">Toplam bahis: <span id="mg-roulette-total-all" class="text-amber-300">0</span></span>
+          <span class="text-emerald-200">Toplam bahsim: <span id="mg-roulette-total-me" class="text-cyan-300">0</span></span>
+        </div>
+
+        <!-- 8 European Roulette Betting Zones -->
+        <div id="mg-roulette-zones" class="grid grid-cols-4 gap-1.5">
+          <div class="mg-rzone" data-zone="zero">
+            <p class="text-[9px] font-black text-amber-200"><span class="mg-z-me">0</span>/<span class="mg-z-all">0</span></p>
+            <p class="text-sm font-black text-white leading-tight">0</p>
+            <p class="text-[10px] font-black text-emerald-200">x36</p>
+          </div>
+          <div class="mg-rzone" data-zone="d1">
+            <p class="text-[9px] font-black text-amber-200"><span class="mg-z-me">0</span>/<span class="mg-z-all">0</span></p>
+            <p class="text-sm font-black text-white leading-tight">1-12</p>
+            <p class="text-[10px] font-black text-emerald-200">x3</p>
+          </div>
+          <div class="mg-rzone" data-zone="d2">
+            <p class="text-[9px] font-black text-amber-200"><span class="mg-z-me">0</span>/<span class="mg-z-all">0</span></p>
+            <p class="text-sm font-black text-white leading-tight">13-24</p>
+            <p class="text-[10px] font-black text-emerald-200">x3</p>
+          </div>
+          <div class="mg-rzone" data-zone="d3">
+            <p class="text-[9px] font-black text-amber-200"><span class="mg-z-me">0</span>/<span class="mg-z-all">0</span></p>
+            <p class="text-sm font-black text-white leading-tight">25-36</p>
+            <p class="text-[10px] font-black text-emerald-200">x3</p>
+          </div>
+          <div class="mg-rzone mg-rzone-red" data-zone="red">
+            <p class="text-[9px] font-black text-amber-200"><span class="mg-z-me">0</span>/<span class="mg-z-all">0</span></p>
+            <p class="text-xs sm:text-sm font-black text-white leading-tight">Kırmızı</p>
+            <p class="text-[10px] font-black text-rose-200">x2</p>
+          </div>
+          <div class="mg-rzone mg-rzone-black" data-zone="black">
+            <p class="text-[9px] font-black text-amber-200"><span class="mg-z-me">0</span>/<span class="mg-z-all">0</span></p>
+            <p class="text-xs sm:text-sm font-black text-white leading-tight">Siyah</p>
+            <p class="text-[10px] font-black text-slate-300">x2</p>
+          </div>
+          <div class="mg-rzone" data-zone="odd">
+            <p class="text-[9px] font-black text-amber-200"><span class="mg-z-me">0</span>/<span class="mg-z-all">0</span></p>
+            <p class="text-xs sm:text-sm font-black text-white leading-tight">Tek</p>
+            <p class="text-[10px] font-black text-emerald-200">x2</p>
+          </div>
+          <div class="mg-rzone" data-zone="even">
+            <p class="text-[9px] font-black text-amber-200"><span class="mg-z-me">0</span>/<span class="mg-z-all">0</span></p>
+            <p class="text-xs sm:text-sm font-black text-white leading-tight">Çift</p>
+            <p class="text-[10px] font-black text-emerald-200">x2</p>
+          </div>
+        </div>
+
+        <!-- Bottom Chips (20, 200, 2K, 20K, MAX) + Repeat + Clear -->
+        <div class="flex items-center justify-between gap-1.5 pt-1">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+            <button type="button" class="mg-chip-btn mg-roul-chip is-selected" data-val="20" style="background:radial-gradient(circle at 35% 30%,#22c55e,#15803d);">20</button>
+            <button type="button" class="mg-chip-btn mg-roul-chip" data-val="200" style="background:radial-gradient(circle at 35% 30%,#38bdf8,#1d4ed8);">200</button>
+            <button type="button" class="mg-chip-btn mg-roul-chip" data-val="2000" style="background:radial-gradient(circle at 35% 30%,#c084fc,#7e22ce);">2K</button>
+            <button type="button" class="mg-chip-btn mg-roul-chip" data-val="20000" style="background:radial-gradient(circle at 35% 30%,#f87171,#b91c1c);">20K</button>
+            <button type="button" class="mg-chip-btn mg-roul-chip" data-val="MAX" style="background:radial-gradient(circle at 35% 30%,#fde047,#ea580c);color:#1c1917;">MAX</button>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="btn-mg-roul-repeat" type="button" class="px-2.5 py-2 rounded-xl bg-emerald-600/85 hover:bg-emerald-500 border border-emerald-300/60 text-white text-[10px] font-black transition active:scale-95">Tekrar</button>
+            <button id="btn-mg-roul-clear" type="button" class="px-2.5 py-2 rounded-xl bg-rose-600/75 hover:bg-rose-500 border border-rose-300/55 text-white text-[10px] font-black transition active:scale-95">Temizle</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- V193: Gelişmiş Profil Ziyaretçileri Modalı (VIP 5+ • Max 20 Oyuncu) -->
   <div id="modal-profile-visitors" class="hidden fixed inset-0 z-[94] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
     <div class="glass-card rounded-3xl w-full max-w-md overflow-hidden border border-sky-400/45 shadow-[0_28px_75px_rgba(12,18,52,0.95)] bg-gradient-to-b from-[#161036] via-[#0e0924] to-[#080516]">
@@ -39129,6 +39475,916 @@ ${shareUrl}`;
       } else {
         initSeatReactionsTray();
       }
+    })();
+  </script>
+
+  <script>
+    // =========================================================
+    // V195: CANLI MINI OYUNLAR (ROKET CRASH & AVRUPA RULETI)
+    // =========================================================
+    (function() {
+      const EU_WHEEL_ORDER = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+      const EU_RED_SET = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+      const ROUL_MULT = { zero: 36, d1: 3, d2: 3, d3: 3, red: 2, black: 2, odd: 2, even: 2 };
+      const MAX_BET_CAP = 500000;
+
+      let activeTab = 'hub'; // 'hub' | 'crash' | 'roulette'
+      let shellOpen = false;
+      let serverTimeOffset = 0;
+      let socketsBound = false;
+
+      // --- Gold Helper ---
+      function getMyGold() {
+        return Math.max(0, Math.floor(Number((typeof profile !== 'undefined' && profile) ? profile.gold : 0) || 0));
+      }
+      function adjustMyGold(delta) {
+        if (typeof profile === 'undefined' || !profile) return;
+        profile.gold = Math.max(0, Math.floor((Number(profile.gold) || 0) + delta));
+        try { if (typeof safeSave === 'function') safeSave('nerd_real_profile', profile); } catch {}
+        try { if (typeof syncGoldToAuthServer === 'function') syncGoldToAuthServer(); } catch {}
+        try { if (typeof renderProfileUI === 'function') renderProfileUI(); } catch {}
+        refreshWalletDisplay();
+      }
+      function refreshWalletDisplay() {
+        const el = document.getElementById('mg-wallet-gold');
+        if (el) el.textContent = getMyGold().toLocaleString('tr-TR');
+      }
+      function fmtShort(n) {
+        const v = Math.floor(Number(n) || 0);
+        if (v >= 1000000) return (v / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+        if (v >= 1000) return (v / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+        return String(v);
+      }
+
+      // =========================================================
+      // CRASH STATE
+      // =========================================================
+      const crash = {
+        roundId: 1001,
+        phase: 'betting',
+        phaseEndsAt: Date.now() + 10000,
+        startedAt: 0,
+        multiplier: 1.00,
+        crashPoint: 0,
+        jackpot: 2321000,
+        bets: [],
+        history: [2.72, 1.07, 1.20, 1.52, 1.37, 4.34, 2.33, 1.66, 1.08, 3.30],
+        selectedChip: 100, // number or 'MAX'
+        myBetRound: 0,
+        myBetAmount: 0,
+        myCashedOut: false,
+        myCashoutPending: false,
+        stars: Array.from({ length: 42 }, () => ({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.4, p: Math.random() * Math.PI * 2 })),
+        boomAt: 0
+      };
+
+      function getCrashBetAmount() {
+        const g = getMyGold();
+        if (crash.selectedChip === 'MAX') return Math.min(g, MAX_BET_CAP);
+        return Number(crash.selectedChip) || 100;
+      }
+
+      function renderCrashHistory() {
+        const el = document.getElementById('mg-crash-history');
+        if (!el) return;
+        el.innerHTML = crash.history.slice(0, 18).map(v => {
+          const num = Number(v) || 1;
+          let cls = 'bg-sky-500/25 text-sky-200 border border-sky-400/40';
+          if (num >= 5) cls = 'bg-amber-500/30 text-amber-200 border border-amber-300/60';
+          else if (num >= 2) cls = 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/50';
+          else if (num < 1.2) cls = 'bg-rose-500/25 text-rose-200 border border-rose-400/45';
+          return `<span class="mg-crash-pill ${cls}">${num.toFixed(2)}x</span>`;
+        }).join('');
+      }
+
+      function renderCrashBetsList() {
+        const listEl = document.getElementById('mg-crash-bets-list');
+        const cntEl = document.getElementById('mg-crash-players-count');
+        const rndEl = document.getElementById('mg-crash-round-lbl');
+        const jpEl = document.getElementById('mg-crash-jackpot');
+        if (cntEl) cntEl.textContent = String(crash.bets.length);
+        if (rndEl) rndEl.textContent = '#' + crash.roundId;
+        if (jpEl) jpEl.textContent = Number(crash.jackpot || 0).toLocaleString('tr-TR');
+        if (!listEl) return;
+        if (!crash.bets.length) {
+          listEl.innerHTML = '<p class="text-[10px] text-slate-400 text-center py-4">İlk yatırımı sen yap!</p>';
+          return;
+        }
+        listEl.innerHTML = crash.bets.slice(0, 20).map(b => {
+          const avHtml = (typeof renderAvatarInnerHtml === 'function')
+            ? renderAvatarInnerHtml(b.avatar || '🎮', b.avatarPhoto || '', 'rounded-full')
+            : (b.avatar || '🎮');
+          const status = b.cashedOut
+            ? `<span class="text-emerald-300 font-black">${Number(b.cashoutMult).toFixed(2)}x</span>`
+            : `<span class="text-amber-300 font-black">🪙${fmtShort(b.amount)}</span>`;
+          return `<div class="flex items-center justify-between gap-1 px-1.5 py-1 rounded-xl ${b.cashedOut ? 'bg-emerald-500/15 border border-emerald-400/35' : 'bg-white/5'}">
+            <div class="flex items-center gap-1 min-w-0">
+              <span class="w-5 h-5 rounded-full overflow-hidden bg-[#120b2c] flex items-center justify-center text-[10px] shrink-0">${avHtml}</span>
+              <span class="truncate text-[10px] font-bold text-slate-100">${String(b.name || 'Oyuncu').slice(0, 9)}</span>
+            </div>
+            ${status}
+          </div>`;
+        }).join('');
+      }
+
+      function updateCrashActionBtn() {
+        const btn = document.getElementById('btn-mg-crash-action');
+        if (!btn) return;
+        const hasMyBet = crash.myBetRound === crash.roundId && crash.myBetAmount > 0;
+        if (crash.phase === 'betting') {
+          const amt = getCrashBetAmount();
+          const lbl = crash.selectedChip === 'MAX' ? `MAX (${fmtShort(amt)} 🪙)` : `${fmtShort(amt)} 🪙`;
+          btn.disabled = false;
+          btn.className = 'w-full py-3 rounded-2xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-amber-500 hover:brightness-110 active:scale-[0.98] border border-white/25 text-white text-sm font-black shadow-[0_6px_24px_rgba(192,38,211,0.5)] transition cursor-pointer';
+          btn.textContent = hasMyBet
+            ? `➕ Yatırımı Artır (Mevcut: ${fmtShort(crash.myBetAmount)} 🪙)`
+            : `🚀 Yatırım Yap (${lbl})`;
+        } else if (crash.phase === 'flying') {
+          if (hasMyBet && !crash.myCashedOut) {
+            const liveWin = Math.floor(crash.myBetAmount * crash.multiplier);
+            btn.disabled = false;
+            btn.className = 'w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:brightness-110 active:scale-[0.98] border border-emerald-200/70 text-white text-sm font-black shadow-[0_0_24px_rgba(16,185,129,0.75)] transition cursor-pointer';
+            btn.textContent = `💰 Ödülü Al (+${liveWin.toLocaleString('tr-TR')} 🪙 • ${crash.multiplier.toFixed(2)}x)`;
+          } else if (hasMyBet && crash.myCashedOut) {
+            btn.disabled = true;
+            btn.className = 'w-full py-3 rounded-2xl bg-emerald-900/60 border border-emerald-400/40 text-emerald-200 text-sm font-black cursor-default';
+            btn.textContent = '✅ Ödül Alındı! Sonraki tur bekleniyor...';
+          } else {
+            btn.disabled = true;
+            btn.className = 'w-full py-3 rounded-2xl bg-slate-800/80 border border-white/15 text-slate-300 text-sm font-black cursor-default';
+            btn.textContent = '🚀 Roket Uçuşta... Sonraki turda katıl!';
+          }
+        } else {
+          btn.disabled = true;
+          btn.className = 'w-full py-3 rounded-2xl bg-rose-950/80 border border-rose-400/45 text-rose-200 text-sm font-black cursor-default';
+          btn.textContent = `💥 ${Number(crash.crashPoint || crash.multiplier).toFixed(2)}x Patladı! Yeni tur başlıyor...`;
+        }
+      }
+
+      function placeCrashBet() {
+        if (crash.phase !== 'betting') return;
+        const amt = getCrashBetAmount();
+        if (amt <= 0) {
+          if (typeof showToast === 'function') showToast('🪙 Yeterli altının yok!', 'warn');
+          return;
+        }
+        if (getMyGold() < amt) {
+          if (typeof showToast === 'function') showToast('🪙 Yeterli altının yok!', 'warn');
+          return;
+        }
+        adjustMyGold(-amt);
+        if (crash.myBetRound !== crash.roundId) {
+          crash.myBetRound = crash.roundId;
+          crash.myBetAmount = amt;
+          crash.myCashedOut = false;
+          crash.myCashoutPending = false;
+        } else {
+          crash.myBetAmount += amt;
+        }
+        const pid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : 'SELF';
+        if (typeof socket !== 'undefined' && socket && socket.connected) {
+          socket.emit('mg_crash_bet', {
+            playerId: pid,
+            name: profile ? profile.name : 'Oyuncu',
+            avatar: profile ? profile.avatar : '🎮',
+            avatarPhoto: profile ? (profile.avatarPhoto || '') : '',
+            amount: amt
+          });
+        } else {
+          let ex = crash.bets.find(b => b.playerId === pid);
+          if (ex) ex.amount += amt;
+          else crash.bets.unshift({ playerId: pid, name: profile ? profile.name : 'Sen', avatar: profile ? profile.avatar : '🎮', avatarPhoto: profile ? (profile.avatarPhoto || '') : '', amount: amt, cashedOut: false, cashoutMult: 0 });
+          renderCrashBetsList();
+        }
+        updateCrashActionBtn();
+      }
+
+      function triggerCrashCashout() {
+        if (crash.phase !== 'flying') return;
+        if (crash.myBetRound !== crash.roundId || crash.myBetAmount <= 0 || crash.myCashedOut || crash.myCashoutPending) return;
+        crash.myCashoutPending = true;
+        const pid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : 'SELF';
+        if (typeof socket !== 'undefined' && socket && socket.connected) {
+          socket.emit('mg_crash_cashout', { playerId: pid });
+        } else {
+          const mult = Math.max(1.01, crash.multiplier);
+          const win = Math.floor(crash.myBetAmount * mult);
+          crash.myCashedOut = true;
+          crash.myCashoutPending = false;
+          adjustMyGold(win);
+          if (typeof showToast === 'function') showToast(`🚀 ${mult.toFixed(2)}x ile +${win.toLocaleString('tr-TR')} 🪙 kazandın!`);
+          updateCrashActionBtn();
+        }
+      }
+
+      // 60fps Crash Canvas Renderer
+      function drawCrashCanvas(nowMs) {
+        const canvas = document.getElementById('mg-crash-canvas');
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const w = Math.floor(rect.width * dpr);
+        const h = Math.floor(rect.height * dpr);
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        const W = rect.width;
+        const H = rect.height;
+
+        // Deep Cosmic Background
+        const bg = ctx.createRadialGradient(W * 0.72, H * 0.25, 10, W * 0.5, H * 0.5, W * 0.9);
+        bg.addColorStop(0, '#2a115e');
+        bg.addColorStop(0.55, '#11072e');
+        bg.addColorStop(1, '#050212');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Twinkling Stars
+        const tSec = nowMs * 0.001;
+        for (const s of crash.stars) {
+          const sx = ((s.x * W) - (crash.phase === 'flying' ? (tSec * 28 * s.r) % W : 0) + W) % W;
+          const sy = ((s.y * H) + (crash.phase === 'flying' ? (tSec * 12 * s.r) % H : 0)) % H;
+          const alpha = 0.35 + 0.55 * Math.abs(Math.sin(tSec * 2.2 + s.p));
+          ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const hypeEl = document.getElementById('mg-crash-hype');
+        const multEl = document.getElementById('mg-crash-mult-text');
+        const subEl = document.getElementById('mg-crash-sub-text');
+
+        const sNow = nowMs + serverTimeOffset;
+
+        if (crash.phase === 'betting') {
+          const rem = Math.max(0, (crash.phaseEndsAt - sNow) / 1000);
+          const pct = Math.min(1, rem / 10);
+          // Glowing Countdown Ring
+          const cx = W / 2, cy = H / 2, rad = Math.min(W, H) * 0.31;
+          ctx.strokeStyle = 'rgba(139, 92, 246, 0.25)';
+          ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 6;
+          ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct); ctx.stroke();
+
+          if (hypeEl) hypeEl.textContent = 'YATIRIM SÜRESİ';
+          if (multEl) { multEl.textContent = rem.toFixed(1) + 's'; multEl.style.color = '#fef08a'; }
+          if (subEl) subEl.textContent = 'Roket kalkmadan bahsini koy!';
+        } else if (crash.phase === 'flying') {
+          const elapsed = Math.max(0, (sNow - crash.startedAt) / 1000);
+          crash.multiplier = Number(Math.max(1.00, Math.pow(Math.E, 0.145 * elapsed)).toFixed(2));
+
+          // Check Auto Cashout
+          const autoCo = Number(document.getElementById('mg-crash-auto-cashout')?.value || 0);
+          if (autoCo >= 1.1 && crash.myBetRound === crash.roundId && crash.myBetAmount > 0 && !crash.myCashedOut && !crash.myCashoutPending && crash.multiplier >= autoCo) {
+            triggerCrashCashout();
+          }
+
+          // Flight Trajectory Curve
+          const prog = Math.min(1, elapsed / 7.5);
+          const endX = 18 + (W - 44) * prog;
+          const endY = H - 22 - (H - 54) * Math.pow(prog, 1.35);
+
+          // Glowing Area Under Curve
+          const areaGrad = ctx.createLinearGradient(0, endY, 0, H);
+          areaGrad.addColorStop(0, 'rgba(232, 121, 249, 0.32)');
+          areaGrad.addColorStop(1, 'rgba(139, 92, 246, 0.02)');
+          ctx.fillStyle = areaGrad;
+          ctx.beginPath();
+          ctx.moveTo(14, H - 18);
+          ctx.quadraticCurveTo(endX * 0.55, H - 16, endX, endY);
+          ctx.lineTo(endX, H - 18);
+          ctx.closePath();
+          ctx.fill();
+
+          // Curve Stroke
+          const lineGrad = ctx.createLinearGradient(14, H - 18, endX, endY);
+          lineGrad.addColorStop(0, '#38bdf8');
+          lineGrad.addColorStop(0.5, '#e879f9');
+          lineGrad.addColorStop(1, '#fbbf24');
+          ctx.strokeStyle = lineGrad;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(14, H - 18);
+          ctx.quadraticCurveTo(endX * 0.55, H - 16, endX, endY);
+          ctx.stroke();
+
+          // 3D Rocket Ship at (endX, endY)
+          const angle = Math.atan2(endY - (H - 18), endX - 14) * 0.85;
+          ctx.save();
+          ctx.translate(endX, endY);
+          ctx.rotate(angle);
+          // Plasma Flame
+          const flameLen = 14 + Math.sin(tSec * 40) * 6;
+          const fGrad = ctx.createLinearGradient(-12, 0, -12 - flameLen, 0);
+          fGrad.addColorStop(0, '#ffffff');
+          fGrad.addColorStop(0.4, '#fbbf24');
+          fGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+          ctx.fillStyle = fGrad;
+          ctx.beginPath();
+          ctx.moveTo(-10, -5); ctx.lineTo(-10 - flameLen, 0); ctx.lineTo(-10, 5); ctx.closePath();
+          ctx.fill();
+          // Rocket Body
+          const rGrad = ctx.createLinearGradient(-10, -8, 16, 8);
+          rGrad.addColorStop(0, '#e2e8f0');
+          rGrad.addColorStop(0.6, '#fbbf24');
+          rGrad.addColorStop(1, '#ea580c');
+          ctx.fillStyle = rGrad;
+          ctx.beginPath();
+          ctx.moveTo(18, 0);
+          ctx.quadraticCurveTo(8, -9, -10, -7);
+          ctx.lineTo(-12, 0);
+          ctx.lineTo(-10, 7);
+          ctx.quadraticCurveTo(8, 9, 18, 0);
+          ctx.fill();
+          // Window
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath(); ctx.arc(4, 0, 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+
+          let hype = '';
+          if (crash.multiplier >= 5) hype = '🔥 EFSANE!';
+          else if (crash.multiplier >= 3) hype = '✨ Muhteşem!';
+          else if (crash.multiplier >= 2) hype = '⚡ İyi!';
+          else if (crash.multiplier >= 1.5) hype = '🚀 Süper!';
+          else if (crash.multiplier >= 1.2) hype = '👍 Güzel!';
+          if (hypeEl) hypeEl.textContent = hype;
+          if (multEl) { multEl.textContent = crash.multiplier.toFixed(2) + 'x'; multEl.style.color = '#ffffff'; }
+          if (subEl) subEl.textContent = 'Patlamadan Ödülü Al!';
+          updateCrashActionBtn();
+        } else {
+          // Crashed Explosion Burst
+          const age = Math.min(1, Math.max(0, (nowMs - crash.boomAt) / 900));
+          const cx = W * 0.62, cy = H * 0.42;
+          const r = 18 + age * 70;
+          const exGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, r);
+          exGrad.addColorStop(0, `rgba(254, 240, 138, ${(1 - age * 0.7).toFixed(2)})`);
+          exGrad.addColorStop(0.5, `rgba(249, 115, 22, ${(0.8 - age * 0.6).toFixed(2)})`);
+          exGrad.addColorStop(1, 'rgba(220, 38, 38, 0)');
+          ctx.fillStyle = exGrad;
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+
+          if (hypeEl) hypeEl.textContent = '💥 PATLADI!';
+          if (multEl) { multEl.textContent = Number(crash.crashPoint || crash.multiplier).toFixed(2) + 'x'; multEl.style.color = '#fb7185'; }
+          if (subEl) subEl.textContent = 'Yeni tur hazırlanıyor...';
+        }
+        ctx.restore();
+      }
+
+      // =========================================================
+      // ROULETTE STATE
+      // =========================================================
+      const roul = {
+        roundId: 848,
+        phase: 'betting',
+        phaseEndsAt: Date.now() + 15000,
+        winningNumber: 0,
+        winningZones: [],
+        zoneTotals: { zero: 0, d1: 0, d2: 0, d3: 0, red: 0, black: 0, odd: 0, even: 0 },
+        myBets: {},
+        lastRoundBets: {},
+        settledRound: 0,
+        selectedChip: 20, // number or 'MAX'
+        history: [34, 17, 0, 8, 23, 12, 31, 5, 19, 26],
+        spinStartAt: 0,
+        wheelAngle: 0,
+        ballAngle: 0,
+        ballRadiusPct: 0.88
+      };
+
+      function getRoulChipVal() {
+        const g = getMyGold();
+        if (roul.selectedChip === 'MAX') return Math.min(g, MAX_BET_CAP);
+        return Number(roul.selectedChip) || 20;
+      }
+
+      function renderRouletteHistory() {
+        const el = document.getElementById('mg-roulette-history');
+        if (!el) return;
+        el.innerHTML = roul.history.slice(0, 16).map(n => {
+          const num = Number(n);
+          const bg = num === 0 ? 'bg-emerald-600 border-emerald-300' : (EU_RED_SET.has(num) ? 'bg-rose-600 border-rose-300' : 'bg-slate-800 border-slate-400');
+          return `<span class="w-6 h-6 rounded-lg ${bg} border text-white text-[10px] font-black inline-flex items-center justify-center shrink-0">${num}</span>`;
+        }).join('');
+      }
+
+      function renderRouletteZones() {
+        const container = document.getElementById('mg-roulette-zones');
+        if (!container) return;
+        let totalAll = 0;
+        let totalMe = 0;
+        Object.values(roul.zoneTotals).forEach(v => totalAll += (Number(v) || 0));
+        Object.values(roul.myBets).forEach(v => totalMe += (Number(v) || 0));
+        const allEl = document.getElementById('mg-roulette-total-all');
+        const meEl = document.getElementById('mg-roulette-total-me');
+        const rndEl = document.getElementById('mg-roulette-round-lbl');
+        if (allEl) allEl.textContent = totalAll.toLocaleString('tr-TR');
+        if (meEl) meEl.textContent = totalMe.toLocaleString('tr-TR');
+        if (rndEl) rndEl.textContent = 'Tur: ' + roul.roundId;
+
+        container.querySelectorAll('.mg-rzone').forEach(box => {
+          const z = box.dataset.zone;
+          const myV = Number(roul.myBets[z] || 0);
+          const totV = Math.max(myV, Number(roul.zoneTotals[z] || 0));
+          const mSpan = box.querySelector('.mg-z-me');
+          const aSpan = box.querySelector('.mg-z-all');
+          if (mSpan) mSpan.textContent = fmtShort(myV);
+          if (aSpan) aSpan.textContent = fmtShort(totV);
+          const isWin = roul.phase === 'result' && roul.winningZones.includes(z);
+          box.classList.toggle('is-win', isWin);
+          let chipEl = box.querySelector('.mg-mini-chip-stack');
+          if (myV > 0) {
+            if (!chipEl) {
+              chipEl = document.createElement('span');
+              chipEl.className = 'mg-mini-chip-stack';
+              box.appendChild(chipEl);
+            }
+            chipEl.textContent = fmtShort(myV);
+          } else if (chipEl) {
+            chipEl.remove();
+          }
+        });
+      }
+
+      function placeRouletteBet(zone, customAmt) {
+        if (roul.phase !== 'betting') {
+          if (typeof showToast === 'function') showToast('⏳ Çark dönüyor, yeni turu bekle!');
+          return;
+        }
+        const amt = customAmt !== undefined ? customAmt : getRoulChipVal();
+        if (amt <= 0 || getMyGold() < amt) {
+          if (typeof showToast === 'function') showToast('🪙 Yeterli altının yok!', 'warn');
+          return;
+        }
+        adjustMyGold(-amt);
+        roul.myBets[zone] = (roul.myBets[zone] || 0) + amt;
+        roul.zoneTotals[zone] = (roul.zoneTotals[zone] || 0) + amt;
+        const pid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : 'SELF';
+        if (typeof socket !== 'undefined' && socket && socket.connected) {
+          socket.emit('mg_roulette_bet', {
+            playerId: pid,
+            name: profile ? profile.name : 'Oyuncu',
+            avatar: profile ? profile.avatar : '🎮',
+            avatarPhoto: profile ? (profile.avatarPhoto || '') : '',
+            zone,
+            amount: amt
+          });
+        }
+        renderRouletteZones();
+      }
+
+      function clearRouletteBets() {
+        if (roul.phase !== 'betting') return;
+        let refund = 0;
+        for (const [z, v] of Object.entries(roul.myBets)) {
+          refund += v;
+          roul.zoneTotals[z] = Math.max(0, (roul.zoneTotals[z] || 0) - v);
+        }
+        if (refund <= 0) return;
+        roul.myBets = {};
+        adjustMyGold(refund);
+        const pid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : 'SELF';
+        if (typeof socket !== 'undefined' && socket && socket.connected) {
+          socket.emit('mg_roulette_clear', { playerId: pid });
+        }
+        renderRouletteZones();
+      }
+
+      function repeatRouletteBets() {
+        if (roul.phase !== 'betting') return;
+        const entries = Object.entries(roul.lastRoundBets || {}).filter(([, v]) => v > 0);
+        if (!entries.length) {
+          if (typeof showToast === 'function') showToast('Önceki turda kayıtlı bahis yok.');
+          return;
+        }
+        const needed = entries.reduce((a, [, v]) => a + v, 0);
+        if (getMyGold() < needed) {
+          if (typeof showToast === 'function') showToast('🪙 Tekrar bahis için yeterli altının yok!', 'warn');
+          return;
+        }
+        entries.forEach(([z, v]) => placeRouletteBet(z, v));
+      }
+
+      function settleMyRouletteRound() {
+        if (roul.settledRound === roul.roundId) return;
+        roul.settledRound = roul.roundId;
+        let totalBet = 0;
+        let totalWin = 0;
+        for (const [z, amt] of Object.entries(roul.myBets)) {
+          totalBet += amt;
+          if (roul.winningZones.includes(z)) {
+            totalWin += amt * (ROUL_MULT[z] || 0);
+          }
+        }
+        if (totalBet > 0) roul.lastRoundBets = { ...roul.myBets };
+        if (totalWin > 0) adjustMyGold(totalWin);
+
+        const card = document.getElementById('mg-roulette-result-card');
+        const badge = document.getElementById('mg-roulette-res-badge');
+        const numEl = document.getElementById('mg-roulette-res-num');
+        const betEl = document.getElementById('mg-roulette-res-bet');
+        const winEl = document.getElementById('mg-roulette-res-win');
+        const wn = Number(roul.winningNumber);
+        if (badge) {
+          badge.textContent = String(wn);
+          badge.className = 'w-9 h-9 rounded-xl flex items-center justify-center text-base font-black text-white border-2 border-amber-300 shadow ' +
+            (wn === 0 ? 'bg-emerald-600' : (EU_RED_SET.has(wn) ? 'bg-rose-600' : 'bg-slate-900'));
+        }
+        if (numEl) numEl.textContent = 'Sayı ' + wn;
+        if (betEl) betEl.textContent = totalBet.toLocaleString('tr-TR');
+        if (winEl) winEl.textContent = '+' + totalWin.toLocaleString('tr-TR');
+        if (card) card.classList.remove('hidden');
+        renderRouletteZones();
+      }
+
+      // 60fps High-Graphics European Roulette Canvas Renderer
+      function drawRouletteCanvas(nowMs) {
+        const canvas = document.getElementById('mg-roulette-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+        const cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.48;
+        const sNow = nowMs + serverTimeOffset;
+
+        // Update digital clock
+        const clk = document.getElementById('mg-roulette-clock');
+        if (clk) {
+          if (roul.phase === 'betting') {
+            const rem = Math.max(0, Math.ceil((roul.phaseEndsAt - sNow) / 1000));
+            clk.textContent = String(rem).padStart(2, '0');
+          } else if (roul.phase === 'spinning') {
+            clk.textContent = '••';
+          } else {
+            clk.textContent = String(roul.winningNumber);
+          }
+        }
+
+        // Update spin kinematics
+        const slice = (Math.PI * 2) / 37;
+        if (roul.phase === 'betting') {
+          roul.wheelAngle += 0.008;
+          roul.ballRadiusPct = 0.88;
+        } else if (roul.phase === 'spinning') {
+          const totalDur = 5400;
+          const t = Math.min(1, Math.max(0, (nowMs - roul.spinStartAt) / totalDur));
+          const easeOut = 1 - Math.pow(1 - t, 3);
+          roul.wheelAngle += (1 - easeOut * 0.85) * 0.11;
+          const winIdx = EU_WHEEL_ORDER.indexOf(Number(roul.winningNumber));
+          const targetPocketAngle = roul.wheelAngle + winIdx * slice + slice / 2;
+          const extraRevs = (1 - easeOut) * Math.PI * 10;
+          roul.ballAngle = targetPocketAngle - extraRevs;
+          roul.ballRadiusPct = t < 0.65 ? 0.84 : (0.84 - ((t - 0.65) / 0.35) * 0.21);
+        } else {
+          roul.wheelAngle += 0.003;
+          const winIdx = EU_WHEEL_ORDER.indexOf(Number(roul.winningNumber));
+          roul.ballAngle = roul.wheelAngle + winIdx * slice + slice / 2;
+          roul.ballRadiusPct = 0.63;
+        }
+
+        ctx.clearRect(0, 0, W, H);
+
+        // 1. Mahogany Outer Wooden Bowl
+        const woodGrad = ctx.createRadialGradient(cx - 12, cy - 12, R * 0.65, cx, cy, R);
+        woodGrad.addColorStop(0, '#9a5422');
+        woodGrad.addColorStop(0.75, '#5c2c0c');
+        woodGrad.addColorStop(1, '#2b1204');
+        ctx.fillStyle = woodGrad;
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // 8 Gold Deflector Diamonds on Rim
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI) / 4;
+          const dx = cx + Math.cos(a) * (R * 0.90);
+          const dy = cy + Math.sin(a) * (R * 0.90);
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath(); ctx.arc(dx, dy, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // 2. Rotating 37 European Number Pockets
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(roul.wheelAngle);
+
+        const outerP = R * 0.81;
+        const innerP = R * 0.56;
+        for (let i = 0; i < 37; i++) {
+          const num = EU_WHEEL_ORDER[i];
+          const a0 = i * slice;
+          const a1 = a0 + slice;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a0) * innerP, Math.sin(a0) * innerP);
+          ctx.arc(0, 0, outerP, a0, a1);
+          ctx.arc(0, 0, innerP, a1, a0, true);
+          ctx.closePath();
+          ctx.fillStyle = num === 0 ? '#16a34a' : (EU_RED_SET.has(num) ? '#dc2626' : '#0f172a');
+          ctx.fill();
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+
+          // Pocket Number
+          ctx.save();
+          ctx.rotate(a0 + slice / 2);
+          ctx.translate(outerP * 0.87, 0);
+          ctx.rotate(Math.PI / 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 7.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(num), 0, 0);
+          ctx.restore();
+        }
+
+        // Inner Gold Ring & Mahogany Center
+        const coneGrad = ctx.createRadialGradient(-4, -4, 4, 0, 0, innerP);
+        coneGrad.addColorStop(0, '#c27834');
+        coneGrad.addColorStop(0.65, '#7c3f14');
+        coneGrad.addColorStop(1, '#3b1905');
+        ctx.fillStyle = coneGrad;
+        ctx.beginPath(); ctx.arc(0, 0, innerP, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Brass 4-Arm Turret Spinner
+        for (let i = 0; i < 4; i++) {
+          const a = (i * Math.PI) / 2;
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(a) * (innerP * 0.68), Math.sin(a) * (innerP * 0.68));
+          ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * (innerP * 0.68), Math.sin(a) * (innerP * 0.68), 3.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fef9c3';
+        ctx.beginPath(); ctx.arc(-2, -2, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // 3. Gleaming Ivory Ball
+        if (roul.phase === 'spinning' || roul.phase === 'result') {
+          const bx = cx + Math.cos(roul.ballAngle) * (R * roul.ballRadiusPct);
+          const by = cy + Math.sin(roul.ballAngle) * (R * roul.ballRadiusPct);
+          ctx.fillStyle = 'rgba(0,0,0,0.45)';
+          ctx.beginPath(); ctx.arc(bx + 1.5, by + 2, 4.8, 0, Math.PI * 2); ctx.fill();
+          const bGrad = ctx.createRadialGradient(bx - 1.5, by - 1.5, 0.8, bx, by, 4.8);
+          bGrad.addColorStop(0, '#ffffff');
+          bGrad.addColorStop(0.7, '#e2e8f0');
+          bGrad.addColorStop(1, '#94a3b8');
+          ctx.fillStyle = bGrad;
+          ctx.beginPath(); ctx.arc(bx, by, 4.8, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // =========================================================
+      // SOCKET.IO LIVE SYNC + OFFLINE FALLBACK
+      // =========================================================
+      function applySnapshot(snap) {
+        if (!snap) return;
+        if (snap.serverNow) serverTimeOffset = snap.serverNow - Date.now();
+        if (snap.crash) {
+          crash.roundId = snap.crash.roundId;
+          crash.phase = snap.crash.phase;
+          crash.phaseEndsAt = snap.crash.phaseEndsAt;
+          crash.startedAt = snap.crash.startedAt;
+          crash.multiplier = snap.crash.multiplier || 1.00;
+          crash.crashPoint = snap.crash.crashPoint || 0;
+          crash.jackpot = snap.crash.jackpot || crash.jackpot;
+          crash.bets = snap.crash.bets || [];
+          crash.history = snap.crash.history || crash.history;
+          renderCrashHistory();
+          renderCrashBetsList();
+          updateCrashActionBtn();
+        }
+        if (snap.roulette) {
+          roul.roundId = snap.roulette.roundId;
+          roul.phase = snap.roulette.phase;
+          roul.phaseEndsAt = snap.roulette.phaseEndsAt;
+          roul.winningNumber = snap.roulette.winningNumber ?? 0;
+          roul.winningZones = snap.roulette.winningZones || [];
+          roul.zoneTotals = snap.roulette.zoneTotals || roul.zoneTotals;
+          roul.history = snap.roulette.history || roul.history;
+          if (roul.phase === 'spinning') roul.spinStartAt = performance.now();
+          renderRouletteHistory();
+          renderRouletteZones();
+        }
+      }
+
+      function bindMiniGameSockets() {
+        if (socketsBound || typeof socket === 'undefined' || !socket) return;
+        socketsBound = true;
+        socket.on('mg-init', applySnapshot);
+        socket.on('mg-crash-bets', (d) => {
+          if (!d || d.roundId !== crash.roundId) return;
+          crash.bets = d.bets || [];
+          if (d.jackpot) crash.jackpot = d.jackpot;
+          renderCrashBetsList();
+        });
+        socket.on('mg-crash-launch', (d) => {
+          if (!d) return;
+          if (d.serverNow) serverTimeOffset = d.serverNow - Date.now();
+          crash.roundId = d.roundId;
+          crash.phase = 'flying';
+          crash.startedAt = d.startedAt;
+          crash.multiplier = 1.00;
+          updateCrashActionBtn();
+        });
+        socket.on('mg-crash-cashout', (d) => {
+          if (!d || d.roundId !== crash.roundId) return;
+          crash.bets = d.bets || crash.bets;
+          renderCrashBetsList();
+          const pid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : '';
+          if (pid && d.playerId === pid && !crash.myCashedOut) {
+            crash.myCashedOut = true;
+            crash.myCashoutPending = false;
+            adjustMyGold(Number(d.win) || 0);
+            if (typeof showToast === 'function') showToast(`🚀 ${Number(d.cashoutMult).toFixed(2)}x ile +${Number(d.win).toLocaleString('tr-TR')} 🪙 kazandın!`);
+            updateCrashActionBtn();
+          }
+        });
+        socket.on('mg-crash-boom', (d) => {
+          if (!d) return;
+          if (d.serverNow) serverTimeOffset = d.serverNow - Date.now();
+          crash.phase = 'crashed';
+          crash.crashPoint = d.crashPoint;
+          crash.multiplier = d.crashPoint;
+          crash.phaseEndsAt = d.phaseEndsAt;
+          crash.boomAt = performance.now();
+          if (Array.isArray(d.history)) crash.history = d.history;
+          renderCrashHistory();
+          updateCrashActionBtn();
+        });
+        socket.on('mg-crash-newround', (d) => {
+          if (!d) return;
+          if (d.serverNow) serverTimeOffset = d.serverNow - Date.now();
+          crash.roundId = d.roundId;
+          crash.phase = 'betting';
+          crash.phaseEndsAt = d.phaseEndsAt;
+          crash.multiplier = 1.00;
+          crash.bets = [];
+          crash.myBetAmount = 0;
+          crash.myCashedOut = false;
+          crash.myCashoutPending = false;
+          if (d.jackpot) crash.jackpot = d.jackpot;
+          renderCrashBetsList();
+          updateCrashActionBtn();
+          if (shellOpen && activeTab === 'crash' && document.getElementById('mg-crash-auto-bet')?.checked) {
+            setTimeout(placeCrashBet, 350);
+          }
+        });
+
+        socket.on('mg-roulette-bets', (d) => {
+          if (!d || d.roundId !== roul.roundId) return;
+          roul.zoneTotals = d.zoneTotals || roul.zoneTotals;
+          renderRouletteZones();
+        });
+        socket.on('mg-roulette-spin', (d) => {
+          if (!d) return;
+          if (d.serverNow) serverTimeOffset = d.serverNow - Date.now();
+          roul.roundId = d.roundId;
+          roul.phase = 'spinning';
+          roul.winningNumber = d.winningNumber;
+          roul.winningZones = d.winningZones || [];
+          roul.phaseEndsAt = d.phaseEndsAt;
+          roul.spinStartAt = performance.now();
+          document.getElementById('mg-roulette-result-card')?.classList.add('hidden');
+          renderRouletteZones();
+        });
+        socket.on('mg-roulette-result', (d) => {
+          if (!d) return;
+          if (d.serverNow) serverTimeOffset = d.serverNow - Date.now();
+          roul.phase = 'result';
+          roul.winningNumber = d.winningNumber;
+          roul.winningZones = d.winningZones || [];
+          roul.phaseEndsAt = d.phaseEndsAt;
+          if (Array.isArray(d.history)) roul.history = d.history;
+          renderRouletteHistory();
+          settleMyRouletteRound();
+        });
+        socket.on('mg-roulette-newround', (d) => {
+          if (!d) return;
+          if (d.serverNow) serverTimeOffset = d.serverNow - Date.now();
+          roul.roundId = d.roundId;
+          roul.phase = 'betting';
+          roul.phaseEndsAt = d.phaseEndsAt;
+          roul.myBets = {};
+          roul.zoneTotals = { zero: 0, d1: 0, d2: 0, d3: 0, red: 0, black: 0, odd: 0, even: 0 };
+          document.getElementById('mg-roulette-result-card')?.classList.add('hidden');
+          renderRouletteZones();
+        });
+      }
+
+      // Animation Loop (only runs while Mini-Games shell is open!)
+      let rafId = 0;
+      function tickLoop(nowMs) {
+        if (!shellOpen) { rafId = 0; return; }
+        if (activeTab === 'crash') drawCrashCanvas(nowMs);
+        else if (activeTab === 'roulette') drawRouletteCanvas(nowMs);
+        rafId = requestAnimationFrame(tickLoop);
+      }
+
+      function setMiniGameTab(tab) {
+        activeTab = tab;
+        const views = {
+          hub: document.getElementById('mg-view-hub'),
+          crash: document.getElementById('mg-view-crash'),
+          roulette: document.getElementById('mg-view-roulette')
+        };
+        const tabs = {
+          hub: document.getElementById('mg-tab-hub'),
+          crash: document.getElementById('mg-tab-crash'),
+          roulette: document.getElementById('mg-tab-roulette')
+        };
+        Object.keys(views).forEach(k => {
+          if (views[k]) views[k].classList.toggle('hidden', k !== tab);
+          if (tabs[k]) {
+            tabs[k].className = k === tab
+              ? 'px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-gradient-to-r from-amber-500 to-fuchsia-600 text-white shadow transition'
+              : 'px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition';
+          }
+        });
+        refreshWalletDisplay();
+        if (tab === 'crash') { renderCrashHistory(); renderCrashBetsList(); updateCrashActionBtn(); }
+        if (tab === 'roulette') { renderRouletteHistory(); renderRouletteZones(); }
+      }
+
+      window.openMiniGamesShell = function(initialTab) {
+        bindMiniGameSockets();
+        if (typeof socket !== 'undefined' && socket && socket.connected) {
+          socket.emit('mg_subscribe');
+        }
+        const modal = document.getElementById('modal-minigame-shell');
+        if (!modal) return;
+        document.getElementById('modal-voice-more')?.classList.add('hidden');
+        modal.classList.remove('hidden');
+        shellOpen = true;
+        setMiniGameTab(initialTab || 'hub');
+        if (!rafId) rafId = requestAnimationFrame(tickLoop);
+      };
+
+      window.closeMiniGamesShell = function() {
+        document.getElementById('modal-minigame-shell')?.classList.add('hidden');
+        shellOpen = false;
+      };
+
+      // Wire UI Events
+      document.getElementById('btn-voice-open-minigames')?.addEventListener('click', () => window.openMiniGamesShell('hub'));
+      document.getElementById('btn-hero-minigames')?.addEventListener('click', () => window.openMiniGamesShell('hub'));
+      document.getElementById('btn-lobby-mg-crash')?.addEventListener('click', () => window.openMiniGamesShell('crash'));
+      document.getElementById('btn-lobby-mg-roulette')?.addEventListener('click', () => window.openMiniGamesShell('roulette'));
+      document.getElementById('mg-hub-open-crash')?.addEventListener('click', () => setMiniGameTab('crash'));
+      document.getElementById('mg-hub-open-roulette')?.addEventListener('click', () => setMiniGameTab('roulette'));
+      document.getElementById('mg-tab-hub')?.addEventListener('click', () => setMiniGameTab('hub'));
+      document.getElementById('mg-tab-crash')?.addEventListener('click', () => setMiniGameTab('crash'));
+      document.getElementById('mg-tab-roulette')?.addEventListener('click', () => setMiniGameTab('roulette'));
+      document.getElementById('btn-close-minigame-shell')?.addEventListener('click', window.closeMiniGamesShell);
+      document.getElementById('modal-minigame-shell')?.addEventListener('click', (e) => {
+        if (e.target && e.target.id === 'modal-minigame-shell') window.closeMiniGamesShell();
+      });
+
+      // Crash Chips & Action Button
+      document.querySelectorAll('.mg-crash-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.mg-crash-chip').forEach(b => b.classList.remove('is-selected'));
+          btn.classList.add('is-selected');
+          crash.selectedChip = btn.dataset.val === 'MAX' ? 'MAX' : Number(btn.dataset.val);
+          updateCrashActionBtn();
+        });
+      });
+      document.getElementById('btn-mg-crash-action')?.addEventListener('click', () => {
+        if (crash.phase === 'betting') placeCrashBet();
+        else if (crash.phase === 'flying') triggerCrashCashout();
+      });
+
+      // Roulette Chips, Zones, Repeat & Clear
+      document.querySelectorAll('.mg-roul-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.mg-roul-chip').forEach(b => b.classList.remove('is-selected'));
+          btn.classList.add('is-selected');
+          roul.selectedChip = btn.dataset.val === 'MAX' ? 'MAX' : Number(btn.dataset.val);
+        });
+      });
+      document.querySelectorAll('#mg-roulette-zones .mg-rzone').forEach(box => {
+        box.addEventListener('click', () => placeRouletteBet(box.dataset.zone));
+      });
+      document.getElementById('btn-mg-roul-repeat')?.addEventListener('click', repeatRouletteBets);
+      document.getElementById('btn-mg-roul-clear')?.addEventListener('click', clearRouletteBets);
     })();
   </script>
 </body>
