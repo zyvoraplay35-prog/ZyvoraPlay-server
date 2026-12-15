@@ -9208,6 +9208,40 @@
           <canvas id="zar-fx-canvas" width="900" height="1600" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:12;"></canvas>
 
           <!-- Interactive Hitboxes aligned 1-to-1 with zar_stage.jpg -->
+          <!-- V214: VIP Zar Kurallar Butonu & Kurallar Penceresi -->
+          <button id="btn-zar-rules" type="button" style="position:absolute;right:3.2%;top:1.5%;padding:3px 9px;border-radius:999px;background:rgba(44,10,14,0.9);border:1.5px solid #f5cf68;color:#ffe99e;font-family:'Segoe UI',sans-serif;font-size:clamp(8.5px,1.45vh,11px);font-weight:900;letter-spacing:0.4px;box-shadow:0 3px 10px rgba(0,0,0,0.7);cursor:pointer;z-index:25;">❓ KURALLAR</button>
+
+          <div id="zar-rules-strip" style="position:absolute;left:50%;top:48.5%;transform:translateX(-50%);width:92%;padding:2px 6px;border-radius:999px;background:rgba(28,6,10,0.88);border:1px solid rgba(247,210,108,0.6);color:#ffefc2;font-family:'Segoe UI',sans-serif;font-size:clamp(7.2px,1.18vh,9.4px);font-weight:900;text-align:center;white-space:nowrap;pointer-events:none;z-index:11;">
+            3 Zar Toplamı: <span style="color:#6ee7b7;">4–10 KÜÇÜK (x2)</span> • <span style="color:#ffd859;">11–17 BÜYÜK (x2)</span> • <span style="color:#fda4af;">Aynı 3 Zar ÜÇLÜ (x150)</span>
+          </div>
+
+          <div id="zar-rules-modal" style="display:none;position:absolute;inset:0;background:rgba(14,3,6,0.9);z-index:40;align-items:center;justify-content:center;padding:16px;">
+            <div style="width:92%;max-width:320px;border-radius:18px;padding:16px;background:linear-gradient(160deg,#4a0c16,#22050a);border:2px solid #f7d26c;box-shadow:0 16px 40px rgba(0,0,0,0.88);color:#fff6d6;font-family:'Segoe UI',sans-serif;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                <span style="font-size:14px;font-weight:900;color:#ffd859;">🎲 VIP ZAR DÜELLOSU KURALLARI</span>
+                <button id="btn-zar-rules-close" type="button" style="width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,0.12);border:1px solid rgba(255,220,120,0.5);color:#fff;font-weight:900;cursor:pointer;">✕</button>
+              </div>
+              <p style="font-size:11.5px;line-height:1.45;color:#fde68a;margin-bottom:10px;">
+                Cam kubbede <b>3 adet zar</b> atılır. Alttan çipini (veya <b>MAX / ✎ ÖZEL</b>) seç, istediğin alana koy ve <b>BAHİS YAP</b> butonuna bas!
+              </p>
+              <div style="display:grid;gap:6px;margin-bottom:12px;font-size:11.5px;font-weight:800;">
+                <div style="display:flex;justify-content:space-between;padding:6px 10px;border-radius:10px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);">
+                  <span>KÜÇÜK (Toplam 4–10)</span><span style="color:#6ee7b7;">Bahsin × 2</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:6px 10px;border-radius:10px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);">
+                  <span>BÜYÜK (Toplam 11–17)</span><span style="color:#6ee7b7;">Bahsin × 2</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:6px 10px;border-radius:10px;background:rgba(244,63,94,0.18);border:1px solid rgba(251,191,36,0.5);">
+                  <span>ÜÇLÜ (3 Zar Aynı: 1-1-1…6-6-6)</span><span style="color:#ffd859;">Bahsin × 150</span>
+                </div>
+              </div>
+              <p style="font-size:10.5px;color:#fecdd3;margin-bottom:12px;">
+                Not: 3 zar aynı (Üçlü) gelirse yalnızca <b>ÜÇLÜ</b> kazanır, KÜÇÜK ve BÜYÜK kaybeder. Her tur sonunda masadaki tokenler otomatik temizlenir.
+              </p>
+              <button id="btn-zar-rules-ok" type="button" style="width:100%;padding:9px;border-radius:12px;background:linear-gradient(90deg,#f59e0b,#eab308);border:0;color:#1c1104;font-size:12px;font-weight:900;cursor:pointer;">ANLADIM, OYNA!</button>
+            </div>
+          </div>
+
           <button id="btn-zar-lobby" type="button" title="Mini Oyunlar" class="mg-aaa-hit" style="left:2.5%;top:1.2%;width:16%;height:4%;"></button>
           <button id="btn-zar-zone-small" type="button" title="KÜÇÜK 4-10 (x2)" class="mg-aaa-hit" style="left:4%;top:51%;width:30%;height:23%;"></button>
           <button id="btn-zar-zone-triple" type="button" title="ÜÇLÜ (x150)" class="mg-aaa-hit" style="left:35%;top:54.5%;width:30%;height:22.5%;"></button>
@@ -43392,6 +43426,10 @@ ${shareUrl}`;
           await new Promise(r => setTimeout(r, 1750));
           banner?.classList.remove('show');
           ['small', 'triple', 'big'].forEach(z => document.getElementById('zar-glow-' + z)?.classList.remove('active'));
+          // Always clear table tokens & bets after every round (win OR loss)
+          zarState.bets = { small: 0, triple: 0, big: 0 };
+          zarState.chipStacks = [];
+          zarRenderUI();
         } catch (err) {
           console.error('[VIP Zar] result error:', err);
         } finally {
@@ -43400,13 +43438,14 @@ ${shareUrl}`;
         }
       }
 
-      function zarRunLocalRoll(betsSnap, total) {
+      function zarRunLocalRoll(betsSnap, total, alreadyDeducted) {
         const rArr = new Uint32Array(3); crypto.getRandomValues(rArr);
         const d1 = (rArr[0] % 6) + 1, d2 = (rArr[1] % 6) + 1, d3 = (rArr[2] % 6) + 1;
         const sum = d1 + d2 + d3, isTriple = (d1 === d2 && d2 === d3);
         const winZone = isTriple ? 'triple' : (sum <= 10 ? 'small' : 'big');
         const payout = isTriple ? betsSnap.triple * 150 : (winZone === 'small' ? betsSnap.small * 2 : betsSnap.big * 2);
-        adjustMyGold(-total + payout, false);
+        const delta = alreadyDeducted ? payout : (-total + payout);
+        if (delta !== 0) adjustMyGold(delta, false);
         handleZarServerResult({ dice: [d1, d2, d3], total: sum, isTriple, winZone, totalBet: total, payout });
       }
 
@@ -43444,20 +43483,25 @@ ${shareUrl}`;
         try { mgAudio.playChipClick(); } catch {}
 
         const isOnline = typeof socket !== 'undefined' && socket && socket.connected;
+        // Deduct bet from balance IMMEDIATELY when BAHİS YAP is pressed!
+        const preRollGold = getMyGold();
+        adjustMyGold(-total, isOnline);
+        zarRenderUI();
+
         if (isOnline) {
           const pid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : 'SELF';
           socket.emit('mg_zar_roll', {
             token: getMyAuthToken(),
             playerId: pid,
-            clientGold: getMyGold(),
+            clientGold: preRollGold,
             bets: betsSnap
           });
-          // 2.6s zero-freeze fallback if server does not reply
+          // 2.6s zero-freeze fallback if server does not reply (gold already deducted!)
           zarState.rollFallbackTimer = setTimeout(() => {
-            if (zarState.rolling) zarRunLocalRoll(betsSnap, total);
+            if (zarState.rolling) zarRunLocalRoll(betsSnap, total, true);
           }, 2600);
         } else {
-          zarRunLocalRoll(betsSnap, total);
+          zarRunLocalRoll(betsSnap, total, true);
         }
       }
 
@@ -43514,6 +43558,16 @@ ${shareUrl}`;
         zarRenderUI();
       });
       document.getElementById('btn-zar-roll')?.addEventListener('click', zarTriggerRoll);
+      document.getElementById('btn-zar-rules')?.addEventListener('click', () => {
+        const m = document.getElementById('zar-rules-modal');
+        if (m) m.style.display = 'flex';
+      });
+      ['btn-zar-rules-close', 'btn-zar-rules-ok'].forEach(id => {
+        document.getElementById(id)?.addEventListener('click', () => {
+          const m = document.getElementById('zar-rules-modal');
+          if (m) m.style.display = 'none';
+        });
+      });
 
       // =========================================================================
       // V211: ALTIN KAZI KAZAN — AAA ANIMATED FOIL SCRATCH ENGINE (ZERO-FREEZE)
