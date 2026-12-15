@@ -8090,6 +8090,9 @@
           <span class="text-emerald-200">Toplam bahsim: <span id="mg-roulette-total-me" class="text-cyan-300">0</span></span>
         </div>
 
+        <!-- Live Online Roulette Players Strip -->
+        <div id="mg-roulette-live-players" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-1 min-h-[24px]"></div>
+
         <!-- 8 European Roulette Betting Zones -->
         <div id="mg-roulette-zones" class="grid grid-cols-4 gap-1.5">
           <div class="mg-rzone" data-zone="zero">
@@ -15073,7 +15076,7 @@
       try {
         const sess = typeof getStoredAuthSession === 'function' ? getStoredAuthSession() : null;
         if (!sess || !sess.token) return;
-        fetch('/api/auth/profile', {
+        fetch('/api/auth/sync', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           keepalive: true,
@@ -37180,7 +37183,7 @@ ${shareUrl}`;
             if (Array.isArray(data.profile.pendingFriendRequests) && typeof syncServerFriendRequests === 'function') {
               syncServerFriendRequests(data.profile.pendingFriendRequests);
             }
-            if (typeof data.profile.gold === 'number') profile.gold = data.profile.gold;
+            if (typeof data.profile.gold === 'number' && !window._mgShellOpen && (Date.now() - (window._lastMgGoldMutationAt || 0) > 8000)) { profile.gold = data.profile.gold; if (typeof window.refreshMgWallet === 'function') window.refreshMgWallet(); }
             safeSave('nerd_real_profile', profile, true);
             renderIncomingRequests();
             renderOwnProfileBonds();
@@ -37594,7 +37597,7 @@ ${shareUrl}`;
           if (Array.isArray(data.profile.pendingFriendRequests) && typeof syncServerFriendRequests === 'function') {
             syncServerFriendRequests(data.profile.pendingFriendRequests);
           }
-          if (typeof data.profile.gold === 'number') profile.gold = data.profile.gold;
+          if (typeof data.profile.gold === 'number' && !window._mgShellOpen && (Date.now() - (window._lastMgGoldMutationAt || 0) > 8000)) { profile.gold = data.profile.gold; if (typeof window.refreshMgWallet === 'function') window.refreshMgWallet(); }
           if (typeof data.profile.xp === 'number') profile.xp = Math.max(Number(profile.xp || 0), Number(data.profile.xp || 0));
           safeSave('nerd_real_profile', profile, true);
 
@@ -39611,15 +39614,34 @@ ${shareUrl}`;
         }
       };
 
-      // --- Gold Helper ---
+      // --- Gold Helper (Server-Authoritative Sync, Zero Phantom Refill) ---
+      function getMyAuthToken() {
+        try {
+          const s = typeof getStoredAuthSession === 'function' ? getStoredAuthSession() : null;
+          return (s && s.token) ? String(s.token) : '';
+        } catch { return ''; }
+      }
       function getMyGold() {
         return Math.max(0, Math.floor(Number((typeof profile !== 'undefined' && profile) ? profile.gold : 0) || 0));
       }
-      function adjustMyGold(delta) {
+      function setExactMyGold(exactGold) {
+        if (typeof profile === 'undefined' || !profile) return;
+        const g = Math.max(0, Math.floor(Number(exactGold) || 0));
+        profile.gold = g;
+        window._lastMgGoldMutationAt = Date.now();
+        try { if (typeof safeSave === 'function') safeSave('nerd_real_profile', profile, true); } catch {}
+        try { if (typeof renderProfileUI === 'function') renderProfileUI(); } catch {}
+        refreshWalletDisplay();
+        if (typeof updateCrashActionBtn === 'function') updateCrashActionBtn();
+      }
+      function adjustMyGold(delta, skipHttpSync) {
         if (typeof profile === 'undefined' || !profile) return;
         profile.gold = Math.max(0, Math.floor((Number(profile.gold) || 0) + delta));
-        try { if (typeof safeSave === 'function') safeSave('nerd_real_profile', profile); } catch {}
-        try { if (typeof syncGoldToAuthServer === 'function') syncGoldToAuthServer(); } catch {}
+        window._lastMgGoldMutationAt = Date.now();
+        try { if (typeof safeSave === 'function') safeSave('nerd_real_profile', profile, true); } catch {}
+        if (!skipHttpSync) {
+          try { if (typeof syncGoldToAuthServer === 'function') syncGoldToAuthServer(); } catch {}
+        }
         try { if (typeof renderProfileUI === 'function') renderProfileUI(); } catch {}
         refreshWalletDisplay();
       }
@@ -39627,6 +39649,7 @@ ${shareUrl}`;
         const el = document.getElementById('mg-wallet-gold');
         if (el) el.textContent = getMyGold().toLocaleString('tr-TR');
       }
+      window.refreshMgWallet = refreshWalletDisplay;
       function fmtShort(n) {
         const v = Math.floor(Number(n) || 0);
         if (v >= 1000000) return (v / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
@@ -39696,13 +39719,18 @@ ${shareUrl}`;
           const avHtml = (typeof renderAvatarInnerHtml === 'function')
             ? renderAvatarInnerHtml(b.avatar || '🎮', b.avatarPhoto || '', 'rounded-full')
             : (b.avatar || '🎮');
-          const status = b.cashedOut
-            ? `<span class="text-emerald-300 font-black">${Number(b.cashoutMult).toFixed(2)}x</span>`
-            : `<span class="text-amber-300 font-black">🪙${fmtShort(b.amount)}</span>`;
-          return `<div class="flex items-center justify-between gap-1 px-1.5 py-1 rounded-xl ${b.cashedOut ? 'bg-emerald-500/15 border border-emerald-400/35' : 'bg-white/5'}">
+          const status = b.forfeited
+            ? `<span class="text-rose-400 font-black text-[9px]">❌ Çıktı</span>`
+            : (b.cashedOut
+              ? `<span class="text-emerald-300 font-black text-[9px] whitespace-nowrap">✅ ${Number(b.cashoutMult).toFixed(2)}x <span class="text-amber-200">+${fmtShort(b.win)}</span></span>`
+              : `<span class="text-amber-300 font-black text-[10px]">🪙${fmtShort(b.amount)}</span>`);
+          const rowCls = b.forfeited
+            ? 'bg-rose-500/15 border border-rose-400/35 opacity-75'
+            : (b.cashedOut ? 'bg-emerald-500/20 border border-emerald-400/45' : 'bg-white/5');
+          return `<div class="flex items-center justify-between gap-1 px-1.5 py-1 rounded-xl ${rowCls}">
             <div class="flex items-center gap-1 min-w-0">
               <span class="w-5 h-5 rounded-full overflow-hidden bg-[#120b2c] flex items-center justify-center text-[10px] shrink-0">${avHtml}</span>
-              <span class="truncate text-[10px] font-bold text-slate-100">${String(b.name || 'Oyuncu').slice(0, 9)}</span>
+              <span class="truncate text-[10px] font-bold text-slate-100">${String(b.name || 'Oyuncu').slice(0, 8)}</span>
             </div>
             ${status}
           </div>`;
@@ -39758,7 +39786,8 @@ ${shareUrl}`;
           if (typeof showToast === 'function') showToast(`🪙 Yeterli altının yok! (Mevcut: ${myGold.toLocaleString('tr-TR')} 🪙)`, 'warn');
           return;
         }
-        adjustMyGold(-amt);
+        const isOnline = typeof socket !== 'undefined' && socket && socket.connected;
+        adjustMyGold(-amt, isOnline);
         if (crash.myBetRound !== crash.roundId) {
           crash.myBetRound = crash.roundId;
           crash.myBetAmount = amt;
@@ -39768,8 +39797,9 @@ ${shareUrl}`;
           crash.myBetAmount += amt;
         }
         const pid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : 'SELF';
-        if (typeof socket !== 'undefined' && socket && socket.connected) {
+        if (isOnline) {
           socket.emit('mg_crash_bet', {
+            token: getMyAuthToken(),
             playerId: pid,
             name: profile ? profile.name : 'Oyuncu',
             avatar: profile ? profile.avatar : '🎮',
@@ -39791,7 +39821,7 @@ ${shareUrl}`;
         crash.myCashoutPending = true;
         const pid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : 'SELF';
         if (typeof socket !== 'undefined' && socket && socket.connected) {
-          socket.emit('mg_crash_cashout', { playerId: pid });
+          socket.emit('mg_crash_cashout', { token: getMyAuthToken(), playerId: pid });
         } else {
           const mult = Math.max(1.01, crash.multiplier);
           const win = Math.round(crash.myBetAmount * mult);
@@ -39898,7 +39928,7 @@ ${shareUrl}`;
           if (subEl) subEl.textContent = '30 sn bitince roket otomatik kalkar!';
         } else if (crash.phase === 'flying') {
           const elapsed = Math.max(0, (sNow - crash.startedAt) / 1000);
-          crash.multiplier = Number(Math.max(1.00, Math.pow(Math.E, 0.145 * elapsed)).toFixed(2));
+          crash.multiplier = Number(Math.max(1.00, Math.pow(Math.E, 0.105 * elapsed)).toFixed(2));
           mgAudio.updateRocketPitch(crash.multiplier);
 
           // Auto Cashout Check
@@ -39907,7 +39937,7 @@ ${shareUrl}`;
             triggerCrashCashout();
           }
 
-          const prog = Math.min(1, elapsed / 7.5);
+          const prog = Math.min(1, elapsed / 10.5);
           const endX = 24 + (W - 58) * prog;
           const endY = H - 24 - (H - 64) * Math.pow(prog, 1.32);
 
@@ -40051,6 +40081,9 @@ ${shareUrl}`;
         myBets: {},
         lastRoundBets: {},
         settledRound: 0,
+        serverCreditedRound: 0,
+        livePlayers: [],
+        topWinners: [],
         selectedChip: 1000,
         history: [34, 17, 0, 8, 23, 12, 31, 5, 19, 26],
         spinStartAt: 0,
@@ -40072,6 +40105,44 @@ ${shareUrl}`;
           const num = Number(n);
           const bg = num === 0 ? 'bg-emerald-600 border-emerald-300' : (EU_RED_SET.has(num) ? 'bg-rose-600 border-rose-300' : 'bg-slate-800 border-slate-400');
           return `<span class="w-6 h-6 rounded-lg ${bg} border text-white text-[10px] font-black inline-flex items-center justify-center shrink-0">${num}</span>`;
+        }).join('');
+      }
+
+      const ROUL_ZONE_LABEL = { zero: '0', d1: '1-12', d2: '13-24', d3: '25-36', red: 'Kırmızı', black: 'Siyah', odd: 'Tek', even: 'Çift' };
+      function renderRouletteLivePlayers() {
+        const el = document.getElementById('mg-roulette-live-players');
+        if (!el) return;
+        if (roul.phase === 'result' && Array.isArray(roul.topWinners) && roul.topWinners.length) {
+          el.innerHTML = roul.topWinners.slice(0, 8).map(w => {
+            const av = (typeof renderAvatarInnerHtml === 'function')
+              ? renderAvatarInnerHtml(w.avatar || '🎮', w.avatarPhoto || '', 'rounded-full')
+              : (w.avatar || '🎮');
+            return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-[10px] font-black text-emerald-200 shrink-0">
+              <span class="w-4 h-4 rounded-full overflow-hidden inline-flex items-center justify-center bg-black/40">${av}</span>
+              <span>🏆 ${String(w.name || 'Oyuncu').slice(0, 9)}</span>
+              <span class="text-amber-300">+${fmtShort(w.win)}</span>
+            </span>`;
+          }).join('');
+          return;
+        }
+        if (!Array.isArray(roul.livePlayers) || !roul.livePlayers.length) {
+          el.innerHTML = '<span class="text-[10px] text-emerald-200/55 font-bold">👥 Online bahisler burada canlı görünür</span>';
+          return;
+        }
+        el.innerHTML = roul.livePlayers.slice(0, 15).map(p => {
+          const av = (typeof renderAvatarInnerHtml === 'function')
+            ? renderAvatarInnerHtml(p.avatar || '🎮', p.avatarPhoto || '', 'rounded-full')
+            : (p.avatar || '🎮');
+          const zList = Object.keys(p.zones || {}).map(z => ROUL_ZONE_LABEL[z] || z).slice(0, 2).join(',');
+          const cls = p.forfeited
+            ? 'bg-rose-500/20 border-rose-400/40 text-rose-200 opacity-75'
+            : 'bg-black/45 border-emerald-400/35 text-slate-100';
+          const tag = p.forfeited ? '❌ Çıktı' : `${zList} • 🪙${fmtShort(p.totalBet)}`;
+          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border ${cls} text-[10px] font-bold shrink-0">
+            <span class="w-4 h-4 rounded-full overflow-hidden inline-flex items-center justify-center bg-black/40">${av}</span>
+            <span class="font-black">${String(p.name || 'Oyuncu').slice(0, 9)}</span>
+            <span class="text-amber-300 font-black">${tag}</span>
+          </span>`;
         }).join('');
       }
 
@@ -40124,13 +40195,15 @@ ${shareUrl}`;
           if (typeof showToast === 'function') showToast(`🪙 Yeterli altının yok! (Mevcut: ${myGold.toLocaleString('tr-TR')} 🪙)`, 'warn');
           return;
         }
+        const isOnline = typeof socket !== 'undefined' && socket && socket.connected;
         mgAudio.playChipClick();
-        adjustMyGold(-amt);
+        adjustMyGold(-amt, isOnline);
         roul.myBets[zone] = (roul.myBets[zone] || 0) + amt;
         roul.zoneTotals[zone] = (roul.zoneTotals[zone] || 0) + amt;
         const pid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : 'SELF';
-        if (typeof socket !== 'undefined' && socket && socket.connected) {
+        if (isOnline) {
           socket.emit('mg_roulette_bet', {
+            token: getMyAuthToken(),
             playerId: pid,
             name: profile ? profile.name : 'Oyuncu',
             avatar: profile ? profile.avatar : '🎮',
@@ -40150,11 +40223,12 @@ ${shareUrl}`;
           roul.zoneTotals[z] = Math.max(0, (roul.zoneTotals[z] || 0) - v);
         }
         if (refund <= 0) return;
+        const isOnline = typeof socket !== 'undefined' && socket && socket.connected;
         roul.myBets = {};
-        adjustMyGold(refund);
+        adjustMyGold(refund, isOnline);
         const pid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : 'SELF';
-        if (typeof socket !== 'undefined' && socket && socket.connected) {
-          socket.emit('mg_roulette_clear', { playerId: pid });
+        if (isOnline) {
+          socket.emit('mg_roulette_clear', { token: getMyAuthToken(), playerId: pid });
         }
         renderRouletteZones();
       }
@@ -40187,7 +40261,10 @@ ${shareUrl}`;
         }
         if (totalBet > 0) roul.lastRoundBets = { ...roul.myBets };
         if (totalWin > 0) {
-          adjustMyGold(totalWin);
+          const isOnline = typeof socket !== 'undefined' && socket && socket.connected;
+          if (roul.serverCreditedRound !== roul.roundId) {
+            adjustMyGold(totalWin, isOnline);
+          }
           mgAudio.playWinChime();
           if (typeof showToast === 'function') showToast(`🎡 Sayı ${roul.winningNumber}! +${totalWin.toLocaleString('tr-TR')} 🪙 hesabına eklendi!`);
         }
@@ -40430,11 +40507,19 @@ ${shareUrl}`;
           crash.startedAt = now;
           crash.multiplier = 1.00;
           const u = cryptoRandFloat();
-          crash.crashPoint = u < 0.03 ? 1.00 : Number(Math.max(1.01, 0.97 / Math.max(1e-9, 1 - u)).toFixed(2));
+          if (u >= 0.99) {
+            const tail = Math.max(1e-7, (1 - u) * 100);
+            crash.crashPoint = Number((40 + ((1 / tail) - 1) * 25).toFixed(2));
+          } else if (u < 0.04) {
+            crash.crashPoint = Number((1.00 + (u / 0.04) * 0.05).toFixed(2));
+          } else {
+            const v = (u - 0.04) / 0.95;
+            crash.crashPoint = Number(Math.min(39.99, Math.max(1.06, 1.05 + (0.95 / (1 - v * 0.975) - 0.95))).toFixed(2));
+          }
           updateCrashActionBtn();
         } else if (crash.phase === 'flying') {
           const elapsed = (now - crash.startedAt) / 1000;
-          const m = Number(Math.pow(Math.E, 0.145 * elapsed).toFixed(2));
+          const m = Number(Math.pow(Math.E, 0.105 * elapsed).toFixed(2));
           if (m >= crash.crashPoint) {
             crash.phase = 'crashed';
             crash.multiplier = crash.crashPoint;
@@ -40485,8 +40570,11 @@ ${shareUrl}`;
           roul.phase = 'betting';
           roul.phaseEndsAt = now + BETTING_DURATION_MS;
           roul.myBets = {};
+          roul.livePlayers = [];
+          roul.topWinners = [];
           roul.zoneTotals = { zero: 0, d1: 0, d2: 0, d3: 0, red: 0, black: 0, odd: 0, even: 0 };
           document.getElementById('mg-roulette-result-card')?.classList.add('hidden');
+          renderRouletteLivePlayers();
           renderRouletteZones();
         }
       }
@@ -40518,9 +40606,12 @@ ${shareUrl}`;
           roul.winningNumber = snap.roulette.winningNumber ?? 0;
           roul.winningZones = snap.roulette.winningZones || [];
           roul.zoneTotals = snap.roulette.zoneTotals || roul.zoneTotals;
+          roul.livePlayers = snap.roulette.livePlayers || [];
+          roul.topWinners = snap.roulette.topWinners || [];
           roul.history = snap.roulette.history || roul.history;
           if (roul.phase === 'spinning') roul.spinStartAt = performance.now();
           renderRouletteHistory();
+          renderRouletteLivePlayers();
           renderRouletteZones();
         }
       }
@@ -40529,6 +40620,16 @@ ${shareUrl}`;
         if (socketsBound || typeof socket === 'undefined' || !socket) return;
         socketsBound = true;
         socket.on('mg-init', applySnapshot);
+        socket.on('mg-gold-sync', (d) => {
+          if (!d) return;
+          if (d.rouletteRoundId) roul.serverCreditedRound = d.rouletteRoundId;
+          if (typeof d.gold === 'number') {
+            setExactMyGold(d.gold);
+          }
+          if (d.rejected) {
+            if (typeof showToast === 'function') showToast(`🪙 ${d.reason || 'Yeterli altının yok!'} (Mevcut: ${getMyGold().toLocaleString('tr-TR')} 🪙)`, 'warn');
+          }
+        });
         socket.on('mg-crash-bets', (d) => {
           if (!d || d.roundId !== crash.roundId) return;
           crash.bets = d.bets || [];
@@ -40554,7 +40655,8 @@ ${shareUrl}`;
           if (pid && d.playerId === pid && !crash.myCashedOut) {
             crash.myCashedOut = true;
             crash.myCashoutPending = false;
-            adjustMyGold(Number(d.win) || 0);
+            if (typeof d.newGold === 'number') setExactMyGold(d.newGold);
+            else adjustMyGold(Number(d.win) || 0);
             if (typeof showToast === 'function') showToast(`🚀 ${Number(d.cashoutMult).toFixed(2)}x ile +${Number(d.win).toLocaleString('tr-TR')} 🪙 hesabına eklendi!`);
             updateCrashActionBtn();
           }
@@ -40594,7 +40696,17 @@ ${shareUrl}`;
 
         socket.on('mg-roulette-bets', (d) => {
           if (!d || d.roundId !== roul.roundId) return;
-          roul.zoneTotals = d.zoneTotals || roul.zoneTotals;
+          if (d.zoneTotals) {
+            if (d.cleared) {
+              roul.zoneTotals = { ...d.zoneTotals };
+            } else {
+              for (const k of Object.keys(d.zoneTotals)) {
+                roul.zoneTotals[k] = Math.max(Number(d.zoneTotals[k] || 0), Number(roul.myBets[k] || 0));
+              }
+            }
+          }
+          if (Array.isArray(d.livePlayers)) roul.livePlayers = d.livePlayers;
+          renderRouletteLivePlayers();
           renderRouletteZones();
         });
         socket.on('mg-roulette-spin', (d) => {
@@ -40618,7 +40730,9 @@ ${shareUrl}`;
           roul.winningZones = d.winningZones || [];
           roul.phaseEndsAt = d.phaseEndsAt;
           if (Array.isArray(d.history)) roul.history = d.history;
+          if (Array.isArray(d.topWinners)) roul.topWinners = d.topWinners;
           renderRouletteHistory();
+          renderRouletteLivePlayers();
           settleMyRouletteRound();
         });
         socket.on('mg-roulette-newround', (d) => {
@@ -40670,7 +40784,7 @@ ${shareUrl}`;
           if (crash.phase === 'flying') mgAudio.startRocketFlight();
         }
         if (tab === 'roulette') {
-          renderRouletteHistory(); renderRouletteZones();
+          renderRouletteHistory(); renderRouletteLivePlayers(); renderRouletteZones();
         }
       }
 
@@ -40684,14 +40798,43 @@ ${shareUrl}`;
         document.getElementById('modal-voice-more')?.classList.add('hidden');
         modal.classList.remove('hidden');
         shellOpen = true;
+        window._mgShellOpen = true;
         setMiniGameTab(initialTab || 'hub');
         if (!rafId) rafId = requestAnimationFrame(tickLoop);
       };
 
+      function forfeitActiveMiniGameBets(showNotice) {
+        const hasActiveCrash = crash.myBetRound === crash.roundId && crash.myBetAmount > 0 && !crash.myCashedOut && (crash.phase === 'betting' || crash.phase === 'flying');
+        const hasActiveRoul = Object.values(roul.myBets || {}).some(v => Number(v) > 0) && (roul.phase === 'betting' || roul.phase === 'spinning');
+        if (!hasActiveCrash && !hasActiveRoul) return;
+        const pid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : 'SELF';
+        if (typeof socket !== 'undefined' && socket && socket.connected) {
+          socket.emit('mg_forfeit', { playerId: pid });
+        }
+        // NO REFUND: player exiting mid-round loses active bets immediately
+        if (hasActiveCrash) {
+          crash.myBetAmount = 0;
+          crash.myBetRound = 0;
+          crash.myCashedOut = false;
+          crash.myCashoutPending = false;
+        }
+        if (hasActiveRoul) {
+          roul.myBets = {};
+        }
+        if (showNotice && typeof showToast === 'function') {
+          showToast('⚠️ Oyundan çıktığın için aktif bahsin kaybedildi (iade yok).', 'warn');
+        }
+      }
+
+      window.addEventListener('beforeunload', () => forfeitActiveMiniGameBets(false));
+      window.addEventListener('pagehide', () => forfeitActiveMiniGameBets(false));
+
       window.closeMiniGamesShell = function() {
+        forfeitActiveMiniGameBets(true);
         mgAudio.stopAll();
         document.getElementById('modal-minigame-shell')?.classList.add('hidden');
         shellOpen = false;
+        window._mgShellOpen = false;
       };
 
       // Wire UI Events
