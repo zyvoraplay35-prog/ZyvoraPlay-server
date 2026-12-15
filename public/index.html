@@ -4137,127 +4137,13 @@
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease;
     }
 
-    /* V206: OLYMPUS TUMBLE (6x5) HIGH-GRAPHICS TEMPLE & JEWELS */
-    .oly-bg {
-      background:
-        radial-gradient(ellipse at 50% 8%, rgba(251, 191, 36, 0.26) 0%, transparent 48%),
-        radial-gradient(ellipse at 50% 45%, #2d145c 0%, #160a33 56%, #090418 100%);
-    }
-    .oly-frame {
-      position: relative;
-      border-radius: 18px;
-      padding: 6px;
-      background: linear-gradient(180deg, rgba(254, 240, 138, 0.28) 0%, rgba(180, 83, 9, 0.35) 50%, rgba(251, 191, 36, 0.28) 100%);
-      border: 2px solid rgba(251, 191, 36, 0.72);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75), inset 0 0 24px rgba(251, 191, 36, 0.15);
-    }
-    .oly-grid {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 4px;
-      padding: 5px;
-      border-radius: 13px;
-      background: linear-gradient(180deg, rgba(16, 8, 40, 0.95) 0%, rgba(9, 4, 24, 0.98) 100%);
-      border: 1px solid rgba(251, 191, 36, 0.32);
-      contain: layout style;
-    }
-    .oly-cell {
-      position: relative;
-      aspect-ratio: 1 / 0.92;
-      border-radius: 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      overflow: hidden;
-      will-change: transform, opacity;
-      user-select: none;
-    }
-    @keyframes olyDropIn {
-      0% { transform: translate3d(0, -140%, 0) scale(0.85); opacity: 0; }
-      75% { transform: translate3d(0, 5%, 0) scale(1.03); opacity: 1; }
-      100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
-    }
-    .oly-cell.is-drop {
-      animation: olyDropIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-    @keyframes olyWinGlow {
-      0%, 100% { transform: translate3d(0, 0, 0) scale(1); border-color: #fef08a; box-shadow: 0 0 14px rgba(250, 204, 21, 0.95), inset 0 0 12px rgba(254, 240, 138, 0.65); }
-      50% { transform: translate3d(0, 0, 0) scale(1.08); border-color: #ffffff; box-shadow: 0 0 22px rgba(253, 224, 71, 1), inset 0 0 18px rgba(255, 255, 255, 0.85); }
-    }
-    .oly-cell.is-win {
-      z-index: 5;
-      border: 2px solid #fef08a !important;
-      animation: olyWinGlow 0.36s ease-in-out infinite;
-    }
-    @keyframes olyPopOut {
-      0% { transform: translate3d(0, 0, 0) scale(1.1); opacity: 1; }
-      100% { transform: translate3d(0, 0, 0) scale(0.15); opacity: 0; }
-    }
-    .oly-cell.is-pop {
-      animation: olyPopOut 0.24s ease-in forwards;
-    }
-    @keyframes olyMultFlash {
-      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-      50% { transform: translate3d(0, 0, 0) scale(1.22); box-shadow: 0 0 26px #fef08a; }
-    }
-    .oly-cell.is-mult-ignite {
-      z-index: 6;
-      border: 2px solid #ffffff !important;
-      animation: olyMultFlash 0.42s ease-in-out 2;
-    }
-    .oly-gem-ico {
-      font-size: 23px;
-      line-height: 1;
-      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
-    }
-    .oly-mult-badge {
-      position: relative;
-      z-index: 2;
-      font-size: 13px;
-      font-weight: 900;
-      color: #ffffff;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 8px rgba(254, 240, 138, 0.9);
-      letter-spacing: -0.02em;
-    }
-    .oly-scatter-tag {
-      font-size: 7px;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      color: #fef08a;
-      background: rgba(120, 53, 15, 0.9);
-      border: 1px solid rgba(254, 240, 138, 0.8);
-      border-radius: 999px;
-      padding: 0 4px;
-      margin-top: 1px;
-    }
-    .oly-bet-pill {
-      padding: 5px 9px;
-      border-radius: 10px;
-      font-size: 10px;
-      font-weight: 900;
-      color: #e2e8f0;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(251, 191, 36, 0.25);
-      transition: transform 0.12s ease, background 0.15s ease;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .oly-bet-pill.is-selected {
-      background: linear-gradient(180deg, #fbbf24, #d97706);
-      color: #1c1917;
-      border-color: #fef08a;
-      box-shadow: 0 0 14px rgba(251, 191, 36, 0.65);
-    }
-
-    /* V208: VIP BLACKJACK 21 — ULTRA-REALISTIC TURKISH CASINO TABLE (NO SPLIT) */
+    /* V209: VIP BLACKJACK 21 — NO-SCROLL FULL-SCREEN LUXURY CASINO TABLE */
     .bj21-root {
       position: relative;
       width: 100%;
-      min-height: 100%;
-      overflow-x: hidden;
-      overflow-y: auto;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
       background:
         radial-gradient(ellipse 88% 58% at 50% 42%, #196e4b 0%, #0e5236 38%, #083723 72%, #031a10 100%);
       font-family: 'Georgia', 'Times New Roman', serif;
@@ -4296,7 +4182,7 @@
     .bj21-header-wrap {
       position: relative;
       width: 100%;
-      height: 92px;
+      height: 62px;
       flex-shrink: 0;
       background:
         radial-gradient(ellipse 65% 110% at 50% 0%, rgba(255, 206, 86, 0.36) 0%, rgba(120, 72, 12, 0.22) 48%, transparent 78%),
@@ -4305,116 +4191,122 @@
     }
     .bj21-gold-bar {
       position: absolute;
-      top: 38px;
+      top: 18px;
       left: 0; right: 0;
-      height: 44px;
+      height: 36px;
       background: linear-gradient(180deg, #fce79c 0%, #c9922c 24%, #8d5c12 52%, #e6bc5a 82%, #7c4f0d 100%);
       border-top: 1px solid #fff4c4;
       border-bottom: 2px solid #4a2e05;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.62);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.6);
     }
     .bj21-stat {
       position: absolute;
-      top: 43px;
-      height: 34px;
+      top: 22px;
+      height: 28px;
       width: 31%;
-      max-width: 126px;
+      max-width: 124px;
       border-radius: 7px;
       background: linear-gradient(180deg, #0b3a26 0%, #062115 55%, #04170f 100%);
       border: 1.5px solid #e7bd60;
-      box-shadow: inset 0 2px 6px rgba(0,0,0,0.85), 0 1px 0 rgba(255,244,196,0.45);
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.85), 0 1px 0 rgba(255,244,196,0.45);
       display: flex;
       align-items: center;
       padding: 0 6px;
       z-index: 20;
     }
-    .bj21-stat-bal { left: 7px; gap: 5px; }
-    .bj21-stat-bet { right: 7px; flex-direction: column; justify-content: center; align-items: center; }
+    .bj21-stat-bal { left: 6px; gap: 4px; }
+    .bj21-stat-bet { right: 6px; flex-direction: column; justify-content: center; align-items: center; }
     .bj21-stat-lbl {
       font-family: 'Segoe UI', system-ui, sans-serif;
-      font-size: 7.5px;
+      font-size: 6.8px;
       font-weight: 800;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
       color: #e7cf8e;
       line-height: 1;
     }
     .bj21-stat-val {
       font-family: 'Segoe UI', system-ui, sans-serif;
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 800;
       color: #fff3c4;
       text-shadow: 0 1px 3px rgba(0,0,0,0.9);
-      line-height: 1.2;
+      line-height: 1.15;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .bj21-crest {
       position: absolute;
-      top: 0;
+      top: -2px;
       left: 50%;
       transform: translateX(-50%);
-      width: 176px;
-      height: 94px;
+      width: 132px;
+      height: 66px;
       z-index: 22;
       pointer-events: none;
     }
     .bj21-dealer-plaque {
-      padding: 2.5px 14px;
+      padding: 1.5px 12px;
       background: linear-gradient(180deg, #0d3e29 0%, #062116 100%);
-      border: 1.5px solid #d9a74a;
+      border: 1.4px solid #d9a74a;
       border-radius: 5px;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.55), inset 0 1px 1px rgba(255,235,170,0.3);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.55);
       font-family: 'Georgia', serif;
-      font-size: 11px;
+      font-size: 9.5px;
       font-weight: 700;
-      letter-spacing: 2px;
+      letter-spacing: 1.8px;
       color: #f6d881;
       text-shadow: 0 1px 2px rgba(0,0,0,0.9);
     }
     .bj21-score-badge {
       position: relative;
-      height: 26px;
-      min-width: 34px;
-      padding: 0 8px;
+      height: 23px;
+      min-width: 30px;
+      padding: 0 7px;
       border-radius: 6px;
       background: linear-gradient(180deg, #164f36 0%, #09291b 100%);
-      border: 1.8px solid #e6bc5a;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.65), inset 0 1px 2px rgba(255,244,196,0.35);
+      border: 1.6px solid #e6bc5a;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.65);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-family: 'Segoe UI', system-ui, sans-serif;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
       color: #fff2be;
       text-shadow: 0 1px 2px #000;
-      margin-right: 8px;
+      margin-right: 7px;
       flex-shrink: 0;
     }
     .bj21-score-badge::after {
       content: '';
       position: absolute;
-      right: -6px;
+      right: -5.5px;
       top: 50%;
       transform: translateY(-50%);
-      border-top: 5px solid transparent;
-      border-bottom: 5px solid transparent;
-      border-left: 6px solid #e6bc5a;
+      border-top: 4.5px solid transparent;
+      border-bottom: 4.5px solid transparent;
+      border-left: 5.5px solid #e6bc5a;
     }
     .bj21-card-slot {
       position: relative;
-      width: 72px;
-      height: 102px;
+      width: 62px;
+      height: 88px;
       perspective: 1100px;
       transform-style: preserve-3d;
       flex-shrink: 0;
+      will-change: transform, opacity;
     }
-    .bj21-card-slot + .bj21-card-slot { margin-left: -14px; }
+    @media (min-height: 760px) {
+      .bj21-card-slot { width: 68px; height: 96px; }
+    }
+    .bj21-card-slot + .bj21-card-slot { margin-left: -13px; }
     .bj21-card-slot.bj21-deal-anim {
-      animation: bj21DealShoe 0.44s cubic-bezier(0.18, 0.92, 0.26, 1) forwards;
+      animation: bj21DealShoe 0.36s cubic-bezier(0.18, 0.92, 0.26, 1) forwards;
     }
     @keyframes bj21DealShoe {
-      0% { opacity: 0; transform: translate3d(150px, -140px, 60px) scale(0.54) rotateZ(22deg); }
-      45% { opacity: 1; }
+      0% { opacity: 0; transform: translate3d(170px, -160px, 60px) scale(0.5) rotateZ(28deg); }
+      40% { opacity: 1; }
       100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotateZ(var(--bj-tilt, 0deg)); }
     }
     .bj21-card-inner {
@@ -4422,14 +4314,14 @@
       width: 100%;
       height: 100%;
       transform-style: preserve-3d;
-      transition: transform 0.54s cubic-bezier(0.22, 0.88, 0.32, 1);
+      transition: transform 0.44s cubic-bezier(0.22, 0.88, 0.32, 1);
       transform: rotateY(180deg);
     }
     .bj21-card-inner.is-open { transform: rotateY(0deg); }
     .bj21-card-face {
       position: absolute;
       inset: 0;
-      border-radius: 7.5px;
+      border-radius: 7px;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       overflow: hidden;
@@ -4440,43 +4332,43 @@
         repeating-linear-gradient(90deg, rgba(160,145,120,0.03) 0px, rgba(160,145,120,0.03) 1px, transparent 1px, transparent 2px),
         linear-gradient(150deg, #ffffff 0%, #fdfbf5 52%, #efe8d8 100%);
       border: 1px solid #d5cab2;
-      box-shadow: 0 8px 18px rgba(0,0,0,0.6), 0 2px 4px rgba(0,0,0,0.38), inset 0 0 0 1px rgba(255,255,255,0.95);
+      box-shadow: 0 7px 15px rgba(0,0,0,0.6), 0 2px 4px rgba(0,0,0,0.38), inset 0 0 0 1px rgba(255,255,255,0.95);
     }
     .bj21-card-front::after {
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(128deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.06) 40%, transparent 55%, rgba(255,244,205,0.14) 100%);
+      background: linear-gradient(128deg, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0.05) 40%, transparent 55%, rgba(255,244,205,0.14) 100%);
       pointer-events: none;
     }
     .bj21-card-back {
       transform: rotateY(180deg);
       background: linear-gradient(145deg, #1b140a 0%, #0b0804 100%);
-      border: 1.8px solid #e6bc5a;
-      box-shadow: 0 8px 18px rgba(0,0,0,0.62), inset 0 0 0 1px #fff1b8;
+      border: 1.6px solid #e6bc5a;
+      box-shadow: 0 7px 15px rgba(0,0,0,0.62), inset 0 0 0 1px #fff1b8;
     }
     .bj21-chip-3d {
       position: absolute;
-      width: 38px;
-      height: 28px;
-      animation: bj21ChipDrop 0.3s cubic-bezier(0.2, 0.95, 0.32, 1) forwards;
-      filter: drop-shadow(0 4px 5px rgba(0,0,0,0.58));
+      width: 34px;
+      height: 25px;
+      animation: bj21ChipDrop 0.28s cubic-bezier(0.2, 0.95, 0.32, 1) forwards;
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.58));
     }
     @keyframes bj21ChipDrop {
-      0% { opacity: 0; transform: translate3d(0, 48px, 0) scale(1.18); }
+      0% { opacity: 0; transform: translate3d(0, 36px, 0) scale(1.16); }
       100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
     .bj21-result-shield {
       position: absolute;
-      right: 14px;
+      right: 10px;
       top: 50%;
       transform: translateY(-50%) scale(0.35) rotate(-8deg);
-      width: 148px;
-      height: 140px;
+      width: 126px;
+      height: 118px;
       z-index: 28;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.32s ease, transform 0.46s cubic-bezier(0.18, 1.25, 0.32, 1);
+      transition: opacity 0.3s ease, transform 0.44s cubic-bezier(0.18, 1.25, 0.32, 1);
     }
     .bj21-result-shield.show {
       opacity: 1;
@@ -4484,7 +4376,7 @@
     }
     .bj21-rays {
       position: absolute;
-      inset: -20px;
+      inset: -16px;
       background: repeating-conic-gradient(from 0deg, rgba(255, 224, 118, 0.32) 0deg 8deg, transparent 8deg 22deg);
       -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 18%, rgba(0,0,0,0) 68%);
       mask-image: radial-gradient(circle, rgba(0,0,0,1) 18%, rgba(0,0,0,0) 68%);
@@ -4496,14 +4388,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .bj21-player-shift.has-shield { transform: translateX(-56px); }
+    .bj21-player-shift.has-shield { transform: translateX(-52px); }
     .bj21-confetti-bit {
       position: absolute;
       border-radius: 2px;
       pointer-events: none;
-      animation: bj21Confetti 1.3s cubic-bezier(0.15, 0.85, 0.35, 1) forwards;
+      animation: bj21Confetti 1.25s cubic-bezier(0.15, 0.85, 0.35, 1) forwards;
     }
     @keyframes bj21Confetti {
       0% { opacity: 1; transform: translate3d(0,0,0) rotate(0deg) scale(0.5); }
@@ -4514,77 +4406,77 @@
       position: relative;
       width: 100%;
       flex-shrink: 0;
-      padding: 16px 8px 10px;
+      padding: 12px 8px 8px;
       z-index: 20;
     }
     .bj21-gem-btn {
       position: relative;
-      width: 96px;
-      height: 62px;
-      border-radius: 13px;
-      padding: 3px;
+      width: 92px;
+      height: 50px;
+      border-radius: 12px;
+      padding: 2.5px;
       background: linear-gradient(155deg, #fff5c8 0%, #e1ae45 32%, #8e5b11 65%, #f5d379 100%);
-      box-shadow: 0 8px 16px rgba(0,0,0,0.72), 0 3px 0 #5b3806, inset 0 1px 1px rgba(255,255,255,0.85);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.72), 0 2.5px 0 #5b3806, inset 0 1px 1px rgba(255,255,255,0.85);
       transition: transform 0.14s ease, opacity 0.16s ease, filter 0.14s ease;
       cursor: pointer;
     }
     .bj21-gem-btn:active:not(:disabled) { transform: scale(0.94) !important; filter: brightness(1.25); }
-    .bj21-gem-btn:disabled { opacity: 0.38; cursor: not-allowed; filter: grayscale(0.42); }
+    .bj21-gem-btn:disabled { opacity: 0.36; cursor: not-allowed; filter: grayscale(0.45); }
     .bj21-gem-inner {
       position: relative;
       width: 100%;
       height: 100%;
-      border-radius: 10px;
+      border-radius: 9.5px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: 1px;
       overflow: hidden;
-      box-shadow: inset 0 2px 3px rgba(255,255,255,0.45), inset 0 -4px 8px rgba(0,0,0,0.48);
+      box-shadow: inset 0 2px 3px rgba(255,255,255,0.45), inset 0 -4px 7px rgba(0,0,0,0.48);
     }
     .bj21-gem-inner::before {
       content: '';
       position: absolute;
-      top: 2px; left: 5px; right: 5px;
+      top: 2px; left: 4px; right: 4px;
       height: 44%;
       border-radius: 8px 8px 40% 40%;
-      background: linear-gradient(180deg, rgba(255,255,255,0.44) 0%, rgba(255,255,255,0.06) 100%);
+      background: linear-gradient(180deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.05) 100%);
       pointer-events: none;
     }
     .bj21-gem-lbl {
       font-family: 'Segoe UI', system-ui, sans-serif;
-      font-size: 10.5px;
+      font-size: 9.5px;
       font-weight: 900;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.35px;
       color: #fff9e6;
       text-shadow: 0 1.5px 3px rgba(0,0,0,0.85);
       z-index: 2;
       white-space: nowrap;
     }
-    .bj21-btn-hit { transform: rotate(5deg) translateY(-4px); }
+    .bj21-btn-hit { transform: rotate(4deg) translateY(-3px); }
     .bj21-btn-hit .bj21-gem-inner { background: linear-gradient(180deg, #2cc86b 0%, #14803e 54%, #094a22 100%); }
-    .bj21-btn-stand { transform: translateY(3px); }
+    .bj21-btn-stand { transform: translateY(2px); }
     .bj21-btn-stand .bj21-gem-inner { background: linear-gradient(180deg, #e04646 0%, #a31621 54%, #5e0810 100%); }
-    .bj21-btn-double { transform: rotate(-5deg) translateY(-4px); }
+    .bj21-btn-double { transform: rotate(-4deg) translateY(-3px); }
     .bj21-btn-double .bj21-gem-inner { background: linear-gradient(180deg, #f7c948 0%, #c68314 54%, #754605 100%); }
     .bj21-chip-tray {
       width: 100%;
-      max-width: 316px;
+      max-width: 320px;
       margin: 0 auto;
-      height: 54px;
-      border-radius: 16px 16px 10px 10px;
+      height: 48px;
+      border-radius: 14px 14px 10px 10px;
       background: linear-gradient(180deg, #f7df91 0%, #be8a31 28%, #8f6019 68%, #cfa048 100%);
-      border: 2px solid #fff2ba;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.82), inset 0 3px 8px rgba(56,34,4,0.68);
+      border: 1.8px solid #fff2ba;
+      box-shadow: 0 5px 14px rgba(0,0,0,0.82), inset 0 2px 6px rgba(56,34,4,0.68);
       display: flex;
       align-items: center;
       justify-content: space-evenly;
       padding: 0 4px;
     }
     .bj21-tray-btn {
-      width: 46px;
-      height: 46px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       border: none;
       background: transparent;
@@ -4593,13 +4485,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      filter: drop-shadow(0 4px 5px rgba(0,0,0,0.72));
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.72));
       transition: transform 0.14s ease, filter 0.14s ease;
     }
     .bj21-tray-btn:active { transform: scale(0.92); }
     .bj21-tray-btn.is-active {
       transform: scale(1.08);
-      filter: drop-shadow(0 0 9px rgba(134, 239, 172, 0.92)) drop-shadow(0 4px 6px rgba(0,0,0,0.75));
+      filter: drop-shadow(0 0 8px rgba(134, 239, 172, 0.92)) drop-shadow(0 3px 5px rgba(0,0,0,0.75));
     }
     .mg-mini-chip-stack {
       position: absolute;
@@ -5328,36 +5220,12 @@
         </div>
       </div>
 
-      <!-- V195: LOBİ MİNİ OYUNLAR (ROKET CRASH & AVRUPA RULETİ) -->
-      <div class="np-panel rounded-3xl p-3.5 border border-amber-400/35 bg-gradient-to-br from-[#140c30]/95 via-[#0f0824]/95 to-[#1b0c38]/95 space-y-2.5 shadow-xl">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="w-7 h-7 rounded-xl bg-gradient-to-br from-amber-400 to-fuchsia-600 flex items-center justify-center text-sm shadow">🎰</span>
-            <div>
-              <h2 class="text-xs sm:text-sm font-black text-amber-200 leading-tight">Mini Oyunlar • Canlı Şans Arenası</h2>
-              <p class="text-[10px] text-violet-200/75">Lobiden veya sesli odadan tek tıkla anlık katıl</p>
-            </div>
-          </div>
-          <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-[9px] font-black flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>CANLI</span>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="btn-lobby-mg-crash" type="button" class="group relative overflow-hidden rounded-2xl p-3 text-left bg-gradient-to-br from-[#1b1046] via-[#2e1065] to-[#0f0728] border border-fuchsia-400/45 hover:border-amber-300/80 shadow-lg transition active:scale-[0.98] cursor-pointer">
-            <div class="flex items-center justify-between gap-2">
-              <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-fuchsia-500 to-amber-400 flex items-center justify-center text-2xl shadow-[0_0_16px_rgba(232,121,249,0.55)]">🚀</span>
-              <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-200 text-[9px] font-black">50x'e kadar</span>
-            </div>
-            <p class="text-xs sm:text-sm font-black text-white mt-2">Roket (Crash)</p>
-            <p class="text-[10px] text-violet-200/80 mt-0.5">Roket patlamadan ödülü al!</p>
-          </button>
-          <button id="btn-lobby-mg-roulette" type="button" class="group relative overflow-hidden rounded-2xl p-3 text-left bg-gradient-to-br from-[#064e3b] via-[#065f46] to-[#0c1d18] border border-emerald-400/45 hover:border-amber-300/80 shadow-lg transition active:scale-[0.98] cursor-pointer">
-            <div class="flex items-center justify-between gap-2">
-              <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 to-amber-400 flex items-center justify-center text-2xl shadow-[0_0_16px_rgba(52,211,153,0.5)]">🎡</span>
-              <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-200 text-[9px] font-black">x36'ya kadar</span>
-            </div>
-            <p class="text-xs sm:text-sm font-black text-white mt-2">Avrupa Ruleti</p>
-            <p class="text-[10px] text-emerald-100/80 mt-0.5">0–36 canlı çark &amp; anlık turlar!</p>
-          </button>
-        </div>
+      <!-- V209: LOBİ MİNİ OYUNLAR İKONU -->
+      <div class="flex items-center justify-start px-0.5">
+        <button id="btn-lobby-minigames-icon" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-gradient-to-r from-amber-500/90 via-orange-500/85 to-fuchsia-600/90 hover:brightness-110 active:scale-95 border border-amber-300/75 text-white text-xs font-black shadow-[0_6px_20px_rgba(245,158,11,0.35)] transition cursor-pointer">
+          <span class="text-base leading-none">🎰</span>
+          <span>Mini Oyunlar</span>
+        </button>
       </div>
 
       <!-- KURDUĞUM ODALAR (Kalıcı, sıfırlanmaz) -->
@@ -8501,28 +8369,33 @@
 
   <!-- MODAL: Active Room Members List -->
   <!-- V195: CANLI MİNİ OYUNLAR MERKEZİ (YARI EKRAN OVERLAY — ROKET CRASH & AVRUPA RULETİ) -->
-  <div id="modal-minigame-shell" class="hidden fixed inset-0 z-[96] flex items-end sm:items-center justify-center bg-black/68 p-0 sm:p-3">
-    <div class="w-full max-w-lg max-h-[82vh] sm:max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-3xl overflow-hidden border border-violet-400/45 bg-[#0c0820] shadow-[0_-16px_60px_rgba(0,0,0,0.92)]">
-      <!-- Top Bar: Hub / Crash / Roulette Switcher + Live Gold + Close -->
-      <div class="flex items-center justify-between gap-2 px-3 py-2.5 bg-gradient-to-r from-[#1a103d] via-[#130b2e] to-[#1a103d] border-b border-white/10 shrink-0">
-        <div class="flex items-center gap-1.5 min-w-0">
-          <button id="mg-tab-hub" type="button" class="px-2 py-1.5 rounded-xl text-[10px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition">🎰 Oyunlar</button>
-          <button id="mg-tab-crash" type="button" class="px-2 py-1.5 rounded-xl text-[10px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition">🚀 Roket</button>
-          <button id="mg-tab-roulette" type="button" class="px-2 py-1.5 rounded-xl text-[10px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition">🎡 Rulet</button>
-          <button id="mg-tab-olympus" type="button" class="px-2 py-1.5 rounded-xl text-[10px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition">⚡ Olympus</button>
-          <button id="mg-tab-blackjack" type="button" class="px-2 py-1.5 rounded-xl text-[10px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition">🃏 21</button>
+  <div id="modal-minigame-shell" class="hidden fixed inset-0 z-[96] flex items-end sm:items-center justify-center bg-black/72 p-0 sm:p-3">
+    <div class="w-full max-w-lg h-[92dvh] max-h-[92dvh] sm:h-[88vh] sm:max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-3xl overflow-hidden border border-violet-400/45 bg-[#0c0820] shadow-[0_-16px_60px_rgba(0,0,0,0.92)]">
+      <!-- V209 Clean 2-Row Top Bar (Zero Overlap on Any Phone Width!) -->
+      <div class="px-2.5 pt-2 pb-1.5 bg-gradient-to-r from-[#1a103d] via-[#130b2e] to-[#1a103d] border-b border-white/10 shrink-0 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-sm leading-none">🎰</span>
+            <span class="text-[11px] font-black text-amber-200 tracking-wide truncate">Mini Oyunlar</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-mg-sound-toggle" type="button" title="Oyun Sesleri Aç/Kapat" class="w-7 h-7 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs flex items-center justify-center transition">🔊</button>
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[11px] font-black flex items-center gap-1 whitespace-nowrap">
+              <span>🪙</span><span id="mg-wallet-gold">0</span>
+            </span>
+            <button id="btn-close-minigame-shell" type="button" class="w-7 h-7 rounded-full bg-white/10 hover:bg-rose-500/40 text-slate-200 text-xs font-black flex items-center justify-center transition">✕</button>
+          </div>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="btn-mg-sound-toggle" type="button" title="Oyun Sesleri Aç/Kapat" class="w-7 h-7 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs flex items-center justify-center transition">🔊</button>
-          <span class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[11px] font-black flex items-center gap-1">
-            <span>🪙</span><span id="mg-wallet-gold">0</span>
-          </span>
-          <button id="btn-close-minigame-shell" type="button" class="w-7 h-7 rounded-full bg-white/10 hover:bg-rose-500/40 text-slate-200 text-xs font-black flex items-center justify-center transition">✕</button>
+        <div class="grid grid-cols-4 gap-1.5">
+          <button id="mg-tab-hub" type="button" class="px-1.5 py-1.5 rounded-xl text-[10px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition whitespace-nowrap text-center">🎰 Oyunlar</button>
+          <button id="mg-tab-crash" type="button" class="px-1.5 py-1.5 rounded-xl text-[10px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition whitespace-nowrap text-center">🚀 Roket</button>
+          <button id="mg-tab-roulette" type="button" class="px-1.5 py-1.5 rounded-xl text-[10px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition whitespace-nowrap text-center">🎡 Rulet</button>
+          <button id="mg-tab-blackjack" type="button" class="px-1.5 py-1.5 rounded-xl text-[10px] font-black bg-white/10 text-slate-200 hover:bg-white/20 transition whitespace-nowrap text-center">🃏 21</button>
         </div>
       </div>
 
       <!-- VIEW A: MINI OYUNLAR HUB -->
-      <div id="mg-view-hub" class="p-4 space-y-3 overflow-y-auto custom-scroll">
+      <div id="mg-view-hub" class="p-4 space-y-3 overflow-y-auto custom-scroll flex-1">
         <div class="text-center space-y-1">
           <p class="text-sm font-black text-amber-200">🎰 Zyvora Mini Oyunlar Merkezi</p>
           <p class="text-[11px] text-violet-200/80">Sesli sohbetin kesilmeden istediğin oyuna hemen katıl!</p>
@@ -8556,21 +8429,7 @@
               <span>Oyna →</span>
             </div>
           </button>
-          <button id="mg-hub-open-olympus" type="button" class="rounded-3xl p-4 text-left bg-gradient-to-br from-[#3b1578] via-[#6b21a8] to-[#1e0b38] border border-amber-400/65 hover:border-amber-200 shadow-xl transition active:scale-[0.98] space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-300 via-yellow-500 to-orange-600 flex items-center justify-center text-3xl shadow-lg">⚡</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/70 text-amber-200 text-[10px] font-black">6×5 TUMBLE</span>
-            </div>
-            <div>
-              <p class="text-base font-black text-white">Olympus Tumble</p>
-              <p class="text-[11px] text-amber-100/85 mt-0.5">8+ mücevher patlar! 2x–100x çarpan taşları &amp; 10 Free Spin.</p>
-            </div>
-            <div class="pt-1 flex items-center justify-between text-[10px] font-black text-amber-300">
-              <span>Max: 5000x</span>
-              <span>Oyna →</span>
-            </div>
-          </button>
-          <button id="mg-hub-open-blackjack" type="button" class="rounded-3xl p-4 text-left bg-gradient-to-br from-[#0f5132] via-[#093822] to-[#041d11] border border-amber-300/70 hover:border-amber-200 shadow-xl transition active:scale-[0.98] space-y-2">
+          <button id="mg-hub-open-blackjack" type="button" class="rounded-3xl p-4 text-left bg-gradient-to-br from-[#0f5132] via-[#093822] to-[#041d11] border border-amber-300/70 hover:border-amber-200 shadow-xl transition active:scale-[0.98] space-y-2 sm:col-span-2">
             <div class="flex items-center justify-between">
               <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-300 via-yellow-500 to-amber-700 flex items-center justify-center text-3xl shadow-lg">🃏</span>
               <span class="px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/75 text-amber-200 text-[10px] font-black">VIP 3:2</span>
@@ -8580,7 +8439,7 @@
               <p class="text-[11px] text-emerald-100/85 mt-0.5">Kart Çek, Dur ve İkiye Katla! %100 rastgele 6 deste ve Doğal 21 ile 3'e 2 kazanç.</p>
             </div>
             <div class="pt-1 flex items-center justify-between text-[10px] font-black text-amber-300">
-              <span>Blackjack: 3:2</span>
+              <span>Min: 100 🪙 • Blackjack 3:2</span>
               <span>Oyna →</span>
             </div>
           </button>
@@ -8798,63 +8657,13 @@
           </div>
         </div>
       </div>
-      <!-- VIEW D: ⚡ OLYMPUS TUMBLE (6x5) HIGH-GRAPHICS -->
-      <div id="mg-view-olympus" class="hidden relative flex-1 flex flex-col overflow-y-auto custom-scroll oly-bg p-2.5 space-y-2">
-        <!-- Temple Top HUD: Title, Global Multiplier, Free Spins, Tur Kazancı -->
-        <div class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-2xl bg-black/50 border border-amber-400/40">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span class="w-7 h-7 rounded-xl bg-gradient-to-br from-amber-300 to-orange-600 flex items-center justify-center text-base shadow">⚡</span>
-            <div class="leading-tight">
-              <p class="text-[11px] font-black text-amber-200 tracking-wide">OLYMPUS 6×5</p>
-              <p id="mg-oly-status" class="text-[9px] font-bold text-violet-200/80">8+ aynı mücevher kazanır!</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span id="mg-oly-fs-badge" class="hidden px-2 py-0.5 rounded-full bg-fuchsia-600/80 border border-amber-300 text-[10px] font-black text-white">🎁 FS: <span id="mg-oly-fs-cnt">0</span></span>
-            <span class="px-2 py-0.5 rounded-xl bg-amber-500/20 border border-amber-400/55 text-[10px] font-black text-amber-200">⚡ <span id="mg-oly-mult">1x</span></span>
-            <span class="px-2 py-0.5 rounded-xl bg-emerald-500/20 border border-emerald-400/55 text-[10px] font-black text-emerald-300">+<span id="mg-oly-win">0</span></span>
-          </div>
-        </div>
-
-        <!-- 6x5 Golden Temple Grid -->
-        <div class="oly-frame">
-          <div id="mg-olympus-grid" class="oly-grid"></div>
-          <!-- Celebration / Big Win / Free Spin Overlay Banner -->
-          <div id="mg-olympus-banner" class="hidden pointer-events-none absolute inset-x-4 top-1/2 -translate-y-1/2 z-[20] rounded-2xl p-3 bg-gradient-to-b from-[#7c2d12]/96 via-[#451a03]/98 to-[#1c0a02]/98 border-2 border-amber-300 shadow-[0_14px_40px_rgba(0,0,0,0.95)] text-center space-y-0.5">
-            <p id="mg-oly-banner-title" class="text-sm font-black text-amber-300 tracking-wider uppercase">⚡ SÜPER KAZANÇ ⚡</p>
-            <p id="mg-oly-banner-val" class="text-2xl font-black text-white drop-shadow">+0 🪙</p>
-            <p id="mg-oly-banner-sub" class="text-[10px] font-bold text-amber-200/90"></p>
-          </div>
-        </div>
-
-        <!-- Bet Chips Selector + Turbo / Auto Toggles -->
-        <div class="flex items-center justify-between gap-1.5">
-          <div class="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
-            <button type="button" class="oly-bet-pill is-selected" data-val="1000">1K</button>
-            <button type="button" class="oly-bet-pill" data-val="5000">5K</button>
-            <button type="button" class="oly-bet-pill" data-val="25000">25K</button>
-            <button type="button" class="oly-bet-pill" data-val="100000">100K</button>
-            <button type="button" class="oly-bet-pill" data-val="500000">500K</button>
-            <button type="button" class="oly-bet-pill" data-val="1000000">1M</button>
-          </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button id="btn-mg-oly-turbo" type="button" class="px-2 py-1.5 rounded-xl bg-white/10 border border-white/15 text-[10px] font-black text-slate-200 transition">⚡ Hızlı</button>
-            <button id="btn-mg-oly-auto" type="button" class="px-2 py-1.5 rounded-xl bg-white/10 border border-white/15 text-[10px] font-black text-slate-200 transition">🔄 Oto</button>
-          </div>
-        </div>
-
-        <!-- Main Spin Button -->
-        <button id="btn-mg-oly-spin" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-500 to-orange-500 hover:brightness-110 active:scale-[0.98] border border-amber-200/80 text-[#1c1004] text-sm font-black shadow-[0_6px_22px_rgba(245,158,11,0.5)] transition cursor-pointer">
-          ⚡ DÖNDÜR (1K 🪙)
-        </button>
-      </div>
-      <!-- VIEW E: 🃏 VIP BLACKJACK 21 (V208 ULTRA-REALISTIC TURKISH EDITION — NO SPLIT) -->
+      <!-- VIEW D: 🃏 VIP BLACKJACK 21 (V209 NO-SCROLL, SEQUENTIAL DEAL, MIN 100, MAX BET, CUSTOM TOKEN) -->
       <div id="mg-view-blackjack" class="hidden bj21-root flex-1">
         <div class="bj21-felt-grain"></div>
         <div class="bj21-vignette"></div>
 
-        <!-- Baroque Corner Damask Scrollwork SVG -->
-        <svg class="bj21-damask" viewBox="0 0 412 720" preserveAspectRatio="none" fill="none">
+        <!-- Baroque Corner Damask Scrollwork -->
+        <svg class="bj21-damask" viewBox="0 0 412 680" preserveAspectRatio="none" fill="none">
           <defs>
             <linearGradient id="bj21DamaskG" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#3fa876" stop-opacity="0.3" />
@@ -8864,30 +8673,26 @@
             <g id="bj21Corner">
               <path d="M6,6 C36,6 64,18 82,42 C96,60 98,84 82,98 C68,110 48,104 44,88 C41,76 52,66 62,72 C70,77 68,88 60,89" stroke="url(#bj21DamaskG)" stroke-width="3.2" stroke-linecap="round" />
               <path d="M6,6 C6,42 18,74 42,96 C62,114 88,120 112,108 C126,101 132,84 122,74 C114,66 102,70 102,80" stroke="url(#bj21DamaskG)" stroke-width="2.4" stroke-linecap="round" />
-              <path d="M18,24 C46,16 74,28 96,12 C112,0 132,12 126,28 C121,41 104,42 98,32" stroke="url(#bj21DamaskG)" stroke-width="2.2" stroke-linecap="round" />
               <path d="M26,26 Q48,30 56,50 Q38,48 26,26 Z" fill="url(#bj21DamaskG)" />
               <path d="M56,22 Q74,22 86,34 Q68,38 56,22 Z" fill="url(#bj21DamaskG)" />
-              <path d="M22,56 Q22,76 34,90 Q38,70 22,56 Z" fill="url(#bj21DamaskG)" />
               <circle cx="42" cy="42" r="3" fill="#e6bc5a" fill-opacity="0.24" />
             </g>
           </defs>
-          <path d="M16,96 L396,96 L396,530 Q206,596 16,530 Z" stroke="#e6bc5a" stroke-opacity="0.16" stroke-width="1.2" />
-          <path d="M22,102 L390,102 L390,524 Q206,588 22,524 Z" stroke="#e6bc5a" stroke-opacity="0.09" stroke-width="0.9" stroke-dasharray="4 4" />
-          <use href="#bj21Corner" transform="translate(0, 86)" />
-          <use href="#bj21Corner" transform="translate(412, 86) scale(-1, 1)" />
-          <use href="#bj21Corner" transform="translate(0, 566) scale(1, -1)" />
-          <use href="#bj21Corner" transform="translate(412, 566) scale(-1, -1)" />
+          <path d="M14,72 L398,72 L398,490 Q206,554 14,490 Z" stroke="#e6bc5a" stroke-opacity="0.16" stroke-width="1.2" />
+          <use href="#bj21Corner" transform="translate(0, 64)" />
+          <use href="#bj21Corner" transform="translate(412, 64) scale(-1, 1)" />
+          <use href="#bj21Corner" transform="translate(0, 520) scale(1, -1)" />
+          <use href="#bj21Corner" transform="translate(412, 520) scale(-1, -1)" />
         </svg>
 
-        <!-- TOP ORNATE GOLD CROWN HEADER (BAKİYE | VIP BLACKJACK 21 | BAHİS) -->
+        <!-- COMPACT ORNATE GOLD CROWN HEADER -->
         <div class="bj21-header-wrap">
           <div class="bj21-gold-bar"></div>
           <div class="bj21-stat bj21-stat-bal">
-            <svg width="22" height="22" viewBox="0 0 28 28" style="flex-shrink:0;">
+            <svg width="18" height="18" viewBox="0 0 28 28" style="flex-shrink:0;">
               <ellipse cx="10" cy="21" rx="7" ry="2.6" fill="#9a640e"/>
-              <ellipse cx="10" cy="19" rx="7" ry="2.6" fill="#f2c44d" stroke="#855107" stroke-width="0.6"/>
-              <ellipse cx="10" cy="16.5" rx="7" ry="2.6" fill="#fae084" stroke="#855107" stroke-width="0.6"/>
-              <ellipse cx="10" cy="14" rx="7" ry="2.6" fill="#fff2b5" stroke="#855107" stroke-width="0.6"/>
+              <ellipse cx="10" cy="18" rx="7" ry="2.6" fill="#f2c44d"/>
+              <ellipse cx="10" cy="15" rx="7" ry="2.6" fill="#fff2b5"/>
               <circle cx="19" cy="18" r="6.5" fill="#f4c44e" stroke="#fff3be" stroke-width="1.2"/>
               <text x="19" y="21" text-anchor="middle" fill="#6b3e04" font-family="Georgia,serif" font-size="9" font-weight="900">₺</text>
             </svg>
@@ -8903,7 +8708,7 @@
           </div>
 
           <div class="bj21-crest">
-            <svg width="176" height="94" viewBox="0 0 196 108">
+            <svg width="132" height="66" viewBox="0 0 196 104">
               <defs>
                 <linearGradient id="bj21CrestG" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stop-color="#fff7c9"/><stop offset="40%" stop-color="#ebb948"/><stop offset="80%" stop-color="#9e6412"/><stop offset="100%" stop-color="#f7da7c"/>
@@ -8915,77 +8720,68 @@
                   <stop offset="0%" stop-color="#114d33"/><stop offset="100%" stop-color="#041c11"/>
                 </linearGradient>
               </defs>
-              <path d="M40,44 C26,34 14,38 8,47 C18,45 28,48 34,55 Z" fill="url(#bj21CrestG)"/>
-              <path d="M156,44 C170,34 182,38 188,47 C178,45 168,48 162,55 Z" fill="url(#bj21CrestG)"/>
-              <path d="M36,44 Q36,34 52,34 L144,34 Q160,34 160,44 L156,82 Q154,96 134,98 L62,98 Q42,96 40,82 Z" fill="url(#bj21CrestBg)" stroke="url(#bj21CrestG)" stroke-width="3.2"/>
-              <g transform="translate(65, 2)">
+              <path d="M36,42 Q36,32 52,32 L144,32 Q160,32 160,42 L156,80 Q154,94 134,96 L62,96 Q42,94 40,80 Z" fill="url(#bj21CrestBg)" stroke="url(#bj21CrestG)" stroke-width="3.2"/>
+              <g transform="translate(65, 0)">
                 <path d="M8,31 L3,12 L19,21 L33,6 L47,21 L63,12 L58,31 Z" fill="url(#bj21CrestG)" stroke="#6e4208" stroke-width="1"/>
-                <rect x="7" y="29" width="52" height="6.5" rx="2.5" fill="url(#bj21CrestG)" stroke="#6e4208" stroke-width="0.9"/>
-                <circle cx="3" cy="11" r="2.4" fill="#fff9d6"/><circle cx="33" cy="5" r="3" fill="#fff9d6"/><circle cx="63" cy="11" r="2.4" fill="#fff9d6"/>
+                <rect x="7" y="29" width="52" height="6" rx="2.5" fill="url(#bj21CrestG)"/>
                 <polygon points="33,17 37,22 33,27 29,22" fill="#e11d48" stroke="#fff3c4" stroke-width="0.7"/>
               </g>
-              <line x1="60" y1="53" x2="77" y2="53" stroke="#e8bc58" stroke-width="1.2"/>
-              <line x1="119" y1="53" x2="136" y2="53" stroke="#e8bc58" stroke-width="1.2"/>
-              <text x="98" y="58" text-anchor="middle" fill="url(#bj21CrestT)" font-family="Georgia,serif" font-size="16" font-weight="900" letter-spacing="1.5">VIP</text>
-              <text x="98" y="76" text-anchor="middle" fill="url(#bj21CrestT)" font-family="Georgia,serif" font-size="16.5" font-weight="900" letter-spacing="0.6">BLACKJACK</text>
-              <text x="98" y="95" text-anchor="middle" fill="url(#bj21CrestT)" font-family="Georgia,serif" font-size="18.5" font-weight="900" letter-spacing="1">21</text>
+              <text x="98" y="55" text-anchor="middle" fill="url(#bj21CrestT)" font-family="Georgia,serif" font-size="15.5" font-weight="900" letter-spacing="1.5">VIP</text>
+              <text x="98" y="73" text-anchor="middle" fill="url(#bj21CrestT)" font-family="Georgia,serif" font-size="16" font-weight="900" letter-spacing="0.5">BLACKJACK</text>
+              <text x="98" y="92" text-anchor="middle" fill="url(#bj21CrestT)" font-family="Georgia,serif" font-size="18" font-weight="900">21</text>
             </svg>
           </div>
         </div>
 
-        <!-- EMERALD VELVET PLAYING AREA -->
-        <div class="relative z-10 flex-1 flex flex-col items-center justify-between px-2 py-1.5">
+        <!-- EMERALD VELVET PLAYING AREA (ZERO-SCROLL PROPORTIONAL FLEX) -->
+        <div class="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-evenly px-2 py-0.5">
           <!-- KRUPİYE SECTION -->
-          <div class="flex flex-col items-center space-y-1.5 w-full">
-            <div class="flex items-center gap-1.5">
-              <svg width="18" height="20" viewBox="0 0 22 24" fill="#e8bc58"><path d="M18,21 C10,18 6,11 9,3 C11,6 12,10 11,13 C14,10 15,6 14,3 C17,8 17,15 18,21 Z" opacity="0.9"/></svg>
+          <div class="flex flex-col items-center gap-1 w-full">
+            <div class="flex items-center gap-1">
+              <svg width="14" height="16" viewBox="0 0 22 24" fill="#e8bc58"><path d="M18,21 C10,18 6,11 9,3 C11,6 12,10 11,13 C14,10 15,6 14,3 C17,8 17,15 18,21 Z" opacity="0.9"/></svg>
               <div class="bj21-dealer-plaque">KRUPİYE</div>
-              <svg width="18" height="20" viewBox="0 0 22 24" fill="#e8bc58" style="transform:scaleX(-1);"><path d="M18,21 C10,18 6,11 9,3 C11,6 12,10 11,13 C14,10 15,6 14,3 C17,8 17,15 18,21 Z" opacity="0.9"/></svg>
+              <svg width="14" height="16" viewBox="0 0 22 24" fill="#e8bc58" style="transform:scaleX(-1);"><path d="M18,21 C10,18 6,11 9,3 C11,6 12,10 11,13 C14,10 15,6 14,3 C17,8 17,15 18,21 Z" opacity="0.9"/></svg>
             </div>
-            <div class="flex items-center justify-center min-h-[104px] w-full">
+            <div class="flex items-center justify-center min-h-[88px] w-full">
               <span id="mg-bj-dealer-score" class="bj21-score-badge hidden">0</span>
               <div id="mg-bj-dealer-cards" class="flex items-center justify-center"></div>
             </div>
           </div>
 
           <!-- CURVED TURKISH GOLD FELT TEXT -->
-          <svg class="w-full max-w-[390px] h-[54px] -my-1 pointer-events-none" viewBox="0 0 412 68">
+          <svg class="w-full max-w-[360px] h-[38px] -my-1 pointer-events-none shrink-0" viewBox="0 0 412 58">
             <defs>
-              <path id="bj21Arc1" d="M 46,12 Q 206,60 366,12" />
-              <path id="bj21Arc2" d="M 28,28 Q 206,78 384,28" />
+              <path id="bj21Arc1" d="M 46,10 Q 206,52 366,10" />
+              <path id="bj21Arc2" d="M 28,24 Q 206,68 384,24" />
               <linearGradient id="bj21ArcG" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="#fff3b5"/><stop offset="55%" stop-color="#e5b84b"/><stop offset="100%" stop-color="#b57d1f"/>
               </linearGradient>
             </defs>
-            <text fill="url(#bj21ArcG)" font-family="Georgia,serif" font-size="16" font-weight="900" letter-spacing="1">
+            <text fill="url(#bj21ArcG)" font-family="Georgia,serif" font-size="15.5" font-weight="900" letter-spacing="1">
               <textPath href="#bj21Arc1" startOffset="50%" text-anchor="middle">BLACKJACK 3'E 2 ÖDER</textPath>
             </text>
-            <text fill="#e6cf8b" fill-opacity="0.9" font-family="Georgia,serif" font-size="9.2" font-weight="700" letter-spacing="0.6">
+            <text fill="#e6cf8b" fill-opacity="0.9" font-family="Georgia,serif" font-size="9" font-weight="700" letter-spacing="0.5">
               <textPath href="#bj21Arc2" startOffset="50%" text-anchor="middle">KRUPİYE 16'YA KADAR ÇEKER, 17'DE DURUR</textPath>
             </text>
           </svg>
 
-          <!-- OPEN-BOTTOM GOLDEN BETTING RING + 3D STACKED CASINO TOKENS -->
-          <div class="relative w-[150px] h-[106px] flex items-center justify-center">
-            <svg width="150" height="92" viewBox="0 0 154 98" class="absolute top-0 left-0 pointer-events-none">
+          <!-- GOLDEN BETTING RING + 3D STACKED TOKENS -->
+          <div class="relative w-[132px] h-[82px] flex items-center justify-center shrink-0">
+            <svg width="132" height="72" viewBox="0 0 154 98" class="absolute top-0 left-0 pointer-events-none">
               <defs>
                 <linearGradient id="bj21RingG" x1="0" y1="0" x2="1" y2="1">
                   <stop offset="0%" stop-color="#fff5c0"/><stop offset="45%" stop-color="#e3b142"/><stop offset="100%" stop-color="#9e6a14"/>
                 </linearGradient>
-                <radialGradient id="bj21RingH" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#f7d472" stop-opacity="0.24"/><stop offset="100%" stop-color="#f7d472" stop-opacity="0"/>
-                </radialGradient>
               </defs>
-              <circle cx="77" cy="49" r="46" fill="url(#bj21RingH)"/>
               <path d="M 40,85 A 45,45 0 1,1 114,85" fill="none" stroke="url(#bj21RingG)" stroke-width="3.6" stroke-linecap="round"/>
               <path d="M 46,79 A 38,38 0 1,1 108,79" fill="none" stroke="#fff3bf" stroke-opacity="0.45" stroke-width="1.2" stroke-linecap="round"/>
             </svg>
-            <div id="mg-bj-chip-stack" class="relative w-[112px] h-[78px] -mt-2 flex items-center justify-center"></div>
-            <div id="mg-bj-bet-mid" class="absolute bottom-0 left-1/2 -translate-x-1/2 font-sans text-sm font-black text-amber-200 drop-shadow whitespace-nowrap">0</div>
+            <div id="mg-bj-chip-stack" class="relative w-[100px] h-[64px] -mt-2 flex items-center justify-center"></div>
+            <div id="mg-bj-bet-mid" class="absolute bottom-0 left-1/2 -translate-x-1/2 font-sans text-xs font-black text-amber-200 drop-shadow whitespace-nowrap">100</div>
           </div>
 
           <!-- PLAYER CARDS + RADIANT TURKISH ROYAL CROWN SHIELD -->
-          <div class="relative w-full min-h-[112px] flex items-center justify-center my-1">
+          <div class="relative w-full min-h-[92px] flex items-center justify-center">
             <div id="mg-bj-player-shift" class="bj21-player-shift">
               <span id="mg-bj-player-score" class="bj21-score-badge hidden">0</span>
               <div id="mg-bj-player-hands" class="flex items-center justify-center"></div>
@@ -8993,7 +8789,7 @@
 
             <div id="mg-bj-result-shield" class="bj21-result-shield">
               <div class="bj21-rays"></div>
-              <svg width="148" height="140" viewBox="0 0 168 158">
+              <svg width="126" height="118" viewBox="0 0 168 158">
                 <defs>
                   <linearGradient id="bj21ShM" x1="0" y1="0" x2="1" y2="1">
                     <stop offset="0%" stop-color="#fff8d1"/><stop offset="32%" stop-color="#f0be4a"/><stop offset="68%" stop-color="#9e6210"/><stop offset="100%" stop-color="#fce083"/>
@@ -9016,7 +8812,7 @@
                 <path d="M84,42 L123,52 L120,94 Q117,120 84,132 Q51,120 48,94 L45,52 Z" fill="url(#bj21ShC)" stroke="#fff0b3" stroke-width="1.4"/>
                 <g transform="translate(51, 4)">
                   <path d="M8,33 L2,12 L19,22 L33,5 L47,22 L64,12 L58,33 Z" fill="url(#bj21ShM)" stroke="#6b3e06" stroke-width="1.1"/>
-                  <rect x="7" y="31" width="52" height="7" rx="3" fill="url(#bj21ShM)" stroke="#6b3e06" stroke-width="1"/>
+                  <rect x="7" y="31" width="52" height="7" rx="3" fill="url(#bj21ShM)"/>
                   <polygon points="33,17 37,22 33,27 29,22" fill="#e11d48" stroke="#fff3c4" stroke-width="0.8"/>
                 </g>
                 <text id="mg-bj-shield-num-s" x="84" y="101" text-anchor="middle" fill="#2b1402" font-family="Georgia,serif" font-size="44" font-weight="900" transform="translate(0,3)">21</text>
@@ -9034,9 +8830,9 @@
           </div>
         </div>
 
-        <!-- CURVED BRUSHED-GOLD & STITCHED LEATHER TABLE RAIL (3 GEM BUTTONS: KART ÇEK, DUR, x2 KATLA — BÖL REMOVED!) -->
+        <!-- CURVED BRUSHED-GOLD & STITCHED LEATHER TABLE RAIL -->
         <div class="bj21-rail-wrap">
-          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 412 196" preserveAspectRatio="none">
+          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 412 170" preserveAspectRatio="none">
             <defs>
               <linearGradient id="bj21RailG" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="#fff4bd"/><stop offset="28%" stop-color="#d8a33e"/><stop offset="68%" stop-color="#8b5a12"/><stop offset="100%" stop-color="#4d2e05"/>
@@ -9045,17 +8841,17 @@
                 <stop offset="0%" stop-color="#1d6547"/><stop offset="42%" stop-color="#0d3d29"/><stop offset="100%" stop-color="#051c12"/>
               </linearGradient>
             </defs>
-            <path d="M -10,16 Q 206,80 422,16 L 422,196 L -10,196 Z" fill="#04150d"/>
-            <path d="M -10,8 Q 206,74 422,8 L 422,42 Q 206,108 -10,42 Z" fill="url(#bj21RailG)"/>
-            <path d="M -10,36 Q 206,102 422,36 L 422,196 L -10,196 Z" fill="url(#bj21RailL)"/>
-            <path d="M 10,46 Q 206,108 402,46" fill="none" stroke="#e8bc58" stroke-opacity="0.5" stroke-width="1.3" stroke-dasharray="5 5"/>
+            <path d="M -10,14 Q 206,66 422,14 L 422,170 L -10,170 Z" fill="#04150d"/>
+            <path d="M -10,6 Q 206,60 422,6 L 422,36 Q 206,90 -10,36 Z" fill="url(#bj21RailG)"/>
+            <path d="M -10,30 Q 206,84 422,30 L 422,170 L -10,170 Z" fill="url(#bj21RailL)"/>
+            <path d="M 10,38 Q 206,90 402,38" fill="none" stroke="#e8bc58" stroke-opacity="0.5" stroke-width="1.2" stroke-dasharray="5 5"/>
           </svg>
 
-          <!-- 3 Tilted 3D Gem Action Buttons (NO SPLIT / BÖL) -->
-          <div id="mg-bj-play-bar" class="relative z-10 flex items-center justify-center gap-3.5 mb-2.5">
+          <!-- 3 Tilted 3D Gem Action Buttons (KART ÇEK, DUR, x2 KATLA) -->
+          <div id="mg-bj-play-bar" class="relative z-10 flex items-center justify-center gap-3 mb-2">
             <button id="btn-bj-hit" type="button" class="bj21-gem-btn bj21-btn-hit" disabled>
               <div class="bj21-gem-inner">
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" style="z-index:2;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="z-index:2;">
                   <rect x="4" y="3" width="13" height="17" rx="2.5" fill="#fff7d6" stroke="#166534" stroke-width="1.2"/>
                   <path d="M10.5 8v5M8 10.5h5" stroke="#15803d" stroke-width="2" stroke-linecap="round"/>
                   <circle cx="17.5" cy="17.5" r="4.5" fill="#4ade80" stroke="#fff" stroke-width="1.2"/>
@@ -9067,7 +8863,7 @@
 
             <button id="btn-bj-stand" type="button" class="bj21-gem-btn bj21-btn-stand" disabled>
               <div class="bj21-gem-inner">
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="#fff3cc" style="z-index:2;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff3cc" style="z-index:2;">
                   <path d="M18 11.5V6a1 1 0 0 0-2 0v4h-.5V4.5a1 1 0 0 0-2 0V10H13V3.5a1 1 0 0 0-2 0V10h-.5V5.5a1 1 0 0 0-2 0v7.8l-1.7-1.6a1.1 1.1 0 0 0-1.6 1.5l3.9 4.5A4.8 4.8 0 0 0 11.7 19h2.1A4.2 4.2 0 0 0 18 14.8v-3.3z"/>
                 </svg>
                 <span class="bj21-gem-lbl">DUR</span>
@@ -9076,20 +8872,42 @@
 
             <button id="btn-bj-double" type="button" class="bj21-gem-btn bj21-btn-double" disabled>
               <div class="bj21-gem-inner">
-                <span style="font-family:'Segoe UI',sans-serif;font-size:18px;font-weight:900;line-height:1;color:#fff9db;text-shadow:0 2px 4px rgba(0,0,0,0.75);z-index:2;">x2</span>
+                <span style="font-family:'Segoe UI',sans-serif;font-size:16px;font-weight:900;line-height:1;color:#fff9db;text-shadow:0 2px 4px rgba(0,0,0,0.75);z-index:2;">x2</span>
                 <span class="bj21-gem-lbl">KATLA</span>
               </div>
             </button>
           </div>
 
-          <!-- High-Graphics 5-Token Tray + Deal / Clear Controls -->
-          <div id="mg-bj-bet-bar" class="relative z-10 space-y-2">
+          <!-- High-Graphics 5-Token Tray (100, 1K, 5K, 25K, ÖZEL) + Temizle / MAX / DAĞIT -->
+          <div id="mg-bj-bet-bar" class="relative z-10 space-y-1.5">
             <div id="mg-bj-chip-tray" class="bj21-chip-tray"></div>
-            <div class="flex items-center justify-center gap-2 max-w-[316px] mx-auto">
-              <button id="btn-bj-clear" type="button" class="px-3 py-2 rounded-xl bg-rose-950/90 hover:bg-rose-900 border border-amber-300/60 text-amber-100 font-sans text-[11px] font-black shadow transition cursor-pointer">Temizle</button>
-              <button id="btn-bj-deal" type="button" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-600 hover:brightness-110 active:scale-[0.98] border-2 border-amber-300 text-white font-sans text-xs font-black tracking-wider shadow-lg transition cursor-pointer">
+            <div class="flex items-center justify-center gap-1.5 max-w-[320px] mx-auto">
+              <button id="btn-bj-clear" type="button" class="px-2.5 py-1.5 rounded-xl bg-rose-950/90 hover:bg-rose-900 border border-amber-300/60 text-amber-100 font-sans text-[10.5px] font-black shadow transition cursor-pointer shrink-0">Temizle</button>
+              <button id="btn-bj-max" type="button" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-b from-amber-400 to-amber-600 hover:brightness-110 active:scale-95 border border-yellow-200 text-stone-950 font-sans text-[10.5px] font-black shadow transition cursor-pointer shrink-0">MAX</button>
+              <button id="btn-bj-deal" type="button" class="flex-1 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-600 hover:brightness-110 active:scale-[0.98] border-2 border-amber-300 text-white font-sans text-[11px] font-black tracking-wide shadow-lg transition cursor-pointer whitespace-nowrap">
                 🃏 KARTLARI DAĞIT
               </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- INLINE CUSTOM TOKEN AMOUNT POPUP (ÖZEL TOKEN) -->
+        <div id="mg-bj-custom-modal" class="hidden absolute inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+          <div class="w-full max-w-[290px] rounded-2xl p-4 bg-gradient-to-b from-[#0f3f2a] via-[#072619] to-[#04160e] border-2 border-amber-300/80 shadow-2xl space-y-3 font-sans">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-black text-amber-200">🪙 Özel Token Tutarı</p>
+              <button id="btn-bj-custom-close" type="button" class="w-6 h-6 rounded-full bg-white/10 text-amber-100 text-xs font-black flex items-center justify-center">✕</button>
+            </div>
+            <input id="inp-bj-custom-val" type="number" min="100" max="10000000" step="100" inputmode="numeric" placeholder="En az 100 altın..." class="w-full px-3 py-2 rounded-xl bg-black/55 border border-amber-400/60 text-amber-100 text-sm font-black outline-none focus:border-amber-200" />
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" class="bj-custom-preset py-1 rounded-lg bg-emerald-900/80 border border-amber-300/40 text-amber-200 text-[10px] font-black" data-p="250">250</button>
+              <button type="button" class="bj-custom-preset py-1 rounded-lg bg-emerald-900/80 border border-amber-300/40 text-amber-200 text-[10px] font-black" data-p="2500">2.5K</button>
+              <button type="button" class="bj-custom-preset py-1 rounded-lg bg-emerald-900/80 border border-amber-300/40 text-amber-200 text-[10px] font-black" data-p="50000">50K</button>
+              <button type="button" class="bj-custom-preset py-1 rounded-lg bg-emerald-900/80 border border-amber-300/40 text-amber-200 text-[10px] font-black" data-p="100000">100K</button>
+            </div>
+            <div class="flex gap-2">
+              <button id="btn-bj-custom-cancel" type="button" class="flex-1 py-2 rounded-xl bg-white/10 text-slate-200 text-xs font-bold">Vazgeç</button>
+              <button id="btn-bj-custom-apply" type="button" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-stone-950 text-xs font-black shadow">Tokeni Ekle</button>
             </div>
           </div>
         </div>
@@ -41894,9 +41712,6 @@ ${shareUrl}`;
           document.getElementById('mg-roulette-result-card')?.classList.add('hidden');
           renderRouletteZones();
         });
-        socket.on('mg-olympus-result', (d) => {
-          if (typeof handleOlympusServerResult === 'function') handleOlympusServerResult(d);
-        });
         socket.on('mg-bj-state', (d) => {
           if (typeof handleBlackjackState === 'function') handleBlackjackState(d);
         });
@@ -41918,14 +41733,12 @@ ${shareUrl}`;
           hub: document.getElementById('mg-view-hub'),
           crash: document.getElementById('mg-view-crash'),
           roulette: document.getElementById('mg-view-roulette'),
-          olympus: document.getElementById('mg-view-olympus'),
           blackjack: document.getElementById('mg-view-blackjack')
         };
         const tabs = {
           hub: document.getElementById('mg-tab-hub'),
           crash: document.getElementById('mg-tab-crash'),
           roulette: document.getElementById('mg-tab-roulette'),
-          olympus: document.getElementById('mg-tab-olympus'),
           blackjack: document.getElementById('mg-tab-blackjack')
         };
         Object.keys(views).forEach(k => {
@@ -41943,9 +41756,6 @@ ${shareUrl}`;
         }
         if (tab === 'roulette') {
           renderRouletteHistory(); renderRouletteLivePlayers(); renderRouletteZones();
-        }
-        if (tab === 'olympus' && typeof initOlympusBoardIfNeeded === 'function') {
-          initOlympusBoardIfNeeded();
         }
         if (tab === 'blackjack' && typeof renderBlackjackTable === 'function') {
           renderBlackjackTable();
@@ -41999,8 +41809,7 @@ ${shareUrl}`;
       });
       document.getElementById('btn-voice-open-minigames')?.addEventListener('click', () => window.openMiniGamesShell('hub'));
       document.getElementById('btn-hero-minigames')?.addEventListener('click', () => window.openMiniGamesShell('hub'));
-      document.getElementById('btn-lobby-mg-crash')?.addEventListener('click', () => window.openMiniGamesShell('crash'));
-      document.getElementById('btn-lobby-mg-roulette')?.addEventListener('click', () => window.openMiniGamesShell('roulette'));
+      document.getElementById('btn-lobby-minigames-icon')?.addEventListener('click', () => window.openMiniGamesShell('hub'));
       document.getElementById('mg-hub-open-crash')?.addEventListener('click', () => setMiniGameTab('crash'));
       document.getElementById('mg-hub-open-roulette')?.addEventListener('click', () => setMiniGameTab('roulette'));
       document.getElementById('mg-tab-hub')?.addEventListener('click', () => setMiniGameTab('hub'));
@@ -42051,380 +41860,13 @@ ${shareUrl}`;
       });
 
       // =========================================================
-      // V206: OLYMPUS TUMBLE (6x5) HIGH-GRAPHICS CLIENT ENGINE
-      // =========================================================
-      const OLY_SYMBOLS = [
-        { ico: '💎', bg: 'radial-gradient(circle at 32% 28%, #38bdf8, #1d4ed8 65%, #0f172a)', bd: 'rgba(56,189,248,0.55)' },
-        { ico: '💚', bg: 'radial-gradient(circle at 32% 28%, #4ade80, #15803d 65%, #052e16)', bd: 'rgba(74,222,128,0.55)' },
-        { ico: '💛', bg: 'radial-gradient(circle at 32% 28%, #fde047, #ca8a04 65%, #422006)', bd: 'rgba(250,204,21,0.55)' },
-        { ico: '💜', bg: 'radial-gradient(circle at 32% 28%, #c084fc, #7e22ce 65%, #2e1065)', bd: 'rgba(192,132,252,0.55)' },
-        { ico: '❤️', bg: 'radial-gradient(circle at 32% 28%, #fb7185, #be123c 65%, #4c0519)', bd: 'rgba(251,113,133,0.55)' },
-        { ico: '🏆', bg: 'radial-gradient(circle at 32% 28%, #fcd34d, #b45309 65%, #451a03)', bd: 'rgba(251,191,36,0.72)' },
-        { ico: '💍', bg: 'radial-gradient(circle at 32% 28%, #f472b6, #9d174d 65%, #3b0764)', bd: 'rgba(244,114,182,0.72)' },
-        { ico: '⏳', bg: 'radial-gradient(circle at 32% 28%, #22d3ee, #0e7490 65%, #083344)', bd: 'rgba(34,211,238,0.72)' },
-        { ico: '👑', bg: 'radial-gradient(circle at 32% 28%, #fef08a, #d97706 62%, #78350f)', bd: 'rgba(254,240,138,0.92)' },
-        { ico: '⚡', bg: 'radial-gradient(circle at 32% 28%, #fef08a, #ea580c 60%, #7c2d12)', bd: '#fef08a', isScatter: true },
-        { ico: '✨', bg: 'radial-gradient(circle at 32% 28%, #34d399, #059669 60%, #064e3b)', bd: '#6ee7b7', isMult: true }
-      ];
-      const OLY_OFF_PAY = {
-        0: [0.25, 0.75, 2.0], 1: [0.40, 0.90, 4.0], 2: [0.50, 1.00, 5.0],
-        3: [0.80, 1.20, 8.0], 4: [1.00, 1.50, 10.0], 5: [1.50, 2.00, 12.0],
-        6: [2.00, 5.00, 15.0], 7: [2.50, 10.0, 25.0], 8: [10.0, 25.0, 50.0]
-      };
-      const oly = {
-        bet: 1000,
-        spinning: false,
-        turbo: false,
-        auto: false,
-        freeSpins: 0,
-        globalMult: 0,
-        boardReady: false,
-        pendingGold: null
-      };
-
-      function playOlyTone(freq, dur, type) {
-        try {
-          if (!soundEnabled) return;
-          const ac = mgAudio.ensure();
-          if (!ac) return;
-          const o = ac.createOscillator(), g = ac.createGain();
-          o.type = type || 'triangle';
-          o.frequency.setValueAtTime(freq, ac.currentTime);
-          g.gain.setValueAtTime(0.11, ac.currentTime);
-          g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
-          o.connect(g); g.connect(ac.destination);
-          o.start(); o.stop(ac.currentTime + dur);
-        } catch (_) {}
-      }
-
-      function getOlyMultStyle(m) {
-        if (m >= 50) return { bg: 'radial-gradient(circle at 32% 28%, #fef08a, #dc2626 62%, #450a0a)', bd: '#fef08a' };
-        if (m >= 20) return { bg: 'radial-gradient(circle at 32% 28%, #e879f9, #9333ea 62%, #3b0764)', bd: '#f0abfc' };
-        if (m >= 8)  return { bg: 'radial-gradient(circle at 32% 28%, #38bdf8, #1d4ed8 62%, #172554)', bd: '#7dd3fc' };
-        return { bg: 'radial-gradient(circle at 32% 28%, #4ade80, #15803d 62%, #052e16)', bd: '#86efac' };
-      }
-
-      function renderOlympusCell(cell, idx, dropDelayMs) {
-        const sym = OLY_SYMBOLS[cell.s] || OLY_SYMBOLS[0];
-        const el = document.createElement('div');
-        el.className = 'oly-cell' + (dropDelayMs >= 0 ? ' is-drop' : '');
-        el.dataset.idx = String(idx);
-        if (dropDelayMs >= 0) el.style.animationDelay = dropDelayMs + 'ms';
-        if (cell.s === 10) {
-          const ms = getOlyMultStyle(cell.m || 2);
-          el.style.background = ms.bg;
-          el.style.borderColor = ms.bd;
-          el.innerHTML = `<span class="oly-mult-badge">${cell.m || 2}x</span>`;
-        } else if (cell.s === 9) {
-          el.style.background = sym.bg;
-          el.style.borderColor = sym.bd;
-          el.innerHTML = `<span class="oly-gem-ico">⚡</span><span class="oly-scatter-tag">SCATTER</span>`;
-        } else {
-          el.style.background = sym.bg;
-          el.style.borderColor = sym.bd;
-          el.innerHTML = `<span class="oly-gem-ico">${sym.ico}</span>`;
-        }
-        return el;
-      }
-
-      function renderOlympusGrid(grid, withDrop) {
-        const wrap = document.getElementById('mg-olympus-grid');
-        if (!wrap) return;
-        const frag = document.createDocumentFragment();
-        for (let i = 0; i < 30; i++) {
-          const col = i % 6;
-          const row = Math.floor(i / 6);
-          const delay = withDrop ? (col * 28 + (4 - row) * 14) : -1;
-          frag.appendChild(renderOlympusCell(grid[i] || { s: 0, m: 0 }, i, delay));
-        }
-        wrap.innerHTML = '';
-        wrap.appendChild(frag);
-      }
-
-      function updateOlympusControls() {
-        const btn = document.getElementById('btn-mg-oly-spin');
-        const fsBadge = document.getElementById('mg-oly-fs-badge');
-        const fsCnt = document.getElementById('mg-oly-fs-cnt');
-        if (fsBadge) fsBadge.classList.toggle('hidden', oly.freeSpins <= 0);
-        if (fsCnt) fsCnt.textContent = String(oly.freeSpins);
-        if (!btn) return;
-        if (oly.spinning) {
-          btn.disabled = true;
-          btn.textContent = '⚡ DÖNÜYOR...';
-          btn.className = 'w-full py-3 rounded-2xl bg-slate-800/90 border border-amber-400/40 text-amber-200 text-sm font-black cursor-default';
-        } else if (oly.freeSpins > 0) {
-          btn.disabled = false;
-          btn.textContent = `🎁 ÜCRETSİZ DÖNDÜR (${oly.freeSpins} Kaldı)`;
-          btn.className = 'w-full py-3 rounded-2xl bg-gradient-to-r from-fuchsia-500 via-purple-500 to-amber-400 hover:brightness-110 active:scale-[0.98] border border-amber-200 text-white text-sm font-black shadow-[0_6px_22px_rgba(217,70,239,0.55)] transition cursor-pointer';
-        } else {
-          btn.disabled = false;
-          btn.textContent = `⚡ DÖNDÜR (${fmtShort(oly.bet)} 🪙)`;
-          btn.className = 'w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-500 to-orange-500 hover:brightness-110 active:scale-[0.98] border border-amber-200/80 text-[#1c1004] text-sm font-black shadow-[0_6px_22px_rgba(245,158,11,0.5)] transition cursor-pointer';
-        }
-      }
-
-      function initOlympusBoardIfNeeded() {
-        if (oly.boardReady) { updateOlympusControls(); return; }
-        oly.boardReady = true;
-        const initGrid = Array.from({ length: 30 }, () => ({ s: cryptoRandInt(9), m: 0 }));
-        initGrid[7] = { s: 9, m: 0 };
-        initGrid[14] = { s: 10, m: 10 };
-        initGrid[22] = { s: 8, m: 0 };
-        renderOlympusGrid(initGrid, false);
-        updateOlympusControls();
-      }
-
-      function runOfflineOlympusSpin(betAmt, isFS) {
-        const roll = () => {
-          const r = cryptoRandInt(100);
-          if (r < 3) return { s: 9, m: 0 };
-          if (r < 6) {
-            const mp = [2, 2, 3, 3, 5, 8, 10, 15, 25, 50];
-            return { s: 10, m: mp[cryptoRandInt(mp.length)] };
-          }
-          return { s: cryptoRandInt(9), m: 0 };
-        };
-        let grid = Array.from({ length: 30 }, roll);
-        const steps = [];
-        let rawWin = 0;
-        for (let c = 0; c < 12; c++) {
-          const counts = {};
-          for (let i = 0; i < 30; i++) {
-            const s = grid[i].s;
-            if (s <= 8) { if (!counts[s]) counts[s] = []; counts[s].push(i); }
-          }
-          const wins = [], rem = new Set();
-          let stepWin = 0;
-          for (const [ks, idxs] of Object.entries(counts)) {
-            if (idxs.length >= 8) {
-              const t = OLY_OFF_PAY[Number(ks)];
-              const m = idxs.length >= 12 ? t[2] : (idxs.length >= 10 ? t[1] : t[0]);
-              const pay = Math.round(betAmt * m);
-              stepWin += pay;
-              wins.push({ s: Number(ks), count: idxs.length, payout: pay });
-              idxs.forEach(x => rem.add(x));
-            }
-          }
-          if (!wins.length) {
-            steps.push({ grid: grid.map(x => ({ ...x })), wins: [], removed: [], stepWin: 0 });
-            break;
-          }
-          rawWin += stepWin;
-          steps.push({ grid: grid.map(x => ({ ...x })), wins, removed: Array.from(rem), stepWin });
-          const next = new Array(30);
-          for (let col = 0; col < 6; col++) {
-            const surv = [];
-            for (let row = 4; row >= 0; row--) {
-              if (!rem.has(row * 6 + col)) surv.push(grid[row * 6 + col]);
-            }
-            let wr = 4;
-            for (const x of surv) next[(wr--) * 6 + col] = x;
-            while (wr >= 0) next[(wr--) * 6 + col] = roll();
-          }
-          grid = next;
-        }
-        let sc = 0, bMult = 0, mOrbs = [];
-        for (let i = 0; i < 30; i++) {
-          if (grid[i].s === 9) sc++;
-          else if (grid[i].s === 10) { bMult += grid[i].m; mOrbs.push({ idx: i, m: grid[i].m }); }
-        }
-        const fsAward = (!isFS && sc >= 4) ? 10 : ((isFS && sc >= 3) ? 5 : 0);
-        const scWin = (!isFS && sc >= 4) ? Math.round(betAmt * (sc >= 6 ? 10 : (sc === 5 ? 5 : 3))) : 0;
-        let nextGMult = isFS ? oly.globalMult : 0;
-        let appliedMult = 1;
-        if (rawWin > 0) {
-          if (isFS) { nextGMult += bMult; appliedMult = Math.max(1, nextGMult); }
-          else appliedMult = Math.max(1, bMult);
-        }
-        const totalWin = Math.round(rawWin * appliedMult) + scWin;
-        let remFS = Math.max(0, (isFS ? oly.freeSpins - 1 : 0) + fsAward);
-        return {
-          ok: true, betAmount: betAmt, wasFreeSpin: isFS, steps,
-          rawTumbleWin: rawWin, boardMultSum: bMult, appliedMult, multOrbs: mOrbs,
-          scatterCount: sc, scatterWin: scWin, freeSpinsAwarded: fsAward,
-          freeSpinsRemaining: remFS, globalMult: remFS > 0 ? nextGMult : 0, totalWin
-        };
-      }
-
-      const olySleep = (ms) => new Promise(r => setTimeout(r, ms));
-      async function playOlympusAnimation(d) {
-        const speed = oly.turbo ? 0.55 : 1;
-        const winEl = document.getElementById('mg-oly-win');
-        const multEl = document.getElementById('mg-oly-mult');
-        const stEl = document.getElementById('mg-oly-status');
-        const banner = document.getElementById('mg-olympus-banner');
-        const bTitle = document.getElementById('mg-oly-banner-title');
-        const bVal = document.getElementById('mg-oly-banner-val');
-        const bSub = document.getElementById('mg-oly-banner-sub');
-        if (banner) banner.classList.add('hidden');
-        if (winEl) winEl.textContent = '0';
-        if (multEl) multEl.textContent = (d.wasFreeSpin && oly.globalMult > 0 ? oly.globalMult : 1) + 'x';
-        if (stEl) stEl.textContent = d.wasFreeSpin ? '🎁 Ücretsiz Döndürme!' : '⚡ Mücevherler düşüyor...';
-
-        let runningWin = 0;
-        const steps = Array.isArray(d.steps) ? d.steps : [];
-        for (let si = 0; si < steps.length; si++) {
-          const st = steps[si];
-          renderOlympusGrid(st.grid, true);
-          playOlyTone(280 + si * 45, 0.08, 'sine');
-          await olySleep(Math.round(340 * speed));
-          if (st.removed && st.removed.length > 0) {
-            const gridEl = document.getElementById('mg-olympus-grid');
-            st.removed.forEach(idx => {
-              gridEl?.querySelector(`.oly-cell[data-idx="${idx}"]`)?.classList.add('is-win');
-            });
-            runningWin += Number(st.stepWin || 0);
-            if (winEl) winEl.textContent = runningWin.toLocaleString('tr-TR');
-            if (stEl) stEl.textContent = `💥 Kombo #${si + 1}: +${Number(st.stepWin || 0).toLocaleString('tr-TR')} 🪙`;
-            playOlyTone(520 + si * 90, 0.16, 'triangle');
-            await olySleep(Math.round(420 * speed));
-            st.removed.forEach(idx => {
-              const c = gridEl?.querySelector(`.oly-cell[data-idx="${idx}"]`);
-              if (c) { c.classList.remove('is-win'); c.classList.add('is-pop'); }
-            });
-            await olySleep(Math.round(230 * speed));
-          }
-        }
-
-        // Ignite Multiplier Orbs if there was a tumble win!
-        if (d.rawTumbleWin > 0 && d.multOrbs && d.multOrbs.length > 0) {
-          const gridEl = document.getElementById('mg-olympus-grid');
-          d.multOrbs.forEach(o => {
-            gridEl?.querySelector(`.oly-cell[data-idx="${o.idx}"]`)?.classList.add('is-mult-ignite');
-          });
-          if (multEl) multEl.textContent = d.appliedMult + 'x';
-          if (stEl) stEl.textContent = `⚡ ZEUS ÇARPANI: ${d.appliedMult}x AKTİF!`;
-          playOlyTone(880, 0.25, 'sawtooth');
-          await olySleep(Math.round(520 * speed));
-        }
-
-        oly.freeSpins = Number(d.freeSpinsRemaining || 0);
-        oly.globalMult = Number(d.globalMult || 0);
-        if (multEl) multEl.textContent = (oly.freeSpins > 0 && oly.globalMult > 0 ? oly.globalMult : (d.appliedMult || 1)) + 'x';
-        if (winEl) winEl.textContent = Number(d.totalWin || 0).toLocaleString('tr-TR');
-
-        if (typeof d.gold === 'number') {
-          setExactMyGold(d.gold);
-        } else if (d.totalWin > 0) {
-          adjustMyGold(d.totalWin, false);
-        }
-
-        if (d.freeSpinsAwarded > 0 && banner) {
-          if (bTitle) bTitle.textContent = '⚡ SCATTER BONUSU! ⚡';
-          if (bVal) bVal.textContent = `+${d.freeSpinsAwarded} FREE SPIN`;
-          if (bSub) bSub.textContent = d.totalWin > 0 ? `Anlık Kazanç: +${d.totalWin.toLocaleString('tr-TR')} 🪙` : 'Çarpanlar birikerek artar!';
-          banner.classList.remove('hidden');
-          mgAudio.playWinChime();
-          await olySleep(Math.round(1400 * speed));
-          banner.classList.add('hidden');
-        } else if (d.totalWin >= d.betAmount * 5 && banner) {
-          if (bTitle) bTitle.textContent = d.totalWin >= d.betAmount * 20 ? '👑 MEGA ZEUS KAZANCI 👑' : '⚡ SÜPER KAZANÇ ⚡';
-          if (bVal) bVal.textContent = `+${d.totalWin.toLocaleString('tr-TR')} 🪙`;
-          if (bSub) bSub.textContent = d.appliedMult > 1 ? `${d.appliedMult}x Çarpan ile!` : 'Harika kombo!';
-          banner.classList.remove('hidden');
-          mgAudio.playWinChime();
-          await olySleep(Math.round(1250 * speed));
-          banner.classList.add('hidden');
-        } else if (d.totalWin > 0) {
-          mgAudio.playWinChime();
-          if (stEl) stEl.textContent = `✅ Kazanç: +${d.totalWin.toLocaleString('tr-TR')} 🪙`;
-        } else {
-          if (stEl) stEl.textContent = '8+ aynı mücevher kazanır!';
-        }
-
-        oly.spinning = false;
-        updateOlympusControls();
-
-        if (shellOpen && activeTab === 'olympus' && (oly.auto || oly.freeSpins > 0)) {
-          setTimeout(() => {
-            if (shellOpen && activeTab === 'olympus' && !oly.spinning && (oly.auto || oly.freeSpins > 0)) {
-              triggerOlympusSpin();
-            }
-          }, oly.turbo ? 260 : 520);
-        }
-      }
-
-      function handleOlympusServerResult(d) {
-        if (!d) return;
-        if (d.rejected) {
-          oly.spinning = false;
-          oly.auto = false;
-          document.getElementById('btn-mg-oly-auto')?.classList.remove('bg-amber-500/40', 'border-amber-300', 'text-amber-200');
-          if (typeof d.gold === 'number') setExactMyGold(d.gold);
-          if (typeof showToast === 'function') showToast(`🪙 ${d.reason || 'Yeterli altının yok!'}`, 'warn');
-          updateOlympusControls();
-          return;
-        }
-        playOlympusAnimation(d);
-      }
-
-      function triggerOlympusSpin() {
-        if (oly.spinning) return;
-        const isFS = oly.freeSpins > 0;
-        const myGold = getMyGold();
-        if (!isFS && (myGold <= 0 || myGold < oly.bet)) {
-          oly.auto = false;
-          if (typeof showToast === 'function') showToast(`🪙 Yeterli altının yok! (Mevcut: ${myGold.toLocaleString('tr-TR')} 🪙)`, 'warn');
-          updateOlympusControls();
-          return;
-        }
-        oly.spinning = true;
-        updateOlympusControls();
-        const isOnline = typeof socket !== 'undefined' && socket && socket.connected;
-        if (!isFS) adjustMyGold(-oly.bet, isOnline);
-        if (isOnline) {
-          const pid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : 'SELF';
-          socket.emit('mg_olympus_spin', {
-            token: getMyAuthToken(),
-            playerId: pid,
-            amount: oly.bet
-          });
-        } else {
-          const res = runOfflineOlympusSpin(oly.bet, isFS);
-          setTimeout(() => playOlympusAnimation(res), 80);
-        }
-      }
-
-      document.getElementById('mg-hub-open-olympus')?.addEventListener('click', () => setMiniGameTab('olympus'));
-      document.getElementById('mg-tab-olympus')?.addEventListener('click', () => setMiniGameTab('olympus'));
-      document.getElementById('btn-mg-oly-spin')?.addEventListener('click', triggerOlympusSpin);
-      document.querySelectorAll('.oly-bet-pill').forEach(btn => {
-        btn.addEventListener('click', () => {
-          if (oly.spinning) return;
-          document.querySelectorAll('.oly-bet-pill').forEach(b => b.classList.remove('is-selected'));
-          btn.classList.add('is-selected');
-          oly.bet = Number(btn.dataset.val) || 1000;
-          mgAudio.playChipClick();
-          updateOlympusControls();
-        });
-      });
-      document.getElementById('btn-mg-oly-turbo')?.addEventListener('click', () => {
-        oly.turbo = !oly.turbo;
-        const b = document.getElementById('btn-mg-oly-turbo');
-        if (b) {
-          b.className = oly.turbo
-            ? 'px-2 py-1.5 rounded-xl bg-amber-500/35 border border-amber-300 text-[10px] font-black text-amber-200 transition'
-            : 'px-2 py-1.5 rounded-xl bg-white/10 border border-white/15 text-[10px] font-black text-slate-200 transition';
-        }
-      });
-      document.getElementById('btn-mg-oly-auto')?.addEventListener('click', () => {
-        oly.auto = !oly.auto;
-        const b = document.getElementById('btn-mg-oly-auto');
-        if (b) {
-          b.className = oly.auto
-            ? 'px-2 py-1.5 rounded-xl bg-amber-500/35 border border-amber-300 text-[10px] font-black text-amber-200 transition'
-            : 'px-2 py-1.5 rounded-xl bg-white/10 border border-white/15 text-[10px] font-black text-slate-200 transition';
-        }
-        if (oly.auto && !oly.spinning) triggerOlympusSpin();
-      });
-
-      // =========================================================
-      // V208: VIP BLACKJACK 21 — ULTRA-REALISTIC TURKISH CLIENT ENGINE (100% CRYPTO RANDOM 6-DECK SHOE, NO SPLIT)
+      // V209: VIP BLACKJACK 21 — SEQUENTIAL CARD DEAL + 3D FLIP + MIN 100 + MAX + CUSTOM TOKEN
       // =========================================================
       const bj = {
         phase: 'betting', // 'betting' | 'playing' | 'settled'
-        pendingBet: 25000,
-        pendingChips: [25000],
+        pendingBet: 100,
+        pendingChips: [100],
+        customTokenVal: 50000,
         dealerCards: [],
         dealerScore: 0,
         dealerHidden: false,
@@ -42435,28 +41877,33 @@ ${shareUrl}`;
         canStand: false,
         canDouble: false,
         busy: false,
+        animating: false,
+        animGen: 0,
         offlineSession: null,
         offlineShoe: [],
-        prevDealerLen: 0,
-        prevDealerHidden: true,
-        prevPlayerLen: 0,
-        prevPhase: 'betting'
+        shownDealerCount: 0,
+        shownDealerHoleOpen: false,
+        shownPlayerCount: 0
       };
 
       const BJ21_TRAY_CHIPS = [
-        { val: 500,   id: 'bj500', label: '500', cTop: '#334155', cMid: '#1e293b', cDark: '#090d16', stripe: '#f5d379' },
-        { val: 1000,  id: 'bj1k',  label: '1K',  cTop: '#3b82f6', cMid: '#1d4ed8', cDark: '#172554', stripe: '#f8fafc' },
-        { val: 5000,  id: 'bj5k',  label: '5K',  cTop: '#ef4444', cMid: '#b91c1c', cDark: '#450a0a', stripe: '#fef08a' },
-        { val: 10000, id: 'bj10k', label: '10K', cTop: '#a855f7', cMid: '#7e22ce', cDark: '#3b0764', stripe: '#f8fafc' },
-        { val: 25000, id: 'bj25k', label: '25K', cTop: '#22c55e', cMid: '#15803d', cDark: '#052e16', stripe: '#fef08a' }
+        { val: 100,   id: 'bj100', label: '100',  cTop: '#334155', cMid: '#1e293b', cDark: '#090d16', stripe: '#f5d379', isCustom: false },
+        { val: 1000,  id: 'bj1k',  label: '1K',   cTop: '#3b82f6', cMid: '#1d4ed8', cDark: '#172554', stripe: '#f8fafc', isCustom: false },
+        { val: 5000,  id: 'bj5k',  label: '5K',   cTop: '#ef4444', cMid: '#b91c1c', cDark: '#450a0a', stripe: '#fef08a', isCustom: false },
+        { val: 25000, id: 'bj25k', label: '25K',  cTop: '#22c55e', cMid: '#15803d', cDark: '#052e16', stripe: '#fef08a', isCustom: false },
+        { val: 0,     id: 'bjcst', label: 'ÖZEL', cTop: '#f59e0b', cMid: '#b45309', cDark: '#451a03', stripe: '#fffbeb', isCustom: true  }
       ];
 
+      const bjWait = (ms) => new Promise(r => setTimeout(r, ms));
+
       function bj21ChipMeta(val) {
-        return BJ21_TRAY_CHIPS.find(c => c.val === val) || BJ21_TRAY_CHIPS[4];
+        const exact = BJ21_TRAY_CHIPS.find(c => !c.isCustom && c.val === val);
+        if (exact) return exact;
+        return { val, id: 'bjcst', label: fmtShort(val), cTop: '#f59e0b', cMid: '#b45309', cDark: '#451a03', stripe: '#fffbeb', isCustom: true };
       }
 
       function bj21Create3DTokenSVG(meta) {
-        return `<svg width="38" height="28" viewBox="0 0 40 30">
+        return `<svg width="34" height="25" viewBox="0 0 40 30">
           <path d="M3,12 L3,19 A17,9.5 0 0,0 37,19 L37,12 Z" fill="${meta.cDark}" stroke="#1a1206" stroke-width="0.6"/>
           <rect x="6" y="15.5" width="3.5" height="5" rx="0.6" fill="${meta.stripe}" opacity="0.9"/>
           <rect x="14" y="18.2" width="4" height="5.2" rx="0.6" fill="${meta.stripe}" opacity="0.95"/>
@@ -42465,9 +41912,67 @@ ${shareUrl}`;
           <ellipse cx="20" cy="12" rx="17" ry="9.5" fill="${meta.cMid}" stroke="#fff0b5" stroke-width="1"/>
           <ellipse cx="20" cy="12" rx="14.5" ry="7.8" fill="none" stroke="${meta.stripe}" stroke-width="2.4" stroke-dasharray="3.5 5.6"/>
           <ellipse cx="20" cy="12" rx="10.2" ry="5.5" fill="${meta.cTop}" stroke="#f5d379" stroke-width="0.9"/>
-          <ellipse cx="16" cy="9.5" rx="6" ry="2.2" fill="#ffffff" fill-opacity="0.24"/>
-          <text x="20" y="14.2" text-anchor="middle" fill="#fffdf0" font-family="Segoe UI,sans-serif" font-size="6.8" font-weight="900">${meta.label}</text>
+          <text x="20" y="14.2" text-anchor="middle" fill="#fffdf0" font-family="Segoe UI,sans-serif" font-size="6.4" font-weight="900">${meta.label}</text>
         </svg>`;
+      }
+
+      function openBjCustomTokenModal() {
+        if (bj.phase === 'playing' || bj.animating) return;
+        const m = document.getElementById('mg-bj-custom-modal');
+        const inp = document.getElementById('inp-bj-custom-val');
+        if (!m || !inp) return;
+        inp.value = String(bj.customTokenVal || 1000);
+        m.classList.remove('hidden');
+        setTimeout(() => { inp.focus(); inp.select(); }, 40);
+      }
+      function closeBjCustomTokenModal() {
+        document.getElementById('mg-bj-custom-modal')?.classList.add('hidden');
+      }
+
+      function addBjBetAmount(v) {
+        if (bj.phase === 'playing' || bj.animating) return;
+        v = Math.floor(Number(v) || 0);
+        if (v < 100) {
+          if (typeof showToast === 'function') showToast('🪙 En az 100 altın bahis yapabilirsin!', 'warn');
+          return;
+        }
+        if (bj.phase === 'settled') {
+          bjResetTableToBetting();
+        }
+        const myG = getMyGold();
+        if (bj.pendingBet + v > myG) {
+          if (typeof showToast === 'function') showToast('🪙 Yeterli altının yok!', 'warn');
+          return;
+        }
+        if (bj.pendingBet + v > 10000000) {
+          if (typeof showToast === 'function') showToast('🪙 Maksimum bahis 10.000.000 altındır!', 'warn');
+          return;
+        }
+        bj.pendingBet += v;
+        bj.pendingChips.push(v);
+        mgAudio.playChipClick();
+        renderBlackjackStaticChrome();
+      }
+
+      function bjResetTableToBetting() {
+        bj.animGen++;
+        bj.animating = false;
+        bj.phase = 'betting';
+        bj.dealerCards = [];
+        bj.hands = [];
+        bj.pendingBet = 0;
+        bj.pendingChips = [];
+        bj.shownDealerCount = 0;
+        bj.shownDealerHoleOpen = false;
+        bj.shownPlayerCount = 0;
+        const dWrap = document.getElementById('mg-bj-dealer-cards');
+        const pWrap = document.getElementById('mg-bj-player-hands');
+        if (dWrap) dWrap.innerHTML = '<span class="font-sans text-[10px] font-bold text-emerald-100/50">Kartlar dağıtılmaya hazır</span>';
+        if (pWrap) pWrap.innerHTML = '<span class="font-sans text-[10px] font-bold text-emerald-100/55">Aşağıdan token seçip KARTLARI DAĞIT butonuna bas</span>';
+        document.getElementById('mg-bj-dealer-score')?.classList.add('hidden');
+        document.getElementById('mg-bj-player-score')?.classList.add('hidden');
+        document.getElementById('mg-bj-player-shift')?.classList.remove('has-shield');
+        document.getElementById('mg-bj-result-shield')?.classList.remove('show');
       }
 
       function initBlackjackChipTray() {
@@ -42475,8 +41980,8 @@ ${shareUrl}`;
         if (!tray || tray.dataset.inited === '1') return;
         tray.dataset.inited = '1';
         tray.innerHTML = BJ21_TRAY_CHIPS.map((ch, idx) => `
-          <button type="button" class="bj21-tray-btn mg-bj-chip ${idx === 4 ? 'is-active' : ''}" data-val="${ch.val}">
-            <svg width="46" height="46" viewBox="0 0 48 48">
+          <button type="button" class="bj21-tray-btn mg-bj-chip ${idx === 0 ? 'is-active' : ''}" data-val="${ch.val}" data-custom="${ch.isCustom ? '1' : '0'}">
+            <svg width="42" height="42" viewBox="0 0 48 48">
               <defs>
                 <radialGradient id="tg_${ch.id}" cx="35%" cy="28%" r="72%">
                   <stop offset="0%" stop-color="${ch.cTop}"/><stop offset="55%" stop-color="${ch.cMid}"/><stop offset="100%" stop-color="${ch.cDark}"/>
@@ -42489,40 +41994,26 @@ ${shareUrl}`;
               <circle cx="24" cy="24" r="19.5" fill="none" stroke="${ch.stripe}" stroke-width="4.2" stroke-dasharray="4.2 11.1"/>
               <circle cx="24" cy="24" r="16.2" fill="none" stroke="#fff0b3" stroke-opacity="0.65" stroke-width="0.9" stroke-dasharray="2 2"/>
               <circle cx="24" cy="24" r="13.8" fill="${ch.cDark}" stroke="url(#tm_${ch.id})" stroke-width="1.4"/>
-              <path d="M12,18 A13,13 0 0,1 36,18" fill="none" stroke="#ffffff" stroke-opacity="0.32" stroke-width="2" stroke-linecap="round"/>
               <path d="M20,17 L19.5,14 L22,15.5 L24,13.5 L26,15.5 L28.5,14 L28,17 Z" fill="#f5d379"/>
-              <text x="24" y="29" text-anchor="middle" fill="#ffffff" font-family="Segoe UI,sans-serif" font-size="10.2" font-weight="900">${ch.label}</text>
+              <text id="${ch.isCustom ? 'mg-bj-custom-chip-lbl' : ''}" x="24" y="29" text-anchor="middle" fill="#ffffff" font-family="Segoe UI,sans-serif" font-size="${ch.isCustom ? '8.2' : '9.8'}" font-weight="900">${ch.isCustom ? '✎ ÖZEL' : ch.label}</text>
             </svg>
           </button>`).join('');
 
         tray.querySelectorAll('.mg-bj-chip').forEach(btn => {
           btn.addEventListener('click', () => {
-            if (bj.phase === 'playing') return;
-            const v = Number(btn.dataset.val) || 1000;
+            if (bj.phase === 'playing' || bj.animating) return;
             tray.querySelectorAll('.mg-bj-chip').forEach(b => b.classList.remove('is-active'));
             btn.classList.add('is-active');
-            if (bj.phase === 'settled') {
-              bj.phase = 'betting';
-              bj.dealerCards = [];
-              bj.hands = [];
-              bj.pendingBet = 0;
-              bj.pendingChips = [];
-              bj.prevDealerLen = 0;
-              bj.prevPlayerLen = 0;
-            }
-            if (bj.pendingBet + v > getMyGold()) {
-              if (typeof showToast === 'function') showToast('🪙 Yeterli altının yok!', 'warn');
+            if (btn.dataset.custom === '1') {
+              openBjCustomTokenModal();
               return;
             }
-            bj.pendingBet += v;
-            bj.pendingChips.push(v);
-            mgAudio.playChipClick();
-            renderBlackjackTable();
+            addBjBetAmount(Number(btn.dataset.val) || 100);
           });
         });
       }
 
-      const BJ21_CARD_BACK_SVG = `<svg width="72" height="102" viewBox="0 0 78 110">
+      const BJ21_CARD_BACK_SVG = `<svg width="100%" height="100%" viewBox="0 0 78 110">
         <defs>
           <linearGradient id="bj21CbG" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#fff4b8"/><stop offset="45%" stop-color="#e3af3e"/><stop offset="100%" stop-color="#9e6410"/>
@@ -42538,12 +42029,9 @@ ${shareUrl}`;
         <path d="M67,23 C67,13 60,11 51,11 C59,15 62,18 62,26 Z" fill="url(#bj21CbG)" opacity="0.9"/>
         <path d="M11,87 C11,97 18,99 27,99 C19,95 16,92 16,84 Z" fill="url(#bj21CbG)" opacity="0.9"/>
         <path d="M67,87 C67,97 60,99 51,99 C59,95 62,92 62,84 Z" fill="url(#bj21CbG)" opacity="0.9"/>
-        <path d="M22,26 Q39,14 56,26 Q39,22 22,26 Z" fill="url(#bj21CbG)" opacity="0.88"/>
-        <path d="M22,84 Q39,96 56,84 Q39,88 22,84 Z" fill="url(#bj21CbG)" opacity="0.88"/>
         <circle cx="39" cy="55" r="17.5" fill="#120c05" stroke="url(#bj21CbG)" stroke-width="1.6"/>
         <path d="M29,60 L27,49 L34,54 L39,46 L44,54 L51,49 L49,60 Z" fill="url(#bj21CbG)"/>
         <rect x="29" y="61" width="20" height="2.6" rx="1" fill="url(#bj21CbG)"/>
-        <circle cx="39" cy="44.8" r="1.4" fill="#fff9d6"/>
       </svg>`;
 
       const BJ21_PIP_GRIDS = {
@@ -42563,7 +42051,7 @@ ${shareUrl}`;
         if (suit === 'S') {
           return `<g transform="${tr}"><path d="M0,-8 C4,-3 7,0 7,3.2 C7,5.5 5,6.8 3,6.8 C1.6,6.8 0.7,6.1 0,5.2 C-0.7,6.1 -1.6,6.8 -3,6.8 C-5,6.8 -7,5.5 -7,3.2 C-7,0 -4,-3 0,-8 Z" fill="#18181b"/><path d="M-0.8,4.5 L-2.4,8.5 L2.4,8.5 L0.8,4.5 Z" fill="#18181b"/></g>`;
         } else if (suit === 'H') {
-          return `<g transform="${tr}"><path d="M0,7.5 C-3,4.5 -7.2,1.5 -7.2,-2.5 C-7.2,-5.4 -5,-7.2 -2.6,-7.2 C-1.1,-7.2 0,-6.2 0,-5 C0,-6.2 1.1,-7.2 2.6,-7.2 C5,-7.2 7.2,-5.4 7.2,-2.5 C7.2,1.5 3,4.5 0,7.5 Z" fill="#b91c1c"/><path d="M-4.6,-2.4 C-4.6,-4 -3.4,-5 -2.2,-5" stroke="#f87171" stroke-width="1" fill="none" stroke-linecap="round"/></g>`;
+          return `<g transform="${tr}"><path d="M0,7.5 C-3,4.5 -7.2,1.5 -7.2,-2.5 C-7.2,-5.4 -5,-7.2 -2.6,-7.2 C-1.1,-7.2 0,-6.2 0,-5 C0,-6.2 1.1,-7.2 2.6,-7.2 C5,-7.2 7.2,-5.4 7.2,-2.5 C7.2,1.5 3,4.5 0,7.5 Z" fill="#b91c1c"/></g>`;
         } else if (suit === 'D') {
           return `<g transform="${tr}"><polygon points="0,-8.2 6.2,0 0,8.2 -6.2,0" fill="#b91c1c"/><polygon points="0,-6.5 4.2,0 0,0" fill="#ef4444" opacity="0.65"/></g>`;
         }
@@ -42581,23 +42069,20 @@ ${shareUrl}`;
           <path d="M20,55 L22,42 Q39,37 56,42 L58,55 Z" fill="${primary}"/>
           <path d="M27,55 L29,43 L49,43 L51,55 Z" fill="${secondary}"/>
           <path d="M29,46 L49,54 M29,54 L49,46 M39,43 L39,55" stroke="#f5c956" stroke-width="1.2"/>
-          <polygon points="39,46 42.5,50 39,54 35.5,50" fill="#f5c956"/>
           <path d="M27,42 Q39,46.5 51,42 L49,38 Q39,41 29,38 Z" fill="#ffffff" stroke="#d9a74a" stroke-width="0.8"/>
           <ellipse cx="39" cy="30.5" rx="7.5" ry="8.5" fill="#fce0c2" stroke="#9c6b43" stroke-width="0.6"/>
           ${!isQ && !isJ ? '<path d="M31.5,32 Q32.5,40.5 39,41.5 Q45.5,40.5 46.5,32 Q43,35.5 39,35.5 Q35,35.5 31.5,32 Z" fill="#e5e7eb" stroke="#9ca3af" stroke-width="0.5"/>' : ''}
           ${isQ ? '<path d="M31,28 Q29,36 32,40 M47,28 Q49,36 46,40" stroke="#78350f" stroke-width="2.2" fill="none" stroke-linecap="round"/>' : ''}
           <circle cx="36.2" cy="29.5" r="0.95" fill="#1f2937"/><circle cx="41.8" cy="29.5" r="0.95" fill="#1f2937"/>
           ${isJ
-            ? `<path d="M30,24 Q39,17 48,24 L46,27 L32,27 Z" fill="${primary}" stroke="#f5c542" stroke-width="1"/><circle cx="39" cy="22" r="1.5" fill="#f5c542"/>`
-            : `<path d="M30,24 L29,16.5 L34.5,20.5 L39,14.5 L43.5,20.5 L49,16.5 L48,24 Z" fill="#f5c542" stroke="#855107" stroke-width="0.7"/><rect x="30" y="23" width="18" height="2.4" fill="#d99b26"/><circle cx="39" cy="19.5" r="1.3" fill="#dc2626"/>`
+            ? `<path d="M30,24 Q39,17 48,24 L46,27 L32,27 Z" fill="${primary}" stroke="#f5c542" stroke-width="1"/>`
+            : `<path d="M30,24 L29,16.5 L34.5,20.5 L39,14.5 L43.5,20.5 L49,16.5 L48,24 Z" fill="#f5c542" stroke="#855107" stroke-width="0.7"/><rect x="30" y="23" width="18" height="2.4" fill="#d99b26"/>`
           }
-          <text x="25" y="25" fill="${gCol}" font-size="9.5" font-family="Georgia,serif">${glyph}</text>
-          <path d="M53,22 L54.6,22 L54.6,42 L53,42 Z" fill="#cbd5e1"/><rect x="50.5" y="39" width="6.5" height="1.6" fill="#eab308"/>`;
+          <text x="25" y="25" fill="${gCol}" font-size="9.5" font-family="Georgia,serif">${glyph}</text>`;
         return `<g>
           <rect x="17" y="13" width="44" height="84" rx="2" fill="#fbf5e6" stroke="#b8862b" stroke-width="1.2"/>
           ${half}<g transform="rotate(180 39 55)">${half}</g>
           <line x1="19" y1="55" x2="59" y2="55" stroke="#d9a74a" stroke-width="1.4"/>
-          <polygon points="39,51.5 43.5,55 39,58.5 34.5,55" fill="#f5c542" stroke="#78350f" stroke-width="0.6"/>
         </g>`;
       }
 
@@ -42621,7 +42106,7 @@ ${shareUrl}`;
             BJ21_PIP_GRIDS[rank].map(([x, y, fl]) => bj21PipSVG(suit, x, y, 0.92, !!fl)).join('');
         }
         const rSz = rank === '10' ? 12.2 : 14.2;
-        return `<svg width="72" height="102" viewBox="0 0 78 110">
+        return `<svg width="100%" height="100%" viewBox="0 0 78 110">
           <text x="9.5" y="17.5" text-anchor="middle" fill="${color}" font-family="Georgia,serif" font-size="${rSz}" font-weight="900" letter-spacing="-0.8">${rank}</text>
           ${bj21PipSVG(suit, 9.5, 26.5, 0.52, false)}
           ${art}
@@ -42632,21 +42117,17 @@ ${shareUrl}`;
         </svg>`;
       }
 
-      function bj21MakeCardSlot(c, animateDeal, flipNow, tiltDeg) {
+      function bj21MakeCardSlot(c, tiltDeg) {
         const isHidden = !c || c.r === '?';
         const slot = document.createElement('div');
-        slot.className = 'bj21-card-slot' + (animateDeal ? ' bj21-deal-anim' : '');
+        slot.className = 'bj21-card-slot bj21-deal-anim';
         slot.style.setProperty('--bj-tilt', tiltDeg + 'deg');
-        if (!animateDeal) slot.style.transform = `rotateZ(${tiltDeg}deg)`;
         const inner = document.createElement('div');
-        inner.className = 'bj21-card-inner' + (!isHidden && !flipNow ? ' is-open' : '');
+        inner.className = 'bj21-card-inner'; // Always starts face-down! Flipped explicitly via .is-open!
         inner.innerHTML = `
           <div class="bj21-card-face bj21-card-front">${isHidden ? '' : bj21CardFaceSVG(c.r, c.s)}</div>
           <div class="bj21-card-face bj21-card-back">${BJ21_CARD_BACK_SVG}</div>`;
         slot.appendChild(inner);
-        if (!isHidden && flipNow) {
-          requestAnimationFrame(() => setTimeout(() => inner.classList.add('is-open'), 130));
-        }
         return slot;
       }
 
@@ -42654,7 +42135,7 @@ ${shareUrl}`;
         const layer = document.getElementById('mg-bj-confetti');
         if (!layer) return;
         const colors = ['#fff5b8', '#f5c542', '#eab308', '#fbbf24', '#ffffff', '#d97706'];
-        for (let i = 0; i < 32; i++) {
+        for (let i = 0; i < 28; i++) {
           const bit = document.createElement('div');
           bit.className = 'bj21-confetti-bit';
           bit.style.width = (4 + Math.random() * 5) + 'px';
@@ -42663,14 +42144,14 @@ ${shareUrl}`;
           bit.style.top = (48 + (Math.random() - 0.5) * 18) + '%';
           bit.style.background = colors[i % colors.length];
           const ang = Math.random() * Math.PI * 2;
-          const r1 = 28 + Math.random() * 44;
-          const r2 = 70 + Math.random() * 95;
+          const r1 = 24 + Math.random() * 40;
+          const r2 = 64 + Math.random() * 88;
           bit.style.setProperty('--dx1', (Math.cos(ang) * r1).toFixed(1) + 'px');
-          bit.style.setProperty('--dy1', (Math.sin(ang) * r1 - 20).toFixed(1) + 'px');
+          bit.style.setProperty('--dy1', (Math.sin(ang) * r1 - 18).toFixed(1) + 'px');
           bit.style.setProperty('--dx2', (Math.cos(ang) * r2).toFixed(1) + 'px');
-          bit.style.setProperty('--dy2', (Math.sin(ang) * r2 + 36).toFixed(1) + 'px');
+          bit.style.setProperty('--dy2', (Math.sin(ang) * r2 + 32).toFixed(1) + 'px');
           layer.appendChild(bit);
-          setTimeout(() => bit.remove(), 1400);
+          setTimeout(() => bit.remove(), 1350);
         }
       }
 
@@ -42679,11 +42160,10 @@ ${shareUrl}`;
         if (!wrap) return;
         const chips = bj.pendingChips.slice(-12);
         if (!chips.length) {
-          wrap.innerHTML = '<span class="font-sans text-[10px] font-black text-amber-200/60">TOKEN SEÇ</span>';
+          wrap.innerHTML = '<span class="font-sans text-[9.5px] font-black text-amber-200/60">TOKEN SEÇ</span>';
           return;
         }
-        // Group chips into up to 4 neat 3D cylindrical towers inside the golden betting ring
-        const towers = [[10, 34], [38, 18], [30, 44], [60, 36]];
+        const towers = [[8, 28], [34, 14], [26, 36], [54, 28]];
         const counts = [0, 0, 0, 0];
         wrap.innerHTML = '';
         chips.forEach((v, idx) => {
@@ -42693,140 +42173,233 @@ ${shareUrl}`;
           const el = document.createElement('div');
           el.className = 'bj21-chip-3d';
           el.style.left = tx + 'px';
-          el.style.top = (ty - h * 4.8) + 'px';
+          el.style.top = (ty - h * 4.2) + 'px';
           el.style.zIndex = String(10 + ty + h);
           el.innerHTML = bj21Create3DTokenSVG(bj21ChipMeta(v));
           wrap.appendChild(el);
         });
       }
 
-      function renderBlackjackTable() {
+      function renderBlackjackStaticChrome() {
         initBlackjackChipTray();
         const gEl = document.getElementById('mg-bj-gold');
         const bTop = document.getElementById('mg-bj-bet-top');
         const bMid = document.getElementById('mg-bj-bet-mid');
-        const dScoreEl = document.getElementById('mg-bj-dealer-score');
-        const dCardsEl = document.getElementById('mg-bj-dealer-cards');
-        const pScoreEl = document.getElementById('mg-bj-player-score');
-        const pHandsEl = document.getElementById('mg-bj-player-hands');
-        const pShift = document.getElementById('mg-bj-player-shift');
-        const shield = document.getElementById('mg-bj-result-shield');
-        const sNum = document.getElementById('mg-bj-shield-num');
-        const sNumS = document.getElementById('mg-bj-shield-num-s');
-        const sRib = document.getElementById('mg-bj-shield-ribbon');
-
         const activeBet = bj.phase === 'betting' ? bj.pendingBet : bj.totalBet;
         if (gEl) gEl.textContent = getMyGold().toLocaleString('tr-TR');
         if (bTop) bTop.textContent = activeBet.toLocaleString('tr-TR');
         if (bMid) bMid.textContent = activeBet.toLocaleString('tr-TR');
-
         renderBlackjackChipStack();
 
-        // Dealer cards (preserve existing cards, animate new deals & hole-card 3D flip!)
-        if (dCardsEl) {
-          dCardsEl.innerHTML = '';
-          if (bj.dealerCards.length) {
-            bj.dealerCards.forEach((c, idx) => {
-              const isNew = idx >= bj.prevDealerLen || bj.prevPhase === 'betting';
-              const isHoleFlip = idx === 1 && bj.prevDealerHidden && !bj.dealerHidden && c.r !== '?';
-              const slot = bj21MakeCardSlot(c, isNew, isNew || isHoleFlip, idx === 0 ? -1 : 1);
-              dCardsEl.appendChild(slot);
-            });
-          } else {
-            dCardsEl.innerHTML = '<span class="font-sans text-[10px] font-bold text-emerald-100/50">Kartlar dağıtılmaya hazır</span>';
-          }
-        }
-        if (dScoreEl) {
-          dScoreEl.classList.toggle('hidden', !bj.dealerCards.length);
-          dScoreEl.textContent = String(bj.dealerScore || 0);
-        }
-
-        // Player cards
-        const hand = bj.hands[0] || null;
-        if (pHandsEl) {
-          pHandsEl.innerHTML = '';
-          if (!hand || !hand.cards.length) {
-            pHandsEl.innerHTML = '<span class="font-sans text-[10px] font-bold text-emerald-100/55">Aşağıdan token seçip KARTLARI DAĞIT butonuna bas</span>';
-          } else {
-            hand.cards.forEach((c, ci) => {
-              const isNew = ci >= bj.prevPlayerLen || bj.prevPhase === 'betting';
-              const tilt = (ci - (hand.cards.length - 1) / 2) * 4;
-              pHandsEl.appendChild(bj21MakeCardSlot(c, isNew, isNew, tilt));
-            });
-          }
-        }
-
-        const isSettled = bj.phase === 'settled' && hand;
-        if (pScoreEl) {
-          pScoreEl.classList.toggle('hidden', !hand || !hand.cards.length || isSettled);
-          if (hand) pScoreEl.textContent = String(hand.score || 0);
-        }
-
-        // 3 Gem Action Buttons (NO SPLIT)
+        const locked = bj.busy || bj.animating;
         const hitB = document.getElementById('btn-bj-hit');
         const standB = document.getElementById('btn-bj-stand');
         const dblB = document.getElementById('btn-bj-double');
         const dealB = document.getElementById('btn-bj-deal');
         const betBar = document.getElementById('mg-bj-bet-bar');
 
-        if (hitB) hitB.disabled = !(bj.phase === 'playing' && bj.canHit && !bj.busy);
-        if (standB) standB.disabled = !(bj.phase === 'playing' && bj.canStand && !bj.busy);
-        if (dblB) dblB.disabled = !(bj.phase === 'playing' && bj.canDouble && !bj.busy);
+        if (hitB) hitB.disabled = !(bj.phase === 'playing' && bj.canHit && !locked);
+        if (standB) standB.disabled = !(bj.phase === 'playing' && bj.canStand && !locked);
+        if (dblB) dblB.disabled = !(bj.phase === 'playing' && bj.canDouble && !locked);
 
         if (betBar) {
-          betBar.style.opacity = bj.phase === 'playing' ? '0.45' : '1';
-          betBar.style.pointerEvents = bj.phase === 'playing' ? 'none' : 'auto';
+          betBar.style.opacity = (bj.phase === 'playing' || bj.animating) ? '0.42' : '1';
+          betBar.style.pointerEvents = (bj.phase === 'playing' || bj.animating) ? 'none' : 'auto';
         }
         if (dealB) {
-          dealB.disabled = bj.phase === 'playing' || bj.busy || bj.pendingBet <= 0;
-          dealB.textContent = isSettled
+          dealB.disabled = bj.phase === 'playing' || locked || bj.pendingBet < 100;
+          dealB.textContent = bj.phase === 'settled'
             ? `🃏 YENİ EL DAĞIT (${fmtShort(bj.pendingBet)} 🪙)`
             : `🃏 KARTLARI DAĞIT (${fmtShort(bj.pendingBet)} 🪙)`;
         }
-
-        // Radiant Turkish Royal Crown Result Shield
-        if (shield && pShift) {
-          if (isSettled) {
-            let bigNum = String(hand.score || 21);
-            let ribTxt = 'KAZANDIN!';
-            let celebrate = false;
-            if (hand.outcome === 'blackjack') {
-              bigNum = '21'; ribTxt = 'BLACKJACK!'; celebrate = true;
-            } else if (hand.outcome === 'win') {
-              bigNum = String(hand.score); ribTxt = 'KAZANDIN!'; celebrate = true;
-            } else if (hand.outcome === 'push') {
-              bigNum = String(hand.score); ribTxt = 'BERABERE!';
-            } else if (hand.outcome === 'bust') {
-              bigNum = String(hand.score); ribTxt = 'YANDIN!';
-            } else {
-              bigNum = String(bj.dealerScore || hand.score); ribTxt = 'KRUPİYE ALDI';
-            }
-            if (sNum) sNum.textContent = bigNum;
-            if (sNumS) sNumS.textContent = bigNum;
-            if (sRib) sRib.textContent = ribTxt;
-            pShift.classList.add('has-shield');
-            shield.classList.add('show');
-            if (celebrate && bj.prevPhase !== 'settled') bj21SpawnConfetti();
-          } else {
-            pShift.classList.remove('has-shield');
-            shield.classList.remove('show');
-          }
-        }
-
-        bj.prevDealerLen = bj.dealerCards.length;
-        bj.prevDealerHidden = bj.dealerHidden;
-        bj.prevPlayerLen = hand ? hand.cards.length : 0;
-        bj.prevPhase = bj.phase;
       }
 
-      // 100% Cryptographically Random 6-Deck Offline Shoe (Fisher-Yates + Web Crypto)
+      function renderBlackjackTable() {
+        renderBlackjackStaticChrome();
+        if (bj.phase === 'betting' && !bj.dealerCards.length && !bj.hands.length) {
+          const dWrap = document.getElementById('mg-bj-dealer-cards');
+          const pWrap = document.getElementById('mg-bj-player-hands');
+          if (dWrap && !dWrap.children.length) dWrap.innerHTML = '<span class="font-sans text-[10px] font-bold text-emerald-100/50">Kartlar dağıtılmaya hazır</span>';
+          if (pWrap && !pWrap.children.length) pWrap.innerHTML = '<span class="font-sans text-[10px] font-bold text-emerald-100/55">Aşağıdan token seçip KARTLARI DAĞIT butonuna bas</span>';
+        }
+      }
+
+      function bjShowResultBanner(hand) {
+        const pScoreEl = document.getElementById('mg-bj-player-score');
+        const pShift = document.getElementById('mg-bj-player-shift');
+        const shield = document.getElementById('mg-bj-result-shield');
+        const sNum = document.getElementById('mg-bj-shield-num');
+        const sNumS = document.getElementById('mg-bj-shield-num-s');
+        const sRib = document.getElementById('mg-bj-shield-ribbon');
+        if (!hand || !shield || !pShift) return;
+
+        if (pScoreEl) pScoreEl.classList.add('hidden');
+        let bigNum = String(hand.score || 21);
+        let ribTxt = 'KAZANDIN!';
+        let celebrate = false;
+        if (hand.outcome === 'blackjack') {
+          bigNum = '21'; ribTxt = 'BLACKJACK!'; celebrate = true;
+        } else if (hand.outcome === 'win') {
+          bigNum = String(hand.score); ribTxt = 'KAZANDIN!'; celebrate = true;
+        } else if (hand.outcome === 'push') {
+          bigNum = String(hand.score); ribTxt = 'BERABERE!';
+        } else if (hand.outcome === 'bust') {
+          bigNum = String(hand.score); ribTxt = 'YANDIN!';
+        } else {
+          bigNum = String(bj.dealerScore || hand.score); ribTxt = 'KRUPİYE ALDI';
+        }
+        if (sNum) sNum.textContent = bigNum;
+        if (sNumS) sNumS.textContent = bigNum;
+        if (sRib) sRib.textContent = ribTxt;
+        pShift.classList.add('has-shield');
+        shield.classList.add('show');
+        if (celebrate) {
+          bj21SpawnConfetti();
+          mgAudio.playWinChime();
+        }
+      }
+
+      // SEQUENTIAL CARD DEALING & 3D FLIP ANIMATOR
+      async function animateBlackjackState(d) {
+        const gen = ++bj.animGen;
+        const alive = () => gen === bj.animGen;
+
+        const dWrap = document.getElementById('mg-bj-dealer-cards');
+        const pWrap = document.getElementById('mg-bj-player-hands');
+        const dScoreEl = document.getElementById('mg-bj-dealer-score');
+        const pScoreEl = document.getElementById('mg-bj-player-score');
+        const pShift = document.getElementById('mg-bj-player-shift');
+        const shield = document.getElementById('mg-bj-result-shield');
+        const hand = (d.hands && d.hands[0]) ? d.hands[0] : null;
+        const dCards = d.dealerCards || [];
+        const pCards = hand ? (hand.cards || []) : [];
+
+        bj.animating = true;
+        renderBlackjackStaticChrome();
+
+        // CASE A: INITIAL DEAL (0 cards currently shown -> deal 1-by-1 face-down, then flip open!)
+        if (bj.shownPlayerCount === 0 && pCards.length >= 2 && dCards.length >= 2) {
+          if (dWrap) dWrap.innerHTML = '';
+          if (pWrap) pWrap.innerHTML = '';
+          if (dScoreEl) dScoreEl.classList.add('hidden');
+          if (pScoreEl) pScoreEl.classList.add('hidden');
+          if (pShift) pShift.classList.remove('has-shield');
+          if (shield) shield.classList.remove('show');
+
+          // 1) Player Card 1 slides face-down
+          const pSlot0 = bj21MakeCardSlot(pCards[0], -4);
+          if (pWrap) pWrap.appendChild(pSlot0);
+          mgAudio.playChipClick();
+          await bjWait(220); if (!alive()) return;
+
+          // 2) Dealer Card 1 slides face-down
+          const dSlot0 = bj21MakeCardSlot(dCards[0], -1);
+          if (dWrap) dWrap.appendChild(dSlot0);
+          mgAudio.playChipClick();
+          await bjWait(220); if (!alive()) return;
+
+          // 3) Player Card 2 slides face-down
+          const pSlot1 = bj21MakeCardSlot(pCards[1], 4);
+          if (pWrap) pWrap.appendChild(pSlot1);
+          mgAudio.playChipClick();
+          await bjWait(220); if (!alive()) return;
+
+          // 4) Dealer Card 2 (hole card) slides face-down
+          const dSlot1 = bj21MakeCardSlot(dCards[1], 1);
+          if (dWrap) dWrap.appendChild(dSlot1);
+          mgAudio.playChipClick();
+          await bjWait(260); if (!alive()) return;
+
+          // 5) Sequential 3D Card Flips!
+          pSlot0.querySelector('.bj21-card-inner')?.classList.add('is-open');
+          await bjWait(190); if (!alive()) return;
+
+          dSlot0.querySelector('.bj21-card-inner')?.classList.add('is-open');
+          if (dScoreEl) {
+            dScoreEl.textContent = String(_bjScore([dCards[0]]));
+            dScoreEl.classList.remove('hidden');
+          }
+          await bjWait(190); if (!alive()) return;
+
+          pSlot1.querySelector('.bj21-card-inner')?.classList.add('is-open');
+          if (pScoreEl) {
+            pScoreEl.textContent = String(_bjScore([pCards[0], pCards[1]]));
+            pScoreEl.classList.remove('hidden');
+          }
+          await bjWait(220); if (!alive()) return;
+
+          bj.shownPlayerCount = 2;
+          bj.shownDealerCount = 2;
+          bj.shownDealerHoleOpen = false;
+        }
+
+        // CASE B: ADDITIONAL PLAYER CARDS (HIT or DOUBLE) — deal 1-by-1 & flip
+        while (bj.shownPlayerCount < pCards.length) {
+          const idx = bj.shownPlayerCount;
+          const slot = bj21MakeCardSlot(pCards[idx], 4 + (idx - 1) * 2);
+          if (pWrap) pWrap.appendChild(slot);
+          mgAudio.playChipClick();
+          await bjWait(240); if (!alive()) return;
+          slot.querySelector('.bj21-card-inner')?.classList.add('is-open');
+          bj.shownPlayerCount++;
+          if (pScoreEl) {
+            pScoreEl.textContent = String(_bjScore(pCards.slice(0, bj.shownPlayerCount)));
+            pScoreEl.classList.remove('hidden');
+          }
+          await bjWait(260); if (!alive()) return;
+        }
+
+        // CASE C: DEALER REVEAL & SEQUENTIAL DRAWS (WHEN SETTLED)
+        if (d.phase === 'settled') {
+          // Flip dealer hole card (index 1) in 3D if it was hidden
+          if (!bj.shownDealerHoleOpen && dWrap && dWrap.children[1] && dCards[1] && dCards[1].r !== '?') {
+            const holeEl = dWrap.children[1];
+            const front = holeEl.querySelector('.bj21-card-front');
+            if (front && !front.innerHTML.trim()) {
+              front.innerHTML = bj21CardFaceSVG(dCards[1].r, dCards[1].s);
+            }
+            await bjWait(160); if (!alive()) return;
+            holeEl.querySelector('.bj21-card-inner')?.classList.add('is-open');
+            bj.shownDealerHoleOpen = true;
+            if (dScoreEl) {
+              dScoreEl.textContent = String(_bjScore(dCards.slice(0, 2)));
+              dScoreEl.classList.remove('hidden');
+            }
+            await bjWait(420); if (!alive()) return;
+          }
+
+          // Deal each additional dealer card (3rd, 4th, ...) one by one & flip!
+          while (bj.shownDealerCount < dCards.length) {
+            const idx = bj.shownDealerCount;
+            const slot = bj21MakeCardSlot(dCards[idx], 1.5);
+            if (dWrap) dWrap.appendChild(slot);
+            mgAudio.playChipClick();
+            await bjWait(240); if (!alive()) return;
+            slot.querySelector('.bj21-card-inner')?.classList.add('is-open');
+            bj.shownDealerCount++;
+            if (dScoreEl) {
+              dScoreEl.textContent = String(_bjScore(dCards.slice(0, bj.shownDealerCount)));
+              dScoreEl.classList.remove('hidden');
+            }
+            await bjWait(320); if (!alive()) return;
+          }
+
+          if (typeof d.gold === 'number') setExactMyGold(d.gold);
+          bjShowResultBanner(hand);
+        } else {
+          if (typeof d.gold === 'number') setExactMyGold(d.gold);
+        }
+
+        bj.animating = false;
+        renderBlackjackStaticChrome();
+      }
+
+      // 100% Cryptographically Random 6-Deck Offline Shoe
       const _bjSuits = ['S', 'H', 'D', 'C'];
       const _bjRanks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
       function _bjBuildCryptoShoe() {
         const shoe = [];
-        for (let d = 0; d < 6; d++) {
-          for (const s of _bjSuits) for (const r of _bjRanks) shoe.push({ r, s });
-        }
+        for (let d = 0; d < 6; d++) for (const s of _bjSuits) for (const r of _bjRanks) shoe.push({ r, s });
         const buf = new Uint32Array(shoe.length);
         window.crypto.getRandomValues(buf);
         for (let i = shoe.length - 1; i > 0; i--) {
@@ -42839,10 +42412,10 @@ ${shareUrl}`;
         if (!bj.offlineShoe || bj.offlineShoe.length < 52) bj.offlineShoe = _bjBuildCryptoShoe();
         return bj.offlineShoe.pop();
       }
-      function _bjVal(c) { return c.r === 'A' ? 11 : (['K','Q','J','10'].includes(c.r) ? 10 : Number(c.r)); }
+      function _bjVal(c) { return c.r === 'A' ? 11 : (['K','Q','J','10'].includes(c.r) ? 10 : Number(c.r) || 0); }
       function _bjScore(cs) {
         let t = 0, a = 0;
-        cs.forEach(c => { if (c.r === 'A') { t += 11; a++; } else t += _bjVal(c); });
+        cs.forEach(c => { if (!c || c.r === '?') return; if (c.r === 'A') { t += 11; a++; } else t += _bjVal(c); });
         while (t > 21 && a > 0) { t -= 10; a--; }
         return t;
       }
@@ -42887,7 +42460,7 @@ ${shareUrl}`;
         if (d.rejected) {
           if (typeof d.gold === 'number') setExactMyGold(d.gold);
           if (typeof showToast === 'function') showToast(`🪙 ${d.reason || 'Yeterli altının yok!'}`, 'warn');
-          renderBlackjackTable();
+          renderBlackjackStaticChrome();
           return;
         }
         bj.phase = d.phase || 'betting';
@@ -42900,28 +42473,25 @@ ${shareUrl}`;
         bj.canHit = Boolean(d.canHit);
         bj.canStand = Boolean(d.canStand);
         bj.canDouble = Boolean(d.canDouble);
-        if (typeof d.gold === 'number') setExactMyGold(d.gold);
-        if (bj.phase === 'settled' && bj.totalPayout > bj.totalBet) {
-          mgAudio.playWinChime();
-        } else {
-          mgAudio.playChipClick();
-        }
-        renderBlackjackTable();
+        animateBlackjackState(d);
       }
 
       function triggerBlackjackDeal() {
-        if (bj.phase === 'playing' || bj.busy) return;
+        if (bj.phase === 'playing' || bj.busy || bj.animating) return;
         const bet = bj.pendingBet;
         const myGold = getMyGold();
-        if (bet <= 0 || myGold < bet) {
+        if (bet < 100) {
+          if (typeof showToast === 'function') showToast('🪙 En az 100 altın bahis yapabilirsin!', 'warn');
+          return;
+        }
+        if (myGold < bet) {
           if (typeof showToast === 'function') showToast(`🪙 Yeterli altının yok! (Mevcut: ${myGold.toLocaleString('tr-TR')} 🪙)`, 'warn');
           return;
         }
         bj.busy = true;
-        bj.prevDealerLen = 0;
-        bj.prevDealerHidden = true;
-        bj.prevPlayerLen = 0;
-        bj.prevPhase = 'betting';
+        bj.shownDealerCount = 0;
+        bj.shownDealerHoleOpen = false;
+        bj.shownPlayerCount = 0;
         mgAudio.playChipClick();
         const isOnline = typeof socket !== 'undefined' && socket && socket.connected;
         adjustMyGold(-bet, isOnline);
@@ -42942,8 +42512,9 @@ ${shareUrl}`;
       }
 
       function triggerBlackjackAction(action) {
-        if (bj.phase !== 'playing' || bj.busy) return;
+        if (bj.phase !== 'playing' || bj.busy || bj.animating) return;
         bj.busy = true;
+        renderBlackjackStaticChrome();
         const isOnline = typeof socket !== 'undefined' && socket && socket.connected;
         if (isOnline) {
           const pid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).toUpperCase() : 'SELF';
@@ -42959,6 +42530,7 @@ ${shareUrl}`;
           } else if (action === 'double') {
             if (getMyGold() < cur.bet) {
               bj.busy = false;
+              renderBlackjackStaticChrome();
               if (typeof showToast === 'function') showToast('🪙 İkiye katlamak için yeterli altının yok!', 'warn');
               return;
             }
@@ -42973,15 +42545,43 @@ ${shareUrl}`;
       document.getElementById('mg-hub-open-blackjack')?.addEventListener('click', () => setMiniGameTab('blackjack'));
       document.getElementById('mg-tab-blackjack')?.addEventListener('click', () => setMiniGameTab('blackjack'));
       document.getElementById('btn-bj-clear')?.addEventListener('click', () => {
-        if (bj.phase === 'playing') return;
-        bj.phase = 'betting';
-        bj.dealerCards = [];
-        bj.hands = [];
-        bj.pendingBet = 0;
-        bj.pendingChips = [];
-        bj.prevDealerLen = 0;
-        bj.prevPlayerLen = 0;
-        renderBlackjackTable();
+        if (bj.phase === 'playing' || bj.animating) return;
+        bjResetTableToBetting();
+        renderBlackjackStaticChrome();
+      });
+      document.getElementById('btn-bj-max')?.addEventListener('click', () => {
+        if (bj.phase === 'playing' || bj.animating) return;
+        const maxAmt = Math.min(Math.floor(getMyGold()), 10000000);
+        if (maxAmt < 100) {
+          if (typeof showToast === 'function') showToast('🪙 MAX bahis için en az 100 altının olmalı!', 'warn');
+          return;
+        }
+        if (bj.phase === 'settled') bjResetTableToBetting();
+        bj.pendingBet = maxAmt;
+        bj.pendingChips = [25000, 25000, 5000, 1000, maxAmt];
+        mgAudio.playChipClick();
+        renderBlackjackStaticChrome();
+      });
+      document.getElementById('btn-bj-custom-close')?.addEventListener('click', closeBjCustomTokenModal);
+      document.getElementById('btn-bj-custom-cancel')?.addEventListener('click', closeBjCustomTokenModal);
+      document.querySelectorAll('.bj-custom-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inp = document.getElementById('inp-bj-custom-val');
+          if (inp) inp.value = btn.dataset.p || '1000';
+        });
+      });
+      document.getElementById('btn-bj-custom-apply')?.addEventListener('click', () => {
+        const inp = document.getElementById('inp-bj-custom-val');
+        const val = Math.floor(Number(inp?.value || 0));
+        if (val < 100) {
+          if (typeof showToast === 'function') showToast('🪙 En az 100 altın girebilirsin!', 'warn');
+          return;
+        }
+        bj.customTokenVal = Math.min(val, 10000000);
+        const lbl = document.getElementById('mg-bj-custom-chip-lbl');
+        if (lbl) lbl.textContent = fmtShort(bj.customTokenVal);
+        closeBjCustomTokenModal();
+        addBjBetAmount(bj.customTokenVal);
       });
       document.getElementById('btn-bj-deal')?.addEventListener('click', triggerBlackjackDeal);
       document.getElementById('btn-bj-hit')?.addEventListener('click', () => triggerBlackjackAction('hit'));
