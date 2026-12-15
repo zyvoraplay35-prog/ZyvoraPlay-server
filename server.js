@@ -5690,7 +5690,7 @@ setInterval(() => {
 }, 60000);
 
 function generateFairCrashPoint() {
-  // Cryptographically random: ~1% chance for 40x+ (unlimited upper tail), natural lower curve
+  // Cryptographically random: balanced ~4% house edge across all targets + hidden 1% 40x+ unlimited
   const randInt = crypto.randomBytes(6).readUIntBE(0, 6);
   const u = randInt / 0x1000000000000; // uniform [0, 1)
   if (u >= 0.99) {
@@ -5698,12 +5698,73 @@ function generateFairCrashPoint() {
     const rawHigh = 40 + ((1 / tail) - 1) * 25;
     return Number(rawHigh.toFixed(2));
   }
-  if (u < 0.04) {
-    return Number((1.00 + (u / 0.04) * 0.05).toFixed(2));
+  if (u < 0.04) return 1.00;
+  const raw = 0.96 / Math.max(1e-6, 1 - u);
+  return Number(Math.min(39.99, Math.max(1.01, raw)).toFixed(2));
+}
+
+// Balanced Roulette Outcome Selector (hidden server-side odds: 3x ~20%, 2x ~45%, 0 ~2.70%, pure random when idle)
+const ROULETTE_OPPOSITE_ZONES = { red: 'black', black: 'red', odd: 'even', even: 'odd' };
+
+function pickBalancedRouletteNumber(playerBetsObj) {
+  const activePlayers = Object.values(playerBetsObj || {}).filter(pb => pb && !pb.forfeited);
+  const zoneStakes = { zero: 0, d1: 0, d2: 0, d3: 0, red: 0, black: 0, odd: 0, even: 0 };
+  let totalStake = 0;
+  for (const pb of activePlayers) {
+    for (const [z, amt] of Object.entries(pb.zones || {})) {
+      const v = Math.max(0, Number(amt) || 0);
+      if (v > 0 && zoneStakes[z] !== undefined) {
+        zoneStakes[z] += v;
+        totalStake += v;
+      }
+    }
   }
-  const v = (u - 0.04) / 0.95;
-  const raw = 1.05 + (0.95 / (1 - v * 0.975) - 0.95);
-  return Number(Math.min(39.99, Math.max(1.06, raw)).toFixed(2));
+  if (totalStake <= 0) {
+    return crypto.randomInt(0, 37);
+  }
+
+  const stake3x = zoneStakes.red + zoneStakes.black + zoneStakes.odd + zoneStakes.even;
+  const stake2x = zoneStakes.d1 + zoneStakes.d2 + zoneStakes.d3;
+  const stakeZero = zoneStakes.zero;
+
+  const u = crypto.randomBytes(6).readUIntBE(0, 6) / 0x1000000000000;
+
+  // Case 1: Only 0 (x36) bet -> pure natural 1/37 (2.70%)
+  if (stakeZero > 0 && stake3x === 0 && stake2x === 0) {
+    return crypto.randomInt(0, 37);
+  }
+
+  // Partition numbers into profitable-for-players vs house-wins
+  const winNums = [];
+  const loseNums = [];
+  for (let n = 0; n <= 36; n++) {
+    const wz = getRouletteWinningZones(n);
+    let payout = 0;
+    for (const z of wz) payout += (zoneStakes[z] || 0) * (ROULETTE_ZONE_MULT[z] || 0);
+    if (payout > totalStake) winNums.push(n);
+    else loseNums.push(n);
+  }
+
+  // Determine target player-win probability based on bet mix: 3x => 20%, 2x => 45%, mixed => weighted blend
+  let targetWinProb = 0.20;
+  if (stake3x > 0 && stake2x === 0) {
+    targetWinProb = 0.20;
+  } else if (stake2x > 0 && stake3x === 0) {
+    targetWinProb = 0.45;
+  } else if (stake3x > 0 && stake2x > 0) {
+    targetWinProb = (stake3x * 0.20 + stake2x * 0.45) / (stake3x + stake2x);
+  }
+
+  // Preserve natural 2.70% chance for 0 if player bet on 0 alongside others
+  if (stakeZero > 0 && u < (1 / 37)) {
+    return 0;
+  }
+
+  if (winNums.length > 0 && loseNums.length > 0) {
+    const bucket = (u < targetWinProb) ? winNums : loseNums;
+    return bucket[crypto.randomInt(0, bucket.length)];
+  }
+  return crypto.randomInt(0, 37);
 }
 
 function getRouletteWinningZones(num) {
@@ -5719,7 +5780,7 @@ function getRouletteWinningZones(num) {
 }
 
 const ROULETTE_ZONE_MULT = {
-  zero: 36, d1: 3, d2: 3, d3: 3, red: 2, black: 2, odd: 2, even: 2
+  zero: 36, d1: 2, d2: 2, d3: 2, red: 3, black: 3, odd: 3, even: 3
 };
 
 function sanitizeCrashBetsPublic() {
@@ -5921,6 +5982,24 @@ async function handleRouletteBet(socket, d) {
       return;
     }
 
+    // Anti-hedge guard: cannot bet opposite 3x zones (Kırmızı+Siyah or Tek+Çift) in the same round
+    const oppZone = ROULETTE_OPPOSITE_ZONES[zone];
+    const existingPb = zyRouletteState.playerBets[pid];
+    if (oppZone && existingPb && !existingPb.forfeited && Number(existingPb.zones[oppZone] || 0) > 0) {
+      if (entry) {
+        socket.emit('mg-gold-sync', {
+          gold: entry.gold,
+          seq: entry.seq,
+          rejected: true,
+          rollbackZone: zone,
+          rollbackAmt: amt,
+          roundId: betRoundId,
+          reason: (zone === 'red' || zone === 'black') ? 'Aynı turda hem Kırmızı hem Siyah oynanamaz!' : 'Aynı turda hem Tek hem Çift oynanamaz!'
+        });
+      }
+      return;
+    }
+
     if (entry) {
       if (entry.gold < amt) {
         socket.emit('mg-gold-sync', { gold: entry.gold, seq: entry.seq, rejected: true, rollbackZone: zone, rollbackAmt: amt, roundId: betRoundId, reason: 'Yeterli altının yok!' });
@@ -6112,7 +6191,7 @@ setInterval(() => {
       if (now >= zyRouletteState.phaseEndsAt) {
         zyRouletteState.phase = 'spinning';
         zyRouletteState.phaseEndsAt = now + 5600;
-        const winNum = crypto.randomInt(0, 37);
+        const winNum = pickBalancedRouletteNumber(zyRouletteState.playerBets);
         const winZones = getRouletteWinningZones(winNum);
         zyRouletteState.winningNumber = winNum;
         zyRouletteState.winningZones = winZones;
