@@ -4828,6 +4828,244 @@
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
   </style>
+
+  <style id="v216-messages-redesign-css">
+    /* V216: Zyvora Play — Modern Mobil Mesajlar Redesign (1-to-1) */
+    #screen-chat.zy-msg-v216 {
+      position: relative;
+    }
+    .zy-msg-list-panel {
+      background: linear-gradient(180deg, rgba(16, 11, 36, 0.96) 0%, rgba(11, 7, 26, 0.98) 100%);
+      border: 1px solid rgba(139, 92, 246, 0.22);
+      border-radius: 22px;
+      position: relative;
+    }
+    .zy-msg-search-wrap {
+      background: rgba(19, 14, 42, 0.92);
+      border: 1px solid rgba(139, 92, 246, 0.24);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      height: 40px;
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+    .zy-msg-search-wrap:focus-within {
+      border-color: rgba(168, 85, 247, 0.65);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.16);
+    }
+    .zy-msg-story-ring {
+      padding: 2px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #22c55e 0%, #a855f7 55%, #ec4899 100%);
+      box-shadow: 0 0 14px rgba(139, 92, 246, 0.35);
+    }
+    .zy-msg-story-ring.selected {
+      background: linear-gradient(135deg, #fbbf24 0%, #e879f9 50%, #38bdf8 100%);
+      box-shadow: 0 0 18px rgba(232, 121, 249, 0.6);
+    }
+    .zy-msg-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: background .16s ease, transform .12s ease;
+    }
+    .zy-msg-row:last-child { border-bottom-color: transparent; }
+    .zy-msg-row:hover { background: rgba(139, 92, 246, 0.12); }
+    .zy-msg-row:active { transform: scale(0.99); }
+    .zy-msg-row.selected {
+      background: linear-gradient(90deg, rgba(124, 58, 237, 0.24), rgba(88, 28, 135, 0.12));
+      border-color: rgba(168, 85, 247, 0.35);
+    }
+    .zy-msg-unread-pill {
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 10px rgba(139, 92, 246, 0.55);
+    }
+    .zy-msg-headphone-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: rgba(34, 27, 68, 0.9);
+      border: 1px solid rgba(139, 92, 246, 0.28);
+      color: #c4b5fd;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .15s ease;
+      flex-shrink: 0;
+    }
+    .zy-msg-headphone-btn:hover {
+      background: rgba(124, 58, 237, 0.35);
+      border-color: rgba(167, 139, 250, 0.65);
+      color: #fff;
+    }
+    .zy-msg-headphone-btn.in-room {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(52, 211, 153, 0.5);
+      color: #6ee7b7;
+    }
+    .zy-msg-fab {
+      position: sticky;
+      bottom: 8px;
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #6d5dfc 0%, #8b5cf6 55%, #a855f7 100%);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 8px 24px rgba(124, 58, 237, 0.55), 0 0 0 1px rgba(255,255,255,0.16) inset;
+      transition: transform .15s ease, filter .15s ease;
+      z-index: 12;
+    }
+    .zy-msg-fab:hover { filter: brightness(1.08); }
+    .zy-msg-fab:active { transform: scale(0.95); }
+
+    .zy-msg-detail-panel {
+      background: #0b081d;
+      border: 1px solid rgba(139, 92, 246, 0.28);
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    @media (max-width: 767px) {
+      #screen-chat.zy-msg-v216 .zy-msg-detail-panel {
+        display: none;
+      }
+      #screen-chat.zy-msg-v216.mobile-chat-open .zy-msg-detail-panel {
+        display: flex;
+        position: fixed;
+        inset: 0;
+        z-index: 74;
+        border-radius: 0;
+        border: none;
+        height: 100dvh;
+        max-height: 100dvh;
+        min-height: 100dvh;
+        background: #0b081d;
+      }
+    }
+    .zy-msg-chat-header {
+      background: rgba(15, 11, 34, 0.96);
+      border-bottom: 1px solid rgba(139, 92, 246, 0.18);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .zy-msg-date-pill {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 9999px;
+      background: rgba(34, 28, 66, 0.85);
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      color: #cbd5e1;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .zy-bubble-in {
+      background: #231e3c;
+      border: 1px solid rgba(139, 92, 246, 0.16);
+      color: #f1f5f9;
+      border-radius: 16px 16px 16px 5px;
+    }
+    .zy-bubble-out {
+      background: linear-gradient(135deg, #5b4df6 0%, #7c3aed 60%, #8b5cf6 100%);
+      color: #ffffff;
+      border-radius: 16px 16px 5px 16px;
+      box-shadow: 0 4px 16px rgba(109, 40, 217, 0.34);
+    }
+    .zy-msg-action-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px 6px;
+      background: rgba(13, 9, 30, 0.96);
+      border-top: 1px solid rgba(139, 92, 246, 0.14);
+      flex-shrink: 0;
+    }
+    .zy-msg-action-pill {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 10px;
+      border-radius: 12px;
+      background: rgba(26, 20, 52, 0.95);
+      border: 1px solid rgba(139, 92, 246, 0.24);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      transition: all .15s ease;
+    }
+    .zy-msg-action-pill:hover {
+      background: rgba(124, 58, 237, 0.26);
+      border-color: rgba(167, 139, 250, 0.55);
+      color: #fff;
+    }
+    .zy-msg-composer-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+      background: rgba(13, 9, 30, 0.98);
+      flex-shrink: 0;
+    }
+    .zy-msg-input-pill {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #171230;
+      border: 1px solid rgba(139, 92, 246, 0.28);
+      border-radius: 9999px;
+      padding: 4px 10px 4px 14px;
+      height: 42px;
+      transition: border-color .16s ease;
+    }
+    .zy-msg-input-pill:focus-within {
+      border-color: rgba(168, 85, 247, 0.7);
+    }
+    .zy-msg-send-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #6d5dfc 0%, #8b5cf6 100%);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(124, 58, 237, 0.5);
+      transition: transform .14s ease, filter .14s ease;
+    }
+    .zy-msg-send-circle:hover { filter: brightness(1.1); }
+    .zy-msg-send-circle:active { transform: scale(0.92); }
+  </style>
+
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- Preloaded Zero-Latency Audio for Bakü Alev Kuleleri Gift -->
@@ -7047,105 +7285,122 @@
     </section>
 
     <!-- VIEW 4: MESAJLAR & GERÇEK ARKADAŞLAR (V181 Gelişmiş VIP Sohbet) -->
-    <section id="screen-chat" class="hidden grid grid-cols-1 md:grid-cols-12 gap-4 pb-24 md:pb-6">
-      <div class="md:col-span-5 glass-card rounded-3xl p-4 flex flex-col gap-3 border border-violet-500/30 shadow-[0_12px_36px_rgba(12,4,36,0.65)]">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500/35 to-fuchsia-500/30 border border-violet-400/45 flex items-center justify-center text-sm">💬</span>
-            <div>
-              <h2 class="text-sm font-black text-white leading-tight">Mesajlar & Arkadaşlar</h2>
-              <p class="text-[10px] text-violet-200/70">Özel sohbet, anlık hediye ve oda daveti</p>
-            </div>
+    <section id="screen-chat" class="hidden zy-msg-v216 grid grid-cols-1 md:grid-cols-12 gap-4 pb-24 md:pb-6">
+      <!-- SOL / MOBİL LİSTE PANELİ: MESAJLAR (SOHBET LİSTESİ) -->
+      <div class="md:col-span-5 zy-msg-list-panel p-3.5 sm:p-4 flex flex-col gap-3 min-h-[calc(100dvh-205px)] md:min-h-[600px] md:max-h-[680px]">
+        <!-- Arama Çubuğu -->
+        <div class="zy-msg-search-wrap">
+          <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+          <input id="dm-friend-search" type="text" placeholder="Arkadaş, kullanıcı veya ID (AZ-...) ara..." autocomplete="off" class="flex-1 bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none" />
+          <span id="online-peers-count-badge" class="hidden px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[9px] text-emerald-300 font-black shrink-0">● 0</span>
+        </div>
+
+        <!-- ÇEVRİMİÇİ ARKADAŞLAR (Yatay Halka Şeridi) -->
+        <div id="dm-online-stories-wrap" class="hidden space-y-2">
+          <div class="flex items-center justify-between px-0.5">
+            <span id="dm-online-stories-title" class="text-[10px] font-black uppercase tracking-wider text-slate-300">ÇEVRİMİÇİ ARKADAŞLAR (0)</span>
           </div>
-          <span id="online-peers-count-badge" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-[10px] text-emerald-300 font-black">● 0 Çevrimiçi</span>
+          <div id="dm-online-stories" class="flex items-center gap-3 overflow-x-auto pb-1 no-scrollbar"></div>
         </div>
 
-        <form id="add-friend-form" class="flex gap-2">
-          <input id="add-friend-input" type="text" placeholder="Gerçek Ad veya ID (AZ-...) ekle..." required class="flex-1 bg-[#0b0720] border border-violet-500/30 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-fuchsia-400" />
-          <button type="submit" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:brightness-110 text-white text-xs font-black transition shadow">İstek At</button>
-        </form>
-
-        <!-- V182: Horizontal Online Friends Avatar Strip -->
-        <div id="dm-online-stories-wrap" class="hidden space-y-1.5">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-black uppercase tracking-wider text-emerald-300">🟢 Çevrimiçi Arkadaşlar</span>
-            <span class="text-[9px] text-violet-300/70">Hızlı sohbet için dokun</span>
-          </div>
-          <div id="dm-online-stories" class="flex items-center gap-2.5 overflow-x-auto pb-1 no-scrollbar"></div>
+        <!-- Filtre Hapları: Tümü • Okunmamış (N) • Dost / CP -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" data-dm-filter="all" class="dm-filter-pill px-3.5 py-1.5 rounded-full bg-violet-600 text-white text-[11px] font-black shadow-[0_0_14px_rgba(124,58,237,0.45)] transition shrink-0">Tümü</button>
+          <button type="button" data-dm-filter="unread" class="dm-filter-pill px-3 py-1.5 rounded-full bg-[#151030] border border-violet-400/25 text-slate-200 text-[11px] font-bold hover:bg-violet-500/20 transition flex items-center gap-1.5 shrink-0">
+            <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+            <span>Okunmamış (<span id="dm-unread-filter-count">0</span>)</span>
+          </button>
+          <button type="button" data-dm-filter="bond" class="dm-filter-pill px-3 py-1.5 rounded-full bg-[#151030] border border-amber-400/35 text-amber-200 text-[11px] font-bold hover:bg-amber-500/20 transition flex items-center gap-1 shrink-0">
+            <span>👑</span><span>Dost / CP</span>
+          </button>
         </div>
 
-        <!-- V181: Quick Chat Filter Tabs & Live Search -->
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <button type="button" data-dm-filter="all" class="dm-filter-pill px-2.5 py-1 rounded-full bg-violet-600 text-white text-[10px] font-black transition">Tümü</button>
-          <button type="button" data-dm-filter="online" class="dm-filter-pill px-2.5 py-1 rounded-full bg-[#130d2e] border border-emerald-400/30 text-emerald-300 text-[10px] font-bold hover:bg-emerald-500/20 transition">🟢 Çevrimiçi</button>
-          <button type="button" data-dm-filter="bond" class="dm-filter-pill px-2.5 py-1 rounded-full bg-[#130d2e] border border-amber-400/30 text-amber-200 text-[10px] font-bold hover:bg-amber-500/20 transition">👑 Dost / CP</button>
-          <input id="dm-friend-search" type="text" placeholder="🔍 Ara..." class="ml-auto w-28 sm:w-32 bg-[#0b0720] border border-violet-500/25 rounded-full px-2.5 py-1 text-[10px] text-white placeholder-slate-400 focus:outline-none focus:border-violet-400" />
-        </div>
+        <!-- Sohbet Listesi -->
+        <div id="friends-list" class="flex-1 overflow-y-auto custom-scroll pr-0.5 space-y-0.5 min-h-[240px]"></div>
 
-        <div id="friends-list" class="space-y-2 max-h-[280px] md:max-h-[420px] overflow-y-auto custom-scroll pr-1"></div>
-        <div id="blocked-users-section" class="hidden pt-2 border-t border-slate-800 space-y-1.5">
+        <!-- Engellenen Oyuncular (varsa en altta) -->
+        <div id="blocked-users-section" class="hidden pt-2 border-t border-white/10 space-y-1.5">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-bold text-rose-300">🚫 Engellenen Oyuncular</span>
             <span id="blocked-count-badge" class="text-[10px] text-slate-400">0</span>
           </div>
-          <div id="blocked-users-list" class="space-y-1.5 max-h-28 overflow-y-auto custom-scroll pr-1"></div>
+          <div id="blocked-users-list" class="space-y-1.5 max-h-24 overflow-y-auto custom-scroll pr-1"></div>
+        </div>
+
+        <!-- + Yeni Sohbet / Arkadaş Ekle Yüzen Butonu -->
+        <div class="flex justify-end pt-1 pointer-events-none">
+          <button type="button" id="btn-open-new-chat-sheet" class="zy-msg-fab pointer-events-auto cursor-pointer">
+            <span class="text-base leading-none font-black">+</span>
+            <span>Yeni Sohbet</span>
+          </button>
         </div>
       </div>
 
-      <div class="md:col-span-7 np-panel rounded-3xl p-3.5 sm:p-4 flex flex-col min-h-[490px] max-h-[650px] border border-violet-500/40 shadow-[0_14px_44px_rgba(12,4,36,0.75)]">
-        <!-- Active Chat Header (2-Row Luxury Layout — Zero Text Truncation!) -->
-        <div id="inline-dm-header" class="flex flex-col gap-2.5 pb-3 mb-2 border-b border-violet-500/25">
-          <div class="flex items-center justify-between gap-2.5">
-            <div class="flex items-center gap-3 min-w-0 flex-1">
-              <div class="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-600/45 to-fuchsia-600/35 border-2 border-violet-400/55 flex items-center justify-center text-xl shrink-0 shadow-[0_0_16px_rgba(168,85,247,0.3)]">
-                <span id="inline-dm-avatar" class="w-full h-full flex items-center justify-center rounded-2xl overflow-hidden">💬</span>
-                <span id="inline-dm-dot" class="hidden absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-[#120d2a] shadow-[0_0_8px_#34d399]"></span>
-              </div>
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <h3 id="inline-dm-name" class="text-sm sm:text-base font-black text-white truncate">Mesajlarım</h3>
-                  <span id="inline-dm-id" class="hidden px-1.5 py-0.5 rounded-md bg-slate-900/90 border border-amber-400/30 text-[9px] text-amber-300 font-mono font-bold shrink-0"></span>
-                  <span id="inline-dm-bond-badge" class="hidden px-1.5 py-0.5 rounded-full bg-gradient-to-r from-amber-500/25 to-pink-500/25 border border-amber-400/45 text-[9px] text-amber-200 font-black shrink-0"></span>
-                </div>
-                <p id="inline-dm-status" class="text-[11px] text-violet-200/80 truncate mt-0.5">Soldan bir arkadaşını seçerek sohbete başla</p>
-              </div>
+      <!-- SAĞ / MOBİL TAM EKRAN SOHBET DETAYI -->
+      <div class="md:col-span-7 zy-msg-detail-panel md:min-h-[600px] md:max-h-[680px]">
+        <!-- Tek Satır Temiz Üst Başlık (Geri + Avatar + İsim/DOST + Ara/Odaya Çağır + Menü) -->
+        <div id="inline-dm-header" class="zy-msg-chat-header relative">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <button type="button" id="btn-inline-dm-back" title="Sohbetlere Dön" class="md:hidden w-8 h-8 rounded-full hover:bg-white/10 text-slate-200 flex items-center justify-center shrink-0 transition cursor-pointer">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div id="inline-dm-avatar-trigger" class="relative w-10 h-10 rounded-full bg-gradient-to-br from-violet-600/45 to-fuchsia-600/35 border border-violet-400/55 flex items-center justify-center text-lg shrink-0 cursor-pointer">
+              <span id="inline-dm-avatar" class="w-full h-full flex items-center justify-center rounded-full overflow-hidden">💬</span>
+              <span id="inline-dm-dot" class="hidden absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#0f0b22] shadow-[0_0_8px_#34d399]"></span>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" id="btn-inline-dm-profile" title="Profili Gör" class="w-8 h-8 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-white/15 text-slate-200 text-xs flex items-center justify-center transition">👤</button>
-              <button type="button" id="btn-inline-dm-clear" title="Sohbeti Temizle" class="w-8 h-8 rounded-xl bg-rose-950/60 hover:bg-rose-600/40 border border-rose-400/25 text-rose-200 text-xs flex items-center justify-center transition">🗑️</button>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h3 id="inline-dm-name" class="text-sm font-black text-white truncate">Mesajlarım</h3>
+                <span id="inline-dm-bond-badge" class="hidden px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-500/25 to-yellow-500/20 border border-amber-400/50 text-[9px] text-amber-200 font-black shrink-0"></span>
+              </div>
+              <div class="flex items-center gap-1.5 mt-0.5 text-[10px] truncate">
+                <span id="inline-dm-id" class="hidden text-slate-400 font-mono font-bold shrink-0"></span>
+                <p id="inline-dm-status" class="text-emerald-400/90 font-semibold truncate">Sohbet etmek için bir arkadaş seç</p>
+              </div>
             </div>
           </div>
 
-          <!-- Row 2: Clean Full-Width Pill Actions -->
-          <div id="inline-dm-actions" class="hidden flex items-center gap-1.5 flex-wrap">
-            <button type="button" id="btn-inline-dm-gift" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/25 to-pink-500/25 hover:from-amber-500/40 hover:to-pink-500/40 border border-amber-400/50 text-amber-200 text-[11px] font-black transition flex items-center gap-1">🎁 Hediye</button>
-            <button type="button" id="btn-inline-dm-join-room" class="hidden px-3 py-1.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/50 text-emerald-200 text-[11px] font-black transition">🎙️ Odaya Katıl</button>
-            <button type="button" id="btn-inline-dm-invite" class="hidden px-3 py-1.5 rounded-xl bg-violet-500/25 hover:bg-violet-500/40 border border-violet-400/45 text-violet-100 text-[11px] font-extrabold transition">📣 Odaya Çağır</button>
-            <button type="button" id="btn-inline-dm-presets" class="px-3 py-1.5 rounded-xl bg-fuchsia-500/20 hover:bg-fuchsia-500/35 border border-fuchsia-400/40 text-fuchsia-200 text-[11px] font-extrabold transition ml-auto">⚡ Hızlı Mesaj</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="btn-inline-dm-join-room" title="Sesli Odaya Katıl" class="hidden px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/45 text-emerald-200 text-[10px] font-black transition cursor-pointer">🎧 Katıl</button>
+            <button type="button" id="btn-inline-dm-call-icon" title="Sesli Odaya Çağır / Katıl" class="hidden w-8 h-8 rounded-full bg-white/5 hover:bg-violet-500/25 border border-white/10 text-slate-200 flex items-center justify-center transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </button>
+            <button type="button" id="btn-inline-dm-invite" class="hidden px-3 py-1.5 rounded-full bg-[#241c45] hover:bg-violet-600/45 border border-violet-400/35 text-violet-100 text-[11px] font-extrabold transition cursor-pointer">Odaya Çağır</button>
+            <div class="relative">
+              <button type="button" id="btn-inline-dm-more" title="Seçenekler" class="w-8 h-8 rounded-full hover:bg-white/10 text-slate-300 flex items-center justify-center transition cursor-pointer">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+              </button>
+              <div id="inline-dm-more-menu" class="hidden absolute right-0 top-10 w-44 rounded-2xl bg-[#161130] border border-violet-400/35 shadow-2xl p-1.5 space-y-1 z-30">
+                <button type="button" id="btn-inline-dm-profile" class="w-full px-3 py-2 rounded-xl hover:bg-white/10 text-left text-xs font-bold text-white flex items-center gap-2 transition cursor-pointer"><span>👤</span><span>Profili Gör</span></button>
+                <button type="button" id="btn-inline-dm-clear" class="w-full px-3 py-2 rounded-xl hover:bg-rose-500/20 text-left text-xs font-bold text-rose-200 flex items-center gap-2 transition cursor-pointer"><span>🗑️</span><span>Sohbeti Temizle</span></button>
+                <button type="button" id="btn-inline-dm-remove-friend" class="w-full px-3 py-2 rounded-xl hover:bg-white/10 text-left text-xs font-bold text-slate-300 flex items-center gap-2 transition cursor-pointer"><span>➖</span><span>Arkadaşlıktan Çıkar</span></button>
+                <button type="button" id="btn-inline-dm-block-friend" class="w-full px-3 py-2 rounded-xl hover:bg-rose-500/25 text-left text-xs font-bold text-rose-300 flex items-center gap-2 transition cursor-pointer"><span>🚫</span><span>Engelle</span></button>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- Messages Stream -->
-        <div id="inline-dm-messages" class="flex-1 overflow-y-auto space-y-2.5 pr-1.5 custom-scroll bg-gradient-to-b from-[#09061a]/85 to-[#0d0824]/85 rounded-2xl p-3 border border-violet-500/20"></div>
+        <!-- Mesaj Akışı -->
+        <div id="inline-dm-messages" class="flex-1 overflow-y-auto space-y-2.5 px-3.5 py-3 custom-scroll bg-[#0b081d]"></div>
 
-        <!-- Collapsible Quick Preset Phrases Drawer -->
-        <div id="inline-dm-presets-tray" class="hidden mt-2 p-2.5 rounded-2xl bg-[#130c2e] border border-fuchsia-400/40 space-y-1.5">
+        <!-- Açılır Hızlı Mesaj Çekmecesi -->
+        <div id="inline-dm-presets-tray" class="hidden mx-3 mb-1.5 p-2.5 rounded-2xl bg-[#151030] border border-fuchsia-400/35 space-y-1.5 shrink-0">
           <div class="flex items-center justify-between">
             <span class="text-[10px] font-black text-fuchsia-200">⚡ Tek Tıkla Hızlı Mesajlar</span>
             <button type="button" id="btn-close-inline-presets" class="text-xs text-slate-400 hover:text-white px-1">✕</button>
           </div>
           <div class="flex flex-wrap gap-1.5">
-            <button type="button" class="inline-dm-preset px-2.5 py-1 rounded-xl bg-[#1b1240] hover:bg-violet-600/45 border border-violet-400/30 text-[11px] font-bold text-white transition" data-text="👋 Selam, nasılsın?">👋 Selam, nasılsın?</button>
-            <button type="button" class="inline-dm-preset px-2.5 py-1 rounded-xl bg-[#1b1240] hover:bg-violet-600/45 border border-violet-400/30 text-[11px] font-bold text-white transition" data-text="🎙️ Sesli odaya gel!">🎙️ Sesli odaya gel!</button>
-            <button type="button" class="inline-dm-preset px-2.5 py-1 rounded-xl bg-[#1b1240] hover:bg-violet-600/45 border border-violet-400/30 text-[11px] font-bold text-white transition" data-text="🕵️ Mafia atalım mı?">🕵️ Mafia atalım mı?</button>
-            <button type="button" class="inline-dm-preset px-2.5 py-1 rounded-xl bg-[#1b1240] hover:bg-violet-600/45 border border-violet-400/30 text-[11px] font-bold text-white transition" data-text="🎲 Tavla / Domino oynayalım mı?">🎲 Oyun atalım mı?</button>
-            <button type="button" class="inline-dm-preset px-2.5 py-1 rounded-xl bg-[#1b1240] hover:bg-violet-600/45 border border-violet-400/30 text-[11px] font-bold text-white transition" data-text="🎁 Çok teşekkür ederim!">🎁 Teşekkürler!</button>
-            <button type="button" class="inline-dm-preset px-2.5 py-1 rounded-xl bg-[#1b1240] hover:bg-violet-600/45 border border-violet-400/30 text-[11px] font-bold text-white transition" data-text="🔥 Harika oyundu!">🔥 Harika oyundu!</button>
+            <button type="button" class="inline-dm-preset px-2.5 py-1 rounded-xl bg-[#1f1744] hover:bg-violet-600/45 border border-violet-400/30 text-[11px] font-bold text-white transition" data-text="👋 Selam, nasılsın?">👋 Selam, nasılsın?</button>
+            <button type="button" class="inline-dm-preset px-2.5 py-1 rounded-xl bg-[#1f1744] hover:bg-violet-600/45 border border-violet-400/30 text-[11px] font-bold text-white transition" data-text="🎙️ Sesli odaya gel!">🎙️ Sesli odaya gel!</button>
+            <button type="button" class="inline-dm-preset px-2.5 py-1 rounded-xl bg-[#1f1744] hover:bg-violet-600/45 border border-violet-400/30 text-[11px] font-bold text-white transition" data-text="🕵️ Mafia atalım mı?">🕵️ Mafia atalım mı?</button>
+            <button type="button" class="inline-dm-preset px-2.5 py-1 rounded-xl bg-[#1f1744] hover:bg-violet-600/45 border border-violet-400/30 text-[11px] font-bold text-white transition" data-text="🎲 Tavla / Domino oynayalım mı?">🎲 Oyun atalım mı?</button>
+            <button type="button" class="inline-dm-preset px-2.5 py-1 rounded-xl bg-[#1f1744] hover:bg-violet-600/45 border border-violet-400/30 text-[11px] font-bold text-white transition" data-text="🎁 Çok teşekkür ederim!">🎁 Teşekkürler!</button>
+            <button type="button" class="inline-dm-preset px-2.5 py-1 rounded-xl bg-[#1f1744] hover:bg-violet-600/45 border border-violet-400/30 text-[11px] font-bold text-white transition" data-text="🔥 Harika oyundu!">🔥 Harika oyundu!</button>
           </div>
         </div>
 
-        <!-- Collapsible In-Chat Gift Tray -->
-        <div id="inline-dm-gift-tray" class="hidden mt-2 p-2.5 rounded-2xl bg-[#130c2e] border border-amber-400/40 space-y-2">
+        <!-- Açılır Hediye Çekmecesi -->
+        <div id="inline-dm-gift-tray" class="hidden mx-3 mb-1.5 p-2.5 rounded-2xl bg-[#151030] border border-amber-400/35 space-y-2 shrink-0">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-black text-amber-200">🎁 Arkadaşına Hediye Gönder <span class="text-[10px] font-semibold text-violet-300">(XP + 100🪙 üstü şans altını!)</span></span>
             <button type="button" id="btn-close-inline-gift-tray" class="text-xs text-slate-400 hover:text-white px-1.5">✕</button>
@@ -7153,8 +7408,8 @@
           <div id="inline-dm-gift-grid" class="grid grid-cols-4 gap-1.5 max-h-44 overflow-y-auto custom-scroll pr-1"></div>
         </div>
 
-        <!-- Quoted Reply Bar -->
-        <div id="inline-dm-reply-bar" class="hidden mt-2 px-3 py-1.5 rounded-xl bg-violet-950/80 border-l-4 border-fuchsia-400 flex items-center justify-between gap-2">
+        <!-- Alıntı Yanıt Barı -->
+        <div id="inline-dm-reply-bar" class="hidden mx-3 mb-1.5 px-3 py-1.5 rounded-xl bg-violet-950/85 border-l-4 border-fuchsia-400 flex items-center justify-between gap-2 shrink-0">
           <div class="min-w-0">
             <p class="text-[9px] font-black text-fuchsia-300 uppercase">↩️ Yanıtlanıyor</p>
             <p id="inline-dm-reply-preview" class="text-[11px] text-slate-200 truncate"></p>
@@ -7162,26 +7417,57 @@
           <button type="button" id="btn-cancel-dm-reply" class="text-xs text-slate-300 hover:text-white px-1.5 shrink-0">✕</button>
         </div>
 
-        <!-- Expanded Quick Emoji Reactions -->
-        <div id="inline-dm-quick-bar" class="hidden flex items-center gap-1.5 mt-2 overflow-x-auto pb-0.5 custom-scroll">
-          <button type="button" class="inline-dm-emoji px-2.5 py-1 rounded-xl bg-[#140e30] hover:bg-violet-600/40 border border-violet-500/25 text-xs transition shrink-0" data-emoji="👋 Salam!">👋</button>
-          <button type="button" class="inline-dm-emoji px-2.5 py-1 rounded-xl bg-[#140e30] hover:bg-violet-600/40 border border-violet-500/25 text-xs transition shrink-0" data-emoji="🔥">🔥</button>
-          <button type="button" class="inline-dm-emoji px-2.5 py-1 rounded-xl bg-[#140e30] hover:bg-violet-600/40 border border-violet-500/25 text-xs transition shrink-0" data-emoji="❤️">❤️</button>
-          <button type="button" class="inline-dm-emoji px-2.5 py-1 rounded-xl bg-[#140e30] hover:bg-violet-600/40 border border-violet-500/25 text-xs transition shrink-0" data-emoji="😂">😂</button>
-          <button type="button" class="inline-dm-emoji px-2.5 py-1 rounded-xl bg-[#140e30] hover:bg-violet-600/40 border border-violet-500/25 text-xs transition shrink-0" data-emoji="🎲 Oynayalım mı?">🎲</button>
-          <button type="button" class="inline-dm-emoji px-2.5 py-1 rounded-xl bg-[#140e30] hover:bg-violet-600/40 border border-violet-500/25 text-xs transition shrink-0" data-emoji="👑">👑</button>
-          <button type="button" class="inline-dm-emoji px-2.5 py-1 rounded-xl bg-[#140e30] hover:bg-violet-600/40 border border-violet-500/25 text-xs transition shrink-0" data-emoji="💎">💎</button>
-          <button type="button" class="inline-dm-emoji px-2.5 py-1 rounded-xl bg-[#140e30] hover:bg-violet-600/40 border border-violet-500/25 text-xs transition shrink-0" data-emoji="🎉">🎉</button>
-          <button type="button" class="inline-dm-emoji px-2.5 py-1 rounded-xl bg-[#140e30] hover:bg-violet-600/40 border border-violet-500/25 text-xs transition shrink-0" data-emoji="😎">😎</button>
-          <button type="button" class="inline-dm-emoji px-2.5 py-1 rounded-xl bg-[#140e30] hover:bg-violet-600/40 border border-violet-500/25 text-xs transition shrink-0" data-emoji="🌹">🌹</button>
+        <!-- Açılır Emoji Çubuğu -->
+        <div id="inline-dm-quick-bar" class="hidden flex items-center gap-1.5 px-3 py-1.5 overflow-x-auto no-scrollbar bg-[#110c26] border-t border-white/5 shrink-0">
+          <button type="button" class="inline-dm-emoji px-2.5 py-1 rounded-xl bg-[#1a1338] hover:bg-violet-600/40 border border-violet-500/25 text-sm transition shrink-0" data-emoji="👋 Selam!">👋</button>
+          <button type="button" class="inline-dm-emoji px-2.5 py-1 rounded-xl bg-[#1a1338] hover:bg-violet-600/40 border border-violet-500/25 text-sm transition shrink-0" data-emoji="🔥">🔥</button>
+          <button type="button" class="inline-dm-emoji px-2.5 py-1 rounded-xl bg-[#1a1338] hover:bg-violet-600/40 border border-violet-500/25 text-sm transition shrink-0" data-emoji="❤️">❤️</button>
+          <button type="button" class="inline-dm-emoji px-2.5 py-1 rounded-xl bg-[#1a1338] hover:bg-violet-600/40 border border-violet-500/25 text-sm transition shrink-0" data-emoji="😂">😂</button>
+          <button type="button" class="inline-dm-emoji px-2.5 py-1 rounded-xl bg-[#1a1338] hover:bg-violet-600/40 border border-violet-500/25 text-sm transition shrink-0" data-emoji="🎲 Oynayalım mı?">🎲</button>
+          <button type="button" class="inline-dm-emoji px-2.5 py-1 rounded-xl bg-[#1a1338] hover:bg-violet-600/40 border border-violet-500/25 text-sm transition shrink-0" data-emoji="👑">👑</button>
+          <button type="button" class="inline-dm-emoji px-2.5 py-1 rounded-xl bg-[#1a1338] hover:bg-violet-600/40 border border-violet-500/25 text-sm transition shrink-0" data-emoji="💎">💎</button>
+          <button type="button" class="inline-dm-emoji px-2.5 py-1 rounded-xl bg-[#1a1338] hover:bg-violet-600/40 border border-violet-500/25 text-sm transition shrink-0" data-emoji="🎉">🎉</button>
+          <button type="button" class="inline-dm-emoji px-2.5 py-1 rounded-xl bg-[#1a1338] hover:bg-violet-600/40 border border-violet-500/25 text-sm transition shrink-0" data-emoji="😎">😎</button>
+          <button type="button" class="inline-dm-emoji px-2.5 py-1 rounded-xl bg-[#1a1338] hover:bg-violet-600/40 border border-violet-500/25 text-sm transition shrink-0" data-emoji="👍">👍</button>
         </div>
 
-        <!-- Inline Composer -->
-        <form id="inline-dm-form" class="hidden flex items-center gap-2 mt-2">
-          <button type="button" id="btn-inline-dm-gift-icon" title="Hediye Gönder" class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/25 to-pink-500/25 hover:from-amber-500/40 hover:to-pink-500/40 border border-amber-400/50 text-lg flex items-center justify-center shrink-0 transition">🎁</button>
-          <input id="inline-dm-input" type="text" placeholder="Mesajını yaz..." autocomplete="off" class="flex-1 bg-[#0e0a24] border border-violet-500/40 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-fuchsia-400" />
-          <button type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 hover:brightness-110 text-white text-xs font-black transition shrink-0 shadow-[0_4px_16px_rgba(192,38,211,0.4)]">Gönder</button>
+        <!-- Alt Hızlı Aksiyon Barı (Hediye • Odaya Çağır • Hızlı Mesaj) -->
+        <div id="inline-dm-actions" class="hidden zy-msg-action-bar">
+          <button type="button" id="btn-inline-dm-gift" class="zy-msg-action-pill cursor-pointer"><span>🎁</span><span>Hediye</span></button>
+          <button type="button" id="btn-inline-dm-invite-bottom" class="zy-msg-action-pill cursor-pointer"><span>📣</span><span>Odaya Çağır</span></button>
+          <button type="button" id="btn-inline-dm-presets" class="zy-msg-action-pill cursor-pointer"><span>⚡</span><span>Hızlı Mesaj</span></button>
+        </div>
+
+        <!-- Alt Mesaj Yazma Çubuğu (+ • Mesaj yaz... + Emoji • Mor Gönder Dairesi) -->
+        <form id="inline-dm-form" class="hidden zy-msg-composer-wrap">
+          <button type="button" id="btn-inline-dm-gift-icon" title="Hediye Gönder" class="w-9 h-9 rounded-full hover:bg-white/10 text-slate-300 hover:text-white text-2xl font-light flex items-center justify-center shrink-0 transition cursor-pointer">+</button>
+          <div class="zy-msg-input-pill">
+            <input id="inline-dm-input" type="text" placeholder="Mesaj yaz..." autocomplete="off" class="flex-1 bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none min-w-0" />
+            <button type="button" id="btn-inline-dm-emoji-toggle" title="Emojiler" class="w-7 h-7 rounded-full hover:bg-white/10 text-slate-400 hover:text-amber-300 flex items-center justify-center transition shrink-0 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+            </button>
+          </div>
+          <button type="submit" title="Gönder" class="zy-msg-send-circle cursor-pointer">
+            <svg class="w-4 h-4 translate-x-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          </button>
         </form>
+      </div>
+
+      <!-- Yeni Sohbet / Arkadaş Ekle Modalı -->
+      <div id="modal-new-chat-sheet" class="hidden fixed inset-0 z-[82] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+        <div class="w-full max-w-md rounded-3xl bg-[#140e2e] border border-violet-400/40 p-5 space-y-3.5 shadow-2xl">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-black text-white">💬 Yeni Sohbet & Arkadaş Ekle</h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">Gerçek kullanıcı adı veya <span class="text-amber-300 font-mono">AZ-...</span> ID ile istek gönder</p>
+            </div>
+            <button type="button" id="btn-close-new-chat-sheet" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 font-black flex items-center justify-center cursor-pointer">✕</button>
+          </div>
+          <form id="add-friend-form" class="flex gap-2">
+            <input id="add-friend-input" type="text" placeholder="Kullanıcı adı veya ID (AZ-...) yaz..." required class="flex-1 bg-[#0b0720] border border-violet-500/35 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-fuchsia-400" />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:brightness-110 text-white text-xs font-black transition shadow cursor-pointer">İstek At</button>
+          </form>
+        </div>
       </div>
     </section>
 
@@ -7406,10 +7692,10 @@
       <div class="flex items-center justify-between gap-2 px-1 flex-wrap">
         <span class="text-xs font-black uppercase tracking-wider text-violet-200/80 flex items-center gap-1.5">👤 Profilim</span>
         <div class="flex items-center gap-2 flex-wrap">
-          <button id="btn-profile-visitors" type="button" class="px-3.5 py-2 rounded-2xl bg-gradient-to-r from-sky-600/85 via-indigo-600/85 to-violet-600/85 hover:brightness-110 active:scale-95 text-white text-xs font-black shadow-[0_6px_18px_rgba(56,189,248,0.35)] border border-sky-300/40 flex items-center gap-1.5 transition cursor-pointer">
+          <button id="btn-profile-visitors" type="button" class="relative px-3.5 py-2 rounded-2xl bg-gradient-to-r from-sky-600/85 via-indigo-600/85 to-violet-600/85 hover:brightness-110 active:scale-95 text-white text-xs font-black shadow-[0_6px_18px_rgba(56,189,248,0.35)] border border-sky-300/40 flex items-center gap-1.5 transition cursor-pointer">
             <span>👁️</span>
             <span>Kim Baktı?</span>
-            <span id="profile-visitors-count-badge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-black shadow">0</span>
+            <span id="profile-visitors-count-badge" class="hidden items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-black shadow-[0_0_10px_rgba(244,63,94,0.85)] animate-pulse">🔔 <span id="profile-visitors-count-num">0</span></span>
             <span id="profile-visitors-status-pill" class="px-1.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/50 text-amber-200 text-[9px] font-black">🔒 VIP 5+</span>
           </button>
           <button id="btn-open-profile-edit" type="button" class="px-4 py-2 rounded-2xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-amber-500 hover:brightness-110 active:scale-95 text-white text-xs font-black shadow-[0_6px_20px_rgba(139,92,246,0.45)] border border-white/20 flex items-center gap-1.5 transition cursor-pointer">
@@ -7765,7 +8051,7 @@
         </span>
         <span class="text-[10px] font-semibold">Mesajlar</span>
       </button>
-      <button class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-slate-400 hover:text-slate-200" data-screen="profile">
+      <button class="nav-btn relative flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-slate-400 hover:text-slate-200" data-screen="profile"><span id="nav-profile-visitors-dot" class="hidden absolute top-1 right-3 w-2.5 h-2.5 rounded-full bg-rose-500 border border-[#0b061d] shadow-[0_0_8px_#f43f5e] animate-pulse"></span>
         <i data-lucide="user" class="w-5 h-5"></i><span class="text-[10px] font-semibold">Profilim</span>
       </button>
     </div>
@@ -9394,6 +9680,24 @@
       </div>
       <div class="p-4">
         <div id="profile-visitors-list" class="max-h-80 overflow-y-auto space-y-2 pr-1 custom-scroll"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- V215: VIP 5+ Kilitli Ziyaretçi Uyarı Modalı -->
+  <div id="modal-profile-visitors-locked" class="hidden fixed inset-0 z-[95] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="glass-card rounded-3xl w-full max-w-sm overflow-hidden border border-amber-400/50 shadow-[0_28px_75px_rgba(12,18,52,0.95)] bg-gradient-to-b from-[#1c123d] via-[#100926] to-[#080516] p-5 text-center space-y-3.5">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-400/30 to-rose-500/25 border border-amber-300/60 flex items-center justify-center text-3xl shadow-[0_0_24px_rgba(251,191,36,0.3)]">🔒</div>
+      <div>
+        <h3 class="text-base font-black text-white">VIP 5 ve Üzeri Gerekli</h3>
+        <p id="pvl-desc" class="text-xs text-slate-300 mt-1.5 leading-relaxed">Profiline kimin baktığını görebilmek için en az <span class="text-amber-300 font-black">VIP 5</span> seviyesinde olmalısın.</p>
+      </div>
+      <div id="pvl-unseen-box" class="hidden rounded-2xl bg-rose-500/15 border border-rose-400/40 px-3 py-2 text-xs font-black text-rose-200">
+        🔔 Şu an <span id="pvl-unseen-num">0</span> yeni profil ziyareti seni bekliyor!
+      </div>
+      <div class="flex items-center gap-2 pt-1">
+        <button id="btn-pvl-close" type="button" class="flex-1 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-200 text-xs font-black transition cursor-pointer">Kapat</button>
+        <button id="btn-pvl-vip" type="button" class="flex-1 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 text-xs font-black shadow-[0_6px_20px_rgba(251,191,36,0.4)] hover:brightness-110 transition cursor-pointer">👑 VIP İncele</button>
       </div>
     </div>
   </div>
@@ -16777,6 +17081,7 @@
       }
       const liveOnline = onlinePlayers.get(pid) || onlinePlayers.get(normRoom(pid)) || null;
       const initialObj = liveOnline ? { ...fallbackObj, ...liveOnline, id: pid } : { ...(fallbackObj || {}), id: pid };
+      _zyProfileVisitPingTs[pid] = Date.now();
       openUserProfileModal(initialObj, false);
       const seq = ++_activeProfileFetchSeq;
       try {
@@ -16806,10 +17111,37 @@
     }
     window.openPlayerProfileById = openPlayerProfileById;
 
+    const _zyProfileVisitPingTs = {};
+    function _zyRecordProfileVisitIfNeeded(targetId) {
+      try {
+        const pid = String(targetId || '').trim().toUpperCase();
+        const myId = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).trim().toUpperCase() : '';
+        if (!pid || !myId || pid === myId) return;
+        const now = Date.now();
+        if (_zyProfileVisitPingTs[pid] && (now - _zyProfileVisitPingTs[pid]) < 3000) return;
+        _zyProfileVisitPingTs[pid] = now;
+        fetch('/api/auth/public-profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            playerId: pid,
+            viewerId: myId,
+            viewerName: profile.name || '',
+            viewerAvatar: profile.avatar || '',
+            viewerAvatarPhoto: profile.avatarPhoto || '',
+            viewerVipLevel: Number(profile.vipLevel || 0)
+          })
+        }).catch(() => {});
+      } catch {}
+    }
+
     function openUserProfileModal(playerObj, preloadedBonds = false) {
       if (!playerObj) return;
       const isSelf = playerObj.id && normRoom(playerObj.id) === normRoom(profile.id);
       const live = isSelf ? profile : (preloadedBonds ? playerObj : ((playerObj.id && onlinePlayers.get(playerObj.id)) || playerObj));
+      if (!isSelf && !preloadedBonds && live && live.id) {
+        _zyRecordProfileVisitIfNeeded(live.id);
+      }
       const vipLv = isSelf ? Number(profile.vipLevel || 0) : Number(live.vipLevel || playerObj.vipLevel || 0);
       const lv = getPlayerLevelInfo(live.xp || 0);
       const upAvatarEl = document.getElementById('up-avatar');
@@ -19838,8 +20170,10 @@
     function renderDmOnlineStories() {
       const wrap = document.getElementById('dm-online-stories-wrap');
       const strip = document.getElementById('dm-online-stories');
+      const titleEl = document.getElementById('dm-online-stories-title');
       if (!wrap || !strip) return;
       const onlineFriends = (friends || []).filter(f => onlinePlayers.has(f.id));
+      if (titleEl) titleEl.textContent = `ÇEVRİMİÇİ ARKADAŞLAR (${onlineFriends.length})`;
       if (onlineFriends.length === 0) {
         wrap.classList.add('hidden');
         return;
@@ -19853,14 +20187,14 @@
         const isSelected = activeDmTarget && normRoom(activeDmTarget.id) === key;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'flex flex-col items-center gap-1 shrink-0 w-14 group transition';
+        btn.className = 'flex flex-col items-center gap-1.5 shrink-0 w-15 group transition cursor-pointer';
         btn.innerHTML = `
-          <div class="relative w-11 h-11 rounded-full p-0.5 ${isSelected ? 'bg-gradient-to-tr from-amber-400 via-fuchsia-500 to-cyan-400 shadow-[0_0_14px_rgba(232,121,249,0.6)]' : 'bg-gradient-to-tr from-emerald-400 to-cyan-400'}">
-            <div class="w-full h-full rounded-full bg-[#0e0924] overflow-hidden flex items-center justify-center text-lg">${renderAvatarInnerHtml(live.avatar || f.avatar || '🎮', live.avatarPhoto || f.avatarPhoto || '', 'rounded-full')}</div>
-            <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#0e0924]"></span>
-            ${unread > 0 ? `<span class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center border border-[#0e0924]">${unread > 9 ? '9+' : unread}</span>` : ''}
+          <div class="relative w-13 h-13 zy-msg-story-ring ${isSelected ? 'selected' : ''}">
+            <div class="w-full h-full rounded-full bg-[#0e0924] overflow-hidden flex items-center justify-center text-xl">${renderAvatarInnerHtml(live.avatar || f.avatar || '🎮', live.avatarPhoto || f.avatarPhoto || '', 'rounded-full')}</div>
+            <span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-[#0e0924] shadow-[0_0_8px_#34d399]"></span>
+            ${unread > 0 ? `<span class="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-violet-500 text-white text-[9px] font-black flex items-center justify-center border border-[#0e0924] shadow">${unread > 9 ? '9+' : unread}</span>` : ''}
           </div>
-          <span class="text-[10px] font-bold text-slate-200 truncate w-full text-center group-hover:text-white">${escapeHtml(live.name || f.name || f.id)}</span>`;
+          <span class="text-[11px] font-bold text-slate-200 truncate w-14 text-center group-hover:text-white">${escapeHtml(live.name || f.name || f.id)}</span>`;
         btn.addEventListener('click', () => openPrivateDM({ id: f.id, name: live.name || f.name, avatar: live.avatar || f.avatar, avatarPhoto: live.avatarPhoto || f.avatarPhoto || '' }));
         strip.appendChild(btn);
       });
@@ -19883,10 +20217,24 @@
           </div>
         </div>`;
       }
-      return msgs.map(m => {
+      const _liveTarget = onlinePlayers.get(targetObj.id) || {};
+      const _peerAvHtml = renderAvatarInnerHtml(_liveTarget.avatar || targetObj.avatar || '🎮', _liveTarget.avatarPhoto || targetObj.avatarPhoto || '', 'rounded-full');
+      const _todayStr = new Date().toDateString();
+      const _yestStr = new Date(Date.now() - 86400000).toDateString();
+      let _lastDayKey = '';
+      return msgs.map((m, idx) => {
         const isMe = normRoom(m.fromId) === normRoom(profile.id);
         const dt = new Date(m.ts || Date.now());
         const timeStr = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+        const dayKey = dt.toDateString();
+        let datePillHtml = '';
+        if (dayKey !== _lastDayKey) {
+          _lastDayKey = dayKey;
+          const dayLabel = dayKey === _todayStr ? 'Bugün' : (dayKey === _yestStr ? 'Dün' : dt.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }));
+          datePillHtml = `<div class="flex justify-center py-1.5"><span class="zy-msg-date-pill">${dayLabel}</span></div>`;
+        }
+        const prevMsg = idx > 0 ? msgs[idx - 1] : null;
+        const showPeerAv = !isMe && (!prevMsg || normRoom(prevMsg.fromId) === normRoom(profile.id) || new Date(prevMsg.ts || 0).toDateString() !== dayKey);
         if (m.gift) {
           const g = m.gift;
           const catGift = (typeof GIFT_CATALOG !== 'undefined' ? GIFT_CATALOG : []).find(x => x.id === g.id) || g;
@@ -19895,16 +20243,17 @@
             : (g.icon || '🎁');
           const shownGold = Number(g.receiverGold != null ? g.receiverGold : Math.max(0, Math.round((Number(g.price) || 0) * 0.30)));
           const shownXp = Number(g.receiverXp != null ? g.receiverXp : Math.max(1, Math.round((Number(g.rawXp != null ? g.rawXp : g.xp) || 0) * 0.50)));
-          return `<div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
-            <div class="max-w-[88%] rounded-2xl p-3 bg-gradient-to-br from-amber-500/25 via-pink-500/20 to-violet-600/30 border border-amber-400/55 shadow-[0_0_20px_rgba(245,158,11,0.2)]">
+          return `${datePillHtml}<div class="flex ${isMe ? 'justify-end' : 'justify-start items-end gap-2'}">
+            ${!isMe ? `<div class="w-7 h-7 rounded-full overflow-hidden bg-[#1a1336] border border-violet-400/35 flex items-center justify-center text-xs shrink-0 ${showPeerAv ? '' : 'opacity-0'}">${_peerAvHtml}</div>` : ''}
+            <div class="max-w-[85%] rounded-2xl p-3 bg-gradient-to-br from-amber-500/25 via-pink-500/20 to-violet-600/30 border border-amber-400/55 shadow-[0_0_20px_rgba(245,158,11,0.2)]">
               <div class="flex items-center gap-3">
-                <div class="w-14 h-14 rounded-2xl overflow-hidden bg-black/50 border border-amber-400/60 flex items-center justify-center text-2xl shrink-0 shadow-lg">${giftArtHtml}</div>
+                <div class="w-12 h-12 rounded-2xl overflow-hidden bg-black/50 border border-amber-400/60 flex items-center justify-center text-2xl shrink-0 shadow-lg">${giftArtHtml}</div>
                 <div class="min-w-0">
                   <p class="text-[10px] font-black uppercase tracking-wide text-amber-300">${isMe ? 'Hediye Gönderdin' : escapeHtml(m.fromName) + ' Hediye Gönderdi'}</p>
                   <p class="text-xs font-black text-white">${escapeHtml(g.name || 'Hediye')}</p>
                   <div class="flex items-center gap-1.5 flex-wrap mt-1">
-                    <span class="px-1.5 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/40 text-amber-200 text-[9px] font-black">🪙 +${shownGold.toLocaleString('tr-TR')} Altın (%30)</span>
-                    <span class="px-1.5 py-0.5 rounded-full bg-violet-500/30 border border-violet-400/40 text-violet-100 text-[9px] font-black">⭐ +${shownXp.toLocaleString('tr-TR')} XP (%50)</span>
+                    <span class="px-1.5 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/40 text-amber-200 text-[9px] font-black">🪙 +${shownGold.toLocaleString('tr-TR')}</span>
+                    <span class="px-1.5 py-0.5 rounded-full bg-violet-500/30 border border-violet-400/40 text-violet-100 text-[9px] font-black">⭐ +${shownXp.toLocaleString('tr-TR')} XP</span>
                   </div>
                 </div>
               </div>
@@ -19916,13 +20265,14 @@
         const replyBlock = m.replyTo
           ? `<div class="mb-1.5 px-2 py-1 rounded-lg bg-black/25 border-l-2 ${isMe ? 'border-amber-300' : 'border-fuchsia-400'} text-[10px] text-white/85 truncate">↩️ ${escapeHtml(String(m.replyTo).slice(0, 70))}</div>`
           : '';
-        return `<div class="flex ${isMe ? 'justify-end' : 'justify-start'} group">
-          <div class="max-w-[84%] rounded-2xl px-3.5 py-2 ${isMe ? 'bg-gradient-to-br from-violet-600 via-fuchsia-600 to-pink-600 text-white rounded-br-sm shadow-[0_4px_14px_rgba(168,85,247,0.3)]' : 'bg-[#181238] border border-violet-500/35 text-slate-100 rounded-bl-sm'}">
+        return `${datePillHtml}<div class="flex ${isMe ? 'justify-end' : 'justify-start items-start gap-2'} group">
+          ${!isMe ? `<div class="w-7 h-7 mt-0.5 rounded-full overflow-hidden bg-[#1a1336] border border-violet-400/35 flex items-center justify-center text-xs shrink-0 ${showPeerAv ? '' : 'opacity-0'}">${_peerAvHtml}</div>` : ''}
+          <div class="max-w-[78%] px-3.5 py-2.5 ${isMe ? 'zy-bubble-out' : 'zy-bubble-in'}">
             ${replyBlock}
-            <p class="text-xs leading-relaxed break-words">${escapeHtml(m.text)}</p>
-            <div class="flex items-center justify-end gap-1.5 mt-0.5">
-              <button type="button" onclick="window.setDmReplyQuote && window.setDmReplyQuote('${safeSnippet}')" title="Yanıtla" class="opacity-60 hover:opacity-100 text-[9px] ${isMe ? 'text-violet-100' : 'text-violet-300'} transition">↩️</button>
-              <span class="text-[9px] ${isMe ? 'text-violet-100/80' : 'text-slate-400'}">${timeStr}${isMe ? (m.status === 'read' ? ' <span class="text-sky-300 font-black tracking-[-2px]" title="Okundu">✓✓</span>' : ((m.status === 'delivered' || onlinePlayers.has(targetObj.id)) ? ' <span class="text-slate-300/85 font-bold tracking-[-2px]" title="İletildi">✓✓</span>' : ' <span class="text-slate-300/70 font-bold" title="Gönderildi">✓</span>')) : ''}</span>
+            <p class="text-[12.5px] leading-snug break-words">${escapeHtml(m.text)}</p>
+            <div class="flex items-center justify-end gap-1.5 mt-1">
+              <button type="button" onclick="window.setDmReplyQuote && window.setDmReplyQuote('${safeSnippet}')" title="Yanıtla" class="opacity-0 group-hover:opacity-80 text-[9px] ${isMe ? 'text-violet-100' : 'text-violet-300'} transition">↩️</button>
+              <span class="text-[10px] ${isMe ? 'text-violet-100/80' : 'text-slate-400'}">${timeStr}${isMe ? (m.status === 'read' ? ' <span class="text-sky-300 font-black tracking-[-2px]" title="Okundu">✓✓</span>' : ((m.status === 'delivered' || onlinePlayers.has(targetObj.id)) ? ' <span class="text-sky-200/80 font-bold tracking-[-2px]" title="İletildi">✓✓</span>' : ' <span class="text-violet-200/70 font-bold" title="Gönderildi">✓</span>')) : ''}</span>
             </div>
           </div>
         </div>`;
@@ -20065,8 +20415,10 @@
       renderPrivateDMMessages();
 
       if (currentScreen === 'chat' && !forceModal) {
+        const scChat = document.getElementById('screen-chat');
+        if (scChat) scChat.classList.add('mobile-chat-open');
         renderFriends();
-        setTimeout(() => { const inp = document.getElementById('inline-dm-input'); if (inp) inp.focus(); }, 60);
+        setTimeout(() => { const inp = document.getElementById('inline-dm-input'); if (inp && window.innerWidth >= 768) inp.focus(); }, 60);
         return;
       }
 
@@ -20086,10 +20438,23 @@
       document.getElementById('friends-badge').textContent = friends.length;
       const sfb = document.getElementById('side-friends-badge'); if (sfb) sfb.textContent = friends.length;
       document.getElementById('stat-friends').textContent = friends.length;
+      let _totalUnreadAll = 0;
+      (friends || []).forEach(fr => { _totalUnreadAll += Number(dmUnread[normRoom(fr.id)] || 0); });
+      const _ufEl = document.getElementById('dm-unread-filter-count');
+      if (_ufEl) _ufEl.textContent = String(_totalUnreadAll);
+
       if (friends.length === 0) {
-        list.innerHTML = '<div class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 text-center text-xs text-slate-400">Henüz arkadaşın yok. Gerçek oyuncuların adını veya <span class="font-mono text-amber-300">AZ-XXXXX</span> ID\'sini yazarak ekle.</div>';
+        list.innerHTML = '<div class="py-10 px-4 rounded-2xl bg-[#140e2d]/70 border border-violet-500/20 text-center space-y-2"><div class="text-3xl">💬</div><p class="text-xs font-black text-white">Henüz sohbetin yok</p><p class="text-[11px] text-slate-400">Sağ alttaki <span class="text-violet-300 font-bold">+ Yeni Sohbet</span> butonuna basarak arkadaş ekle.</p></div>';
       } else {
         const sortedFriends = [...friends].sort((a, b) => {
+          const ua = Number(dmUnread[normRoom(a.id)] || 0);
+          const ub = Number(dmUnread[normRoom(b.id)] || 0);
+          if (ua !== ub) return ub - ua;
+          const ma = (typeof privateDMs !== 'undefined' && privateDMs[normRoom(a.id)]) ? privateDMs[normRoom(a.id)] : [];
+          const mb = (typeof privateDMs !== 'undefined' && privateDMs[normRoom(b.id)]) ? privateDMs[normRoom(b.id)] : [];
+          const ta = ma.length ? Number(ma[ma.length - 1].ts || 0) : 0;
+          const tb = mb.length ? Number(mb[mb.length - 1].ts || 0) : 0;
+          if (ta !== tb) return tb - ta;
           const ra = (typeof getBondRelationWith === 'function') ? getBondRelationWith(a.id) : null;
           const rb = (typeof getBondRelationWith === 'function') ? getBondRelationWith(b.id) : null;
           const pa = ra ? (ra.type === 'cp' ? 0 : 1) : 2;
@@ -20098,43 +20463,82 @@
         });
         sortedFriends.forEach(f => {
           const _fRel = (typeof getBondRelationWith === 'function') ? getBondRelationWith(f.id) : null;
-          const _fBondLv = _fRel ? calcBondLevelClient(_fRel.bond.xp).level : 0;
+          const _fBondLv = _fRel ? calcBondLevelClient((_fRel.bond && _fRel.bond.xp) || 0).level : 0;
           const isOnline = onlinePlayers.has(f.id);
           const live = onlinePlayers.get(f.id);
-          const unread = dmUnread[normRoom(f.id)] || 0;
+          const key = normRoom(f.id);
+          const unread = Number(dmUnread[key] || 0);
+          const msgs = (typeof privateDMs !== 'undefined' && privateDMs[key]) ? privateDMs[key] : [];
+          const lastMsg = msgs.length ? msgs[msgs.length - 1] : null;
+          let previewTxt = isOnline && live && live.room ? `🎙️ Oda: ${live.room}` : 'Sohbet başlatmak için dokun...';
+          let timeTxt = '';
+          if (lastMsg) {
+            previewTxt = lastMsg.gift ? `🎁 ${lastMsg.gift.name || 'Hediye'}` : String(lastMsg.text || '');
+            const ldt = new Date(lastMsg.ts || Date.now());
+            timeTxt = `${String(ldt.getHours()).padStart(2, '0')}:${String(ldt.getMinutes()).padStart(2, '0')}`;
+          }
+          const isSel = activeDmTarget && normRoom(activeDmTarget.id) === key;
           const row = document.createElement('div');
-          const isSel = activeDmTarget && normRoom(activeDmTarget.id) === normRoom(f.id);
-          const _pinCls = _fRel ? (_fRel.type === 'cp' ? 'cp-pinned-friend-row' : 'dost-pinned-friend-row') : '';
-          row.className = `p-2.5 rounded-2xl ${_pinCls} ${isSel ? 'bg-violet-950/60 border-violet-400/70 shadow-[0_0_16px_rgba(139,92,246,0.22)]' : 'bg-slate-950/80 border-slate-800 hover:border-violet-500/40'} border space-y-2 transition`;
+          row.className = `zy-msg-row ${isSel ? 'selected' : ''}`;
+          row.dataset.unread = String(unread);
+          row.dataset.online = isOnline ? '1' : '0';
+          row.dataset.bond = _fRel ? '1' : '0';
+          const bondBadgeHtml = _fRel
+            ? (_fRel.type === 'cp'
+                ? `<span class="px-1.5 py-0.5 rounded-full bg-gradient-to-r from-pink-500/30 to-fuchsia-500/25 border border-pink-400/50 text-pink-200 text-[9px] font-black shrink-0">🌸 CP Lv.${_fBondLv}</span>`
+                : `<span class="px-1.5 py-0.5 rounded-full bg-gradient-to-r from-amber-500/25 to-yellow-500/20 border border-amber-400/55 text-amber-200 text-[9px] font-black shrink-0">🤝 DOST Lv.${_fBondLv}</span>`)
+            : '';
+          const inRoom = Boolean(isOnline && live && live.room);
           row.innerHTML = `
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-9 h-9 rounded-xl overflow-hidden bg-slate-800 flex items-center justify-center text-base shrink-0">${renderAvatarInnerHtml(f.avatar || '🎮', (live && live.avatarPhoto) || f.avatarPhoto || '', 'rounded-xl')}</span>
-                <div class="min-w-0">
-                  <p class="text-xs font-bold text-white truncate flex items-center gap-1 flex-wrap">${escapeHtml(f.name)}${_fRel ? (_fRel.type === 'cp' ? `<span class="px-1.5 py-0.2 rounded-full bg-gradient-to-r from-pink-500 to-amber-400 text-white text-[9px] font-black shadow"><img src="/media/cp_ruby_heart_3d.webp?v=158" alt="❤️" class="w-3 h-3 object-contain inline-block mr-0.5" />CP Lv.${_fBondLv}${_fBondLv >= 50 ? ' • 🌟 Efsanevi Çift' : (_fBondLv >= 25 ? ' • 💎 İmparatorluk' : (_fBondLv >= 10 ? ' • 👑 Kraliyet Çifti' : ''))}</span>` : `<span class="px-1.5 py-0.2 rounded-full bg-gradient-to-r from-sky-500 to-amber-400 text-slate-950 text-[9px] font-black shadow">🤝 DOST Lv.${_fBondLv}${_fBondLv >= 50 ? ' • 🌟 Efsanevi Dost' : (_fBondLv >= 25 ? ' • 💎 İmparatorluk' : (_fBondLv >= 10 ? ' • 👑 Kan Kardeşi' : ''))}</span>`) : ''} <span class="text-[10px] text-amber-300 font-mono">${escapeHtml(f.id)}</span></p>
-                  <p class="text-[10px] ${isOnline ? 'text-emerald-400' : 'text-slate-400'} truncate">${isOnline ? (live && live.room ? `● Çevrimiçi • Oda: ${escapeHtml(live.room)}` : '● Çevrimiçi') : '○ Çevrimdışı'}</p>
+            <div class="fr-av-trigger relative w-12 h-12 rounded-full bg-[#171232] border border-violet-400/35 flex items-center justify-center text-xl shrink-0">
+              <span class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">${renderAvatarInnerHtml((live && live.avatar) || f.avatar || '🎮', (live && live.avatarPhoto) || f.avatarPhoto || '', 'rounded-full')}</span>
+              ${isOnline ? '<span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#100b24] shadow-[0_0_8px_#34d399]"></span>' : ''}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="text-[13px] font-black text-white truncate">${escapeHtml((live && live.name) || f.name)}</span>
+                  ${bondBadgeHtml}
+                </div>
+                <span class="text-[10px] text-slate-400 font-semibold shrink-0">${timeTxt}</span>
+              </div>
+              <p class="text-[10.5px] mt-0.5 truncate">
+                <span class="text-slate-400 font-mono">${escapeHtml(f.id)}</span>
+                <span class="text-slate-500"> • </span>
+                <span class="${isOnline ? 'text-emerald-400 font-semibold' : 'text-slate-500'}">${isOnline ? 'Çevrimiçi' : 'Çevrimdışı'}</span>
+              </p>
+              <div class="flex items-center justify-between gap-2 mt-0.5">
+                <p class="text-[11.5px] ${unread > 0 ? 'text-white font-semibold' : 'text-slate-400'} truncate flex-1">${escapeHtml(previewTxt)}</p>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${unread > 0 ? `<span class="zy-msg-unread-pill">${unread > 99 ? '99+' : unread}</span>` : ''}
+                  <button type="button" class="fr-room-quick-btn zy-msg-headphone-btn ${inRoom ? 'in-room' : ''}" title="${inRoom ? 'Sesli Odaya Katıl' : 'Odaya Çağır'}">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 18v-6a9 9 0 0 1 18 0v6"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                  </button>
                 </div>
               </div>
-              <button type="button" class="dm-btn px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/35 text-emerald-200 text-[11px] font-extrabold flex items-center gap-1 shrink-0">
-                <span>💬 Mesaj Gönder</span>${unread > 0 ? `<span class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px] font-black">${unread}</span>` : ''}
-              </button>
-            </div>
-            <div class="flex items-center gap-1.5">
-              ${(isOnline && live && live.room) ? '<button type="button" class="join-fr-room-btn flex-1 py-1.5 rounded-xl bg-violet-600/35 hover:bg-violet-500/55 border border-violet-400/45 text-violet-100 text-[10px] font-black">🎙️ Odaya Katıl</button>' : ''}
-              ${isOnline ? '<button type="button" class="inv-btn flex-1 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 text-[10px] font-bold">Odaya Çağır</button>' : ''}
-              <button type="button" class="rm-btn flex-1 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold">Çıkar</button>
-              <button type="button" class="blk-btn flex-1 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px] font-bold">Engelle</button>
             </div>`;
-          row.querySelector('.dm-btn').addEventListener('click', () => openPrivateDM(f));
-          const _avHead = row.querySelector('.flex.items-center.gap-2\\.5'); if (_avHead) { _avHead.style.cursor = 'pointer'; _avHead.title = 'Profili Gör'; _avHead.addEventListener('click', () => openUserProfileModal(onlinePlayers.get(f.id) || f)); }
-          const jfr = row.querySelector('.join-fr-room-btn');
-          if (jfr && live && live.room) jfr.addEventListener('click', () => { tryEnterVoiceRoom(live.room); });
-          const inv = row.querySelector('.inv-btn');
-          if (inv) inv.addEventListener('click', () => { sendNet('room_invite', { toId: f.id, room: currentRoom, game: 'voice', from: { id: profile.id, name: profile.name, avatar: profile.avatar } }); showToast(`${f.name} davet edildi!`, 'success'); });
-          row.querySelector('.rm-btn').addEventListener('click', () => removeFriend(f.id));
-          row.querySelector('.blk-btn').addEventListener('click', () => blockUser(f));
+          row.addEventListener('click', (ev) => {
+            if (ev.target && ev.target.closest && (ev.target.closest('.fr-av-trigger') || ev.target.closest('.fr-room-quick-btn'))) return;
+            openPrivateDM(f);
+          });
+          row.querySelector('.fr-av-trigger')?.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            openUserProfileModal(onlinePlayers.get(f.id) || f);
+          });
+          row.querySelector('.fr-room-quick-btn')?.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            if (inRoom) {
+              tryEnterVoiceRoom(live.room);
+            } else if (isOnline) {
+              sendNet('room_invite', { toId: f.id, room: currentRoom, game: 'voice', from: { id: profile.id, name: profile.name, avatar: profile.avatar } });
+              showToast(`${f.name} sesli odana davet edildi!`, 'success');
+            } else {
+              openPrivateDM(f);
+            }
+          });
           list.appendChild(row);
         });
+        if (typeof window._applyDmFriendFiltersV216 === 'function') window._applyDmFriendFiltersV216();
       }
 
       renderDmInboxList();
@@ -24106,8 +24510,15 @@
       if (bondBadgeEl) {
         const rel = (typeof getBondRelationWith === 'function') ? getBondRelationWith(activeDmTarget.id) : null;
         if (rel) {
-          const _relLv = (typeof calcBondLevelClient === 'function') ? calcBondLevelClient(rel.xp || 0).level : (rel.level || 1);
-          bondBadgeEl.textContent = rel.type === 'cp' ? `💞 CP Lv.${_relLv}` : `🤝 Dost Lv.${_relLv}`;
+          const _relXp = (rel.bond && typeof rel.bond.xp === 'number') ? rel.bond.xp : (rel.xp || 0);
+          const _relLv = (typeof calcBondLevelClient === 'function') ? calcBondLevelClient(_relXp).level : (rel.level || 1);
+          if (rel.type === 'cp') {
+            bondBadgeEl.textContent = `🌸 CP Lv.${_relLv}`;
+            bondBadgeEl.className = 'px-2 py-0.5 rounded-full bg-gradient-to-r from-pink-500/30 to-fuchsia-500/25 border border-pink-400/50 text-[9px] text-pink-200 font-black shrink-0';
+          } else {
+            bondBadgeEl.textContent = `🤝 DOST Lv.${_relLv}`;
+            bondBadgeEl.className = 'px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-500/25 to-yellow-500/20 border border-amber-400/55 text-[9px] text-amber-200 font-black shrink-0';
+          }
           bondBadgeEl.classList.remove('hidden');
         } else {
           bondBadgeEl.classList.add('hidden');
@@ -24115,10 +24526,11 @@
       }
       if (actions) actions.classList.remove('hidden');
       if (invBtn) invBtn.classList.toggle('hidden', !isOnline);
+      const callIconBtn = document.getElementById('btn-inline-dm-call-icon');
+      if (callIconBtn) callIconBtn.classList.toggle('hidden', !isOnline);
       const joinRoomBtn = document.getElementById('btn-inline-dm-join-room');
       if (joinRoomBtn) joinRoomBtn.classList.toggle('hidden', !(isOnline && live && live.room));
       if (form) form.classList.remove('hidden');
-      if (qbar) qbar.classList.remove('hidden');
       populateDmGiftGrid('inline-dm-gift-grid');
       box.innerHTML = buildDmMessagesHtml(activeDmTarget);
       box.scrollTop = box.scrollHeight;
@@ -27484,29 +27896,104 @@
         const flist = document.getElementById('friends-list');
         if (!flist) return;
         Array.from(flist.children).forEach(el => {
+          if (!el.classList.contains('zy-msg-row')) return;
           const txt = (el.textContent || '').toLowerCase();
-          const isOnlineRow = txt.includes('çevrimiçi');
-          const isBondRow = txt.includes('dost') || txt.includes('cp');
+          const isOnlineRow = el.dataset.online === '1';
+          const isUnreadRow = Number(el.dataset.unread || 0) > 0;
+          const isBondRow = el.dataset.bond === '1';
           let ok = true;
           if (mode === 'online' && !isOnlineRow) ok = false;
+          if (mode === 'unread' && !isUnreadRow) ok = false;
           if (mode === 'bond' && !isBondRow) ok = false;
           if (q && !txt.includes(q)) ok = false;
           el.style.display = ok ? '' : 'none';
         });
       };
+      window._applyDmFriendFiltersV216 = applyDmFriendFilters;
       document.querySelectorAll('.dm-filter-pill').forEach(pill => {
         pill.addEventListener('click', () => {
           window._dmFriendFilterMode = pill.dataset.dmFilter || 'all';
           document.querySelectorAll('.dm-filter-pill').forEach(p => {
             const active = p === pill;
+            const isBondPill = p.dataset.dmFilter === 'bond';
             p.className = active
-              ? 'dm-filter-pill px-2.5 py-1 rounded-full bg-violet-600 text-white text-[10px] font-black transition'
-              : 'dm-filter-pill px-2.5 py-1 rounded-full bg-[#130d2e] border border-violet-400/25 text-slate-300 text-[10px] font-bold hover:bg-violet-500/20 transition';
+              ? 'dm-filter-pill px-3.5 py-1.5 rounded-full bg-violet-600 text-white text-[11px] font-black shadow-[0_0_14px_rgba(124,58,237,0.45)] transition flex items-center gap-1.5 shrink-0'
+              : `dm-filter-pill px-3 py-1.5 rounded-full bg-[#151030] border ${isBondPill ? 'border-amber-400/35 text-amber-200 hover:bg-amber-500/20' : 'border-violet-400/25 text-slate-200 hover:bg-violet-500/20'} text-[11px] font-bold transition flex items-center gap-1.5 shrink-0`;
           });
           applyDmFriendFilters();
         });
       });
       document.getElementById('dm-friend-search')?.addEventListener('input', applyDmFriendFilters);
+
+      // V216: Mobile Chat Detail Back, More Menu, Avatar Click, Emoji Toggle, Bottom Invite, + Yeni Sohbet Modal
+      document.getElementById('btn-inline-dm-back')?.addEventListener('click', () => {
+        document.getElementById('screen-chat')?.classList.remove('mobile-chat-open');
+        document.getElementById('inline-dm-more-menu')?.classList.add('hidden');
+      });
+      document.getElementById('inline-dm-avatar-trigger')?.addEventListener('click', () => {
+        if (!activeDmTarget) return;
+        openUserProfileModal(onlinePlayers.get(activeDmTarget.id) || activeDmTarget);
+      });
+      document.getElementById('btn-inline-dm-more')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('inline-dm-more-menu')?.classList.toggle('hidden');
+      });
+      document.addEventListener('click', (e) => {
+        const menu = document.getElementById('inline-dm-more-menu');
+        if (menu && !menu.classList.contains('hidden') && !e.target.closest('#btn-inline-dm-more') && !e.target.closest('#inline-dm-more-menu')) {
+          menu.classList.add('hidden');
+        }
+      });
+      document.getElementById('btn-inline-dm-remove-friend')?.addEventListener('click', () => {
+        document.getElementById('inline-dm-more-menu')?.classList.add('hidden');
+        if (!activeDmTarget) return;
+        removeFriend(activeDmTarget.id);
+        document.getElementById('screen-chat')?.classList.remove('mobile-chat-open');
+      });
+      document.getElementById('btn-inline-dm-block-friend')?.addEventListener('click', () => {
+        document.getElementById('inline-dm-more-menu')?.classList.add('hidden');
+        if (!activeDmTarget) return;
+        blockUser(activeDmTarget);
+        document.getElementById('screen-chat')?.classList.remove('mobile-chat-open');
+      });
+      document.getElementById('btn-inline-dm-invite-bottom')?.addEventListener('click', () => {
+        if (!activeDmTarget) return;
+        const live = onlinePlayers.get(activeDmTarget.id);
+        if (live && live.room) {
+          tryEnterVoiceRoom(live.room);
+        } else {
+          sendNet('room_invite', { toId: activeDmTarget.id, room: currentRoom, game: 'voice', from: { id: profile.id, name: profile.name, avatar: profile.avatar } });
+          showToast(`${activeDmTarget.name} sesli odana davet edildi!`, 'success');
+        }
+      });
+      document.getElementById('btn-inline-dm-call-icon')?.addEventListener('click', () => {
+        document.getElementById('btn-inline-dm-invite-bottom')?.click();
+      });
+      document.getElementById('btn-inline-dm-emoji-toggle')?.addEventListener('click', () => {
+        document.getElementById('inline-dm-quick-bar')?.classList.toggle('hidden');
+      });
+      document.getElementById('btn-open-new-chat-sheet')?.addEventListener('click', () => {
+        const m = document.getElementById('modal-new-chat-sheet');
+        if (m) {
+          m.classList.remove('hidden');
+          setTimeout(() => document.getElementById('add-friend-input')?.focus(), 60);
+        }
+      });
+      document.getElementById('btn-close-new-chat-sheet')?.addEventListener('click', () => {
+        document.getElementById('modal-new-chat-sheet')?.classList.add('hidden');
+      });
+      document.getElementById('modal-new-chat-sheet')?.addEventListener('click', (e) => {
+        if (e.target && e.target.id === 'modal-new-chat-sheet') e.target.classList.add('hidden');
+      });
+      document.getElementById('add-friend-form')?.addEventListener('submit', () => {
+        setTimeout(() => document.getElementById('modal-new-chat-sheet')?.classList.add('hidden'), 150);
+      });
+      document.addEventListener('click', (e) => {
+        const chatNav = e.target && e.target.closest ? e.target.closest('[data-screen="chat"]') : null;
+        if (chatNav) {
+          document.getElementById('screen-chat')?.classList.remove('mobile-chat-open');
+        }
+      });
 
       const _idJoin = document.getElementById('btn-inline-dm-join-room');
       if (_idJoin) _idJoin.addEventListener('click', () => {
@@ -40140,6 +40627,9 @@ ${shareUrl}`;
       window.updateProfileVisitorsCardUi = function() {
         const pill = document.getElementById('profile-visitors-status-pill');
         const badge = document.getElementById('profile-visitors-count-badge');
+        const badgeNum = document.getElementById('profile-visitors-count-num');
+        const navDot = document.getElementById('nav-profile-visitors-dot');
+        const btn = document.getElementById('btn-profile-visitors');
         const vipLv = (typeof profile !== 'undefined' && profile) ? Number(profile.vipLevel || 0) : 0;
         if (pill) {
           if (vipLv >= 5) {
@@ -40151,26 +40641,80 @@ ${shareUrl}`;
           }
         }
         if (badge) {
-          if (vipLv >= 5 && _liveUnreadVisitors > 0) {
-            badge.textContent = String(_liveUnreadVisitors);
+          if (_liveUnreadVisitors > 0) {
+            if (badgeNum) badgeNum.textContent = String(_liveUnreadVisitors);
+            else badge.textContent = '🔔 ' + String(_liveUnreadVisitors);
             badge.classList.remove('hidden');
+            badge.classList.add('inline-flex');
           } else {
             badge.classList.add('hidden');
+            badge.classList.remove('inline-flex');
           }
         }
+        if (navDot) {
+          navDot.classList.toggle('hidden', _liveUnreadVisitors <= 0);
+        }
+        if (btn) {
+          btn.classList.toggle('ring-2', _liveUnreadVisitors > 0);
+          btn.classList.toggle('ring-rose-400/80', _liveUnreadVisitors > 0);
+        }
+      };
+
+      window.syncProfileVisitorsCount = async function() {
+        try {
+          const pid = (typeof profile !== 'undefined' && profile && profile.id) ? String(profile.id).trim() : '';
+          if (!pid) return;
+          const res = await fetch('/api/auth/profile-visitors-count', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ playerId: pid })
+          });
+          const data = await res.json();
+          if (data && data.ok) {
+            _liveUnreadVisitors = Math.max(0, Math.min(20, Number(data.unseenCount || 0)));
+            window.updateProfileVisitorsCardUi();
+          }
+        } catch {}
       };
 
       window.handleLiveProfileVisited = function(v) {
         const vipLv = (typeof profile !== 'undefined' && profile) ? Number(profile.vipLevel || 0) : 0;
-        if (vipLv < 5) return;
-        _liveUnreadVisitors = Math.min(20, _liveUnreadVisitors + 1);
+        if (v && typeof v.unseenCount === 'number') {
+          _liveUnreadVisitors = Math.max(1, Math.min(20, Number(v.unseenCount)));
+        } else {
+          _liveUnreadVisitors = Math.min(20, _liveUnreadVisitors + 1);
+        }
         window.updateProfileVisitorsCardUi();
+        if (typeof showToast === 'function') {
+          if (vipLv >= 5 && v && v.name) {
+            showToast(`🔔 ${v.name} profiline baktı!`);
+          } else {
+            showToast('🔔 Bir oyuncu profiline baktı! Görmek için VIP 5+ olmalısın.');
+          }
+        }
       };
 
       window.openProfileVisitorsModal = async function() {
         const vipLv = (typeof profile !== 'undefined' && profile) ? Number(profile.vipLevel || 0) : 0;
         if (vipLv < 5) {
-          if (typeof showToast === 'function') {
+          const lockModal = document.getElementById('modal-profile-visitors-locked');
+          const descEl = document.getElementById('pvl-desc');
+          const unseenBox = document.getElementById('pvl-unseen-box');
+          const unseenNum = document.getElementById('pvl-unseen-num');
+          if (descEl) {
+            descEl.innerHTML = `Mevcut seviyen: <span class="text-white font-black">VIP ${vipLv}</span>. Profiline kimin baktığını görebilmek için en az <span class="text-amber-300 font-black">VIP 5</span> olmalısın.`;
+          }
+          if (unseenBox && unseenNum) {
+            if (_liveUnreadVisitors > 0) {
+              unseenNum.textContent = String(_liveUnreadVisitors);
+              unseenBox.classList.remove('hidden');
+            } else {
+              unseenBox.classList.add('hidden');
+            }
+          }
+          if (lockModal) {
+            lockModal.classList.remove('hidden');
+          } else if (typeof showToast === 'function') {
             showToast('🔒 "Profilime Kim Baktı?" özelliği VIP 5 ve üzeri üyeler içindir!');
           }
           return;
@@ -40289,6 +40833,27 @@ ${shareUrl}`;
           e.target.classList.add('hidden');
         }
       });
+      document.getElementById('btn-pvl-close')?.addEventListener('click', () => {
+        document.getElementById('modal-profile-visitors-locked')?.classList.add('hidden');
+      });
+      document.getElementById('modal-profile-visitors-locked')?.addEventListener('click', (e) => {
+        if (e.target && e.target.id === 'modal-profile-visitors-locked') {
+          e.target.classList.add('hidden');
+        }
+      });
+      document.getElementById('btn-pvl-vip')?.addEventListener('click', () => {
+        document.getElementById('modal-profile-visitors-locked')?.classList.add('hidden');
+        const vipBtn = document.getElementById('btn-open-vip-modal') || document.querySelector('[data-open-vip], #btn-vip-panel');
+        if (vipBtn) vipBtn.click();
+        else if (typeof openVipModal === 'function') openVipModal();
+      });
+      document.addEventListener('click', (e) => {
+        const pBtn = e.target && e.target.closest ? e.target.closest('[data-screen="profile"]') : null;
+        if (pBtn && typeof window.syncProfileVisitorsCount === 'function') {
+          window.syncProfileVisitorsCount();
+        }
+      });
+      setTimeout(() => { if (typeof window.syncProfileVisitorsCount === 'function') window.syncProfileVisitorsCount(); }, 2500);
 
       // =========================================================
       // V194: REFERANS TARZI CANLI 3D KOLTUK EMOJILERI (5 SN • SESSIZ)
