@@ -2792,6 +2792,10 @@ async function handleAuthApi(pathname, req, res) {
       entry.updatedAt = Date.now();
       await storeUpsertUser(entry);
     }
+    if (typeof getMgCachedGold === 'function' && entry.profile && entry.profile.id) {
+      const mgG = getMgCachedGold(entry.profile.id);
+      if (typeof mgG === 'number') entry.profile.gold = mgG;
+    }
     await enrichProfileBondsWithPhotos(entry.profile);
     return sendJson(res, 200, { ok: true, email: entry.email, profile: entry.profile });
   }
@@ -2830,6 +2834,10 @@ async function handleAuthApi(pathname, req, res) {
       rec.profile.closedBondProposalIds = prevProfile.closedBondProposalIds;
       rec.profile.bondProposals = prevProfile.bondProposals;
       rec.profile.pendingFriendRequests = prevProfile.pendingFriendRequests;
+      if (typeof getMgCachedGold === 'function' && rec.profile && rec.profile.id) {
+        const mgG = getMgCachedGold(rec.profile.id);
+        if (typeof mgG === 'number') rec.profile.gold = mgG;
+      }
       ensureProfileBonds(rec.profile);
       enforceServerVipExpiration(rec.profile);
       rec.updatedAt = Date.now();
@@ -5155,7 +5163,10 @@ const activeDamaStates = new Map();
     // =========================================================
     // V195: MINI OYUNLAR (ROKET CRASH & AVRUPA RULETI)
     // =========================================================
-    socket.on('mg_subscribe', () => {
+    socket.on('mg_subscribe', (d) => {
+      if (typeof preloadMgUserGold === 'function' && d && (d.token || d.playerId)) {
+        preloadMgUserGold(socket, d.token, d.playerId);
+      }
       if (typeof getMiniGamesSnapshot === 'function') {
         socket.emit('mg-init', getMiniGamesSnapshot());
       }
@@ -5456,9 +5467,10 @@ const activeDamaStates = new Map();
 
 
 // =========================================================
-// V198: AUTHORITATIVE ONLINE MINI-GAMES ENGINE (CRASH & ROULETTE)
-// - Server-Authoritative Gold Deduction & Payout (Zero Phantom Refill)
-// - 100% Online Live Players Sync (Bets + Cashout Multiplier)
+// V199: 0ms RAM-LEDGER ONLINE MINI-GAMES ENGINE (CRASH & ROULETTE)
+// - 0ms Synchronous Gold Deduction, Cashout & Payout (Zero Queue / Zero Lag!)
+// - Debounced Background Supabase Flush (Zero Blocking HTTP Calls)
+// - Monotonic Gold Sequence Numbers (Zero Out-of-Order Refill Bug)
 // - Gentle Rocket Climb (0.105) + Hidden ~1% 40x+ Unlimited Odds
 // - Instant Forfeit (No Refund) on Disconnect / Exit
 // =========================================================
@@ -5489,20 +5501,148 @@ const zyRouletteState = {
   history: [34, 17, 0, 8, 23, 12, 31, 5, 19, 26, 14, 2]
 };
 
+// --- 0ms IN-MEMORY AUTHORITATIVE GOLD LEDGER ---
+// pid (UPPER) -> { gold, token, email, seq, dirty, flushTimer, flushing, lastTouch }
+const mgGoldCache = new Map();
+const mgPreloadInFlight = new Map();
+
+function getMgCachedGold(rawPid) {
+  const pid = normPlayerIdUpper(rawPid || '');
+  if (!pid) return null;
+  const entry = mgGoldCache.get(pid);
+  if (!entry) return null;
+  // Active if dirty or touched in last 90 seconds
+  if (entry.dirty || (Date.now() - entry.lastTouch < 90000)) {
+    return entry.gold;
+  }
+  return null;
+}
+
+function updateOnlineUsersGoldCache(pid, newGold) {
+  if (!globalOnlineUsersRef || !pid) return;
+  for (const u of globalOnlineUsersRef.values()) {
+    if (u && normPlayerIdUpper(u.id || '') === pid) u.gold = newGold;
+  }
+}
+
+async function ensureMgGoldLoaded(token, rawPid) {
+  const pid = normPlayerIdUpper(rawPid || '');
+  if (!pid) return null;
+  const existing = mgGoldCache.get(pid);
+  if (existing && (existing.dirty || (Date.now() - existing.lastTouch < 60000))) {
+    if (token) existing.token = String(token).trim();
+    existing.lastTouch = Date.now();
+    return existing;
+  }
+  if (mgPreloadInFlight.has(pid)) {
+    return mgPreloadInFlight.get(pid);
+  }
+  const p = (async () => {
+    try {
+      const cleanTok = String(token || '').trim();
+      let rec = cleanTok ? await storeGetUserByToken(cleanTok) : null;
+      if (!rec) rec = await storeGetUserByPlayerId(pid);
+      if (!rec || !rec.profile) return null;
+      const prev = mgGoldCache.get(pid);
+      if (prev && prev.dirty) {
+        prev.lastTouch = Date.now();
+        return prev;
+      }
+      const entry = {
+        gold: Math.max(0, Math.floor(Number(rec.profile.gold) || 0)),
+        token: cleanTok || rec.token || '',
+        email: rec.email || '',
+        seq: prev ? prev.seq + 1 : 1,
+        dirty: false,
+        flushTimer: prev ? prev.flushTimer : null,
+        flushing: false,
+        lastTouch: Date.now()
+      };
+      mgGoldCache.set(pid, entry);
+      return entry;
+    } catch (e) {
+      console.error('[MiniGames] ensureMgGoldLoaded error:', e);
+      return null;
+    } finally {
+      mgPreloadInFlight.delete(pid);
+    }
+  })();
+  mgPreloadInFlight.set(pid, p);
+  return p;
+}
+
+async function preloadMgUserGold(socket, token, rawPid) {
+  const entry = await ensureMgGoldLoaded(token, rawPid);
+  if (entry && socket && socket.connected) {
+    socket.emit('mg-gold-sync', { gold: entry.gold, seq: entry.seq });
+  }
+}
+
+async function flushMgGoldNow(pid) {
+  const entry = mgGoldCache.get(pid);
+  if (!entry || !entry.dirty || entry.flushing) return;
+  entry.flushing = true;
+  if (entry.flushTimer) { clearTimeout(entry.flushTimer); entry.flushTimer = null; }
+  const targetGold = entry.gold;
+  const lockKey = entry.email || pid || entry.token;
+  try {
+    await withUserLocks([lockKey], async () => {
+      let rec = entry.token ? await storeGetUserByToken(entry.token) : null;
+      if (!rec) rec = await storeGetUserByPlayerId(pid);
+      if (!rec || !rec.profile) return;
+      rec.profile.gold = entry.gold; // Always write latest RAM gold
+      rec.updatedAt = Date.now();
+      await storeUpsertUser(rec);
+    });
+    if (entry.gold === targetGold) {
+      entry.dirty = false;
+    } else {
+      // Gold changed again during flush; schedule another flush
+      scheduleMgGoldFlush(pid, 400);
+    }
+  } catch (e) {
+    console.error('[MiniGames] flushMgGoldNow error:', e);
+    scheduleMgGoldFlush(pid, 1500);
+  } finally {
+    entry.flushing = false;
+  }
+}
+
+function scheduleMgGoldFlush(pid, delayMs) {
+  const entry = mgGoldCache.get(pid);
+  if (!entry) return;
+  entry.dirty = true;
+  entry.lastTouch = Date.now();
+  if (entry.flushTimer) clearTimeout(entry.flushTimer);
+  entry.flushTimer = setTimeout(() => {
+    entry.flushTimer = null;
+    flushMgGoldNow(pid);
+  }, delayMs || 700);
+}
+
+// Periodic cleanup of idle clean entries from mgGoldCache
+setInterval(() => {
+  const now = Date.now();
+  for (const [pid, entry] of mgGoldCache.entries()) {
+    if (!entry.dirty && !entry.flushing && (now - entry.lastTouch > 180000)) {
+      mgGoldCache.delete(pid);
+    }
+  }
+}, 60000);
+
 function generateFairCrashPoint() {
   // Cryptographically random: ~1% chance for 40x+ (unlimited upper tail), natural lower curve
   const randInt = crypto.randomBytes(6).readUIntBE(0, 6);
   const u = randInt / 0x1000000000000; // uniform [0, 1)
   if (u >= 0.99) {
-    // Exact 1% chance: 40.00x to unlimited (∞)
-    const tail = Math.max(1e-7, (1 - u) * 100); // (0, 1]
+    const tail = Math.max(1e-7, (1 - u) * 100);
     const rawHigh = 40 + ((1 / tail) - 1) * 25;
     return Number(rawHigh.toFixed(2));
   }
   if (u < 0.04) {
     return Number((1.00 + (u / 0.04) * 0.05).toFixed(2));
   }
-  const v = (u - 0.04) / 0.95; // [0, 1)
+  const v = (u - 0.04) / 0.95;
   const raw = 1.05 + (0.95 / (1 - v * 0.975) - 0.95);
   return Number(Math.min(39.99, Math.max(1.06, raw)).toFixed(2));
 }
@@ -5553,40 +5693,6 @@ function getRouletteLivePlayers() {
   }).filter(p => p.totalBet > 0).sort((a, b) => b.totalBet - a.totalBet).slice(0, 30);
 }
 
-// Authoritative server-side gold adjustment with user lock
-async function mgAdjustUserGold(token, playerId, delta, requireSufficient) {
-  const cleanTok = String(token || '').trim();
-  const cleanPid = normPlayerIdUpper(playerId || '');
-  let peek = null;
-  if (cleanTok) peek = await storeGetUserByToken(cleanTok);
-  if (!peek && cleanPid) peek = await storeGetUserByPlayerId(cleanPid);
-  if (!peek || !peek.profile) {
-    return { ok: true, gold: null, guest: true };
-  }
-  const lockKey = peek.email || (peek.profile && peek.profile.id) || cleanTok || cleanPid;
-  return withUserLocks([lockKey], async () => {
-    let rec = cleanTok ? await storeGetUserByToken(cleanTok) : null;
-    if (!rec && cleanPid) rec = await storeGetUserByPlayerId(cleanPid);
-    if (!rec || !rec.profile) return { ok: true, gold: null, guest: true };
-    const curGold = Math.max(0, Math.floor(Number(rec.profile.gold) || 0));
-    const d = Math.trunc(Number(delta) || 0);
-    if (d < 0 && requireSufficient && curGold < Math.abs(d)) {
-      return { ok: false, gold: curGold };
-    }
-    const nextGold = Math.max(0, curGold + d);
-    rec.profile.gold = nextGold;
-    rec.updatedAt = Date.now();
-    await storeUpsertUser(rec);
-    if (globalOnlineUsersRef) {
-      const recPid = normPlayerIdUpper(rec.profile.id || '');
-      for (const u of globalOnlineUsersRef.values()) {
-        if (u && normPlayerIdUpper(u.id || '') === recPid) u.gold = nextGold;
-      }
-    }
-    return { ok: true, gold: nextGold };
-  });
-}
-
 function getMiniGamesSnapshot() {
   return {
     serverNow: Date.now(),
@@ -5615,6 +5721,7 @@ function getMiniGamesSnapshot() {
   };
 }
 
+// 0ms Synchronous Crash Bet (only awaits once if cold cache)
 async function handleCrashBet(socket, d) {
   try {
     if (!d || zyCrashState.phase !== 'betting') return;
@@ -5624,16 +5731,25 @@ async function handleCrashBet(socket, d) {
     const tok = String(d.token || '').trim();
     const betRoundId = zyCrashState.roundId;
 
-    const gRes = await mgAdjustUserGold(tok, pid, -amt, true);
-    if (!gRes.ok) {
-      socket.emit('mg-gold-sync', { gold: gRes.gold, rejected: true, reason: 'Yeterli altının yok!' });
+    let entry = mgGoldCache.get(pid);
+    if (!entry) entry = await ensureMgGoldLoaded(tok, pid);
+
+    // Re-check phase synchronously BEFORE touching gold (never deduct+refund!)
+    if (zyCrashState.phase !== 'betting' || zyCrashState.roundId !== betRoundId) {
+      if (entry) socket.emit('mg-gold-sync', { gold: entry.gold, seq: entry.seq, rejected: true, rollbackCrashAmt: amt, roundId: betRoundId, reason: 'Tur başladı!' });
       return;
     }
-    // If phase transitioned while awaiting DB lock, refund cleanly
-    if (zyCrashState.phase !== 'betting' || zyCrashState.roundId !== betRoundId) {
-      const refRes = await mgAdjustUserGold(tok, pid, amt, false);
-      if (typeof refRes.gold === 'number') socket.emit('mg-gold-sync', { gold: refRes.gold });
-      return;
+
+    if (entry) {
+      if (entry.gold < amt) {
+        socket.emit('mg-gold-sync', { gold: entry.gold, seq: entry.seq, rejected: true, rollbackCrashAmt: amt, roundId: betRoundId, reason: 'Yeterli altının yok!' });
+        return;
+      }
+      entry.gold -= amt;
+      entry.seq += 1;
+      updateOnlineUsersGoldCache(pid, entry.gold);
+      scheduleMgGoldFlush(pid, 700);
+      socket.emit('mg-gold-sync', { gold: entry.gold, seq: entry.seq });
     }
 
     let existing = zyCrashState.bets.find(b => b.playerId === pid);
@@ -5658,9 +5774,6 @@ async function handleCrashBet(socket, d) {
       });
     }
     zyCrashState.jackpot += Math.max(1, Math.floor(amt * 0.02));
-    if (typeof gRes.gold === 'number') {
-      socket.emit('mg-gold-sync', { gold: gRes.gold });
-    }
     if (globalIoRef) {
       globalIoRef.emit('mg-crash-bets', {
         roundId: zyCrashState.roundId,
@@ -5673,7 +5786,8 @@ async function handleCrashBet(socket, d) {
   }
 }
 
-async function handleCrashCashout(socket, d) {
+// 0ms INSTANT SYNCHRONOUS CRASH CASHOUT (ZERO DB WAIT!)
+function handleCrashCashout(socket, d) {
   try {
     if (!d || zyCrashState.phase !== 'flying') return;
     const pid = normPlayerIdUpper(d.playerId || '');
@@ -5688,10 +5802,29 @@ async function handleCrashCashout(socket, d) {
     bet.cashoutMult = liveMult;
     bet.win = Math.round(bet.amount * liveMult);
 
-    const gRes = await mgAdjustUserGold(bet.token || d.token, pid, bet.win, false);
-    if (typeof gRes.gold === 'number') {
-      socket.emit('mg-gold-sync', { gold: gRes.gold, crashWin: bet.win, crashRoundId: zyCrashState.roundId });
+    let newGold = null;
+    let newSeq = 0;
+    const entry = mgGoldCache.get(pid);
+    if (entry) {
+      entry.gold += bet.win;
+      entry.seq += 1;
+      newGold = entry.gold;
+      newSeq = entry.seq;
+      updateOnlineUsersGoldCache(pid, entry.gold);
+      scheduleMgGoldFlush(pid, 400);
+      socket.emit('mg-gold-sync', { gold: newGold, seq: newSeq, crashWin: bet.win, crashRoundId: zyCrashState.roundId });
+    } else {
+      // Fallback if cache somehow empty
+      ensureMgGoldLoaded(bet.token || d.token, pid).then((e) => {
+        if (!e) return;
+        e.gold += bet.win;
+        e.seq += 1;
+        updateOnlineUsersGoldCache(pid, e.gold);
+        scheduleMgGoldFlush(pid, 400);
+        socket.emit('mg-gold-sync', { gold: e.gold, seq: e.seq, crashWin: bet.win, crashRoundId: zyCrashState.roundId });
+      });
     }
+
     if (globalIoRef) {
       globalIoRef.emit('mg-crash-cashout', {
         roundId: zyCrashState.roundId,
@@ -5699,7 +5832,8 @@ async function handleCrashCashout(socket, d) {
         name: bet.name,
         cashoutMult: liveMult,
         win: bet.win,
-        newGold: typeof gRes.gold === 'number' ? gRes.gold : null,
+        newGold,
+        seq: newSeq,
         bets: sanitizeCrashBetsPublic()
       });
     }
@@ -5708,6 +5842,7 @@ async function handleCrashCashout(socket, d) {
   }
 }
 
+// 0ms Synchronous Roulette Bet (Zero Queue, Zero Phantom Refill!)
 async function handleRouletteBet(socket, d) {
   try {
     if (!d || zyRouletteState.phase !== 'betting') return;
@@ -5718,15 +5853,25 @@ async function handleRouletteBet(socket, d) {
     const tok = String(d.token || '').trim();
     const betRoundId = zyRouletteState.roundId;
 
-    const gRes = await mgAdjustUserGold(tok, pid, -amt, true);
-    if (!gRes.ok) {
-      socket.emit('mg-gold-sync', { gold: gRes.gold, rejected: true, reason: 'Yeterli altının yok!' });
+    let entry = mgGoldCache.get(pid);
+    if (!entry) entry = await ensureMgGoldLoaded(tok, pid);
+
+    // Re-check phase synchronously BEFORE deducting (never deduct+refund!)
+    if (zyRouletteState.phase !== 'betting' || zyRouletteState.roundId !== betRoundId) {
+      if (entry) socket.emit('mg-gold-sync', { gold: entry.gold, seq: entry.seq, rejected: true, rollbackZone: zone, rollbackAmt: amt, roundId: betRoundId, reason: 'Çark dönüyor, yeni turu bekle!' });
       return;
     }
-    if (zyRouletteState.phase !== 'betting' || zyRouletteState.roundId !== betRoundId) {
-      const refRes = await mgAdjustUserGold(tok, pid, amt, false);
-      if (typeof refRes.gold === 'number') socket.emit('mg-gold-sync', { gold: refRes.gold });
-      return;
+
+    if (entry) {
+      if (entry.gold < amt) {
+        socket.emit('mg-gold-sync', { gold: entry.gold, seq: entry.seq, rejected: true, rollbackZone: zone, rollbackAmt: amt, roundId: betRoundId, reason: 'Yeterli altının yok!' });
+        return;
+      }
+      entry.gold -= amt;
+      entry.seq += 1;
+      updateOnlineUsersGoldCache(pid, entry.gold);
+      scheduleMgGoldFlush(pid, 700);
+      socket.emit('mg-gold-sync', { gold: entry.gold, seq: entry.seq });
     }
 
     if (!zyRouletteState.playerBets[pid]) {
@@ -5748,9 +5893,6 @@ async function handleRouletteBet(socket, d) {
     pb.zones[zone] = (pb.zones[zone] || 0) + amt;
     zyRouletteState.zoneTotals[zone] = (zyRouletteState.zoneTotals[zone] || 0) + amt;
 
-    if (typeof gRes.gold === 'number') {
-      socket.emit('mg-gold-sync', { gold: gRes.gold });
-    }
     if (globalIoRef) {
       globalIoRef.emit('mg-roulette-bets', {
         roundId: zyRouletteState.roundId,
@@ -5763,7 +5905,8 @@ async function handleRouletteBet(socket, d) {
   }
 }
 
-async function handleRouletteClear(socket, d) {
+// 0ms Synchronous Roulette Clear (only during betting phase)
+function handleRouletteClear(socket, d) {
   try {
     if (!d || zyRouletteState.phase !== 'betting') return;
     const pid = normPlayerIdUpper(d.playerId || '');
@@ -5777,8 +5920,14 @@ async function handleRouletteClear(socket, d) {
     }
     delete zyRouletteState.playerBets[pid];
     if (refund > 0) {
-      const gRes = await mgAdjustUserGold(pb.token || d.token, pid, refund, false);
-      if (typeof gRes.gold === 'number') socket.emit('mg-gold-sync', { gold: gRes.gold });
+      const entry = mgGoldCache.get(pid);
+      if (entry) {
+        entry.gold += refund;
+        entry.seq += 1;
+        updateOnlineUsersGoldCache(pid, entry.gold);
+        scheduleMgGoldFlush(pid, 500);
+        socket.emit('mg-gold-sync', { gold: entry.gold, seq: entry.seq });
+      }
     }
     if (globalIoRef) {
       globalIoRef.emit('mg-roulette-bets', {
@@ -5805,6 +5954,7 @@ function handleMiniGameForfeit(socketId, rawPlayerId) {
           b.forfeited = true;
           b.win = 0;
           crashChanged = true;
+          flushMgGoldNow(b.playerId);
         }
       }
     }
@@ -5823,6 +5973,7 @@ function handleMiniGameForfeit(socketId, rawPlayerId) {
         if ((socketId && pb.socketId === socketId) || (pid && pb.playerId === pid)) {
           pb.forfeited = true;
           roulChanged = true;
+          flushMgGoldNow(pb.playerId);
         }
       }
     }
@@ -5833,47 +5984,9 @@ function handleMiniGameForfeit(socketId, rawPlayerId) {
         livePlayers: getRouletteLivePlayers()
       });
     }
+    if (pid) flushMgGoldNow(pid);
   } catch (e) {
     console.error('[MiniGames] handleMiniGameForfeit error:', e);
-  }
-}
-
-// Pay out Roulette winners directly to server DB & push exact balance
-async function settleRouletteServerPayouts(roundId, winNum, winZones, snapshotPlayerBets) {
-  try {
-    const winners = [];
-    for (const pb of Object.values(snapshotPlayerBets || {})) {
-      if (!pb || pb.forfeited) continue; // Forfeited players lose with zero payout
-      let totalWin = 0;
-      let totalBet = 0;
-      for (const [z, amt] of Object.entries(pb.zones || {})) {
-        totalBet += amt;
-        if (winZones.includes(z)) totalWin += Math.round(amt * (ROULETTE_ZONE_MULT[z] || 0));
-      }
-      if (totalWin > 0) {
-        const gRes = await mgAdjustUserGold(pb.token, pb.playerId, totalWin, false);
-        winners.push({
-          playerId: pb.playerId,
-          name: pb.name,
-          avatar: pb.avatar,
-          avatarPhoto: pb.avatarPhoto,
-          win: totalWin,
-          bet: totalBet
-        });
-        if (globalIoRef && pb.socketId && typeof gRes.gold === 'number') {
-          globalIoRef.to(pb.socketId).emit('mg-gold-sync', {
-            gold: gRes.gold,
-            rouletteWin: totalWin,
-            rouletteRoundId: roundId,
-            winningNumber: winNum
-          });
-        }
-      }
-    }
-    winners.sort((a, b) => b.win - a.win);
-    zyRouletteState.topWinners = winners.slice(0, 8);
-  } catch (e) {
-    console.error('[MiniGames] settleRouletteServerPayouts error:', e);
   }
 }
 
@@ -5962,7 +6075,7 @@ setInterval(() => {
         zyRouletteState.history.unshift(zyRouletteState.winningNumber);
         if (zyRouletteState.history.length > 20) zyRouletteState.history.length = 20;
 
-        // Compute topWinners preview synchronously (excluding forfeited players)
+        // 0ms Synchronous Winner Payouts in RAM Ledger + Background Flush
         const winners = [];
         for (const pb of Object.values(zyRouletteState.playerBets)) {
           if (!pb || pb.forfeited) continue;
@@ -5973,14 +6086,26 @@ setInterval(() => {
           }
           if (totalWin > 0) {
             winners.push({ playerId: pb.playerId, name: pb.name, avatar: pb.avatar, avatarPhoto: pb.avatarPhoto, win: totalWin, bet: totalBet });
+            const entry = mgGoldCache.get(pb.playerId);
+            if (entry) {
+              entry.gold += totalWin;
+              entry.seq += 1;
+              updateOnlineUsersGoldCache(pb.playerId, entry.gold);
+              scheduleMgGoldFlush(pb.playerId, 400);
+              if (globalIoRef && pb.socketId) {
+                globalIoRef.to(pb.socketId).emit('mg-gold-sync', {
+                  gold: entry.gold,
+                  seq: entry.seq,
+                  rouletteWin: totalWin,
+                  rouletteRoundId: zyRouletteState.roundId,
+                  winningNumber: zyRouletteState.winningNumber
+                });
+              }
+            }
           }
         }
         winners.sort((a, b) => b.win - a.win);
         zyRouletteState.topWinners = winners.slice(0, 8);
-
-        // Credit winners directly in server DB asynchronously
-        const snapBets = { ...zyRouletteState.playerBets };
-        settleRouletteServerPayouts(zyRouletteState.roundId, zyRouletteState.winningNumber, zyRouletteState.winningZones, snapBets);
 
         if (globalIoRef) {
           globalIoRef.emit('mg-roulette-result', {
