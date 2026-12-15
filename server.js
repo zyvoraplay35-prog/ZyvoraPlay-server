@@ -961,9 +961,9 @@ async function handleStaffToolsApi(req, res, pathname) {
     }
     const p = (rec.profile && typeof rec.profile === 'object') ? rec.profile : (rec.profile = {});
     p.id = targetId;
-    if (action === 'give_gold') p.gold = Math.max(0, Number(p.gold || 0)) + amount;
-    else if (action === 'take_gold') p.gold = Math.max(0, Number(p.gold || 0) - amount);
-    else if (action === 'reset_gold') { p.gold = 0; p.earnedGold = 0; }
+    if (action === 'give_gold') { p.gold = Math.max(0, Number(p.gold || 0)) + amount; if (typeof syncMgCacheExternalGold === 'function') syncMgCacheExternalGold(targetId, p.gold); }
+    else if (action === 'take_gold') { p.gold = Math.max(0, Number(p.gold || 0) - amount); if (typeof syncMgCacheExternalGold === 'function') syncMgCacheExternalGold(targetId, p.gold); }
+    else if (action === 'reset_gold') { p.gold = 0; p.earnedGold = 0; if (typeof syncMgCacheExternalGold === 'function') syncMgCacheExternalGold(targetId, 0); }
     else if (action === 'give_diamonds') p.diamonds = Math.max(0, Number(p.diamonds || 0)) + amount;
     else if (action === 'take_diamonds') p.diamonds = Math.max(0, Number(p.diamonds || 0) - amount);
     else if (action === 'give_xp') p.xp = Math.max(0, Number(p.xp || 0)) + amount;
@@ -1148,6 +1148,7 @@ async function handleGooglePlayBillingApi(req, res, pathname) {
 
     p.diamonds = Math.max(0, Number(p.diamonds || 0)) + item.diamonds;
     p.gold = Math.max(0, Number(p.gold || 0)) + item.bonusGold;
+    if (typeof syncMgCacheExternalGold === 'function' && p.id) syncMgCacheExternalGold(p.id, p.gold);
     if (item.oneTimeOnly) {
       p.starterPackClaimed = true;
     }
@@ -2836,7 +2837,11 @@ async function handleAuthApi(pathname, req, res) {
       rec.profile.pendingFriendRequests = prevProfile.pendingFriendRequests;
       if (typeof getMgCachedGold === 'function' && rec.profile && rec.profile.id) {
         const mgG = getMgCachedGold(rec.profile.id);
-        if (typeof mgG === 'number') rec.profile.gold = mgG;
+        if (typeof mgG === 'number') {
+          rec.profile.gold = mgG;
+        } else if (typeof syncMgCacheExternalGold === 'function') {
+          syncMgCacheExternalGold(rec.profile.id, rec.profile.gold);
+        }
       }
       ensureProfileBonds(rec.profile);
       enforceServerVipExpiration(rec.profile);
@@ -2870,6 +2875,7 @@ async function handleAuthApi(pathname, req, res) {
     const reward = DAILY_STREAK_REWARDS[nextDay - 1] || DAILY_STREAK_REWARDS[0];
     if (reward.gold > 0) {
       rec.profile.gold = Math.max(0, Number(rec.profile.gold) || 0) + reward.gold;
+      if (typeof syncMgCacheExternalGold === 'function' && rec.profile.id) syncMgCacheExternalGold(rec.profile.id, rec.profile.gold);
     }
     if (reward.diamonds > 0) {
       rec.profile.diamonds = Math.max(0, Number(rec.profile.diamonds) || 0) + reward.diamonds;
@@ -2933,6 +2939,7 @@ async function handleAuthApi(pathname, req, res) {
     }
     rec.profile.diamonds = curDiamonds - pack.diamonds;
     rec.profile.gold = Math.max(0, Math.floor(Number(rec.profile.gold) || 0)) + pack.gold;
+    if (typeof syncMgCacheExternalGold === 'function' && rec.profile.id) syncMgCacheExternalGold(rec.profile.id, rec.profile.gold);
     rec.updatedAt = Date.now();
     await storeUpsertUser(rec);
     // Sync live connected socket presence if online
@@ -3023,6 +3030,7 @@ async function handleAuthApi(pathname, req, res) {
       prog.rewarded = true;
       prog.rewardedAt = Date.now();
       rec.profile.gold = Math.max(0, Number(rec.profile.gold) || 0) + REFERRAL_REWARD_GOLD;
+      if (typeof syncMgCacheExternalGold === 'function' && rec.profile.id) syncMgCacheExternalGold(rec.profile.id, rec.profile.gold);
       rewardedNow = true;
       dirty = true;
       // Credit inviter 10,000 Gold as well!
@@ -3031,6 +3039,7 @@ async function handleAuthApi(pathname, req, res) {
         if (inviter && inviter.profile && inviter.profile.id !== rec.profile.id) {
           ensureProfileReferralAndStreak(inviter.profile, inviter.email);
           inviter.profile.gold = Math.max(0, Number(inviter.profile.gold) || 0) + REFERRAL_REWARD_GOLD;
+          if (typeof syncMgCacheExternalGold === 'function' && inviter.profile.id) syncMgCacheExternalGold(inviter.profile.id, inviter.profile.gold);
           inviter.profile.referralStats.completedCount = (Number(inviter.profile.referralStats.completedCount) || 0) + 1;
           inviter.profile.referralStats.totalEarnedGold = (Number(inviter.profile.referralStats.totalEarnedGold) || 0) + REFERRAL_REWARD_GOLD;
           const item = (inviter.profile.referralStats.invitedList || []).find(x => x && x.id === rec.profile.id);
@@ -3119,6 +3128,7 @@ async function handleAuthApi(pathname, req, res) {
         return sendJson(res, 400, { ok: false, error: `Yetersiz Altın! ${type === 'cp' ? 'CP Teklifi 100.000' : 'Yakın Dost Teklifi 50.000'} Altın gerektirir.` });
       }
       rec.profile.gold = myGold - cost;
+      if (typeof syncMgCacheExternalGold === 'function' && rec.profile.id) syncMgCacheExternalGold(rec.profile.id, rec.profile.gold);
       const prop = {
         id: `bp_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
         type,
@@ -3277,6 +3287,7 @@ async function handleAuthApi(pathname, req, res) {
         refundedGold = Number(prop.cost) || (prop.type === 'cp' ? BOND_COST_CP : BOND_COST_FRIEND);
         if (senderRec && senderRec.profile) {
           senderRec.profile.gold = Number(senderRec.profile.gold || 0) + refundedGold;
+          if (typeof syncMgCacheExternalGold === 'function' && senderRec.profile.id) syncMgCacheExternalGold(senderRec.profile.id, senderRec.profile.gold);
         }
       }
 
@@ -5171,6 +5182,10 @@ const activeDamaStates = new Map();
         socket.emit('mg-init', getMiniGamesSnapshot());
       }
     });
+    socket.on('mg_unsubscribe', (d) => {
+      const pid = d && d.playerId ? normPlayerIdUpper(d.playerId) : '';
+      if (pid && typeof flushMgGoldNow === 'function') flushMgGoldNow(pid);
+    });
     socket.on('mg_crash_bet', (d) => {
       if (typeof handleCrashBet === 'function') handleCrashBet(socket, d);
     });
@@ -5511,11 +5526,26 @@ function getMgCachedGold(rawPid) {
   if (!pid) return null;
   const entry = mgGoldCache.get(pid);
   if (!entry) return null;
-  // Active if dirty or touched in last 90 seconds
-  if (entry.dirty || (Date.now() - entry.lastTouch < 90000)) {
+  // ONLY override DB while an unsaved Mini Games balance write is actively pending!
+  if (entry.dirty || entry.flushing) {
     return entry.gold;
   }
   return null;
+}
+
+function syncMgCacheExternalGold(rawPid, newGold) {
+  const pid = normPlayerIdUpper(rawPid || '');
+  if (!pid) return;
+  const g = Math.max(0, Math.floor(Number(newGold) || 0));
+  const entry = mgGoldCache.get(pid);
+  if (entry) {
+    entry.gold = g;
+    entry.seq += 1;
+    entry.dirty = false;
+    entry.lastTouch = Date.now();
+    if (entry.flushTimer) { clearTimeout(entry.flushTimer); entry.flushTimer = null; }
+  }
+  updateOnlineUsersGoldCache(pid, g);
 }
 
 function updateOnlineUsersGoldCache(pid, newGold) {
@@ -5525,14 +5555,21 @@ function updateOnlineUsersGoldCache(pid, newGold) {
   }
 }
 
-async function ensureMgGoldLoaded(token, rawPid) {
+async function ensureMgGoldLoaded(token, rawPid, forceFreshIfClean) {
   const pid = normPlayerIdUpper(rawPid || '');
   if (!pid) return null;
   const existing = mgGoldCache.get(pid);
-  if (existing && (existing.dirty || (Date.now() - existing.lastTouch < 60000))) {
-    if (token) existing.token = String(token).trim();
-    existing.lastTouch = Date.now();
-    return existing;
+  if (existing) {
+    if (existing.dirty || existing.flushing) {
+      if (token) existing.token = String(token).trim();
+      existing.lastTouch = Date.now();
+      return existing;
+    }
+    if (!forceFreshIfClean && (Date.now() - existing.lastTouch < 60000)) {
+      if (token) existing.token = String(token).trim();
+      existing.lastTouch = Date.now();
+      return existing;
+    }
   }
   if (mgPreloadInFlight.has(pid)) {
     return mgPreloadInFlight.get(pid);
@@ -5572,9 +5609,10 @@ async function ensureMgGoldLoaded(token, rawPid) {
 }
 
 async function preloadMgUserGold(socket, token, rawPid) {
-  const entry = await ensureMgGoldLoaded(token, rawPid);
+  // Always pull fresh DB gold on Mini Games open (unless an unsaved Mini Games write is pending)
+  const entry = await ensureMgGoldLoaded(token, rawPid, true);
   if (entry && socket && socket.connected) {
-    socket.emit('mg-gold-sync', { gold: entry.gold, seq: entry.seq });
+    socket.emit('mg-gold-sync', { gold: entry.gold, seq: entry.seq, isInit: true });
   }
 }
 
