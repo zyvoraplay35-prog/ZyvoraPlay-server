@@ -256,6 +256,7 @@ function getServerXpRequiredForLevel(level) {
 }
 
 let globalOnlineUsersRef = null;
+let globalIoRef = null;
 
 
 async function storeUpsertUser(rec) {
@@ -4228,6 +4229,7 @@ if (express && SocketIOServer) {
       cors: { origin: '*' },
       perMessageDeflate: { threshold: 1024 }
   });
+  globalIoRef = io;
 
   // V159: Pre-compressed Gzip + ETag 304 cache for index.html (~90% Render bandwidth reduction)
   let _zyIndexRaw = null;
@@ -5479,10 +5481,12 @@ const zyRouletteState = {
 };
 
 function generateFairCrashPoint() {
-  const r = Math.random();
-  if (r < 0.04) return Number((1.01 + Math.random() * 0.06).toFixed(2));
-  const raw = 0.96 / Math.max(0.015, 1 - r);
-  return Number(Math.min(50.0, Math.max(1.05, raw)).toFixed(2));
+  // 100% Cryptographically Random (crypto.randomBytes), UNLIMITED Max Multiplier
+  const randInt = crypto.randomBytes(6).readUIntBE(0, 6);
+  const u = randInt / 0x1000000000000; // uniform [0, 1)
+  if (u < 0.03) return 1.00;
+  const raw = 0.97 / Math.max(1e-9, 1 - u);
+  return Number(Math.max(1.01, raw).toFixed(2));
 }
 
 function getRouletteWinningZones(num) {
@@ -5569,7 +5573,7 @@ function handleCrashCashout(socket, d) {
   if (liveMult >= zyCrashState.crashPoint) return;
   bet.cashedOut = true;
   bet.cashoutMult = liveMult;
-  bet.win = Math.floor(bet.amount * liveMult);
+  bet.win = Math.round(bet.amount * liveMult);
   if (globalIoRef) {
     globalIoRef.emit('mg-crash-cashout', {
       roundId: zyCrashState.roundId,
@@ -5626,6 +5630,7 @@ function handleRouletteClear(socket, d) {
 
 // Main 100ms ticker for Crash & Roulette
 setInterval(() => {
+  try {
   const now = Date.now();
 
   // --- CRASH TICK ---
@@ -5686,7 +5691,7 @@ setInterval(() => {
     if (now >= zyRouletteState.phaseEndsAt) {
       zyRouletteState.phase = 'spinning';
       zyRouletteState.phaseEndsAt = now + 5600;
-      const winNum = Math.floor(Math.random() * 37);
+      const winNum = crypto.randomInt(0, 37);
       const winZones = getRouletteWinningZones(winNum);
       zyRouletteState.winningNumber = winNum;
       zyRouletteState.winningZones = winZones;
@@ -5748,5 +5753,8 @@ setInterval(() => {
         });
       }
     }
+  }
+  } catch (mgErr) {
+    console.error('[MiniGames] Tick error:', mgErr);
   }
 }, 100);
