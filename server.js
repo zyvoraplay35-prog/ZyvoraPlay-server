@@ -5873,7 +5873,10 @@ async function handleCrashBet(socket, d) {
     if (!d || zyCrashState.phase !== 'betting') return;
     const pid = normPlayerIdUpper(d.playerId || '');
     const amt = Math.floor(Number(d.amount) || 0);
-    if (!pid || amt <= 0) return;
+    if (!pid || amt < 100) {
+      socket.emit('mg-gold-sync', { rejected: true, reason: 'En az 100 altın bahis yapabilirsin!' });
+      return;
+    }
     const tok = String(d.token || '').trim();
     const betRoundId = zyCrashState.roundId;
 
@@ -6047,7 +6050,10 @@ async function handleRouletteBet(socket, d) {
     const pid = normPlayerIdUpper(d.playerId || '');
     const zone = String(d.zone || '');
     const amt = Math.floor(Number(d.amount) || 0);
-    if (!pid || amt <= 0 || !ROULETTE_ZONE_MULT[zone]) return;
+    if (!pid || amt < 100 || !ROULETTE_ZONE_MULT[zone]) {
+      if (amt > 0 && amt < 100) socket.emit('mg-gold-sync', { rejected: true, reason: 'En az 100 altın bahis yapabilirsin!' });
+      return;
+    }
     const tok = String(d.token || '').trim();
     const betRoundId = zyRouletteState.roundId;
 
