@@ -5199,6 +5199,9 @@ const activeDamaStates = new Map();
     socket.on('mg_crash_cashout', (d) => {
       if (typeof handleCrashCashout === 'function') handleCrashCashout(socket, d);
     });
+    socket.on('mg_crash_set_auto', (d) => {
+      if (typeof handleCrashSetAuto === 'function') handleCrashSetAuto(socket, d);
+    });
     socket.on('mg_roulette_bet', (d) => {
       if (typeof handleRouletteBet === 'function') handleRouletteBet(socket, d);
     });
@@ -5206,7 +5209,8 @@ const activeDamaStates = new Map();
       if (typeof handleRouletteClear === 'function') handleRouletteClear(socket, d);
     });
     socket.on('mg_forfeit', (d) => {
-      if (typeof handleMiniGameForfeit === 'function') handleMiniGameForfeit(socket.id, d && d.playerId ? d.playerId : '');
+      const pid = d && d.playerId ? normPlayerIdUpper(d.playerId) : '';
+      if (pid && typeof flushMgGoldNow === 'function') flushMgGoldNow(pid);
     });
     socket.on('global_vip_upgrade', (d) => { if (d) io.emit('global-vip-upgrade', d); });
     socket.on('global_luxury_gift', (d) => { if (d) io.emit('global-luxury-gift', d); });
@@ -5308,7 +5312,7 @@ const activeDamaStates = new Map();
       recordStaffDeactivation(d && d.playerId ? d.playerId : '', socket.id);
     });
     socket.on('disconnect', () => {
-      if (typeof handleMiniGameForfeit === 'function') handleMiniGameForfeit(socket.id, '');
+      if (typeof handleMiniGameDisconnectFlush === 'function') handleMiniGameDisconnectFlush(socket.id);
       removeSocketFromGameTables(socket.id);
       removeFromQuickMatchQueue(socket.id);
       removeSocketFromMafiaRooms(socket.id);
@@ -5511,6 +5515,10 @@ const zyCrashState = {
   history: [2.72, 1.07, 1.20, 1.52, 1.37, 4.34, 2.33, 1.66, 1.08, 3.30, 1.50, 2.16]
 };
 
+function createEmptyZoneChips() {
+  return { zero: [], d1: [], d2: [], d3: [], red: [], black: [], odd: [], even: [] };
+}
+
 const zyRouletteState = {
   roundId: 848,
   phase: 'betting', // 'betting' | 'spinning' | 'result'
@@ -5518,6 +5526,8 @@ const zyRouletteState = {
   winningNumber: 0,
   winningZones: [],
   zoneTotals: { zero: 0, d1: 0, d2: 0, d3: 0, red: 0, black: 0, odd: 0, even: 0 },
+  zoneChips: createEmptyZoneChips(), // zone -> [{ id, amount, playerId, x, y }]
+  chipSeq: 1,
   playerBets: {}, // pid -> { playerId, socketId, token, name, avatar, avatarPhoto, zones: {}, forfeited: false }
   topWinners: [],
   history: [34, 17, 0, 8, 23, 12, 31, 5, 19, 26, 14, 2]
@@ -5834,6 +5844,7 @@ function getMiniGamesSnapshot() {
       winningNumber: zyRouletteState.phase === 'betting' ? null : zyRouletteState.winningNumber,
       winningZones: zyRouletteState.phase === 'betting' ? [] : zyRouletteState.winningZones,
       zoneTotals: { ...zyRouletteState.zoneTotals },
+      zoneChips: zyRouletteState.zoneChips,
       livePlayers: getRouletteLivePlayers(),
       topWinners: zyRouletteState.topWinners.slice(0, 8),
       history: zyRouletteState.history.slice(0, 20)
@@ -5872,12 +5883,15 @@ async function handleCrashBet(socket, d) {
       socket.emit('mg-gold-sync', { gold: entry.gold, seq: entry.seq });
     }
 
+    const reqAuto = Number(d.autoCashout) || 0;
+    const cleanAuto = (reqAuto >= 1.1 && reqAuto <= 10000) ? Number(reqAuto.toFixed(2)) : 0;
     let existing = zyCrashState.bets.find(b => b.playerId === pid);
     if (existing) {
       existing.amount += amt;
       existing.socketId = socket.id;
       existing.token = tok || existing.token;
       existing.forfeited = false;
+      existing.autoCashout = cleanAuto;
     } else {
       zyCrashState.bets.unshift({
         playerId: pid,
@@ -5887,6 +5901,7 @@ async function handleCrashBet(socket, d) {
         avatar: String(d.avatar || '🎮').slice(0, 8),
         avatarPhoto: String(d.avatarPhoto || ''),
         amount: amt,
+        autoCashout: cleanAuto,
         cashedOut: false,
         cashoutMult: 0,
         win: 0,
@@ -5906,7 +5921,86 @@ async function handleCrashBet(socket, d) {
   }
 }
 
-// 0ms INSTANT SYNCHRONOUS CRASH CASHOUT (ZERO DB WAIT!)
+function emitMgGoldSyncToPlayer(pid, preferredSocketId, payload) {
+  try {
+    if (!globalIoRef) return;
+    const sent = new Set();
+    if (preferredSocketId) {
+      globalIoRef.to(preferredSocketId).emit('mg-gold-sync', payload);
+      sent.add(preferredSocketId);
+    }
+    const up = normPlayerIdUpper(pid || '');
+    if (up && typeof onlineUsers !== 'undefined') {
+      for (const [sid, u] of onlineUsers.entries()) {
+        if (u && normPlayerIdUpper(u.id || u.playerId || '') === up && !sent.has(sid)) {
+          globalIoRef.to(sid).emit('mg-gold-sync', payload);
+          sent.add(sid);
+        }
+      }
+    }
+  } catch (_) {}
+}
+
+function executeCrashBetCashout(bet, exactMult, fallbackSocket, fallbackToken) {
+  const pid = bet.playerId;
+  const mult = Number(Math.max(1.01, exactMult).toFixed(2));
+  bet.cashedOut = true;
+  bet.cashoutMult = mult;
+  bet.win = Math.round(bet.amount * mult);
+
+  let newGold = null;
+  let newSeq = 0;
+  const entry = mgGoldCache.get(pid);
+  if (entry) {
+    entry.gold += bet.win;
+    entry.seq += 1;
+    newGold = entry.gold;
+    newSeq = entry.seq;
+    updateOnlineUsersGoldCache(pid, entry.gold);
+    scheduleMgGoldFlush(pid, 400);
+    const payload = { gold: newGold, seq: newSeq, crashWin: bet.win, crashMult: mult, crashRoundId: zyCrashState.roundId };
+    if (fallbackSocket) fallbackSocket.emit('mg-gold-sync', payload);
+    emitMgGoldSyncToPlayer(pid, fallbackSocket ? null : bet.socketId, payload);
+  } else {
+    ensureMgGoldLoaded(bet.token || fallbackToken, pid).then((e) => {
+      if (!e) return;
+      e.gold += bet.win;
+      e.seq += 1;
+      updateOnlineUsersGoldCache(pid, e.gold);
+      scheduleMgGoldFlush(pid, 400);
+      const payload = { gold: e.gold, seq: e.seq, crashWin: bet.win, crashMult: mult, crashRoundId: zyCrashState.roundId };
+      if (fallbackSocket) fallbackSocket.emit('mg-gold-sync', payload);
+      emitMgGoldSyncToPlayer(pid, fallbackSocket ? null : bet.socketId, payload);
+    });
+  }
+
+  if (globalIoRef) {
+    globalIoRef.emit('mg-crash-cashout', {
+      roundId: zyCrashState.roundId,
+      playerId: pid,
+      name: bet.name,
+      cashoutMult: mult,
+      win: bet.win,
+      newGold,
+      seq: newSeq,
+      bets: sanitizeCrashBetsPublic()
+    });
+  }
+}
+
+function handleCrashSetAuto(socket, d) {
+  try {
+    if (!d) return;
+    const pid = normPlayerIdUpper(d.playerId || '');
+    if (!pid) return;
+    const bet = zyCrashState.bets.find(b => b.playerId === pid && !b.cashedOut && !b.forfeited);
+    if (!bet) return;
+    const reqAuto = Number(d.autoCashout) || 0;
+    bet.autoCashout = (reqAuto >= 1.1 && reqAuto <= 10000) ? Number(reqAuto.toFixed(2)) : 0;
+  } catch {}
+}
+
+// 0ms INSTANT SYNCHRONOUS CRASH CASHOUT (EXACT MULTIPLIER, ZERO SLIPPAGE!)
 function handleCrashCashout(socket, d) {
   try {
     if (!d || zyCrashState.phase !== 'flying') return;
@@ -5918,45 +6012,14 @@ function handleCrashCashout(socket, d) {
     const liveMult = Number(Math.max(1.01, Math.pow(Math.E, CRASH_GROWTH_RATE * elapsed)).toFixed(2));
     if (liveMult >= zyCrashState.crashPoint) return;
 
-    bet.cashedOut = true;
-    bet.cashoutMult = liveMult;
-    bet.win = Math.round(bet.amount * liveMult);
-
-    let newGold = null;
-    let newSeq = 0;
-    const entry = mgGoldCache.get(pid);
-    if (entry) {
-      entry.gold += bet.win;
-      entry.seq += 1;
-      newGold = entry.gold;
-      newSeq = entry.seq;
-      updateOnlineUsersGoldCache(pid, entry.gold);
-      scheduleMgGoldFlush(pid, 400);
-      socket.emit('mg-gold-sync', { gold: newGold, seq: newSeq, crashWin: bet.win, crashRoundId: zyCrashState.roundId });
-    } else {
-      // Fallback if cache somehow empty
-      ensureMgGoldLoaded(bet.token || d.token, pid).then((e) => {
-        if (!e) return;
-        e.gold += bet.win;
-        e.seq += 1;
-        updateOnlineUsersGoldCache(pid, e.gold);
-        scheduleMgGoldFlush(pid, 400);
-        socket.emit('mg-gold-sync', { gold: e.gold, seq: e.seq, crashWin: bet.win, crashRoundId: zyCrashState.roundId });
-      });
+    // Honor exact tapped clientMult within normal ping tolerance (0.35x) so 2.00x tap pays EXACT 2.00x
+    let finalMult = liveMult;
+    const cMult = Number(d.clientMult) || 0;
+    if (cMult >= 1.01 && cMult <= liveMult && (liveMult - cMult) <= 0.35) {
+      finalMult = Number(cMult.toFixed(2));
     }
-
-    if (globalIoRef) {
-      globalIoRef.emit('mg-crash-cashout', {
-        roundId: zyCrashState.roundId,
-        playerId: pid,
-        name: bet.name,
-        cashoutMult: liveMult,
-        win: bet.win,
-        newGold,
-        seq: newSeq,
-        bets: sanitizeCrashBetsPublic()
-      });
-    }
+    if (finalMult >= zyCrashState.crashPoint) return;
+    executeCrashBetCashout(bet, finalMult, socket, d.token);
   } catch (e) {
     console.error('[MiniGames] handleCrashCashout error:', e);
   }
@@ -6031,10 +6094,26 @@ async function handleRouletteBet(socket, d) {
     pb.zones[zone] = (pb.zones[zone] || 0) + amt;
     zyRouletteState.zoneTotals[zone] = (zyRouletteState.zoneTotals[zone] || 0) + amt;
 
+    if (!zyRouletteState.zoneChips[zone]) zyRouletteState.zoneChips[zone] = [];
+    const chipObj = {
+      id: zyRouletteState.chipSeq++,
+      zone,
+      amount: amt,
+      playerId: pid,
+      x: 18 + crypto.randomInt(64),
+      y: 34 + crypto.randomInt(46)
+    };
+    zyRouletteState.zoneChips[zone].push(chipObj);
+    if (zyRouletteState.zoneChips[zone].length > 26) {
+      zyRouletteState.zoneChips[zone].shift();
+    }
+
     if (globalIoRef) {
       globalIoRef.emit('mg-roulette-bets', {
         roundId: zyRouletteState.roundId,
         zoneTotals: { ...zyRouletteState.zoneTotals },
+        zoneChips: zyRouletteState.zoneChips,
+        lastChip: chipObj,
         livePlayers: getRouletteLivePlayers()
       });
     }
@@ -6057,6 +6136,9 @@ function handleRouletteClear(socket, d) {
       zyRouletteState.zoneTotals[z] = Math.max(0, (zyRouletteState.zoneTotals[z] || 0) - v);
     }
     delete zyRouletteState.playerBets[pid];
+    for (const z of Object.keys(zyRouletteState.zoneChips)) {
+      zyRouletteState.zoneChips[z] = (zyRouletteState.zoneChips[z] || []).filter(c => c.playerId !== pid);
+    }
     if (refund > 0) {
       const entry = mgGoldCache.get(pid);
       if (entry) {
@@ -6072,6 +6154,7 @@ function handleRouletteClear(socket, d) {
         roundId: zyRouletteState.roundId,
         cleared: true,
         zoneTotals: { ...zyRouletteState.zoneTotals },
+        zoneChips: zyRouletteState.zoneChips,
         livePlayers: getRouletteLivePlayers()
       });
     }
@@ -6080,51 +6163,19 @@ function handleRouletteClear(socket, d) {
   }
 }
 
-// Forfeit active bets on disconnect / exit — NO REFUND, counted as lost
-function handleMiniGameForfeit(socketId, rawPlayerId) {
+// Background Continuation on Disconnect / Lobby Exit:
+// Active bets stay LIVE (NO forfeit, NO refund). If player wins in background, gold is credited & flushed to DB.
+function handleMiniGameDisconnectFlush(socketId) {
   try {
-    const pid = rawPlayerId ? normPlayerIdUpper(rawPlayerId) : '';
-    let crashChanged = false;
-    if (zyCrashState.phase === 'betting' || zyCrashState.phase === 'flying') {
-      for (const b of zyCrashState.bets) {
-        if (b.cashedOut || b.forfeited) continue;
-        if ((socketId && b.socketId === socketId) || (pid && b.playerId === pid)) {
-          b.forfeited = true;
-          b.win = 0;
-          crashChanged = true;
-          flushMgGoldNow(b.playerId);
-        }
-      }
+    if (!socketId) return;
+    for (const b of zyCrashState.bets) {
+      if (b.socketId === socketId && b.playerId) flushMgGoldNow(b.playerId);
     }
-    if (crashChanged && globalIoRef) {
-      globalIoRef.emit('mg-crash-bets', {
-        roundId: zyCrashState.roundId,
-        jackpot: zyCrashState.jackpot,
-        bets: sanitizeCrashBetsPublic()
-      });
+    for (const pb of Object.values(zyRouletteState.playerBets)) {
+      if (pb && pb.socketId === socketId && pb.playerId) flushMgGoldNow(pb.playerId);
     }
-
-    let roulChanged = false;
-    if (zyRouletteState.phase === 'betting' || zyRouletteState.phase === 'spinning') {
-      for (const pb of Object.values(zyRouletteState.playerBets)) {
-        if (pb.forfeited) continue;
-        if ((socketId && pb.socketId === socketId) || (pid && pb.playerId === pid)) {
-          pb.forfeited = true;
-          roulChanged = true;
-          flushMgGoldNow(pb.playerId);
-        }
-      }
-    }
-    if (roulChanged && globalIoRef) {
-      globalIoRef.emit('mg-roulette-bets', {
-        roundId: zyRouletteState.roundId,
-        zoneTotals: { ...zyRouletteState.zoneTotals },
-        livePlayers: getRouletteLivePlayers()
-      });
-    }
-    if (pid) flushMgGoldNow(pid);
   } catch (e) {
-    console.error('[MiniGames] handleMiniGameForfeit error:', e);
+    console.error('[MiniGames] handleMiniGameDisconnectFlush error:', e);
   }
 }
 
@@ -6152,6 +6203,12 @@ setInterval(() => {
       const elapsed = Math.max(0, (now - zyCrashState.startedAt) / 1000);
       const curMult = Number(Math.pow(Math.E, CRASH_GROWTH_RATE * elapsed).toFixed(2));
       zyCrashState.multiplier = curMult;
+      // Server-authoritative EXACT auto-cashout (0.00x slippage: 2.00x = EXACT 2.00x!)
+      for (const b of zyCrashState.bets) {
+        if (!b.cashedOut && !b.forfeited && b.autoCashout >= 1.1 && curMult >= b.autoCashout && b.autoCashout < zyCrashState.crashPoint) {
+          executeCrashBetCashout(b, b.autoCashout, null, b.token);
+        }
+      }
       if (curMult >= zyCrashState.crashPoint) {
         zyCrashState.phase = 'crashed';
         zyCrashState.multiplier = zyCrashState.crashPoint;
@@ -6224,21 +6281,36 @@ setInterval(() => {
           }
           if (totalWin > 0) {
             winners.push({ playerId: pb.playerId, name: pb.name, avatar: pb.avatar, avatarPhoto: pb.avatarPhoto, win: totalWin, bet: totalBet });
+            const rId = zyRouletteState.roundId;
+            const wNum = zyRouletteState.winningNumber;
             const entry = mgGoldCache.get(pb.playerId);
             if (entry) {
               entry.gold += totalWin;
               entry.seq += 1;
               updateOnlineUsersGoldCache(pb.playerId, entry.gold);
-              scheduleMgGoldFlush(pb.playerId, 400);
-              if (globalIoRef && pb.socketId) {
-                globalIoRef.to(pb.socketId).emit('mg-gold-sync', {
-                  gold: entry.gold,
-                  seq: entry.seq,
+              scheduleMgGoldFlush(pb.playerId, 350);
+              emitMgGoldSyncToPlayer(pb.playerId, pb.socketId, {
+                gold: entry.gold,
+                seq: entry.seq,
+                rouletteWin: totalWin,
+                rouletteRoundId: rId,
+                winningNumber: wNum
+              });
+            } else {
+              ensureMgGoldLoaded(pb.token, pb.playerId).then((e) => {
+                if (!e) return;
+                e.gold += totalWin;
+                e.seq += 1;
+                updateOnlineUsersGoldCache(pb.playerId, e.gold);
+                scheduleMgGoldFlush(pb.playerId, 350);
+                emitMgGoldSyncToPlayer(pb.playerId, pb.socketId, {
+                  gold: e.gold,
+                  seq: e.seq,
                   rouletteWin: totalWin,
-                  rouletteRoundId: zyRouletteState.roundId,
-                  winningNumber: zyRouletteState.winningNumber
+                  rouletteRoundId: rId,
+                  winningNumber: wNum
                 });
-              }
+              });
             }
           }
         }
@@ -6263,6 +6335,7 @@ setInterval(() => {
         zyRouletteState.phase = 'betting';
         zyRouletteState.phaseEndsAt = now + 30000;
         zyRouletteState.zoneTotals = { zero: 0, d1: 0, d2: 0, d3: 0, red: 0, black: 0, odd: 0, even: 0 };
+        zyRouletteState.zoneChips = createEmptyZoneChips();
         zyRouletteState.playerBets = {};
         zyRouletteState.topWinners = [];
         if (globalIoRef) {
@@ -6277,4 +6350,4 @@ setInterval(() => {
   } catch (mgErr) {
     console.error('[MiniGames] Tick error:', mgErr);
   }
-}, 100);
+}, 40);
