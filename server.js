@@ -6705,57 +6705,76 @@ async function handleZarRoll(socket, d) {
   }
 }
 
+const KAZI_LINES = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8], // Yatay
+  [0, 3, 6], [1, 4, 7], [2, 5, 8], // Dikey
+  [0, 4, 8], [2, 4, 6]             // Capraz
+];
+const KAZI_LOSING_TEMPLATES = [
+  ['crown', 'diamond', 'x50', 'x50', 'diamond', 'crown', 'crown', 'x50', 'diamond'],
+  ['diamond', 'x50', 'crown', 'crown', 'x50', 'diamond', 'diamond', 'crown', 'x50'],
+  ['x50', 'crown', 'diamond', 'diamond', 'crown', 'x50', 'x50', 'diamond', 'crown'],
+  ['crown', 'x50', 'diamond', 'diamond', 'crown', 'x50', 'x50', 'diamond', 'crown'],
+  ['diamond', 'crown', 'x50', 'x50', 'crown', 'diamond', 'crown', 'x50', 'diamond'],
+  ['x50', 'diamond', 'crown', 'crown', 'diamond', 'x50', 'diamond', 'x50', 'crown']
+];
+
+function kaziHasAnyLine(board) {
+  for (const [a, b, c] of KAZI_LINES) {
+    if (board[a] && board[a] === board[b] && board[b] === board[c]) return true;
+  }
+  return false;
+}
+
 function buildKaziBoard(bet) {
   const roll = mgCryptoInt(0, 1000);
-  let payout = 0;
+  let targetSym = null;
+  let mult = 0;
   let label = '';
-  let board = [];
-  let winIndices = [];
 
-  if (roll < 15) {
-    // 1.5%: 3x Kraliyet Taci + x50 = 50x
-    payout = bet * 50;
-    label = '3× KRALİYET TACI + x50 BÜYÜK ÖDÜL';
-    board = ['crown', 'diamond', 'diamond', 'crown', 'x50', 'crown', 'diamond', 'x50', 'diamond'];
-    winIndices = [0, 3, 4, 5];
-  } else if (roll < 85) {
-    // 7%: 3x Kraliyet Taci = 10x
-    payout = bet * 10;
-    label = '3× KRALİYET TACI';
-    board = ['crown', 'diamond', 'x50', 'diamond', 'crown', 'diamond', 'x50', 'diamond', 'crown'];
-    winIndices = [0, 4, 8];
-  } else if (roll < 220) {
-    // 13.5%: 3x Zumrut Elmas = 3x
-    payout = bet * 3;
-    label = '3× ZÜMRÜT ELMAS';
-    board = ['diamond', 'crown', 'x50', 'crown', 'diamond', 'x50', 'crown', 'diamond', 'x50'];
-    winIndices = [0, 4, 7];
-  } else if (roll < 420) {
-    // 20%: 2x Kraliyet Taci + Altin Sans = 1.5x
-    payout = Math.round(bet * 1.5);
-    label = 'ALTIN ŞANS ÖDÜLÜ';
-    board = ['crown', 'diamond', 'x50', 'diamond', 'x50', 'crown', 'diamond', 'x50', 'diamond'];
-    winIndices = [0, 5];
-  } else {
-    // No match
-    payout = 0;
-    label = '';
-    board = ['crown', 'diamond', 'x50', 'diamond', 'x50', 'diamond', 'crown', 'x50', 'diamond'];
-    winIndices = [];
+  if (roll < 18) {
+    // 1.8%: 3'lu x50 Sira -> x50 Buyuk Odul
+    targetSym = 'x50'; mult = 50; label = "3'LÜ x50 BÜYÜK ÖDÜL!";
+  } else if (roll < 95) {
+    // 7.7%: 3'lu Kraliyet Taci Sira -> x10 Odul
+    targetSym = 'crown'; mult = 10; label = "3'LÜ KRALİYET TACI (x10)";
+  } else if (roll < 365) {
+    // 27.0%: 3'lu Zumrut Elmas Sira -> x3 Odul
+    targetSym = 'diamond'; mult = 3; label = "3'LÜ ZÜMRÜT ELMAS (x3)";
   }
 
-  // Fisher-Yates shuffle with crypto.randomInt while tracking winIndices
-  const tagged = board.map((sym, idx) => ({ sym, isWin: winIndices.includes(idx) }));
-  for (let i = tagged.length - 1; i > 0; i--) {
-    const j = mgCryptoInt(0, i + 1);
-    const tmp = tagged[i];
-    tagged[i] = tagged[j];
-    tagged[j] = tmp;
+  if (!targetSym) {
+    const tpl = KAZI_LOSING_TEMPLATES[mgCryptoInt(0, KAZI_LOSING_TEMPLATES.length)].slice();
+    return { board: tpl, winIndices: [], payout: 0, label: '' };
   }
+
+  // Pick one random winning line (horizontal, vertical, or diagonal)
+  const line = KAZI_LINES[mgCryptoInt(0, KAZI_LINES.length)];
+  const others = ['crown', 'diamond', 'x50'].filter(s => s !== targetSym);
+  let board = null;
+  for (let attempt = 0; attempt < 80; attempt++) {
+    const cand = new Array(9).fill(null);
+    for (const idx of line) cand[idx] = targetSym;
+    for (let i = 0; i < 9; i++) {
+      if (!cand[i]) cand[i] = others[mgCryptoInt(0, others.length)];
+    }
+    // Ensure ONLY the chosen winning line forms a 3-in-a-row
+    let extraLine = false;
+    for (const [a, b, c] of KAZI_LINES) {
+      if (a === line[0] && b === line[1] && c === line[2]) continue;
+      if (cand[a] === cand[b] && cand[b] === cand[c]) { extraLine = true; break; }
+    }
+    if (!extraLine) { board = cand; break; }
+  }
+  if (!board) {
+    board = KAZI_LOSING_TEMPLATES[0].slice();
+    for (const idx of line) board[idx] = targetSym;
+  }
+
   return {
-    board: tagged.map(x => x.sym),
-    winIndices: tagged.map((x, idx) => x.isWin ? idx : -1).filter(i => i >= 0),
-    payout,
+    board,
+    winIndices: line.slice(),
+    payout: bet * mult,
     label
   };
 }
