@@ -5066,6 +5066,64 @@
     .zy-msg-send-circle:active { transform: scale(0.92); }
   </style>
 
+
+  <style id="v217-staff-panel-css">
+    /* V217: Yeni Yetkili Kontrol Merkezi (1-to-1 Video Tasarımı) */
+    #modal-staff-panel .sp-shell {
+      background: linear-gradient(180deg, rgba(16, 11, 38, 0.98) 0%, rgba(10, 6, 24, 0.99) 100%);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      box-shadow: 0 28px 80px rgba(4, 2, 16, 0.92), 0 0 0 1px rgba(255,255,255,0.06) inset;
+    }
+    #modal-staff-panel .sp-tab-btn {
+      padding: 8px 4px;
+      border-radius: 11px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all .18s ease;
+      cursor: pointer;
+    }
+    #modal-staff-panel .sp-tab-btn:hover { color: #e2e8f0; }
+    #modal-staff-panel .sp-tab-btn.active {
+      background: linear-gradient(135deg, #6d5dfc 0%, #8b5cf6 60%, #a855f7 100%);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.5);
+    }
+    #modal-staff-panel .sp-card {
+      background: linear-gradient(180deg, rgba(24, 18, 54, 0.92) 0%, rgba(16, 12, 38, 0.96) 100%);
+      border: 1px solid rgba(139, 92, 246, 0.24);
+      border-radius: 18px;
+      padding: 12px 13px;
+    }
+    #modal-staff-panel .sp-card.gold { border-color: rgba(251, 191, 36, 0.38); }
+    #modal-staff-panel .sp-card.danger {
+      border-color: rgba(244, 63, 94, 0.38);
+      background: linear-gradient(180deg, rgba(42, 14, 34, 0.85), rgba(22, 10, 26, 0.95));
+    }
+    #modal-staff-panel .sp-reason-chip {
+      padding: 5px 6px;
+      border-radius: 9px;
+      text-align: center;
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(139, 92, 246, 0.28);
+      font-size: 10px;
+      font-weight: 800;
+      color: #ddd6fe;
+      transition: all .15s ease;
+      cursor: pointer;
+    }
+    #modal-staff-panel .sp-reason-chip:hover,
+    #modal-staff-panel .sp-reason-chip.active {
+      background: rgba(245, 158, 11, 0.28);
+      border-color: #fbbf24;
+      color: #fef3c7;
+    }
+  </style>
+
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- Preloaded Zero-Latency Audio for Bakü Alev Kuleleri Gift -->
@@ -9860,358 +9918,368 @@
   </div>
 
   <!-- MODAL: YETKİLİ PANEL (Sadece Leo-Wolf2235-FM yetkili modunda açılır!) -->
-  <div id="modal-staff-panel" class="fixed inset-0 z-[92] hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
-    <div class="np-panel rounded-3xl max-w-2xl w-full p-5 shadow-2xl border border-amber-400/50 space-y-4 max-h-[90vh] overflow-y-auto custom-scroll">
-      <div class="flex items-center justify-between gap-2 pb-3 border-b border-amber-400/25">
-        <div class="flex items-center gap-2.5">
-          <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500 to-rose-600 flex items-center justify-center text-xl shadow">🛡️</span>
-          <div>
-            <h3 class="text-base font-black text-white flex items-center gap-2">Yetkili Yönetim Paneli <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-emerald-300 text-[10px]">AKTİF</span></h3>
-            <p class="text-[11px] text-amber-200/80">Oyuncu ID yazarak VIP, Elmas, Altın, Level, XP, Kurucu Rozeti, Efekt, Susturma ve Ban işlemlerini anlık yönet.</p>
+  <div id="modal-staff-panel" class="fixed inset-0 z-[92] hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
+    <div class="sp-shell rounded-3xl max-w-xl w-full flex flex-col max-h-[92dvh] overflow-hidden">
+      <!-- Sabit Üst Başlık -->
+      <div class="px-4 py-3 flex items-center justify-between gap-2 border-b border-violet-500/20 bg-[#120c2a]/95 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-amber-500 flex items-center justify-center text-lg shadow-[0_4px_16px_rgba(168,85,247,0.45)] shrink-0">🛡️</span>
+          <div class="min-w-0">
+            <h3 class="text-sm sm:text-base font-black text-white truncate">Yetkili Kontrol Merkezi</h3>
+            <p class="text-[10px] font-bold text-violet-300 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+              <span>Kurucu Modu • Hızlı Yönetim</span>
+            </p>
           </div>
         </div>
-        <button id="btn-close-staff-panel" type="button" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">✕</button>
+        <button id="btn-close-staff-panel" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-black flex items-center justify-center transition cursor-pointer shrink-0">✕</button>
       </div>
 
-      <!-- Staff Invisible Mode & Any-Room Bypass -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div class="rounded-2xl p-3.5 bg-[#110b28] border border-indigo-400/40 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <h4 class="text-xs font-black text-indigo-300">👻 Görünmezlik Modu</h4>
-            <span id="staff-panel-vis-pill" class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[10px] font-black">👁️ Görünür</span>
+      <!-- Sabit Hızlı Anahtarlar: Görünmezlik & Altın Kurucu -->
+      <div class="px-3.5 pt-2.5 pb-2 grid grid-cols-2 gap-2 bg-[#0e0922]/90 shrink-0">
+        <div class="rounded-2xl p-2.5 bg-[#191338]/90 border border-violet-400/30 space-y-1.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-black text-indigo-200 truncate">👻 Görünmezlik</span>
+            <span id="staff-panel-vis-pill" class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[9px] font-black shrink-0">👁️ Görünür</span>
           </div>
-          <p class="text-[10px] text-slate-300">Görünmezken girdiğin odalarda koltukta ve izleyici listesinde hiç görünmezsin.</p>
-          <div class="flex gap-2">
-            <button type="button" id="btn-staff-invisible-on" class="flex-1 py-2 rounded-xl bg-indigo-600/40 hover:bg-indigo-500/60 border border-indigo-400/50 text-indigo-100 text-[11px] font-black transition">👻 Görünmez Ol</button>
-            <button type="button" id="btn-staff-invisible-off" class="flex-1 py-2 rounded-xl bg-emerald-600/25 hover:bg-emerald-500/40 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold transition">👁️ Görünmez Olma</button>
-          </div>
-        </div>
-
-        <div class="rounded-2xl p-3.5 bg-[#110b28] border border-cyan-400/35 space-y-2">
-          <h4 class="text-xs font-black text-cyan-300">🚪 Tüm Odalara Giriş (Şifre Atlama)</h4>
-          <p class="text-[10px] text-slate-300">Şifreli veya gizli fark etmeksizin istediğin her odaya doğrudan gir.</p>
-          <div class="flex gap-1.5">
-            <input id="staff-jump-room-code" type="text" maxlength="12" placeholder="Oda kodu (Örn: NARD-101)" class="flex-1 bg-[#191138] border border-cyan-400/35 rounded-xl px-2.5 py-1.5 text-xs font-mono uppercase text-white" />
-            <button type="button" id="btn-staff-jump-room" class="px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-black transition shrink-0">Gir</button>
+          <div class="flex gap-1">
+            <button type="button" id="btn-staff-invisible-on" class="flex-1 py-1 rounded-lg bg-indigo-600/45 hover:bg-indigo-500/65 border border-indigo-400/50 text-indigo-100 text-[10px] font-black transition cursor-pointer">Aç</button>
+            <button type="button" id="btn-staff-invisible-off" class="flex-1 py-1 rounded-lg bg-white/10 hover:bg-emerald-500/30 border border-white/15 text-slate-200 text-[10px] font-bold transition cursor-pointer">Kapat</button>
           </div>
         </div>
 
-        <div class="sm:col-span-2 rounded-2xl p-3.5 bg-gradient-to-r from-amber-950/55 via-[#19102c] to-amber-950/55 border border-amber-400/55 space-y-2">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <h4 class="text-xs font-black text-amber-300 flex items-center gap-2">👑 Yetkili Modu (Özel Altın Kurucu Rozeti)</h4>
-            <span id="staff-founder-pill" class="px-2.5 py-0.5 rounded-full bg-slate-800 border border-white/15 text-slate-300 text-[10px] font-black">Pasif</span>
+        <div class="rounded-2xl p-2.5 bg-gradient-to-r from-amber-950/45 to-[#1b1236] border border-amber-400/40 space-y-1.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-black text-amber-200 truncate">👑 Altın Kurucu</span>
+            <span id="staff-founder-pill" class="px-1.5 py-0.5 rounded-full bg-slate-800 border border-white/15 text-slate-300 text-[9px] font-black shrink-0">Pasif</span>
           </div>
-          <p class="text-[10px] text-amber-100/80">Aktif edildiğinde isminin altında özel desenli altın harflerle <span class="founder-gold-badge ml-1"><span class="founder-gold-orn">✦ 👑</span><span class="founder-gold-text">𝒦𝒰𝑅𝒰𝒞𝒰</span><span class="founder-gold-orn">👑 ✦</span></span> rozeti tüm oyunculara görünür.</p>
-          <div class="flex gap-2">
-            <button type="button" id="btn-staff-founder-on" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:brightness-110 text-slate-950 text-[11px] font-black transition shadow">✦ Aktif Et (Altın Kurucu)</button>
-            <button type="button" id="btn-staff-founder-off" class="flex-1 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/15 text-slate-200 text-[11px] font-bold transition">✕ Aktif Etme (Gizle)</button>
+          <div class="flex gap-1">
+            <button type="button" id="btn-staff-founder-on" class="flex-1 py-1 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-400 hover:brightness-110 text-slate-950 text-[10px] font-black transition cursor-pointer">Aktif</button>
+            <button type="button" id="btn-staff-founder-off" class="flex-1 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-[10px] font-bold transition cursor-pointer">Gizle</button>
           </div>
         </div>
       </div>
 
-      <div class="rounded-2xl p-3.5 bg-[#0c0820]/90 border border-violet-500/35 space-y-2.5">
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-          <label for="staff-target-id" class="text-xs font-black text-amber-300 shrink-0">🎯 Hedef Oyuncu ID:</label>
-          <input id="staff-target-id" type="text" placeholder="Örn: AZ-12345 (veya aşağıdan seç)" class="flex-1 bg-[#150f33] border border-amber-400/40 rounded-xl px-3 py-2 text-xs font-mono uppercase text-white focus:outline-none focus:border-amber-300" />
-          <button type="button" id="btn-staff-fill-self" class="px-3 py-2 rounded-xl bg-violet-600/35 hover:bg-violet-500/50 border border-violet-400/40 text-violet-100 text-[11px] font-bold shrink-0">Kendim</button>
+      <!-- Sabit Hedef Oyuncu Seçici -->
+      <div class="mx-3.5 mb-2 p-2.5 rounded-2xl bg-gradient-to-br from-[#1e1642]/95 to-[#130e2e]/95 border border-violet-400/35 space-y-2 shrink-0">
+        <div class="flex items-center gap-1.5">
+          <input id="staff-target-id" type="text" placeholder="🎯 Hedef Oyuncu ID (Örn: AZ-12345)" class="flex-1 h-8 bg-[#0a061a]/90 border border-violet-400/35 rounded-xl px-2.5 text-xs font-mono uppercase text-white placeholder-slate-400 focus:outline-none focus:border-amber-300" />
+          <button type="button" id="btn-staff-fill-self" class="h-8 px-3 rounded-xl bg-violet-600/35 hover:bg-violet-500/55 border border-violet-400/45 text-violet-100 text-[11px] font-black shrink-0 cursor-pointer transition">Kendim</button>
         </div>
-        <div id="staff-target-preview" class="hidden rounded-xl px-3 py-2 bg-[#160f36] border border-emerald-400/40 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div id="staff-target-preview" class="hidden rounded-xl px-2.5 py-1.5 bg-[#120b2c] border border-emerald-400/35 flex flex-wrap items-center justify-between gap-1.5 text-xs">
           <div class="flex items-center gap-2 min-w-0">
-            <span id="staff-preview-avatar" class="w-7 h-7 rounded-lg bg-violet-500/25 flex items-center justify-center text-sm shrink-0">🦁</span>
+            <span id="staff-preview-avatar" class="w-6 h-6 rounded-lg bg-violet-500/25 flex items-center justify-center text-xs shrink-0">🦁</span>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span id="staff-preview-id-name" class="font-black text-white truncate">AZ-1 — Oyuncu</span>
-                <span id="staff-preview-status" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">🟢 Çevrimiçi</span>
+                <span id="staff-preview-id-name" class="text-[11px] font-black text-white truncate">AZ-1 — Oyuncu</span>
+                <span id="staff-preview-status" class="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">🟢 Çevrimiçi</span>
               </div>
-              <p id="staff-preview-stats" class="text-[10px] text-amber-200/90 font-semibold">💎 0 • 🪙 0 • ⭐ 0 XP • VIP 0</p>
+              <p id="staff-preview-stats" class="text-[9.5px] text-amber-200/90 font-semibold">💎 0 • 🪙 0 • ⭐ 0 XP • VIP 0</p>
             </div>
           </div>
-          <span class="text-[10px] text-slate-300 font-bold">Çevrimdışı işlem destekli ✓</span>
         </div>
-        <div>
-          <p class="text-[10px] text-slate-400 font-bold mb-1.5">Çevrimiçi Oyuncular (tıklayıp seç):</p>
-          <div id="staff-online-chips" class="flex flex-wrap gap-1.5"></div>
-        </div>
+        <div id="staff-online-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div class="rounded-2xl p-3.5 bg-[#110b28] border border-amber-400/30 space-y-2">
-          <h4 class="text-xs font-black text-amber-300">👑 VIP Yönetimi (Lv. 1 – 15 • Otomatik 30 Gün)</h4>
-          <div class="flex gap-1.5">
-            <select id="staff-vip-level" class="w-24 bg-[#191138] border border-amber-400/40 rounded-xl px-2 py-1.5 text-xs font-black text-amber-200">
-              <option value="1">VIP 1</option><option value="2">VIP 2</option><option value="3">VIP 3</option>
-              <option value="4">VIP 4</option><option value="5">VIP 5</option><option value="6">VIP 6</option>
-              <option value="7">VIP 7</option><option value="8">VIP 8</option><option value="9">VIP 9</option>
-              <option value="10">VIP 10</option><option value="11">VIP 11</option><option value="12">VIP 12</option>
-              <option value="13">VIP 13</option><option value="14">VIP 14</option><option value="15">VIP 15</option>
-            </select>
-            <button type="button" id="btn-staff-give-vip" class="flex-1 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 hover:brightness-110 text-slate-950 text-xs font-black transition">👑 30 Gün VIP Ver</button>
-            <button type="button" id="btn-staff-remove-vip" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-slate-200 text-xs font-bold transition">Kaldır</button>
-          </div>
-          <p class="text-[10px] text-amber-200/75">Verilen VIP sınırsız değildir; otomatik 30 günlük geri sayım başlar ve oyuncunun profilinde kalan gün gösterilir.</p>
-        </div>
-
-        <div class="rounded-2xl p-3.5 bg-[#110b28] border border-sky-400/40 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <h4 class="text-xs font-black text-sky-300">🎧 Asistan (Destek Yetkilisi) Yönetimi</h4>
-            <div class="flex items-center gap-1.5">
-              <span id="staff-assistants-count" class="px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[10px] font-black">0</span>
-              <button type="button" id="btn-refresh-staff-assistants" class="px-2 py-0.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 border border-sky-400/35 text-sky-200 text-[10px] font-bold transition">↻ Yenile</button>
-            </div>
-          </div>
-          <p class="text-[10px] text-slate-300 leading-snug">Asistanlar Yetkili Panelini göremez ve oyunculara işlem yapamaz; yalnızca <strong class="text-sky-200">Destek</strong> bölümünde oyunculara yanıt verebilir (profillerinde Asistan rozeti gösterilmez).</p>
-          <div class="flex gap-1.5">
-            <button type="button" id="btn-staff-give-assistant" class="flex-1 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 hover:brightness-110 text-slate-950 text-xs font-black transition">🎧 Asistan Yetkisi Ver</button>
-            <button type="button" id="btn-staff-remove-assistant" class="px-3 py-1.5 rounded-xl bg-rose-600/35 hover:bg-rose-500/55 border border-rose-400/50 text-rose-100 text-xs font-black transition">✕ Yetkiyi Al</button>
-          </div>
-          <div id="staff-assistants-list" class="space-y-1.5 max-h-44 overflow-y-auto pt-1">
-            <p class="text-[11px] text-slate-400 py-1">Asistan listesi yükleniyor...</p>
-          </div>
-        </div>
-
-        <div class="rounded-2xl p-3.5 bg-gradient-to-br from-[#1b0e30] via-[#130b26] to-[#0d081d] border border-amber-400/55 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <h4 class="text-xs font-black text-amber-300">🛡️ Özel Yetkili Admin Çerçevesi Ver / Al</h4>
-            <span class="px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/45 text-rose-200 text-[9px] font-black">SATILMAZ</span>
-          </div>
-          <p class="text-[10px] text-slate-300 leading-snug">Bu iki özel <strong class="text-amber-200">ADMIN</strong> çerçevesi mağazada satılmaz. Yukarıdan hedef oyuncu ID'sini yazıp verdiğinde doğrudan oyuncunun <strong class="text-emerald-300">Çanta → Çerçeveler</strong> bölümüne eklenir.</p>
-          <div class="grid grid-cols-2 gap-2">
-            <div class="rounded-xl p-2 bg-black/40 border border-amber-400/35 flex flex-col items-center gap-1.5">
-              <img src="/frames/admin_lion.webp" alt="Admin Aslan" class="w-14 h-14 object-contain drop-shadow-[0_0_10px_rgba(251,191,36,0.8)]" />
-              <span class="text-[10px] font-black text-amber-200">🦁 Admin Aslan</span>
-              <div class="flex gap-1 w-full">
-                <button type="button" id="btn-staff-give-admin-lion" class="flex-1 py-1 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 text-[10px] font-black">Ver</button>
-                <button type="button" id="btn-staff-remove-admin-lion" class="px-2 py-1 rounded-lg bg-rose-600/35 border border-rose-400/50 text-rose-100 text-[10px] font-black">Al</button>
-              </div>
-            </div>
-            <div class="rounded-xl p-2 bg-black/40 border border-sky-400/35 flex flex-col items-center gap-1.5">
-              <img src="/frames/admin_wolf.webp" alt="Admin Kurt" class="w-14 h-14 object-contain drop-shadow-[0_0_10px_rgba(56,189,248,0.8)]" />
-              <span class="text-[10px] font-black text-sky-200">🐺 Admin Kurt</span>
-              <div class="flex gap-1 w-full">
-                <button type="button" id="btn-staff-give-admin-wolf" class="flex-1 py-1 rounded-lg bg-gradient-to-r from-sky-500 to-cyan-400 text-slate-950 text-[10px] font-black">Ver</button>
-                <button type="button" id="btn-staff-remove-admin-wolf" class="px-2 py-1 rounded-lg bg-rose-600/35 border border-rose-400/50 text-rose-100 text-[10px] font-black">Al</button>
-              </div>
-            </div>
-          </div>
-          <div class="pt-1 border-t border-white/10">
-            <p class="text-[9px] font-black text-amber-200/80 mb-1.5 uppercase tracking-wider">VIP 1–15 Çerçeve Koleksiyonu (VIP Verildiğinde Otomatik Açılır)</p>
-            <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
-              <img src="/frames/vip1.webp" title="VIP 1" class="w-9 h-9 object-contain shrink-0" />
-              <img src="/frames/vip5.webp" title="VIP 5" class="w-9 h-9 object-contain shrink-0" />
-              <img src="/frames/vip8.webp" title="VIP 8" class="w-9 h-9 object-contain shrink-0" />
-              <img src="/frames/vip10.webp" title="VIP 10" class="w-9 h-9 object-contain shrink-0" />
-              <img src="/frames/vip12.webp" title="VIP 12" class="w-9 h-9 object-contain shrink-0" />
-              <img src="/frames/vip13.webp" title="VIP 13" class="w-9 h-9 object-contain shrink-0" />
-              <img src="/frames/vip14.webp" title="VIP 14" class="w-9 h-9 object-contain shrink-0" />
-              <img src="/frames/vip15_lion.webp" title="VIP 15 Aslan" class="w-10 h-10 object-contain shrink-0" />
-              <img src="/frames/vip15_wolf.webp" title="VIP 15 Kurt" class="w-10 h-10 object-contain shrink-0" />
-            </div>
-          </div>
-        </div>
-
-        <div class="rounded-2xl p-3.5 bg-gradient-to-br from-[#160e33] via-[#110b28] to-[#0b071d] border border-fuchsia-400/50 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <h4 class="text-xs font-black text-fuchsia-300">✨ Giriş Efekti Ver / Geri Al (Tüm Efektler)</h4>
-            <span class="px-2 py-0.5 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/45 text-fuchsia-200 text-[9px] font-black">11 EFEKT</span>
-          </div>
-          <p class="text-[10px] text-slate-300 leading-snug">Seçtiğin giriş efektini hedef oyuncunun <strong class="text-emerald-300">Çanta → Giriş Efektleri</strong> bölümüne anında ekler veya geri alır.</p>
-          <select id="staff-entrance-select" class="w-full bg-[#191138] border border-fuchsia-400/45 rounded-xl px-2.5 py-2 text-xs font-bold text-white">
-            <option value="fire_lion">🔥 Alevli Aslan Kralı (500K Video + Ses)</option>
-            <option value="thunder_wolf">⚡ Şimşek Alfa Kurt (500K Video + Ses)</option>
-            <option value="golden_hypercar_gala">🏎️ Altın Hiper Araba & Saray Galası (Video + Ses)</option>
-            <option value="dragon_cup">🐉 Altın Ejderha & Aslan Kupası (Video + Ses)</option>
-            <option value="imperial_gala">👑 İmparator Galası & Aslan Tahtı (Video + Ses)</option>
-            <option value="lion">🦁 Kral Aslan Tahtı (Video + Ses)</option>
-            <option value="wolf">🐺 Dolunay Alfa Bozkurt (Video + Ses)</option>
-            <option value="starship">🚀 Galaktik Uzay Gemisi</option>
-            <option value="dragon">🐉 İmparator Ejderhası</option>
-            <option value="hypercar">🏎️ Altın Hiper Spor Araba</option>
-          </select>
-          <div class="flex gap-1.5">
-            <button type="button" id="btn-staff-give-entrance" class="flex-1 py-1.5 rounded-xl bg-gradient-to-r from-fuchsia-500 to-violet-500 hover:brightness-110 text-white text-xs font-black transition shadow">✨ Giriş Efekti Ver</button>
-            <button type="button" id="btn-staff-remove-entrance" class="px-3 py-1.5 rounded-xl bg-rose-600/35 hover:bg-rose-500/55 border border-rose-400/50 text-rose-100 text-xs font-black transition">✕ Geri Al</button>
-          </div>
-        </div>
-
-        <div class="rounded-2xl p-3.5 bg-[#110b28] border border-yellow-400/30 space-y-2">
-          <h4 class="text-xs font-black text-yellow-300">🪙 Altın Gönder / Geri Al</h4>
-          <div class="flex gap-1.5">
-            <input id="staff-gold-amount" type="number" value="50000" min="1" class="w-24 bg-[#191138] border border-yellow-400/35 rounded-xl px-2.5 py-1.5 text-xs font-mono text-white" />
-            <button type="button" id="btn-staff-give-gold" class="flex-1 py-1.5 rounded-xl bg-yellow-500 hover:bg-yellow-400 text-slate-950 text-xs font-black transition">🪙 Ver</button>
-            <button type="button" id="btn-staff-take-gold" class="px-2.5 py-1.5 rounded-xl bg-rose-600/35 hover:bg-rose-500/55 border border-rose-400/50 text-rose-100 text-xs font-black transition">➖ Geri Al</button>
-          </div>
-          <div class="flex gap-1.5">
-            <button type="button" class="staff-quick-gold flex-1 py-1 rounded-lg bg-yellow-500/15 hover:bg-yellow-500/30 text-yellow-200 text-[10px] font-bold" data-amt="10000">+10K</button>
-            <button type="button" class="staff-quick-gold flex-1 py-1 rounded-lg bg-yellow-500/15 hover:bg-yellow-500/30 text-yellow-200 text-[10px] font-bold" data-amt="50000">+50K</button>
-            <button type="button" class="staff-quick-gold flex-1 py-1 rounded-lg bg-yellow-500/15 hover:bg-yellow-500/30 text-yellow-200 text-[10px] font-bold" data-amt="250000">+250K</button>
-          </div>
-        </div>
-
-        <div class="rounded-2xl p-3.5 bg-[#110b28] border border-cyan-400/40 space-y-2">
-          <h4 class="text-xs font-black text-cyan-300">💎 Elmas Ver / Geri Al (VIP Para Birimi)</h4>
-          <div class="flex gap-1.5">
-            <input id="staff-diamond-amount" type="number" value="1000" min="1" class="w-24 bg-[#191138] border border-cyan-400/40 rounded-xl px-2.5 py-1.5 text-xs font-mono text-white" />
-            <button type="button" id="btn-staff-give-diamonds" class="flex-1 py-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 hover:brightness-110 text-slate-950 text-xs font-black transition">💎 Ver</button>
-            <button type="button" id="btn-staff-take-diamonds" class="px-2.5 py-1.5 rounded-xl bg-rose-600/35 hover:bg-rose-500/55 border border-rose-400/50 text-rose-100 text-xs font-black transition">➖ Geri Al</button>
-          </div>
-          <div class="flex gap-1.5">
-            <button type="button" class="staff-quick-diamond flex-1 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-200 text-[10px] font-bold" data-amt="500">+500 💎</button>
-            <button type="button" class="staff-quick-diamond flex-1 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-200 text-[10px] font-bold" data-amt="2500">+2.5K 💎</button>
-            <button type="button" class="staff-quick-diamond flex-1 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-200 text-[10px] font-bold" data-amt="10000">+10K 💎</button>
-          </div>
-        </div>
-
-        <div class="rounded-2xl p-3.5 bg-[#110b28] border border-violet-400/35 space-y-2">
-          <h4 class="text-xs font-black text-violet-300">⭐ Direkt Level & XP Yönetimi</h4>
-          <div class="flex gap-1.5">
-            <input id="staff-level-target" type="number" value="50" min="1" max="5000" placeholder="Örn: 50" class="w-24 bg-[#191138] border border-amber-400/45 rounded-xl px-2.5 py-1.5 text-xs font-mono text-amber-200" />
-            <button type="button" id="btn-staff-set-level" class="flex-1 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-400 hover:brightness-110 text-slate-950 text-xs font-black transition">🎯 Level Yap</button>
-          </div>
-          <div class="flex gap-1.5">
-            <input id="staff-xp-amount" type="number" value="1000" min="1" class="w-24 bg-[#191138] border border-violet-400/35 rounded-xl px-2.5 py-1.5 text-xs font-mono text-white" />
-            <button type="button" id="btn-staff-give-xp" class="flex-1 py-1.5 rounded-xl np-violet-btn text-white text-xs font-black transition">➕ XP Ver</button>
-            <button type="button" id="btn-staff-take-xp" class="px-2.5 py-1.5 rounded-xl bg-rose-600/35 hover:bg-rose-500/55 border border-rose-400/50 text-rose-100 text-xs font-black transition">➖ Düşür</button>
-          </div>
-        </div>
-
-        <div class="rounded-2xl p-3.5 bg-[#110b28] border border-fuchsia-400/30 space-y-2">
-          <h4 class="text-xs font-black text-fuchsia-300">🎬 VIP Giriş Efekti Ver</h4>
-          <div class="flex gap-1.5">
-            <select id="staff-fx-select" class="flex-1 bg-[#191138] border border-fuchsia-400/35 rounded-xl px-2 py-1.5 text-xs text-white">
-              <option value="hypercar">🏎️ Altın Hiper Spor Araba</option>
-              <option value="wolf">🐺 Alfa Bozkurt</option>
-              <option value="dragon">🐉 İmparator Ejderhası</option>
-              <option value="lion">🦁 Kral Aslan Tahtı</option>
-              <option value="starship">🚀 Galaktik Uzay Gemisi</option>
-            </select>
-            <button type="button" id="btn-staff-give-fx" class="px-3 py-1.5 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xs font-black transition shrink-0">Ver</button>
-          </div>
-        </div>
+      <!-- 4 Temiz Sekme Çubuğu -->
+      <div class="mx-3.5 mb-2 p-1 rounded-2xl bg-[#100c26] border border-violet-500/25 grid grid-cols-4 gap-1 shrink-0">
+        <button type="button" data-sp-tab="rewards" class="sp-tab-btn active">💎 Ödüller</button>
+        <button type="button" data-sp-tab="mod" class="sp-tab-btn">🛡️ Ceza</button>
+        <button type="button" data-sp-tab="rooms" class="sp-tab-btn">🎙️ Odalar</button>
+        <button type="button" data-sp-tab="quick" class="sp-tab-btn">⚡ Hızlı</button>
       </div>
 
-      <div class="rounded-2xl p-3.5 bg-[#110b28] border border-rose-400/30 space-y-3">
-        <h4 class="text-xs font-black text-rose-300">⚖️ Moderasyon & Süreli Ceza İşlemleri</h4>
-        <div>
-          <label for="staff-penalty-reason" class="text-[10px] font-bold text-slate-300 block mb-1">Ceza / Ban Sebebi (Opsiyonel — Oyuncuya Gösterilir):</label>
-          <input id="staff-penalty-reason" type="text" maxlength="160" placeholder="Örn: Küfür / hakaret / kural ihlali..." class="w-full bg-[#191138] border border-rose-400/35 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-rose-300" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <!-- Timed Mute -->
-          <div class="rounded-xl p-2.5 bg-black/30 border border-amber-400/30 space-y-2">
-            <p class="text-[11px] font-black text-amber-300">🔇 Sesli Oda Susturma (Süreli)</p>
+      <!-- Kaydırılabilir Sekme İçeriği -->
+      <div class="flex-1 overflow-y-auto custom-scroll px-3.5 pb-4 space-y-2.5">
+
+        <!-- SEKME 1: ÖDÜLLER -->
+        <div data-sp-pane="rewards" class="sp-pane space-y-2.5">
+          <!-- VIP Yönetimi -->
+          <div class="sp-card gold space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-xs font-black text-amber-300">👑 VIP Yönetimi (30 Gün)</h4>
+              <span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/45 text-amber-200 text-[9px] font-black">Lv.1 – 15</span>
+            </div>
             <div class="flex gap-1.5">
-              <input id="staff-mute-amount" type="number" min="1" value="1" class="w-20 bg-[#191138] border border-amber-400/35 rounded-lg px-2 py-1.5 text-xs font-mono text-white" />
-              <select id="staff-mute-unit" class="flex-1 bg-[#191138] border border-amber-400/35 rounded-lg px-2 py-1.5 text-xs text-white">
+              <select id="staff-vip-level" class="w-24 bg-[#090618] border border-amber-400/40 rounded-xl px-2 py-2 text-xs font-black text-amber-200">
+                <option value="1">VIP 1</option><option value="2">VIP 2</option><option value="3">VIP 3</option>
+                <option value="4">VIP 4</option><option value="5">VIP 5</option><option value="6">VIP 6</option>
+                <option value="7">VIP 7</option><option value="8">VIP 8</option><option value="9">VIP 9</option>
+                <option value="10">VIP 10</option><option value="11">VIP 11</option><option value="12">VIP 12</option>
+                <option value="13">VIP 13</option><option value="14">VIP 14</option><option value="15">VIP 15</option>
+              </select>
+              <button type="button" id="btn-staff-give-vip" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 hover:brightness-110 text-slate-950 text-xs font-black transition cursor-pointer shadow">👑 30 Gün VIP Ver</button>
+              <button type="button" id="btn-staff-remove-vip" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-200 text-xs font-bold transition cursor-pointer">Kaldır</button>
+            </div>
+          </div>
+
+          <!-- Altın -->
+          <div class="sp-card space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-xs font-black text-yellow-300">🪙 Altın Gönder / Geri Al</h4>
+              <span class="px-2 py-0.5 rounded-full bg-violet-500/20 border border-violet-400/35 text-violet-200 text-[9px] font-black">Anlık Bakiye</span>
+            </div>
+            <div class="flex gap-1.5">
+              <input id="staff-gold-amount" type="number" value="50000" min="1" class="flex-1 min-w-0 bg-[#090618] border border-yellow-400/35 rounded-xl px-3 py-2 text-xs font-mono font-bold text-white" />
+              <button type="button" id="btn-staff-give-gold" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 hover:brightness-110 text-slate-950 text-xs font-black transition cursor-pointer">Ver</button>
+              <button type="button" id="btn-staff-take-gold" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 text-xs font-black transition cursor-pointer">Geri Al</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" class="staff-quick-gold py-1.5 rounded-xl bg-violet-500/15 hover:bg-amber-500/25 border border-violet-400/25 text-violet-100 text-[10.5px] font-extrabold transition cursor-pointer" data-amt="10000">+10K</button>
+              <button type="button" class="staff-quick-gold py-1.5 rounded-xl bg-violet-500/15 hover:bg-amber-500/25 border border-violet-400/25 text-violet-100 text-[10.5px] font-extrabold transition cursor-pointer" data-amt="50000">+50K</button>
+              <button type="button" class="staff-quick-gold py-1.5 rounded-xl bg-violet-500/15 hover:bg-amber-500/25 border border-violet-400/25 text-violet-100 text-[10.5px] font-extrabold transition cursor-pointer" data-amt="250000">+250K</button>
+            </div>
+          </div>
+
+          <!-- Elmas -->
+          <div class="sp-card space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-xs font-black text-cyan-300">💎 Elmas Ver / Geri Al</h4>
+              <span class="px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/35 text-cyan-200 text-[9px] font-black">VIP Para</span>
+            </div>
+            <div class="flex gap-1.5">
+              <input id="staff-diamond-amount" type="number" value="1000" min="1" class="flex-1 min-w-0 bg-[#090618] border border-cyan-400/40 rounded-xl px-3 py-2 text-xs font-mono font-bold text-white" />
+              <button type="button" id="btn-staff-give-diamonds" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:brightness-110 text-white text-xs font-black transition cursor-pointer">Ver</button>
+              <button type="button" id="btn-staff-take-diamonds" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 text-xs font-black transition cursor-pointer">Geri Al</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" class="staff-quick-diamond py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-400/25 text-cyan-200 text-[10.5px] font-extrabold transition cursor-pointer" data-amt="500">+500 💎</button>
+              <button type="button" class="staff-quick-diamond py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-400/25 text-cyan-200 text-[10.5px] font-extrabold transition cursor-pointer" data-amt="2500">+2.5K 💎</button>
+              <button type="button" class="staff-quick-diamond py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-400/25 text-cyan-200 text-[10.5px] font-extrabold transition cursor-pointer" data-amt="10000">+10K 💎</button>
+            </div>
+          </div>
+
+          <!-- Direkt Level & XP -->
+          <div class="sp-card space-y-2">
+            <h4 class="text-xs font-black text-violet-300">⭐ Direkt Level &amp; XP Yönetimi</h4>
+            <div class="flex gap-1.5">
+              <input id="staff-level-target" type="number" value="50" min="1" max="5000" placeholder="Örn: 50" class="w-24 bg-[#090618] border border-amber-400/45 rounded-xl px-2.5 py-2 text-xs font-mono font-bold text-amber-200" />
+              <button type="button" id="btn-staff-set-level" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:brightness-110 text-white text-xs font-black transition cursor-pointer">🎯 Level Yap</button>
+            </div>
+            <div class="flex gap-1.5">
+              <input id="staff-xp-amount" type="number" value="1000" min="1" class="w-24 bg-[#090618] border border-violet-400/35 rounded-xl px-2.5 py-2 text-xs font-mono text-white" />
+              <button type="button" id="btn-staff-give-xp" class="flex-1 py-2 rounded-xl bg-violet-600/40 hover:bg-violet-500/60 border border-violet-400/45 text-white text-xs font-black transition cursor-pointer">➕ XP Ver</button>
+              <button type="button" id="btn-staff-take-xp" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 text-xs font-black transition cursor-pointer">➖ Düşür</button>
+            </div>
+          </div>
+
+          <!-- Özel Admin Çerçeveleri & Giriş Efektleri -->
+          <div class="sp-card gold space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-xs font-black text-amber-300">✨ Özel Çerçeve &amp; Giriş Efekti</h4>
+              <span class="px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/45 text-rose-200 text-[9px] font-black">SATILMAZ</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="rounded-2xl p-2.5 bg-[#0c081e]/90 border border-amber-400/35 flex flex-col items-center gap-1.5">
+                <img src="/frames/admin_lion.webp" alt="Admin Aslan" class="w-12 h-12 object-contain drop-shadow-[0_0_10px_rgba(251,191,36,0.8)]" />
+                <span class="text-[11px] font-black text-amber-200">🦁 Admin Aslan</span>
+                <div class="flex gap-1 w-full">
+                  <button type="button" id="btn-staff-give-admin-lion" class="flex-1 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 text-[10px] font-black cursor-pointer">Ver</button>
+                  <button type="button" id="btn-staff-remove-admin-lion" class="px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/15 text-slate-200 text-[10px] font-black cursor-pointer">Al</button>
+                </div>
+              </div>
+              <div class="rounded-2xl p-2.5 bg-[#0c081e]/90 border border-sky-400/35 flex flex-col items-center gap-1.5">
+                <img src="/frames/admin_wolf.webp" alt="Admin Kurt" class="w-12 h-12 object-contain drop-shadow-[0_0_10px_rgba(56,189,248,0.8)]" />
+                <span class="text-[11px] font-black text-sky-200">🐺 Admin Kurt</span>
+                <div class="flex gap-1 w-full">
+                  <button type="button" id="btn-staff-give-admin-wolf" class="flex-1 py-1.5 rounded-lg bg-gradient-to-r from-sky-500 to-cyan-400 text-slate-950 text-[10px] font-black cursor-pointer">Ver</button>
+                  <button type="button" id="btn-staff-remove-admin-wolf" class="px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/15 text-slate-200 text-[10px] font-black cursor-pointer">Al</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-1 border-t border-white/10 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-black text-fuchsia-300">🎬 Giriş Efekti (Çanta)</span>
+                <span class="px-2 py-0.5 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200 text-[9px] font-black">11 EFEKT</span>
+              </div>
+              <select id="staff-entrance-select" class="w-full bg-[#090618] border border-fuchsia-400/40 rounded-xl px-2.5 py-2 text-xs font-bold text-white">
+                <option value="fire_lion">🔥 Alevli Aslan Kralı (500K Video + Ses)</option>
+                <option value="thunder_wolf">⚡ Şimşek Alfa Kurt (500K Video + Ses)</option>
+                <option value="golden_hypercar_gala">🏎️ Altın Hiper Araba &amp; Saray Galası (Video + Ses)</option>
+                <option value="dragon_cup">🐉 Altın Ejderha &amp; Aslan Kupası (Video + Ses)</option>
+                <option value="imperial_gala">👑 İmparator Galası &amp; Aslan Tahtı (Video + Ses)</option>
+                <option value="lion">🦁 Kral Aslan Tahtı (Video + Ses)</option>
+                <option value="wolf">🐺 Dolunay Alfa Bozkurt (Video + Ses)</option>
+                <option value="starship">🚀 Galaktik Uzay Gemisi</option>
+                <option value="dragon">🐉 İmparator Ejderhası</option>
+                <option value="hypercar">🏎️ Altın Hiper Spor Araba</option>
+              </select>
+              <div class="flex gap-1.5">
+                <button type="button" id="btn-staff-give-entrance" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-fuchsia-600 to-violet-600 hover:brightness-110 text-white text-xs font-black transition cursor-pointer">✨ Efekt Ver</button>
+                <button type="button" id="btn-staff-remove-entrance" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 text-xs font-black transition cursor-pointer">Geri Al</button>
+              </div>
+              <div class="flex gap-1.5 pt-1">
+                <select id="staff-fx-select" class="flex-1 bg-[#090618] border border-fuchsia-400/30 rounded-xl px-2 py-1.5 text-[11px] text-white">
+                  <option value="hypercar">🏎️ Altın Hiper Spor Araba (VIP FX)</option>
+                  <option value="wolf">🐺 Alfa Bozkurt (VIP FX)</option>
+                  <option value="dragon">🐉 İmparator Ejderhası (VIP FX)</option>
+                  <option value="lion">🦁 Kral Aslan Tahtı (VIP FX)</option>
+                  <option value="starship">🚀 Galaktik Uzay Gemisi (VIP FX)</option>
+                </select>
+                <button type="button" id="btn-staff-give-fx" class="px-3 py-1.5 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xs font-black transition shrink-0 cursor-pointer">FX Ver</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEKME 2: CEZA & MODERASYON -->
+        <div data-sp-pane="mod" class="sp-pane hidden space-y-2.5">
+          <div class="sp-card danger space-y-2.5">
+            <h4 class="text-xs font-black text-rose-200">⚖️ Moderasyon &amp; Süreli Ceza</h4>
+            <div class="space-y-1.5">
+              <input id="staff-penalty-reason" type="text" maxlength="160" placeholder="Sebep yaz veya aşağıdan seç..." class="w-full bg-[#090618] border border-rose-400/35 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-rose-300" />
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" class="sp-reason-chip" data-reason="Küfür / Hakaret">Küfür / Hakaret</button>
+                <button type="button" class="sp-reason-chip" data-reason="Spam / Reklam">Spam / Reklam</button>
+                <button type="button" class="sp-reason-chip" data-reason="Kural İhlali">Kural İhlali</button>
+              </div>
+            </div>
+
+            <!-- Süreli Susturma -->
+            <div class="flex items-center gap-1.5">
+              <input id="staff-mute-amount" type="number" min="1" value="1" class="w-16 bg-[#090618] border border-amber-400/35 rounded-xl px-2 py-2 text-xs font-mono text-white text-center" />
+              <select id="staff-mute-unit" class="w-20 bg-[#090618] border border-amber-400/35 rounded-xl px-2 py-2 text-xs text-white">
                 <option value="hours">Saat</option>
                 <option value="days">Gün</option>
               </select>
+              <button type="button" id="btn-staff-mute" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 hover:brightness-110 text-slate-950 text-xs font-black transition cursor-pointer">🔇 Sustur</button>
+              <button type="button" id="btn-staff-unmute" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-emerald-500/30 border border-white/15 text-slate-200 text-xs font-bold transition cursor-pointer">Kaldır</button>
             </div>
-            <div class="flex gap-1.5">
-              <button type="button" id="btn-staff-mute" class="flex-1 py-1.5 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/45 text-amber-200 text-[11px] font-black transition">🔇 Sustur</button>
-              <button type="button" id="btn-staff-unmute" class="flex-1 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold transition">🔊 Kaldır</button>
-            </div>
-          </div>
-          <!-- Timed Ban -->
-          <div class="rounded-xl p-2.5 bg-black/30 border border-rose-400/35 space-y-2">
-            <p class="text-[11px] font-black text-rose-300">⛔ Hesap Yasaklama (Günlük Ban)</p>
+
+            <!-- Günlük Ban -->
             <div class="flex items-center gap-1.5">
-              <input id="staff-ban-days" type="number" min="1" value="1" class="w-24 bg-[#191138] border border-rose-400/35 rounded-lg px-2 py-1.5 text-xs font-mono text-white" />
-              <span class="text-xs font-bold text-rose-200">Gün Yasakla</span>
+              <input id="staff-ban-days" type="number" min="1" value="1" class="w-16 bg-[#090618] border border-rose-400/35 rounded-xl px-2 py-2 text-xs font-mono text-white text-center" />
+              <span class="w-20 text-[11px] font-bold text-rose-200 text-center">Gün</span>
+              <button type="button" id="btn-staff-ban" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-red-500 hover:brightness-110 text-white text-xs font-black transition cursor-pointer">⛔ Ban At</button>
+              <button type="button" id="btn-staff-unban" class="px-3 py-2 rounded-xl bg-emerald-600/35 hover:bg-emerald-500/50 border border-emerald-400/45 text-emerald-100 text-xs font-black transition cursor-pointer">Kaldır</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-0.5">
+              <button type="button" id="btn-staff-kick" class="py-2 rounded-xl bg-white/10 hover:bg-orange-500/30 border border-white/15 text-slate-100 text-[11px] font-black transition cursor-pointer">🚪 Odadan At</button>
+              <button type="button" id="btn-staff-reset-gold" class="py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/35 text-rose-200 text-[11px] font-black transition cursor-pointer">🪙 Altını Sıfırla</button>
+            </div>
+          </div>
+
+          <!-- Banlı & Susturulmuş Listesi -->
+          <div class="sp-card space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-xs font-black text-rose-200">🚫 Banlı &amp; Susturulmuşlar</h4>
+              <button type="button" id="btn-staff-refresh-mod" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-black text-white transition cursor-pointer">🔄 Yenile</button>
+            </div>
+            <div class="space-y-1">
+              <p class="text-[10.5px] font-black text-rose-300">⛔ Banlı (<span id="staff-banned-count">0</span>)</p>
+              <div id="staff-banned-list" class="space-y-1.5 max-h-36 overflow-y-auto custom-scroll pr-1"></div>
+            </div>
+            <div class="space-y-1 pt-1.5 border-t border-white/10">
+              <p class="text-[10.5px] font-black text-amber-300">🔇 Susturulmuş (<span id="staff-muted-count">0</span>)</p>
+              <div id="staff-muted-list" class="space-y-1.5 max-h-36 overflow-y-auto custom-scroll pr-1"></div>
+            </div>
+          </div>
+
+          <!-- Açılır Tehlikeli Hesap İşlemleri (Yanlışlıkla Basmayı Önler) -->
+          <div class="sp-card danger space-y-2.5">
+            <button type="button" id="btn-sp-toggle-danger" class="w-full flex items-center justify-between gap-2 text-left cursor-pointer">
+              <span class="text-xs font-black text-rose-200">⚠️ Tehlikeli Hesap İşlemleri (Sil / Sıfırla)</span>
+              <span id="sp-danger-arrow" class="px-2 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/45 text-rose-200 text-[10px] font-black">Aç ▾</span>
+            </button>
+            <div id="sp-danger-body" class="hidden space-y-3 pt-2 border-t border-rose-500/25">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-black text-red-300">🗑️ Hesabı Kalıcı Sil (ID ile)</span>
+                  <span class="text-[9px] text-red-200/80 font-bold">Geri Alınamaz</span>
+                </div>
+                <div class="flex gap-1.5">
+                  <input id="staff-delete-account-id" type="text" placeholder="Oyuncu ID (Örn: AZ-10005)" class="flex-1 bg-[#14081c] border border-red-400/45 rounded-xl px-2.5 py-2 text-xs text-white font-mono" />
+                  <button type="button" id="btn-staff-delete-account" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-black transition shrink-0 cursor-pointer">Sil</button>
+                </div>
+              </div>
+              <div class="space-y-1.5">
+                <span class="text-[11px] font-black text-rose-300">🧹 Profili Sıfırla (Hediye &amp; Popülerlik)</span>
+                <div class="flex gap-1.5">
+                  <input id="staff-reset-profile-gifts-id" type="text" placeholder="Oyuncu ID (Örn: AZ-1)" class="flex-1 bg-[#14081c] border border-rose-400/40 rounded-xl px-2.5 py-2 text-xs text-white font-mono" />
+                  <button type="button" id="btn-staff-reset-profile-gifts" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black transition shrink-0 cursor-pointer">Sıfırla</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEKME 3: ODALAR -->
+        <div data-sp-pane="rooms" class="sp-pane hidden space-y-2.5">
+          <!-- Şifresiz Oda Girişi -->
+          <div class="sp-card gold space-y-2">
+            <h4 class="text-xs font-black text-cyan-300">🔑 Şifresiz Oda Girişi</h4>
+            <div class="flex gap-1.5">
+              <input id="staff-jump-room-code" type="text" maxlength="12" placeholder="Oda kodu (Örn: NARD-101)" class="flex-1 bg-[#090618] border border-cyan-400/35 rounded-xl px-3 py-2 text-xs font-mono uppercase text-white" />
+              <button type="button" id="btn-staff-jump-room" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:brightness-110 text-white text-xs font-black transition shrink-0 cursor-pointer">Gir</button>
+            </div>
+          </div>
+
+          <!-- Kurucu Oda Kontrol Merkezi -->
+          <div class="sp-card space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h4 class="text-xs font-black text-amber-300">👑 Kurucu Oda Kontrol Merkezi</h4>
+                <p id="staff-rooms-control-hint" class="text-[10px] text-slate-300 mt-0.5">Tüm odaları tek tıkla yönet, düzenle ve sıfırla.</p>
+              </div>
+              <button type="button" id="btn-staff-refresh-rooms" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-black text-white transition cursor-pointer shrink-0">🔄 Yenile</button>
+            </div>
+            <div id="staff-rooms-list" class="space-y-2 max-h-64 overflow-y-auto custom-scroll pr-1"></div>
+            <button type="button" id="btn-staff-reset-all-rooms-stats" class="w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 text-[11px] font-black transition cursor-pointer">🧹 Tüm Odaların Hediye, Geçmiş &amp; Levelini Sıfırla</button>
+          </div>
+        </div>
+
+        <!-- SEKME 4: HIZLI -->
+        <div data-sp-pane="quick" class="sp-pane hidden space-y-2.5">
+          <!-- Global Duyuru -->
+          <div class="sp-card space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-black text-sky-300">📢 Global Sunucu Duyurusu</h4>
+              <span class="px-2 py-0.5 rounded-full bg-violet-500/20 border border-violet-400/35 text-violet-200 text-[9px] font-black">Tüm Oyuncular</span>
             </div>
             <div class="flex gap-1.5">
-              <button type="button" id="btn-staff-ban" class="flex-1 py-1.5 rounded-lg bg-rose-600/35 hover:bg-rose-600/55 border border-rose-400/50 text-rose-100 text-[11px] font-black transition">⛔ Ban At</button>
-              <button type="button" id="btn-staff-unban" class="flex-1 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold transition">✅ Ban Kaldır</button>
+              <input id="staff-announce-input" type="text" placeholder="Tüm çevrimiçi oyunculara duyuru yaz..." class="flex-1 bg-[#090618] border border-sky-400/35 rounded-xl px-3 py-2 text-xs text-white" />
+              <button type="button" id="btn-staff-announce" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:brightness-110 text-white text-xs font-black transition shrink-0 cursor-pointer">Yayınla</button>
+            </div>
+          </div>
+
+          <!-- Asistan Yönetimi -->
+          <div class="sp-card space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-xs font-black text-sky-300">🎧 Asistan (Destek Yetkilisi)</h4>
+              <div class="flex items-center gap-1.5">
+                <span id="staff-assistants-count" class="px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[10px] font-black">0</span>
+                <button type="button" id="btn-refresh-staff-assistants" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold text-slate-200 transition cursor-pointer">↻ Yenile</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" id="btn-staff-give-assistant" class="py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:brightness-110 text-white text-xs font-black transition cursor-pointer">+ Asistan Ver</button>
+              <button type="button" id="btn-staff-remove-assistant" class="py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 text-xs font-black transition cursor-pointer">✕ Yetkiyi Al</button>
+            </div>
+            <div id="staff-assistants-list" class="space-y-1.5 max-h-36 overflow-y-auto custom-scroll pt-1">
+              <p class="text-[11px] text-slate-400 py-1">Asistan listesi yükleniyor...</p>
+            </div>
+          </div>
+
+          <!-- Canlı Yetkili Takip -->
+          <div class="sp-card space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-xs font-black text-emerald-300">👁️ Canlı Yetkili Takip</h4>
+              <button type="button" id="btn-staff-refresh-activity" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-black text-white transition cursor-pointer">🔄 Yenile</button>
+            </div>
+            <div id="staff-latest-activation-box" class="rounded-xl p-2 bg-amber-500/15 border border-amber-400/35 text-[10.5px] text-amber-100 font-semibold">🕒 Yükleniyor...</div>
+            <div class="space-y-1">
+              <p class="text-[10.5px] font-black text-emerald-200">🟢 Aktif Yetkililer (<span id="staff-live-count">0</span>)</p>
+              <div id="staff-live-list" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div class="space-y-1 pt-1 border-t border-white/10">
+              <p class="text-[10.5px] font-black text-violet-200">📋 Etkinleştirme Geçmişi</p>
+              <div id="staff-activation-logs-list" class="space-y-1 max-h-32 overflow-y-auto custom-scroll pr-1"></div>
             </div>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="btn-staff-kick" class="py-2 rounded-xl bg-orange-500/20 hover:bg-orange-500/35 border border-orange-400/40 text-orange-200 text-[11px] font-bold transition">🚪 Odadan At</button>
-          <button type="button" id="btn-staff-reset-gold" class="py-2 rounded-xl bg-yellow-500/15 hover:bg-yellow-500/30 border border-yellow-400/35 text-yellow-200 text-[11px] font-bold transition">🪙 Altını Sıfırla</button>
-        </div>
-      </div>
 
-      <!-- Live Banned & Muted Players List (Name, ID, Remaining Days/Hours) -->
-      <div class="rounded-2xl p-3.5 bg-[#110b28] border border-rose-400/35 space-y-3">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <h4 class="text-xs font-black text-rose-300 flex items-center gap-1.5">📋 Banlı &amp; Susturulmuş Oyuncular</h4>
-          <button type="button" id="btn-staff-refresh-mod" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-black text-white transition">🔄 Yenile</button>
-        </div>
-        <div class="space-y-1.5">
-          <p class="text-[11px] font-black text-rose-200">⛔ Banlı Oyuncular (<span id="staff-banned-count">0</span>)</p>
-          <div id="staff-banned-list" class="space-y-1.5 max-h-40 overflow-y-auto custom-scroll pr-1"></div>
-        </div>
-        <div class="space-y-1.5 pt-1 border-t border-white/10">
-          <p class="text-[11px] font-black text-amber-200">🔇 Susturulmuş Oyuncular (<span id="staff-muted-count">0</span>)</p>
-          <div id="staff-muted-list" class="space-y-1.5 max-h-40 overflow-y-auto custom-scroll pr-1"></div>
-        </div>
-      </div>
-
-      <!-- Founder Full Room Control Center (All Rooms Access, Edit, Reset Gifts/History/Level) -->
-      <div class="rounded-2xl p-3.5 bg-[#140d2e] border border-amber-400/45 space-y-3">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <div>
-            <h4 class="text-xs font-black text-amber-300 flex items-center gap-1.5">👑 Kurucu Oda Kontrol Merkezi (Tüm Odalar)</h4>
-            <p id="staff-rooms-control-hint" class="text-[10px] text-amber-100/75 mt-0.5">Kurucu modu aktifken oda sahibi olmasan bile tüm odaları yönetebilir, düzenleyebilir ve sıfırlayabilirsin.</p>
-          </div>
-          <button type="button" id="btn-staff-refresh-rooms" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-black text-white transition">🔄 Yenile</button>
-        </div>
-        <div id="staff-rooms-list" class="space-y-2 max-h-56 overflow-y-auto custom-scroll pr-1"></div>
-        <button type="button" id="btn-staff-reset-all-rooms-stats" class="w-full py-2 rounded-xl bg-gradient-to-r from-amber-600/35 to-rose-600/35 hover:from-amber-500/50 hover:to-rose-500/50 border border-amber-400/55 text-amber-100 text-[11px] font-black transition">🧹 Tüm Odaların Hediye, Geçmiş &amp; Levelini Sıfırla</button>
-      </div>
-
-      <div class="rounded-2xl p-3.5 bg-[#110b28] border border-sky-400/30 space-y-2">
-        <h4 class="text-xs font-black text-sky-300">📢 Global Sunucu Duyurusu</h4>
-        <div class="flex gap-2">
-          <input id="staff-announce-input" type="text" placeholder="Tüm çevrimiçi oyunculara gidecek duyuru..." class="flex-1 bg-[#191138] border border-sky-400/35 rounded-xl px-3 py-2 text-xs text-white" />
-          <button type="button" id="btn-staff-announce" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-black transition shrink-0">Yayınla</button>
-        </div>
-      </div>
-
-      <!-- V87: Yetkili Modu Canlı Takip & Son Etkinleştirme Geçmişi (Sadece Yetkili Panel) -->
-      <div class="rounded-2xl p-3.5 bg-[#120b2c] border border-emerald-400/45 space-y-3">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <div>
-            <h4 class="text-xs font-black text-emerald-300 flex items-center gap-1.5">🛡️ Yetkili Modu Canlı Takip &amp; Giriş Kayıtları</h4>
-            <p class="text-[10px] text-emerald-100/75 mt-0.5">Sadece yetkililer görür: şu an aktif yetkililer ve en son yetkili modu etkinleştirme tarihi.</p>
-          </div>
-          <button type="button" id="btn-staff-refresh-activity" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-black text-white transition">🔄 Yenile</button>
-        </div>
-        <div id="staff-latest-activation-box" class="rounded-xl p-2.5 bg-amber-500/15 border border-amber-400/45 text-[11px] text-amber-100 font-semibold">
-          🕒 En son etkinleştirme yükleniyor...
-        </div>
-        <div class="space-y-1.5">
-          <p class="text-[11px] font-black text-emerald-200">🟢 Şu An Canlı Aktif Yetkililer (<span id="staff-live-count">0</span>)</p>
-          <div id="staff-live-list" class="flex flex-wrap gap-1.5"></div>
-        </div>
-        <div class="space-y-1.5 pt-1 border-t border-white/10">
-          <p class="text-[11px] font-black text-violet-200">📋 Yetkili Modu Etkinleştirme Geçmişi</p>
-          <div id="staff-activation-logs-list" class="space-y-1 max-h-40 overflow-y-auto custom-scroll pr-1"></div>
-        </div>
-      </div>
-
-      <!-- V87: Oyuncu ID ile Kalıcı Hesap Silme -->
-      <div class="rounded-2xl p-3.5 bg-red-950/40 border border-red-500/55 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <h4 class="text-xs font-black text-red-300">🗑️ Oyuncu Hesabını Kalıcı Sil (ID ile)</h4>
-          <span class="text-[10px] text-red-200/80 font-bold">Geri Alınamaz</span>
-        </div>
-        <p class="text-[11px] text-red-100/80 leading-snug">Oyuncu ID yazarak hesabı sunucudan tamamen kaldırır. Silinen hesaba hiçbir şekilde tekrar giriş yapılamaz.</p>
-        <div class="flex gap-2">
-          <input id="staff-delete-account-id" type="text" placeholder="Oyuncu ID yaz (Örn: AZ-10005)" class="flex-1 bg-[#190d28] border border-red-400/45 rounded-xl px-3 py-2 text-xs text-white font-mono placeholder-slate-400 focus:outline-none focus:border-red-300" />
-          <button type="button" id="btn-staff-delete-account" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-black transition shrink-0 shadow">🗑️ Hesabı Sil</button>
-        </div>
-      </div>
-
-      <div class="rounded-2xl p-3.5 bg-rose-950/35 border border-rose-500/45 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <h4 class="text-xs font-black text-rose-300">🧹 Oyuncu Profili Sıfırlama (ID ile)</h4>
-          <span class="text-[10px] text-rose-200/75 font-semibold">Hediye, Popülerlik &amp; Sıralama</span>
-        </div>
-        <p class="text-[11px] text-rose-200/80 leading-snug">Oyuncu ID yazarak hesaptaki tüm hediyeleri, popülerliği ve En Çok Hediye Gönderenler sıralamasını tamamen sıfırlar.</p>
-        <div class="flex items-center gap-2">
-          <input id="staff-reset-profile-gifts-id" type="text" placeholder="Oyuncu ID yaz (Örn: AZ-1)" class="flex-1 min-w-0 bg-slate-950/90 border border-rose-400/40 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-400" />
-          <button type="button" id="btn-staff-reset-profile-gifts" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 border border-rose-300/50 text-white text-xs font-black transition shrink-0 shadow">🧹 Sıfırla</button>
-        </div>
       </div>
     </div>
   </div>
@@ -20187,10 +20255,11 @@
         const isSelected = activeDmTarget && normRoom(activeDmTarget.id) === key;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'flex flex-col items-center gap-1.5 shrink-0 w-15 group transition cursor-pointer';
+        btn.className = 'flex flex-col items-center gap-1 shrink-0 group transition cursor-pointer';
+        btn.style.width = '58px';
         btn.innerHTML = `
-          <div class="relative w-13 h-13 zy-msg-story-ring ${isSelected ? 'selected' : ''}">
-            <div class="w-full h-full rounded-full bg-[#0e0924] overflow-hidden flex items-center justify-center text-xl">${renderAvatarInnerHtml(live.avatar || f.avatar || '🎮', live.avatarPhoto || f.avatarPhoto || '', 'rounded-full')}</div>
+          <div class="relative zy-msg-story-ring ${isSelected ? 'selected' : ''}" style="width:52px;height:52px;flex-shrink:0;">
+            <div class="w-full h-full rounded-full bg-[#0e0924] overflow-hidden flex items-center justify-center text-lg" style="width:48px;height:48px;">${renderAvatarInnerHtml(live.avatar || f.avatar || '🎮', live.avatarPhoto || f.avatarPhoto || '', 'rounded-full w-full h-full object-cover')}</div>
             <span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-[#0e0924] shadow-[0_0_8px_#34d399]"></span>
             ${unread > 0 ? `<span class="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-violet-500 text-white text-[9px] font-black flex items-center justify-center border border-[#0e0924] shadow">${unread > 9 ? '9+' : unread}</span>` : ''}
           </div>
@@ -20530,7 +20599,11 @@
             if (inRoom) {
               tryEnterVoiceRoom(live.room);
             } else if (isOnline) {
-              sendNet('room_invite', { toId: f.id, room: currentRoom, game: 'voice', from: { id: profile.id, name: profile.name, avatar: profile.avatar } });
+              if (!window.isMeInVoiceRoom || !window.isMeInVoiceRoom()) {
+                showToast('🎙️ Arkadaşını davet etmek için önce bir sesli odaya girmelisin!', 'warn');
+                return;
+              }
+              sendNet('room_invite', { toId: f.id, room: activeVoiceRoomCode, game: 'voice', from: { id: profile.id, name: profile.name, avatar: profile.avatar } });
               showToast(`${f.name} sesli odana davet edildi!`, 'success');
             } else {
               openPrivateDM(f);
@@ -27850,10 +27923,17 @@
       });
       if (_mdgc) _mdgc.addEventListener('click', () => document.getElementById('modal-dm-gift-tray')?.classList.add('hidden'));
 
+      window.isMeInVoiceRoom = function() {
+        return !!(typeof activeVoiceRoomCode !== 'undefined' && activeVoiceRoomCode && String(activeVoiceRoomCode).trim().length >= 2);
+      };
       const _idInv = document.getElementById('btn-inline-dm-invite');
       if (_idInv) _idInv.addEventListener('click', () => {
         if (!activeDmTarget) return;
-        sendNet('room_invite', { toId: activeDmTarget.id, room: currentRoom, game: 'voice', from: { id: profile.id, name: profile.name, avatar: profile.avatar } });
+        if (!window.isMeInVoiceRoom()) {
+          showToast('🎙️ Arkadaşını davet etmek için önce bir sesli odaya girmelisin!', 'warn');
+          return;
+        }
+        sendNet('room_invite', { toId: activeDmTarget.id, room: activeVoiceRoomCode, game: 'voice', from: { id: profile.id, name: profile.name, avatar: profile.avatar } });
         showToast(`${activeDmTarget.name} sesli odana davet edildi!`, 'success');
       });
       const _idProf = document.getElementById('btn-inline-dm-profile');
@@ -27962,7 +28042,11 @@
         if (live && live.room) {
           tryEnterVoiceRoom(live.room);
         } else {
-          sendNet('room_invite', { toId: activeDmTarget.id, room: currentRoom, game: 'voice', from: { id: profile.id, name: profile.name, avatar: profile.avatar } });
+          if (!window.isMeInVoiceRoom || !window.isMeInVoiceRoom()) {
+            showToast('🎙️ Arkadaşını davet etmek için önce bir sesli odaya girmelisin!', 'warn');
+            return;
+          }
+          sendNet('room_invite', { toId: activeDmTarget.id, room: activeVoiceRoomCode, game: 'voice', from: { id: profile.id, name: profile.name, avatar: profile.avatar } });
           showToast(`${activeDmTarget.name} sesli odana davet edildi!`, 'success');
         }
       });
@@ -44698,5 +44782,38 @@ ${shareUrl}`;
       }, 800);
     })();
   </script>
+
+  <script id="v217-staff-panel-tabs-js">
+    (function() {
+      const panel = document.getElementById('modal-staff-panel');
+      if (!panel) return;
+      const tabBtns = panel.querySelectorAll('.sp-tab-btn');
+      const panes = panel.querySelectorAll('.sp-pane');
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.spTab || 'rewards';
+          tabBtns.forEach(b => b.classList.toggle('active', b === btn));
+          panes.forEach(p => p.classList.toggle('hidden', p.dataset.spPane !== target));
+        });
+      });
+      panel.querySelectorAll('.sp-reason-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const inp = document.getElementById('staff-penalty-reason');
+          if (inp) inp.value = chip.dataset.reason || chip.textContent || '';
+          panel.querySelectorAll('.sp-reason-chip').forEach(c => c.classList.toggle('active', c === chip));
+        });
+      });
+      const dangerBtn = document.getElementById('btn-sp-toggle-danger');
+      const dangerBody = document.getElementById('sp-danger-body');
+      const dangerArrow = document.getElementById('sp-danger-arrow');
+      if (dangerBtn && dangerBody) {
+        dangerBtn.addEventListener('click', () => {
+          const isHidden = dangerBody.classList.toggle('hidden');
+          if (dangerArrow) dangerArrow.textContent = isHidden ? 'Aç ▾' : 'Kapat ▴';
+        });
+      }
+    })();
+  </script>
+
 </body>
 </html>
