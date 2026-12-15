@@ -5214,6 +5214,15 @@ const activeDamaStates = new Map();
     socket.on('mg_bj_action', (d) => {
       if (typeof handleBlackjackAction === 'function') handleBlackjackAction(socket, d);
     });
+    socket.on('mg_zar_roll', (d) => {
+      if (typeof handleZarRoll === 'function') handleZarRoll(socket, d);
+    });
+    socket.on('mg_kazi_buy', (d) => {
+      if (typeof handleKaziBuy === 'function') handleKaziBuy(socket, d);
+    });
+    socket.on('mg_kazi_claim', (d) => {
+      if (typeof handleKaziClaim === 'function') handleKaziClaim(socket, d);
+    });
     socket.on('mg_forfeit', (d) => {
       const pid = d && d.playerId ? normPlayerIdUpper(d.playerId) : '';
       if (pid && typeof flushMgGoldNow === 'function') flushMgGoldNow(pid);
@@ -6614,5 +6623,218 @@ async function handleBlackjackAction(socket, d) {
     }
   } catch (e) {
     console.error('[MiniGames] handleBlackjackAction error:', e);
+  }
+}
+
+// =========================================================
+// V210: VIP ZAR DUELLOSU & ALTIN KAZI KAZAN (100% CRYPTO RANDOM)
+// =========================================================
+const kaziSessions = new Map();
+
+function mgCryptoInt(min, maxExclusive) {
+  return crypto.randomInt(min, maxExclusive);
+}
+
+async function handleZarRoll(socket, d) {
+  try {
+    if (!d) return;
+    const pid = normPlayerIdUpper(d.playerId || '');
+    const tok = String(d.token || '').trim();
+    const rawBets = d.bets && typeof d.bets === 'object' ? d.bets : {};
+    const bSmall  = Math.max(0, Math.min(10000000, Math.floor(Number(rawBets.small) || 0)));
+    const bTriple = Math.max(0, Math.min(10000000, Math.floor(Number(rawBets.triple) || 0)));
+    const bBig    = Math.max(0, Math.min(10000000, Math.floor(Number(rawBets.big) || 0)));
+    const totalBet = bSmall + bTriple + bBig;
+    if (!pid || totalBet < 100 || totalBet > 20000000) {
+      socket.emit('mg-zar-result', { rejected: true, reason: 'En az 100 altın bahis yapmalısın!' });
+      return;
+    }
+
+    let entry = mgGoldCache.get(pid);
+    if (!entry) entry = await ensureMgGoldLoaded(tok, pid);
+
+    if (entry) {
+      if (entry.gold < totalBet) {
+        socket.emit('mg-zar-result', { rejected: true, reason: 'Yeterli altının yok!', gold: entry.gold, seq: entry.seq });
+        return;
+      }
+      entry.gold -= totalBet;
+      entry.seq += 1;
+    }
+
+    const d1 = mgCryptoInt(1, 7);
+    const d2 = mgCryptoInt(1, 7);
+    const d3 = mgCryptoInt(1, 7);
+    const total = d1 + d2 + d3;
+    const isTriple = (d1 === d2 && d2 === d3);
+
+    let winZone = 'small';
+    let payout = 0;
+    if (isTriple) {
+      winZone = 'triple';
+      payout = bTriple * 150;
+    } else if (total >= 4 && total <= 10) {
+      winZone = 'small';
+      payout = bSmall * 2;
+    } else {
+      winZone = 'big';
+      payout = bBig * 2;
+    }
+
+    if (entry) {
+      if (payout > 0) {
+        entry.gold += payout;
+        entry.seq += 1;
+      }
+      updateOnlineUsersGoldCache(pid, entry.gold);
+      scheduleMgGoldFlush(pid, 600);
+    }
+
+    socket.emit('mg-zar-result', {
+      dice: [d1, d2, d3],
+      total,
+      isTriple,
+      winZone,
+      totalBet,
+      payout,
+      gold: entry ? entry.gold : undefined,
+      seq: entry ? entry.seq : undefined
+    });
+  } catch (e) {
+    console.error('[MiniGames] handleZarRoll error:', e);
+  }
+}
+
+function buildKaziBoard(bet) {
+  const roll = mgCryptoInt(0, 1000);
+  let payout = 0;
+  let label = '';
+  let board = [];
+  let winIndices = [];
+
+  if (roll < 15) {
+    // 1.5%: 3x Kraliyet Taci + x50 = 50x
+    payout = bet * 50;
+    label = '3× KRALİYET TACI + x50 BÜYÜK ÖDÜL';
+    board = ['crown', 'diamond', 'diamond', 'crown', 'x50', 'crown', 'diamond', 'x50', 'diamond'];
+    winIndices = [0, 3, 4, 5];
+  } else if (roll < 85) {
+    // 7%: 3x Kraliyet Taci = 10x
+    payout = bet * 10;
+    label = '3× KRALİYET TACI';
+    board = ['crown', 'diamond', 'x50', 'diamond', 'crown', 'diamond', 'x50', 'diamond', 'crown'];
+    winIndices = [0, 4, 8];
+  } else if (roll < 220) {
+    // 13.5%: 3x Zumrut Elmas = 3x
+    payout = bet * 3;
+    label = '3× ZÜMRÜT ELMAS';
+    board = ['diamond', 'crown', 'x50', 'crown', 'diamond', 'x50', 'crown', 'diamond', 'x50'];
+    winIndices = [0, 4, 7];
+  } else if (roll < 420) {
+    // 20%: 2x Kraliyet Taci + Altin Sans = 1.5x
+    payout = Math.round(bet * 1.5);
+    label = 'ALTIN ŞANS ÖDÜLÜ';
+    board = ['crown', 'diamond', 'x50', 'diamond', 'x50', 'crown', 'diamond', 'x50', 'diamond'];
+    winIndices = [0, 5];
+  } else {
+    // No match
+    payout = 0;
+    label = '';
+    board = ['crown', 'diamond', 'x50', 'diamond', 'x50', 'diamond', 'crown', 'x50', 'diamond'];
+    winIndices = [];
+  }
+
+  // Fisher-Yates shuffle with crypto.randomInt while tracking winIndices
+  const tagged = board.map((sym, idx) => ({ sym, isWin: winIndices.includes(idx) }));
+  for (let i = tagged.length - 1; i > 0; i--) {
+    const j = mgCryptoInt(0, i + 1);
+    const tmp = tagged[i];
+    tagged[i] = tagged[j];
+    tagged[j] = tmp;
+  }
+  return {
+    board: tagged.map(x => x.sym),
+    winIndices: tagged.map((x, idx) => x.isWin ? idx : -1).filter(i => i >= 0),
+    payout,
+    label
+  };
+}
+
+async function handleKaziBuy(socket, d) {
+  try {
+    if (!d) return;
+    const pid = normPlayerIdUpper(d.playerId || '');
+    const tok = String(d.token || '').trim();
+    const bet = Math.max(100, Math.min(10000000, Math.floor(Number(d.amount) || 0)));
+    if (!pid || bet < 100) return;
+
+    let entry = mgGoldCache.get(pid);
+    if (!entry) entry = await ensureMgGoldLoaded(tok, pid);
+
+    // Auto-credit any unclaimed previous card first so gold is never lost
+    const prev = kaziSessions.get(pid);
+    if (prev && prev.payout > 0 && entry) {
+      entry.gold += prev.payout;
+      entry.seq += 1;
+      kaziSessions.delete(pid);
+    }
+
+    if (entry) {
+      if (entry.gold < bet) {
+        socket.emit('mg-kazi-card', { rejected: true, reason: 'Yeterli altının yok!', gold: entry.gold, seq: entry.seq });
+        return;
+      }
+      entry.gold -= bet;
+      entry.seq += 1;
+      updateOnlineUsersGoldCache(pid, entry.gold);
+      scheduleMgGoldFlush(pid, 600);
+    }
+
+    const cardId = 'KZ-' + Date.now() + '-' + mgCryptoInt(1000, 9999);
+    const built = buildKaziBoard(bet);
+    kaziSessions.set(pid, { cardId, bet, ...built });
+
+    socket.emit('mg-kazi-card', {
+      cardId,
+      bet,
+      board: built.board,
+      winIndices: built.winIndices,
+      payout: built.payout,
+      label: built.label,
+      gold: entry ? entry.gold : undefined,
+      seq: entry ? entry.seq : undefined
+    });
+  } catch (e) {
+    console.error('[MiniGames] handleKaziBuy error:', e);
+  }
+}
+
+async function handleKaziClaim(socket, d) {
+  try {
+    if (!d) return;
+    const pid = normPlayerIdUpper(d.playerId || '');
+    const tok = String(d.token || '').trim();
+    const cardId = String(d.cardId || '');
+    if (!pid) return;
+    const sess = kaziSessions.get(pid);
+    if (!sess || (cardId && sess.cardId !== cardId)) return;
+    kaziSessions.delete(pid);
+
+    let entry = mgGoldCache.get(pid);
+    if (!entry) entry = await ensureMgGoldLoaded(tok, pid);
+    if (entry && sess.payout > 0) {
+      entry.gold += sess.payout;
+      entry.seq += 1;
+      updateOnlineUsersGoldCache(pid, entry.gold);
+      scheduleMgGoldFlush(pid, 600);
+    }
+    socket.emit('mg-kazi-claimed', {
+      cardId: sess.cardId,
+      payout: sess.payout,
+      gold: entry ? entry.gold : undefined,
+      seq: entry ? entry.seq : undefined
+    });
+  } catch (e) {
+    console.error('[MiniGames] handleKaziClaim error:', e);
   }
 }
