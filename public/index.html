@@ -4818,6 +4818,16 @@
     }
     .mg-aaa-btn-flare.show { opacity: 1; }
   </style>
+
+  <style id="v213-perf-css">
+    /* V213: App-wide mobile GPU & tap-responsiveness optimizations */
+    button, a, [role="button"] { touch-action: manipulation; }
+    .mg-aaa-stage, #modal-minigame-shell canvas { will-change: transform; transform: translateZ(0); }
+    .room-card, .game-card { content-visibility: auto; contain-intrinsic-size: auto 210px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- Preloaded Zero-Latency Audio for Bakü Alev Kuleleri Gift -->
@@ -8730,6 +8740,7 @@
 
         <!-- Chips Row (1K, 5K, 25K, 100K, 500K, 1M, MAX) -->
         <div class="flex items-center justify-between gap-1 px-1 py-1 overflow-x-auto no-scrollbar">
+          <button type="button" class="mg-chip-btn mg-crash-chip" data-val="100" style="background:radial-gradient(circle at 35% 30%,#94a3b8,#475569);border-color:#e2e8f0;color:#fff;">100</button>
           <button type="button" class="mg-chip-btn mg-crash-chip is-selected" data-val="1000" style="background:radial-gradient(circle at 35% 30%,#38bdf8,#0284c7);">1K</button>
           <button type="button" class="mg-chip-btn mg-crash-chip" data-val="5000" style="background:radial-gradient(circle at 35% 30%,#34d399,#059669);">5K</button>
           <button type="button" class="mg-chip-btn mg-crash-chip" data-val="25000" style="background:radial-gradient(circle at 35% 30%,#a78bfa,#7c3aed);">25K</button>
@@ -8737,6 +8748,7 @@
           <button type="button" class="mg-chip-btn mg-crash-chip" data-val="500000" style="background:radial-gradient(circle at 35% 30%,#fbbf24,#d97706);">500K</button>
           <button type="button" class="mg-chip-btn mg-crash-chip" data-val="1000000" style="background:radial-gradient(circle at 35% 30%,#f472b6,#be185d);">1M</button>
           <button type="button" class="mg-chip-btn mg-crash-chip" data-val="MAX" style="background:radial-gradient(circle at 35% 30%,#fde047,#ea580c);color:#1c1917;">MAX</button>
+          <button id="btn-mg-crash-custom" type="button" class="mg-chip-btn" style="background:radial-gradient(circle at 35% 30%,#fde68a,#b45309);border-color:#fef08a;color:#1c1104;font-size:9px;">✎ ÖZEL</button>
         </div>
 
         <!-- Auto Cashout + Action Row -->
@@ -8891,12 +8903,14 @@
         <!-- Bottom High-Graphics 3D Casino Chips + Clear -->
         <div class="relative z-[12] flex items-center justify-between gap-1.5 pt-1">
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 px-0.5">
+            <button type="button" class="mg-chip-btn mg-roul-chip" data-val="100" style="background:radial-gradient(circle at 35% 28%,#94a3b8,#475569 58%,#1e293b);border-color:#e2e8f0;color:#fff;">100</button>
             <button type="button" class="mg-chip-btn mg-roul-chip is-selected" data-val="1000" style="background:radial-gradient(circle at 35% 28%,#4ade80,#16a34a 58%,#14532d);">1K</button>
             <button type="button" class="mg-chip-btn mg-roul-chip" data-val="5000" style="background:radial-gradient(circle at 35% 28%,#38bdf8,#2563eb 58%,#1e3a8a);">5K</button>
             <button type="button" class="mg-chip-btn mg-roul-chip" data-val="25000" style="background:radial-gradient(circle at 35% 28%,#c084fc,#9333ea 58%,#581c87);">25K</button>
             <button type="button" class="mg-chip-btn mg-roul-chip" data-val="100000" style="background:radial-gradient(circle at 35% 28%,#fb7185,#e11d48 58%,#881337);">100K</button>
             <button type="button" class="mg-chip-btn mg-roul-chip" data-val="500000" style="background:radial-gradient(circle at 35% 28%,#f472b6,#db2777 58%,#831843);">500K</button>
             <button type="button" class="mg-chip-btn mg-roul-chip" data-val="MAX" style="background:radial-gradient(circle at 35% 28%,#fef08a,#f59e0b 58%,#9a3412);color:#1c1917;text-shadow:none;">MAX</button>
+            <button id="btn-mg-roul-custom" type="button" class="mg-chip-btn" style="background:radial-gradient(circle at 35% 28%,#fde68a,#b45309 58%,#78350f);border-color:#fef08a;color:#1c1104;font-size:9px;">✎ ÖZEL</button>
           </div>
           <div class="flex items-center shrink-0">
             <button id="btn-mg-roul-clear" type="button" class="px-3 py-2 rounded-xl bg-gradient-to-b from-rose-500 to-rose-800 hover:brightness-110 border border-amber-300/60 text-white text-[10px] font-black shadow-lg transition active:scale-95">Temizle</button>
@@ -9201,6 +9215,7 @@
 
           <button id="btn-zar-2x" type="button" title="Bahsi 2x Katla" class="mg-aaa-hit" style="left:3%;top:86.5%;width:9.2%;height:3.6%;"></button>
           <button id="btn-zar-max" type="button" title="MAX Bahis" class="mg-aaa-hit" style="left:13%;top:86.5%;width:9.2%;height:3.6%;"></button>
+          <button id="btn-zar-custom" type="button" title="Özel Bahis Tutarı (Min 100)" style="position:absolute;left:23.2%;top:86.5%;height:3.6%;padding:0 8px;border-radius:7px;background:linear-gradient(180deg,rgba(46,24,8,0.92),rgba(22,10,4,0.95));border:1.5px solid #e7bd58;color:#ffe79e;font-family:'Segoe UI',sans-serif;font-size:clamp(8px,1.35vh,10.5px);font-weight:900;letter-spacing:0.3px;box-shadow:0 2px 6px rgba(0,0,0,0.7);cursor:pointer;z-index:16;white-space:nowrap;">✎ ÖZEL</button>
 
           <button type="button" class="mg-aaa-hit mg-aaa-chip-ring zar-chip-btn" data-val="100"   style="left:4.6%;top:91.6%;width:9.6%;height:5.4%;"></button>
           <button type="button" class="mg-aaa-hit mg-aaa-chip-ring zar-chip-btn" data-val="500"   style="left:14.6%;top:91.6%;width:9.6%;height:5.4%;"></button>
@@ -9276,6 +9291,8 @@
           <button id="btn-kazi-minus" type="button" title="Bahsi Azalt" class="mg-aaa-hit" style="left:53.5%;top:22.5%;width:7.2%;height:4.2%;"></button>
           <button id="btn-kazi-plus" type="button" title="Bahsi Artır" class="mg-aaa-hit" style="left:81.2%;top:22.5%;width:7.2%;height:4.2%;"></button>
 
+          <button id="btn-kazi-max" type="button" title="MAX Bahis" style="position:absolute;left:16.2%;top:76.9%;height:3.6%;padding:0 11px;border-radius:8px;background:linear-gradient(180deg,#f6d365,#c98a16);border:1.5px solid #fff0b3;color:#1f1103;font-family:'Segoe UI',sans-serif;font-size:clamp(8.5px,1.45vh,11px);font-weight:900;letter-spacing:0.4px;box-shadow:0 3px 8px rgba(0,0,0,0.65);cursor:pointer;z-index:20;">MAX</button>
+          <button id="btn-kazi-custom" type="button" title="Özel Bahis Tutarı (Min 100)" style="position:absolute;left:32.2%;top:76.9%;height:3.6%;padding:0 10px;border-radius:8px;background:linear-gradient(180deg,rgba(12,52,32,0.94),rgba(5,26,16,0.96));border:1.5px solid #f5cf68;color:#ffe99e;font-family:'Segoe UI',sans-serif;font-size:clamp(8.5px,1.45vh,11px);font-weight:900;letter-spacing:0.3px;box-shadow:0 3px 8px rgba(0,0,0,0.65);cursor:pointer;z-index:20;">✎ ÖZEL</button>
           <button id="btn-kazi-all" type="button" title="Hepsini Kazı" class="mg-aaa-hit" style="left:16%;top:82.2%;width:39.5%;height:7.2%;"></button>
           <button id="btn-kazi-new" type="button" title="Yeni Kart Al" class="mg-aaa-hit" style="left:60%;top:82.2%;width:24.5%;height:7.2%;"></button>
 
@@ -9284,6 +9301,28 @@
           <button type="button" class="mg-aaa-hit mg-aaa-chip-ring kazi-chip-btn" data-val="500"  style="left:43.8%;top:91.8%;width:12.2%;height:6.9%;"></button>
           <button type="button" class="mg-aaa-hit mg-aaa-chip-ring kazi-chip-btn is-selected" data-val="1000" style="left:57.0%;top:91.8%;width:12.2%;height:6.9%;"></button>
           <button type="button" class="mg-aaa-hit mg-aaa-chip-ring kazi-chip-btn" data-val="5000" style="left:70.2%;top:91.8%;width:12.2%;height:6.9%;"></button>
+        </div>
+      </div>
+
+      <!-- V213: UNIVERSAL ÖZEL BAHİS POPUP (MİN 100 ALTIN — TÜM MİNİ OYUNLAR) -->
+      <div id="mg-universal-custom-modal" class="hidden absolute inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+        <div class="w-full max-w-[300px] rounded-2xl p-4 bg-gradient-to-b from-[#1e1244] via-[#120b2c] to-[#09061a] border-2 border-amber-300/80 shadow-2xl space-y-3 font-sans">
+          <div class="flex items-center justify-between">
+            <p id="mg-ucustom-title" class="text-xs font-black text-amber-200">🪙 Özel Bahis Tutarı</p>
+            <button id="btn-mg-ucustom-close" type="button" class="w-6 h-6 rounded-full bg-white/10 text-amber-100 text-xs font-black flex items-center justify-center">✕</button>
+          </div>
+          <input id="inp-mg-ucustom-val" type="number" min="100" max="10000000" step="100" inputmode="numeric" placeholder="En az 100 altın..." class="w-full px-3 py-2 rounded-xl bg-black/55 border border-amber-400/60 text-amber-100 text-sm font-black outline-none focus:border-amber-200" />
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" class="mg-ucustom-preset py-1 rounded-lg bg-white/10 border border-amber-300/40 text-amber-200 text-[10px] font-black" data-p="100">100</button>
+            <button type="button" class="mg-ucustom-preset py-1 rounded-lg bg-white/10 border border-amber-300/40 text-amber-200 text-[10px] font-black" data-p="2500">2.5K</button>
+            <button type="button" class="mg-ucustom-preset py-1 rounded-lg bg-white/10 border border-amber-300/40 text-amber-200 text-[10px] font-black" data-p="50000">50K</button>
+            <button type="button" class="mg-ucustom-preset py-1 rounded-lg bg-white/10 border border-amber-300/40 text-amber-200 text-[10px] font-black" data-p="250000">250K</button>
+          </div>
+          <p class="text-[10px] text-amber-200/75 text-center">En az <b>100 altın</b> bahis girebilirsin.</p>
+          <div class="flex gap-2">
+            <button id="btn-mg-ucustom-cancel" type="button" class="flex-1 py-2 rounded-xl bg-white/10 text-slate-200 text-xs font-bold">Vazgeç</button>
+            <button id="btn-mg-ucustom-apply" type="button" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-stone-950 text-xs font-black shadow">Uygula</button>
+          </div>
         </div>
       </div>
     </div>
@@ -42111,6 +42150,8 @@ ${shareUrl}`;
         tickOfflineFallbackIfNeeded();
         if (activeTab === 'crash') drawCrashCanvas(perfNow);
         else if (activeTab === 'roulette') drawRouletteCanvas(perfNow);
+        else if (activeTab === 'zar' && typeof drawZarFrame === 'function') drawZarFrame(perfNow);
+        else if (activeTab === 'kazi' && typeof drawKaziFrame === 'function') drawKaziFrame(perfNow);
         rafId = requestAnimationFrame(tickLoop);
       }
 
@@ -43185,7 +43226,7 @@ ${shareUrl}`;
       }
 
       let zarLastTs = performance.now();
-      function zarLoop(now) {
+      function drawZarFrame(now) {
         if (activeTab === 'zar' && shellOpen) {
           const dt = Math.min(0.05, (now - zarLastTs) / 1000);
           zarLastTs = now;
@@ -43267,7 +43308,6 @@ ${shareUrl}`;
             }
           }
         }
-        requestAnimationFrame(zarLoop);
       }
 
       function initZarView() {
@@ -43278,7 +43318,6 @@ ${shareUrl}`;
         if (!zarState.rafStarted) {
           zarState.rafStarted = true;
           zarLastTs = performance.now();
-          requestAnimationFrame(zarLoop);
         }
       }
 
@@ -43537,7 +43576,7 @@ ${shareUrl}`;
       }
 
       let kaziLastTs = performance.now();
-      function kaziLoop(now) {
+      function drawKaziFrame(now) {
         if (activeTab === 'kazi' && shellOpen) {
           const dt = Math.min(0.05, (now - kaziLastTs) / 1000);
           kaziLastTs = now;
@@ -43568,7 +43607,6 @@ ${shareUrl}`;
             }
           }
         }
-        requestAnimationFrame(kaziLoop);
       }
 
       function kaziPaintFoils() {
@@ -43902,7 +43940,6 @@ ${shareUrl}`;
         if (!kaziState.rafStarted) {
           kaziState.rafStarted = true;
           kaziLastTs = performance.now();
-          requestAnimationFrame(kaziLoop);
         }
       }
 
@@ -43942,6 +43979,104 @@ ${shareUrl}`;
           kaziRenderUI();
         });
       });
+
+      // =========================================================================
+      // V213: UNIVERSAL ÖZEL BAHİS (MIN 100) + KAZI MAX + PERF LAZY-IMAGES
+      // =========================================================================
+      let _ucustomTarget = null;
+      function openUniversalCustomBet(target, currentVal, title) {
+        _ucustomTarget = target;
+        const m = document.getElementById('mg-universal-custom-modal');
+        const tEl = document.getElementById('mg-ucustom-title');
+        const inp = document.getElementById('inp-mg-ucustom-val');
+        if (tEl) tEl.textContent = title || '🪙 Özel Bahis Tutarı';
+        if (inp) inp.value = String(Math.max(100, Math.floor(Number(currentVal) || 1000)));
+        if (m) m.classList.remove('hidden');
+        setTimeout(() => { try { inp?.focus(); inp?.select(); } catch {} }, 60);
+      }
+      function closeUniversalCustomBet() {
+        document.getElementById('mg-universal-custom-modal')?.classList.add('hidden');
+        _ucustomTarget = null;
+      }
+      document.getElementById('btn-mg-ucustom-close')?.addEventListener('click', closeUniversalCustomBet);
+      document.getElementById('btn-mg-ucustom-cancel')?.addEventListener('click', closeUniversalCustomBet);
+      document.querySelectorAll('.mg-ucustom-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inp = document.getElementById('inp-mg-ucustom-val');
+          if (inp) inp.value = btn.dataset.p || '100';
+        });
+      });
+      document.getElementById('btn-mg-ucustom-apply')?.addEventListener('click', () => {
+        const inp = document.getElementById('inp-mg-ucustom-val');
+        const raw = Math.floor(Number(inp?.value || 0));
+        if (raw < 100) {
+          if (typeof showToast === 'function') showToast('🪙 En az 100 altın bahis girebilirsin!', 'warn');
+          return;
+        }
+        const val = Math.min(raw, 10000000);
+        const tgt = _ucustomTarget;
+        closeUniversalCustomBet();
+        try { mgAudio.playChipClick(); } catch {}
+
+        if (tgt === 'crash') {
+          document.querySelectorAll('.mg-crash-chip').forEach(b => b.classList.remove('is-selected'));
+          crash.selectedChip = val;
+          const b = document.getElementById('btn-mg-crash-custom');
+          if (b) b.textContent = fmtShort(val);
+          if (typeof updateCrashActionBtn === 'function') updateCrashActionBtn();
+        } else if (tgt === 'roulette') {
+          document.querySelectorAll('.mg-roul-chip').forEach(b => b.classList.remove('is-selected'));
+          roul.selectedChip = val;
+          const b = document.getElementById('btn-mg-roul-custom');
+          if (b) b.textContent = fmtShort(val);
+        } else if (tgt === 'zar') {
+          document.querySelectorAll('.zar-chip-btn').forEach(b => b.classList.remove('is-selected'));
+          zarState.selectedChip = val;
+          const b = document.getElementById('btn-zar-custom');
+          if (b) b.textContent = '✎ ' + fmtShort(val);
+          if (typeof showToast === 'function') showToast(`🎲 Özel chip seçildi: ${fmtTL(val)} — istediğin alana dokun!`);
+        } else if (tgt === 'kazi') {
+          kaziState.bet = val;
+          kaziRenderUI();
+          if (typeof showToast === 'function') showToast(`🎫 Kazı Kazan bahsi: ${fmtTL(val)}`);
+        }
+      });
+
+      document.getElementById('btn-mg-crash-custom')?.addEventListener('click', () => {
+        openUniversalCustomBet('crash', typeof crash.selectedChip === 'number' ? crash.selectedChip : 1000, '🚀 Roket Özel Bahis');
+      });
+      document.getElementById('btn-mg-roul-custom')?.addEventListener('click', () => {
+        openUniversalCustomBet('roulette', typeof roul.selectedChip === 'number' ? roul.selectedChip : 1000, '🎡 Rulet Özel Bahis');
+      });
+      document.getElementById('btn-zar-custom')?.addEventListener('click', () => {
+        if (zarState.rolling) return;
+        openUniversalCustomBet('zar', zarState.selectedChip, '🎲 VIP Zar Özel Bahis');
+      });
+      document.getElementById('btn-kazi-custom')?.addEventListener('click', () => {
+        if (kaziState.scratchingAll) return;
+        openUniversalCustomBet('kazi', kaziState.bet, '🎫 Kazı Kazan Özel Bahis');
+      });
+      document.getElementById('btn-kazi-max')?.addEventListener('click', () => {
+        if (kaziState.scratchingAll) return;
+        const maxG = Math.min(Math.floor(getMyGold()), 10000000);
+        if (maxG < 100) {
+          if (typeof showToast === 'function') showToast('🪙 MAX bahis için en az 100 altının olmalı!', 'warn');
+          return;
+        }
+        kaziState.bet = maxG;
+        try { mgAudio.playChipClick(); } catch {}
+        kaziRenderUI();
+      });
+
+      // App-wide performance: lazy-decode offscreen images once DOM settles
+      setTimeout(() => {
+        try {
+          document.querySelectorAll('img:not([loading])').forEach(img => {
+            img.loading = 'lazy';
+            img.decoding = 'async';
+          });
+        } catch {}
+      }, 800);
     })();
   </script>
 </body>
