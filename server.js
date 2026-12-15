@@ -2842,6 +2842,8 @@ async function handleAuthApi(pathname, req, res) {
       rec.profile.closedBondProposalIds = prevProfile.closedBondProposalIds;
       rec.profile.bondProposals = prevProfile.bondProposals;
       rec.profile.pendingFriendRequests = prevProfile.pendingFriendRequests;
+      rec.profile.profileVisitors = Array.isArray(prevProfile.profileVisitors) ? prevProfile.profileVisitors : [];
+      rec.profile.profileVisitorsLastSeenAt = Number(prevProfile.profileVisitorsLastSeenAt || 0);
       if (typeof getMgCachedGold === 'function' && rec.profile && rec.profile.id) {
         const mgG = getMgCachedGold(rec.profile.id);
         if (typeof mgG === 'number') {
@@ -3737,7 +3739,7 @@ async function handleAuthApi(pathname, req, res) {
         const cdKey = `${viewerId}->${playerId}`;
         const nowMs = Date.now();
         const lastVisitMs = global.__zyProfileVisitCooldown.get(cdKey) || 0;
-        if (nowMs - lastVisitMs >= 60000) {
+        if (nowMs - lastVisitMs >= 15000) {
           global.__zyProfileVisitCooldown.set(cdKey, nowMs);
           if (global.__zyProfileVisitCooldown.size > 2000) {
             const firstK = global.__zyProfileVisitCooldown.keys().next().value;
@@ -3771,11 +3773,17 @@ async function handleAuthApi(pathname, req, res) {
           if (existingIdx >= 0) tp.profileVisitors.splice(existingIdx, 1);
           tp.profileVisitors.unshift(entry);
           if (tp.profileVisitors.length > 20) tp.profileVisitors.length = 20;
-          storeUpsertUser(targetRec).catch(() => {});
-          if (vipLv >= 5 && globalOnlineUsersRef && globalIoRef) {
+          targetRec.updatedAt = nowMs;
+          await storeUpsertUser(targetRec).catch(() => {});
+          const lastSeenAt = Number(tp.profileVisitorsLastSeenAt || 0);
+          const unseenCount = tp.profileVisitors.filter(v => v && Number(v.visitedAt || 0) > lastSeenAt).length;
+          if (globalOnlineUsersRef && globalIoRef) {
+            const emitPayload = vipLv >= 5
+              ? { ...entry, unseenCount, totalCount: tp.profileVisitors.length, vipLocked: false }
+              : { unseenCount, totalCount: tp.profileVisitors.length, vipLocked: true, visitedAt: nowMs };
             for (const [sid, u] of globalOnlineUsersRef.entries()) {
               if (u && normPlayerIdUpper(u.id) === playerId) {
-                globalIoRef.to(sid).emit('profile-visited', entry);
+                globalIoRef.to(sid).emit('profile-visited', emitPayload);
               }
             }
           }
@@ -3813,6 +3821,19 @@ async function handleAuthApi(pathname, req, res) {
     });
   }
 
+  if (pathname === '/api/auth/profile-visitors-count') {
+    const playerId = normPlayerIdUpper(body.playerId || '');
+    if (!playerId) return sendJson(res, 400, { ok: false, error: 'playerId gerekli.' });
+    const rec = await findUserRecordByPlayerId(playerId);
+    if (!rec || !rec.profile) return sendJson(res, 404, { ok: false, error: 'Oyuncu bulunamadı.' });
+    const tp = rec.profile;
+    const vipLv = Math.max(0, Math.min(15, Math.floor(Number(tp.vipLevel) || 0)));
+    const list = Array.isArray(tp.profileVisitors) ? tp.profileVisitors : [];
+    const lastSeenAt = Number(tp.profileVisitorsLastSeenAt || 0);
+    const unseenCount = list.filter(v => v && Number(v.visitedAt || 0) > lastSeenAt).length;
+    return sendJson(res, 200, { ok: true, vipLevel: vipLv, unseenCount, totalCount: list.length });
+  }
+
   if (pathname === '/api/auth/profile-visitors') {
     const playerId = normPlayerIdUpper(body.playerId || '');
     if (!playerId) return sendJson(res, 400, { ok: false, error: 'playerId gerekli.' });
@@ -3820,10 +3841,15 @@ async function handleAuthApi(pathname, req, res) {
     if (!rec || !rec.profile) return sendJson(res, 404, { ok: false, error: 'Oyuncu bulunamadı.' });
     const tp = rec.profile;
     const vipLv = Math.max(0, Math.min(15, Math.floor(Number(tp.vipLevel) || 0)));
+    const rawAll = Array.isArray(tp.profileVisitors) ? tp.profileVisitors : [];
+    const lastSeenAt = Number(tp.profileVisitorsLastSeenAt || 0);
+    const unseenCount = rawAll.filter(v => v && Number(v.visitedAt || 0) > lastSeenAt).length;
     if (vipLv < 5) {
-      return sendJson(res, 403, { ok: false, vipRequired: 5, vipLevel: vipLv, error: 'Profil ziyaretçileri VIP 5 ve üzeri üyeler içindir.' });
+      return sendJson(res, 403, { ok: false, vipRequired: 5, vipLevel: vipLv, unseenCount, totalCount: rawAll.length, error: 'Profil ziyaretçileri VIP 5 ve üzeri üyeler içindir.' });
     }
-    const rawList = (Array.isArray(tp.profileVisitors) ? tp.profileVisitors : []).slice(0, 20);
+    tp.profileVisitorsLastSeenAt = Date.now();
+    storeUpsertUser(rec).catch(() => {});
+    const rawList = rawAll.slice(0, 20);
     const onlineByPid = new Map();
     if (globalOnlineUsersRef) {
       for (const u of globalOnlineUsersRef.values()) {
