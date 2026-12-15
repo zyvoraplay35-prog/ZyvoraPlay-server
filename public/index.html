@@ -5320,6 +5320,35 @@
   }
   .v218-switch.on { background: #f59e0b; }
   .v218-switch.on .v218-thumb { transform: translateX(18px); }
+
+  /* V219: Bigger, Sharper, Readable KURUCU Badge (Yellow Zone Left) */
+  #profile-founder-badge .founder-gold-badge,
+  #up-founder-badge .founder-gold-badge {
+    padding: 5px 12px !important;
+    border-radius: 999px !important;
+    background: linear-gradient(135deg, rgba(28,18,6,0.94), rgba(66,42,8,0.92), rgba(28,18,6,0.94)) !important;
+    border: 1.5px solid rgba(253,224,71,0.85) !important;
+    box-shadow: 0 0 18px rgba(245,196,81,0.48), inset 0 1px 0 rgba(255,255,255,0.28) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+  }
+  #profile-founder-badge .founder-gold-text,
+  #up-founder-badge .founder-gold-text {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    font-size: 12.5px !important;
+    font-weight: 900 !important;
+    letter-spacing: 1.6px !important;
+    background: linear-gradient(180deg, #fffbeb 0%, #fde047 52%, #f59e0b 100%) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    filter: drop-shadow(0 1px 4px rgba(0,0,0,0.9)) !important;
+  }
+  #profile-founder-badge .founder-gold-orn,
+  #up-founder-badge .founder-gold-orn {
+    font-size: 12px !important;
+    line-height: 1 !important;
+  }
 </style>
 
 </head>
@@ -7961,11 +7990,6 @@
               <button id="profile-power-pill" type="button" title="Güç puanı nasıl kazanılır?" class="hidden">⚡ Güç: 100 ⓘ</button>
             </div>
             <div class="flex items-center gap-1.5">
-              <button id="btn-profile-visitors" type="button" class="relative h-8 px-3 rounded-full bg-[#12101c]/85 hover:brightness-110 active:scale-95 border border-amber-400/50 text-amber-200 text-[11px] font-black inline-flex items-center gap-1.5 shadow-lg transition cursor-pointer">
-                <span>👁️</span><span>Kim Baktı?</span>
-                <span id="profile-visitors-count-badge" class="hidden items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-black animate-pulse">🔔 <span id="profile-visitors-count-num">0</span></span>
-                <span id="profile-visitors-status-pill" class="px-1.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/45 text-amber-200 text-[9px] font-black">🔒 VIP 5+</span>
-              </button>
               <button id="btn-open-profile-edit" type="button" title="Profili Düzenle" class="w-8 h-8 rounded-full bg-[#0c0e16]/85 hover:bg-amber-500/25 active:scale-95 border border-amber-400/45 text-amber-200 text-xs font-black flex items-center justify-center shadow-lg transition cursor-pointer">✏️</button>
             </div>
           </div>
@@ -7974,7 +7998,6 @@
           <div id="profile-header-row" class="relative z-20 flex flex-col items-center text-center w-full">
             <div class="relative flex flex-col items-center">
               <div id="profile-big-avatar" class="v218-free-avatar flex items-center justify-center text-5xl">🦁</div>
-              <div id="profile-founder-badge" class="hidden -mt-2 relative z-30"><span class="founder-gold-badge"><span class="founder-gold-orn">✦ 👑</span><span class="founder-gold-text">𝒦𝒰𝑅𝒰𝒞𝒰</span><span class="founder-gold-orn">👑 ✦</span></span></div>
             </div>
 
             <div class="mt-2 flex items-center justify-center gap-2 flex-wrap">
@@ -7994,7 +8017,20 @@
               <span id="profile-assistant-badge" class="hidden px-2.5 py-0.5 rounded-full bg-sky-500/25 border border-sky-400/60 text-sky-100 text-[10px] font-black">🎧 Asistan</span>
             </div>
 
-            <p id="profile-display-bio" class="mt-1.5 text-[11px] italic text-slate-400 font-medium truncate max-w-[300px]">Uzun Nərd &amp; Domino</p>
+            <!-- V219 Bottom Hero Row: Left = KURUCU (Yellow Zone, Staff-Panel Controlled), Center = Bio, Right = Kim Baktı? (Red Zone) -->
+            <div class="mt-2.5 w-full flex items-center justify-between gap-2 px-0.5">
+              <div class="flex items-center justify-start min-w-[96px]">
+                <div id="profile-founder-badge" class="hidden"><span class="founder-gold-badge"><span class="founder-gold-orn">👑</span><span class="founder-gold-text">KURUCU</span><span class="founder-gold-orn">✦</span></span></div>
+              </div>
+              <p id="profile-display-bio" class="text-[11px] italic text-slate-300 font-medium truncate text-center flex-1 min-w-0">Uzun Nərd &amp; Domino</p>
+              <div class="flex items-center justify-end shrink-0">
+                <button id="btn-profile-visitors" type="button" class="relative h-8 px-3 rounded-full bg-[#12101c]/90 hover:brightness-110 active:scale-95 border border-amber-400/55 text-amber-200 text-[11px] font-black inline-flex items-center gap-1.5 shadow-lg transition cursor-pointer">
+                  <span>👁️</span><span>Kim Baktı?</span>
+                  <span id="profile-visitors-count-badge" class="hidden items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-black animate-pulse">🔔 <span id="profile-visitors-count-num">0</span></span>
+                  <span id="profile-visitors-status-pill" class="px-1.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/45 text-amber-200 text-[9px] font-black">🔒 VIP 5+</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -9032,7 +9068,6 @@
 
         <div class="relative z-20 flex flex-col items-center text-center w-full">
           <div id="up-avatar" class="v218-free-avatar flex items-center justify-center text-4xl">🦁</div>
-          <div id="up-founder-badge" class="hidden -mt-2 relative z-30"><span class="founder-gold-badge"><span class="founder-gold-orn">✦ 👑</span><span class="founder-gold-text">𝒦𝒰𝑅𝒰𝒞𝒰</span><span class="founder-gold-orn">👑 ✦</span></span></div>
 
           <div class="mt-2 flex items-center justify-center gap-2 flex-wrap">
             <h3 id="up-name" class="text-xl font-black text-white truncate max-w-[210px]">Oyuncu</h3>
@@ -9044,7 +9079,13 @@
             <span id="up-level-badge" class="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/15 text-slate-100 text-[10px] font-black">⭐ Lv. 1</span>
             <span id="up-role-badge" class="hidden px-2.5 py-0.5 rounded-full bg-violet-500/25 border border-violet-400/45 text-violet-200 text-[10px] font-black">👑 Oda Sahibi</span>
           </div>
-          <p id="up-bio" class="mt-1 text-[11px] italic text-slate-400 truncate max-w-[290px]">Uzun Nərd &amp; Domino</p>
+          <div class="mt-2 w-full flex items-center justify-between gap-2 px-1">
+            <div class="flex items-center justify-start min-w-[90px]">
+              <div id="up-founder-badge" class="hidden"><span class="founder-gold-badge"><span class="founder-gold-orn">👑</span><span class="founder-gold-text">KURUCU</span><span class="founder-gold-orn">✦</span></span></div>
+            </div>
+            <p id="up-bio" class="text-[11px] italic text-slate-300 truncate text-center flex-1 min-w-0">Uzun Nərd &amp; Domino</p>
+            <div class="min-w-[20px]"></div>
+          </div>
         </div>
       </div>
 
