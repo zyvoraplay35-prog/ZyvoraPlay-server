@@ -6908,11 +6908,12 @@ const KAZI_LINES = [
   [0, 3, 6], [1, 4, 7], [2, 5, 8], // Dikey
   [0, 4, 8], [2, 4, 6]             // Capraz
 ];
+const KAZI_MIN_BET = 5000;
 const KAZI_LOSING_TEMPLATES = [
   ['crown', 'diamond', 'x50', 'x50', 'diamond', 'crown', 'crown', 'x50', 'diamond'],
   ['diamond', 'x50', 'crown', 'crown', 'x50', 'diamond', 'diamond', 'crown', 'x50'],
   ['x50', 'crown', 'diamond', 'diamond', 'crown', 'x50', 'x50', 'diamond', 'crown'],
-  ['crown', 'x50', 'diamond', 'diamond', 'crown', 'x50', 'x50', 'diamond', 'crown'],
+  ['crown', 'x50', 'diamond', 'diamond', 'x50', 'crown', 'x50', 'diamond', 'crown'],
   ['diamond', 'crown', 'x50', 'x50', 'crown', 'diamond', 'crown', 'x50', 'diamond'],
   ['x50', 'diamond', 'crown', 'crown', 'diamond', 'x50', 'diamond', 'x50', 'crown']
 ];
@@ -6924,25 +6925,43 @@ function kaziHasAnyLine(board) {
   return false;
 }
 
+function kaziFindWinningLine(board) {
+  for (const line of KAZI_LINES) {
+    const [a, b, c] = line;
+    if (board[a] && board[a] === board[b] && board[b] === board[c]) {
+      return { line: line.slice(), sym: board[a] };
+    }
+  }
+  return null;
+}
+
 function buildKaziBoard(bet) {
   const roll = mgCryptoInt(0, 1000);
   let targetSym = null;
   let mult = 0;
   let label = '';
 
-  if (roll < 18) {
-    // 1.8%: 3'lu x50 Sira -> x50 Buyuk Odul
+  if (roll < 10) {
+    // 1.0%: 3'lu x50 Sira -> x50 Buyuk Odul
     targetSym = 'x50'; mult = 50; label = "3'LÜ x50 BÜYÜK ÖDÜL!";
-  } else if (roll < 95) {
-    // 7.7%: 3'lu Kraliyet Taci Sira -> x10 Odul
+  } else if (roll < 60) {
+    // 5.0%: 3'lu Kraliyet Taci Sira -> x10 Odul
     targetSym = 'crown'; mult = 10; label = "3'LÜ KRALİYET TACI (x10)";
-  } else if (roll < 365) {
-    // 27.0%: 3'lu Zumrut Elmas Sira -> x3 Odul
+  } else if (roll < 260) {
+    // 20.0%: 3'lu Zumrut Elmas Sira -> x3 Odul
     targetSym = 'diamond'; mult = 3; label = "3'LÜ ZÜMRÜT ELMAS (x3)";
   }
 
   if (!targetSym) {
-    const tpl = KAZI_LOSING_TEMPLATES[mgCryptoInt(0, KAZI_LOSING_TEMPLATES.length)].slice();
+    const safePool = KAZI_LOSING_TEMPLATES.filter(t => !kaziHasAnyLine(t));
+    const tpl = (safePool.length ? safePool[mgCryptoInt(0, safePool.length)] : KAZI_LOSING_TEMPLATES[0]).slice();
+    // Final guarantee: if any line somehow matches, pay it out rather than cheating the player
+    const accidental = kaziFindWinningLine(tpl);
+    if (accidental) {
+      const m = accidental.sym === 'x50' ? 50 : (accidental.sym === 'crown' ? 10 : 3);
+      const lb = accidental.sym === 'x50' ? "3'LÜ x50 BÜYÜK ÖDÜL!" : (accidental.sym === 'crown' ? "3'LÜ KRALİYET TACI (x10)" : "3'LÜ ZÜMRÜT ELMAS (x3)");
+      return { board: tpl, winIndices: accidental.line, payout: bet * m, label: lb };
+    }
     return { board: tpl, winIndices: [], payout: 0, label: '' };
   }
 
@@ -6982,8 +7001,13 @@ async function handleKaziBuy(socket, d) {
     if (!d) return;
     const pid = normPlayerIdUpper(d.playerId || '');
     const tok = String(d.token || '').trim();
-    const bet = Math.max(100, Math.min(10000000, Math.floor(Number(d.amount) || 0)));
-    if (!pid || bet < 100) return;
+    const rawBet = Math.floor(Number(d.amount) || 0);
+    if (!pid) return;
+    if (rawBet < KAZI_MIN_BET) {
+      socket.emit('mg-kazi-card', { rejected: true, reason: 'Altın Kazı Kazan için en az 5.000 altın bahis yapmalısın!' });
+      return;
+    }
+    const bet = Math.min(10000000, rawBet);
 
     let entry = mgGoldCache.get(pid);
     if (!entry) entry = await ensureMgGoldLoaded(tok, pid);
