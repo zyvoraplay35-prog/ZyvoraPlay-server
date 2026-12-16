@@ -8482,7 +8482,7 @@
       <!-- BOTTOM SPLIT SECTION (1-to-1 with Sunucu Kategorileri + Sunucu Listesi in 1000246959.jpg) -->
       <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
         <!-- Left: Global Matchmaking & Active Room Categories -->
-        <div class="md:col-span-5 np-panel rounded-3xl p-3.5 space-y-3">
+        <div class="md:col-span-12 np-panel rounded-3xl p-3.5 space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-black text-white flex items-center gap-1.5">
               <span class="w-1 h-3.5 rounded-full bg-violet-400"></span> Hızlı Eşleşme & Oda
@@ -8547,8 +8547,8 @@
           </div>
         </div>
 
-        <!-- Right: Sunucu / Oda Listesi (1-to-1 with NordPlay Official / Gaming Community rows in 1000246959.jpg) -->
-        <div class="md:col-span-7 np-panel rounded-3xl p-3.5 space-y-2.5">
+        <!-- Right: Sunucu / Oda Listesi (Hidden per user request) -->
+        <div class="hidden md:col-span-7 np-panel rounded-3xl p-3.5 space-y-2.5" style="display:none !important;">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-black text-white flex items-center gap-1.5">
               <span class="w-1 h-3.5 rounded-full bg-violet-400"></span> Resmi Oyun & Sohbet Odaları
@@ -9957,7 +9957,7 @@
             </button>
           </div>
 
-          <div class="grid grid-cols-4 gap-2">
+          <div class="grid grid-cols-3 gap-2">
             <button type="button" class="zy-v228-quick-tile" onclick="document.getElementById('modal-voice-games-sheet')?.classList.add('hidden'); document.getElementById('btn-open-room-settings')?.click();">
               <span>🔒</span><span>Koltuk Kilidi</span>
             </button>
@@ -9967,7 +9967,7 @@
             <button type="button" class="zy-v228-quick-tile" onclick="document.getElementById('modal-voice-games-sheet')?.classList.add('hidden'); document.getElementById('btn-room-music-toggle')?.click();">
               <span>🎵</span><span>Oda Müziği</span>
             </button>
-            <button type="button" class="zy-v228-quick-tile" onclick="document.getElementById('modal-voice-games-sheet')?.classList.add('hidden'); document.getElementById('btn-open-room-settings')?.click();">
+            <button type="button" class="hidden zy-v228-quick-tile" style="display:none !important;" onclick="document.getElementById('modal-voice-games-sheet')?.classList.add('hidden'); document.getElementById('btn-open-room-settings')?.click();">
               <span>⚙️</span><span>Ayarlar</span>
             </button>
           </div>
@@ -10396,22 +10396,22 @@
               <button id="profile-power-pill" type="button" title="Güç puanı nasıl kazanılır?" class="hidden">⚡ Güç: 100 ⓘ</button>
             </div>
             <div class="flex items-center gap-1.5">
+              <button id="btn-copy-profile-id" type="button" title="Oyuncu ID Kopyala" class="h-8 px-3 rounded-full bg-[#0c0e16]/85 hover:bg-amber-500/25 active:scale-95 border border-amber-400/50 text-amber-200 font-mono text-[11px] font-black inline-flex items-center gap-1.5 shadow-lg transition cursor-pointer">
+                <span id="stat-tag">AZ-00000</span>
+                <i data-lucide="copy" class="w-3 h-3"></i>
+              </button>
               <button id="btn-open-profile-edit" type="button" title="Profili Düzenle" class="w-8 h-8 rounded-full bg-[#0c0e16]/85 hover:bg-amber-500/25 active:scale-95 border border-amber-400/45 text-amber-200 text-xs font-black flex items-center justify-center shadow-lg transition cursor-pointer">✏️</button>
             </div>
           </div>
 
           <!-- Centered Frameless Ornate Avatar (NO circle clip, NO blue halo!) -->
           <div id="profile-header-row" class="relative z-20 flex flex-col items-center text-center w-full">
-            <div class="relative flex flex-col items-center">
+            <div class="relative flex flex-col items-center mb-6">
               <div id="profile-big-avatar" class="v218-free-avatar flex items-center justify-center text-5xl">🦁</div>
             </div>
 
-            <div class="mt-2 flex items-center justify-center gap-2 flex-wrap">
-              <h2 id="profile-display-name" class="text-2xl font-black text-white tracking-tight truncate max-w-[230px]">Oyuncu</h2>
-              <button id="btn-copy-profile-id" type="button" class="px-2.5 py-0.5 rounded-full bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-mono text-[10px] font-black inline-flex items-center gap-1 transition">
-                <span id="stat-tag">AZ-00000</span>
-                <i data-lucide="copy" class="w-3 h-3"></i>
-              </button>
+            <div class="mt-1 flex items-center justify-center gap-2 flex-wrap">
+              <h2 id="profile-display-name" class="text-2xl font-black text-white tracking-tight truncate max-w-[260px] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">Oyuncu</h2>
               <span id="profile-gold-badge" class="hidden"></span>
               <span id="profile-diamond-badge" class="hidden"></span>
             </div>
@@ -11465,19 +11465,23 @@
         </div>
         <div class="v218-hero-overlay"></div>
 
-        <div class="absolute top-3 left-3 right-3 z-30 flex items-center justify-between">
+        <div class="absolute top-3 left-3 right-3 z-30 flex items-center justify-between gap-2">
           <span id="up-online-status-pill" class="h-7 px-2.5 rounded-full bg-[#0c0e16]/80 backdrop-blur-md border border-emerald-400/45 text-emerald-300 text-[10px] font-black inline-flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Çevrimiçi
           </span>
-          <button class="close-modal w-8 h-8 rounded-full bg-[#0c0e16]/80 hover:bg-white/15 border border-white/15 text-slate-200 hover:text-white flex items-center justify-center transition" data-target="modal-user-profile"><i data-lucide="x" class="w-4 h-4"></i></button>
+          <div class="flex items-center gap-1.5">
+            <span id="up-id" class="h-7 px-2.5 rounded-full bg-[#0c0e16]/85 border border-amber-400/50 text-amber-200 font-mono text-[10px] font-black inline-flex items-center shadow-lg">AZ-00000</span>
+            <button class="close-modal w-8 h-8 rounded-full bg-[#0c0e16]/80 hover:bg-white/15 border border-white/15 text-slate-200 hover:text-white flex items-center justify-center transition" data-target="modal-user-profile"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
         </div>
 
         <div class="relative z-20 flex flex-col items-center text-center w-full">
-          <div id="up-avatar" class="v218-free-avatar flex items-center justify-center text-4xl">🦁</div>
+          <div class="relative flex flex-col items-center mb-6">
+            <div id="up-avatar" class="v218-free-avatar flex items-center justify-center text-4xl">🦁</div>
+          </div>
 
-          <div class="mt-2 flex items-center justify-center gap-2 flex-wrap">
-            <h3 id="up-name" class="text-xl font-black text-white truncate max-w-[210px]">Oyuncu</h3>
-            <span id="up-id" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 font-mono text-[10px] font-black">AZ-00000</span>
+          <div class="mt-1 flex items-center justify-center gap-2 flex-wrap">
+            <h3 id="up-name" class="text-xl font-black text-white truncate max-w-[240px] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">Oyuncu</h3>
           </div>
 
           <div class="mt-1.5 flex items-center justify-center gap-1.5 flex-wrap">
@@ -14057,30 +14061,57 @@
       return `${days} gün kaldı (Bitiş: ${endDateStr})`;
     }
 
+    function autoClaimVipDailyGold(notifyUser = true) {
+      try {
+        if (typeof isAuthenticated === 'undefined' || !isAuthenticated) return false;
+        if (checkAndEnforceVipExpiration(false)) return false;
+        const lv = Math.max(0, Math.min(15, Math.floor(Number(profile.vipLevel) || 0)));
+        if (lv <= 0) return false;
+        const tier = (typeof getVipTier === 'function') ? getVipTier(lv) : null;
+        if (!tier || !tier.dailyGold) return false;
+        const todayKey = new Date().toISOString().slice(0, 10);
+        if (safeLoad('nerd_vip_daily_claim', '') === todayKey) return false;
+        profile.gold = (Number(profile.gold) || 0) + tier.dailyGold;
+        safeSave('nerd_real_profile', profile);
+        safeSave('nerd_vip_daily_claim', todayKey);
+        try { if (typeof scheduleAccountProfileSync === 'function') scheduleAccountProfileSync(); } catch {}
+        try { if (typeof renderProfileUI === 'function') renderProfileUI(); } catch {}
+        if (notifyUser && typeof showToast === 'function') {
+          if (window.SoundFX && SoundFX.win) try { SoundFX.win(); } catch {}
+          showToast(`🎁 Günlük VIP Lv.${tier.level} bonusun (+${tier.dailyGold.toLocaleString('tr-TR')} Altın) otomatik hesabına eklendi!`, 'success');
+        }
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
     checkAndEnforceVipExpiration(false);
     setInterval(() => {
       if (checkAndEnforceVipExpiration(true)) {
         try { if (typeof renderEntranceShop === 'function') renderEntranceShop(); } catch {}
+      } else {
+        autoClaimVipDailyGold(true);
       }
     }, 60000);
 
     // 15-Level Luxury VIP Membership System (Starts at VIP 0 -> upgrades Lv.1 to Lv.15)
     const VIP_LEVELS = [
-      { level: 1,  title: 'Bronz VIP',     icon: '🥉', price: 2500, diamondPrice: 500,   xpPct: 10,  goldPct: 5,  discountPct: 0,  dailyGold: 300,   color: '#d97706', glow: 'rgba(217,119,6,0.65)',   seatBg: 'linear-gradient(160deg, rgba(146,64,14,0.88), rgba(41,19,8,0.96))',   grad: 'from-amber-900/60 via-[#1b1024] to-[#0e0920]',   nameCls: 'text-amber-200',   perk: 'Bronz metalik koltuk + günlük 300🪙 + %10 XP' },
-      { level: 2,  title: 'Bakır VIP',     icon: '🛡️', price: 5000, diamondPrice: 900,   xpPct: 20,  goldPct: 8,  discountPct: 0,  dailyGold: 500,   color: '#f97316', glow: 'rgba(249,115,22,0.68)',  seatBg: 'linear-gradient(160deg, rgba(154,52,18,0.90), rgba(38,14,10,0.96))',  grad: 'from-orange-900/60 via-[#1d1024] to-[#0e0920]',  nameCls: 'text-orange-200',  perk: 'Bakır alevli koltuk + günlük 500🪙 + %20 XP' },
-      { level: 3,  title: 'Gümüş VIP',     icon: '🥈', price: 9000, diamondPrice: 1400,  xpPct: 30,  goldPct: 10, discountPct: 0,  dailyGold: 750,   color: '#e2e8f0', glow: 'rgba(226,232,240,0.68)', seatBg: 'linear-gradient(160deg, rgba(100,116,139,0.88), rgba(15,23,42,0.97))',grad: 'from-slate-600/60 via-[#17122e] to-[#0e0920]',   nameCls: 'text-slate-100',   perk: 'Gümüş parlak koltuk + günlük 750🪙 + özel giriş' },
-      { level: 4,  title: 'Platin VIP',    icon: '💠', price: 14000, diamondPrice: 2000, xpPct: 40,  goldPct: 12, discountPct: 5,  dailyGold: 1000,  color: '#38bdf8', glow: 'rgba(56,189,248,0.72)',  seatBg: 'linear-gradient(160deg, rgba(3,105,161,0.90), rgba(12,24,48,0.97))',  grad: 'from-sky-800/60 via-[#121638] to-[#0e0920]',     nameCls: 'text-sky-200',     perk: 'Buz mavisi ışıklı koltuk + %5 hediye indirimi + günlük 1.000🪙' },
-      { level: 5,  title: 'Altın VIP',     icon: '🥇', price: 20000, diamondPrice: 2800, xpPct: 50,  goldPct: 15, discountPct: 8,  dailyGold: 1300,  color: '#facc15', glow: 'rgba(250,204,21,0.78)',  seatBg: 'linear-gradient(160deg, rgba(161,98,7,0.92), rgba(45,25,6,0.97))',    grad: 'from-yellow-700/65 via-[#211528] to-[#0e0920]',  nameCls: 'text-yellow-200',  perk: 'Altın kraliyet koltuğu + %8 hediye indirimi + günlük 1.300🪙' },
-      { level: 6,  title: 'Zümrüt VIP',    icon: '💚', price: 30000, diamondPrice: 3800,  xpPct: 65,  goldPct: 18, discountPct: 10, dailyGold: 1650,  color: '#10b981', glow: 'rgba(16,185,129,0.78)',  seatBg: 'linear-gradient(160deg, rgba(6,95,70,0.92), rgba(6,32,26,0.97))',     grad: 'from-emerald-800/65 via-[#101e2b] to-[#0e0920]', nameCls: 'text-emerald-200', perk: 'Zümrüt neon koltuk + %10 hediye indirimi + günlük 1.650🪙' },
-      { level: 7,  title: 'Safir VIP',     icon: '🔷', price: 45000, diamondPrice: 5000,  xpPct: 80,  goldPct: 20, discountPct: 12, dailyGold: 2000,  color: '#3b82f6', glow: 'rgba(59,130,246,0.82)',  seatBg: 'linear-gradient(160deg, rgba(29,78,216,0.92), rgba(15,23,66,0.97))',  grad: 'from-blue-800/65 via-[#12163b] to-[#0e0920]',    nameCls: 'text-blue-200',    perk: 'Kraliyet safir koltuğu + %12 hediye indirimi + günlük 2.000🪙' },
-      { level: 8,  title: 'Ametist VIP',   icon: '🔮', price: 65000, diamondPrice: 6500,  xpPct: 95,  goldPct: 22, discountPct: 15, dailyGold: 2500,  color: '#c084fc', glow: 'rgba(192,132,252,0.85)', seatBg: 'linear-gradient(160deg, rgba(126,34,206,0.92), rgba(32,12,62,0.97))', grad: 'from-purple-800/70 via-[#1d103d] to-[#0e0920]',  nameCls: 'text-purple-200',  perk: 'Ametist kristal koltuk + 🖼️ Profil Arka Fotoğrafı (Kapak) + %15 hediye indirimi + günlük 2.500🪙' },
-      { level: 9,  title: 'Yakut VIP',     icon: '♦️', price: 90000, diamondPrice: 8500,  xpPct: 110, goldPct: 25, discountPct: 18, dailyGold: 3000,  color: '#fb7185', glow: 'rgba(251,113,133,0.85)', seatBg: 'linear-gradient(160deg, rgba(190,18,60,0.92), rgba(46,10,24,0.97))',  grad: 'from-rose-800/70 via-[#290f28] to-[#0e0920]',    nameCls: 'text-rose-200',    perk: 'Kızıl yakut alevli koltuk + %18 hediye indirimi + günlük 3.000🪙' },
-      { level: 10, title: 'Elmas VIP',     icon: '💎', price: 125000, diamondPrice: 11000, xpPct: 125, goldPct: 28, discountPct: 20, dailyGold: 3500,  color: '#22d3ee', glow: 'rgba(34,211,238,0.90)',  seatBg: 'linear-gradient(150deg, rgba(8,145,178,0.94), rgba(14,32,64,0.97))',  grad: 'from-cyan-700/70 via-[#102042] to-[#0e0920]',    nameCls: 'text-cyan-200',    perk: 'Elmas animasyonlu koltuk + 🎨 Özel İsim Rengi Seçimi + 🖼️ Profil Arka Fotoğrafı + %20 indirim + günlük 3.500🪙' },
-      { level: 11, title: 'Kraliyet VIP',  icon: '👑', price: 170000, diamondPrice: 14000, xpPct: 140, goldPct: 32, discountPct: 24, dailyGold: 4200,  color: '#fbbf24', glow: 'rgba(251,191,36,0.92)',  seatBg: 'linear-gradient(150deg, rgba(217,119,6,0.94), rgba(66,24,10,0.97))',  grad: 'from-amber-600/70 via-[#2a152e] to-[#0e0920]',   nameCls: 'text-amber-100',   perk: 'Altın taçlı kraliyet koltuğu + %24 indirim + günlük 4.200🪙' },
-      { level: 12, title: 'Kozmik VIP',    icon: '🌌', price: 225000, diamondPrice: 17500, xpPct: 155, goldPct: 35, discountPct: 28, dailyGold: 4800,  color: '#818cf8', glow: 'rgba(129,140,248,0.92)', seatBg: 'linear-gradient(150deg, rgba(67,56,202,0.95), rgba(24,12,68,0.98))',  grad: 'from-indigo-700/75 via-[#1c1046] to-[#0e0920]',  nameCls: 'text-indigo-200',  perk: 'Galaktik nebula koltuk + %28 hediye indirimi + günlük 4.800🪙' },
-      { level: 13, title: 'Anka VIP',      icon: '🔥', price: 300000, diamondPrice: 21500, xpPct: 170, goldPct: 38, discountPct: 32, dailyGold: 5400,  color: '#fb923c', glow: 'rgba(251,146,60,0.95)',  seatBg: 'linear-gradient(150deg, rgba(234,88,12,0.95), rgba(68,14,14,0.98))',  grad: 'from-orange-600/75 via-[#301020] to-[#0e0920]',  nameCls: 'text-orange-100',  perk: 'Alevli Anka koltuk + %32 hediye indirimi + günlük 5.400🪙' },
-      { level: 14, title: 'Ejderha VIP',   icon: '🐉', price: 400000, diamondPrice: 26000, xpPct: 185, goldPct: 42, discountPct: 36, dailyGold: 6000,  color: '#e879f9', glow: 'rgba(232,121,249,0.95)', seatBg: 'linear-gradient(150deg, rgba(192,38,211,0.95), rgba(48,10,72,0.98))', grad: 'from-fuchsia-700/75 via-[#2a1046] to-[#0e0920]', nameCls: 'text-fuchsia-200', perk: 'Ejderha enerjili koltuk + %36 hediye indirimi + günlük 6.000🪙' },
-      { level: 15, title: 'İmparator VIP', icon: '🔱', price: 550000, diamondPrice: 32000, xpPct: 200, goldPct: 45, discountPct: 40, dailyGold: 6500,  color: '#fde047', glow: 'rgba(253,224,71,1.0)',   seatBg: 'linear-gradient(145deg, rgba(234,179,8,0.96), rgba(162,28,175,0.88), rgba(20,8,45,0.98))', grad: 'from-amber-500/80 via-fuchsia-800/70 to-[#120829]', nameCls: 'text-yellow-100', perk: 'ZİRVE: Prizmatik İmparator Koltuğu + %40 Hediye İndirimi + 3× XP + 6.500🪙/Gün!' }
+      { level: 1,  title: 'Bronz VIP',     icon: '🥉', price: 2500,   diamondPrice: 1000,  xpPct: 10,  goldPct: 5,  discountPct: 0,  dailyGold: 750,   color: '#d97706', glow: 'rgba(217,119,6,0.65)',   seatBg: 'linear-gradient(160deg, rgba(146,64,14,0.88), rgba(41,19,8,0.96))',   grad: 'from-amber-900/60 via-[#1b1024] to-[#0e0920]',   nameCls: 'text-amber-200',   perk: 'Bronz metalik koltuk + günlük 750🪙 + %10 XP' },
+      { level: 2,  title: 'Bakır VIP',     icon: '🛡️', price: 5000,   diamondPrice: 1800,  xpPct: 20,  goldPct: 8,  discountPct: 0,  dailyGold: 1200,  color: '#f97316', glow: 'rgba(249,115,22,0.68)',  seatBg: 'linear-gradient(160deg, rgba(154,52,18,0.90), rgba(38,14,10,0.96))',  grad: 'from-orange-900/60 via-[#1d1024] to-[#0e0920]',  nameCls: 'text-orange-200',  perk: 'Bakır alevli koltuk + günlük 1.200🪙 + %20 XP' },
+      { level: 3,  title: 'Gümüş VIP',     icon: '🥈', price: 9000,   diamondPrice: 2800,  xpPct: 30,  goldPct: 10, discountPct: 0,  dailyGold: 1800,  color: '#e2e8f0', glow: 'rgba(226,232,240,0.68)', seatBg: 'linear-gradient(160deg, rgba(100,116,139,0.88), rgba(15,23,42,0.97))',grad: 'from-slate-600/60 via-[#17122e] to-[#0e0920]',   nameCls: 'text-slate-100',   perk: 'Gümüş parlak koltuk + günlük 1.800🪙 + özel giriş' },
+      { level: 4,  title: 'Platin VIP',    icon: '💠', price: 14000,  diamondPrice: 4000,  xpPct: 40,  goldPct: 12, discountPct: 5,  dailyGold: 2500,  color: '#38bdf8', glow: 'rgba(56,189,248,0.72)',  seatBg: 'linear-gradient(160deg, rgba(3,105,161,0.90), rgba(12,24,48,0.97))',  grad: 'from-sky-800/60 via-[#121638] to-[#0e0920]',     nameCls: 'text-sky-200',     perk: 'Buz mavisi ışıklı koltuk + %5 hediye indirimi + günlük 2.500🪙' },
+      { level: 5,  title: 'Altın VIP',     icon: '🥇', price: 20000,  diamondPrice: 5500,  xpPct: 50,  goldPct: 15, discountPct: 8,  dailyGold: 3500,  color: '#facc15', glow: 'rgba(250,204,21,0.78)',  seatBg: 'linear-gradient(160deg, rgba(161,98,7,0.92), rgba(45,25,6,0.97))',    grad: 'from-yellow-700/65 via-[#211528] to-[#0e0920]',  nameCls: 'text-yellow-200',  perk: 'Altın kraliyet koltuğu + %8 hediye indirimi + günlük 3.500🪙' },
+      { level: 6,  title: 'Zümrüt VIP',    icon: '💚', price: 30000,  diamondPrice: 7500,  xpPct: 65,  goldPct: 18, discountPct: 10, dailyGold: 4500,  color: '#10b981', glow: 'rgba(16,185,129,0.78)',  seatBg: 'linear-gradient(160deg, rgba(6,95,70,0.92), rgba(6,32,26,0.97))',     grad: 'from-emerald-800/65 via-[#101e2b] to-[#0e0920]', nameCls: 'text-emerald-200', perk: 'Zümrüt neon koltuk + %10 hediye indirimi + günlük 4.500🪙' },
+      { level: 7,  title: 'Safir VIP',     icon: '🔷', price: 45000,  diamondPrice: 10000, xpPct: 80,  goldPct: 20, discountPct: 12, dailyGold: 6000,  color: '#3b82f6', glow: 'rgba(59,130,246,0.82)',  seatBg: 'linear-gradient(160deg, rgba(29,78,216,0.92), rgba(15,23,66,0.97))',  grad: 'from-blue-800/65 via-[#12163b] to-[#0e0920]',    nameCls: 'text-blue-200',    perk: 'Kraliyet safir koltuğu + %12 hediye indirimi + günlük 6.000🪙' },
+      { level: 8,  title: 'Ametist VIP',   icon: '🔮', price: 65000,  diamondPrice: 13000, xpPct: 95,  goldPct: 22, discountPct: 15, dailyGold: 7500,  color: '#c084fc', glow: 'rgba(192,132,252,0.85)', seatBg: 'linear-gradient(160deg, rgba(126,34,206,0.92), rgba(32,12,62,0.97))', grad: 'from-purple-800/70 via-[#1d103d] to-[#0e0920]',  nameCls: 'text-purple-200',  perk: 'Ametist kristal koltuk + 🖼️ Profil Arka Fotoğrafı (Kapak) + %15 hediye indirimi + günlük 7.500🪙' },
+      { level: 9,  title: 'Yakut VIP',     icon: '♦️', price: 90000,  diamondPrice: 16500, xpPct: 110, goldPct: 25, discountPct: 18, dailyGold: 9500,  color: '#fb7185', glow: 'rgba(251,113,133,0.85)', seatBg: 'linear-gradient(160deg, rgba(190,18,60,0.92), rgba(46,10,24,0.97))',  grad: 'from-rose-800/70 via-[#290f28] to-[#0e0920]',    nameCls: 'text-rose-200',    perk: 'Kızıl yakut alevli koltuk + %18 hediye indirimi + günlük 9.500🪙' },
+      { level: 10, title: 'Elmas VIP',     icon: '💎', price: 125000, diamondPrice: 21000, xpPct: 125, goldPct: 28, discountPct: 20, dailyGold: 12000, color: '#22d3ee', glow: 'rgba(34,211,238,0.90)',  seatBg: 'linear-gradient(150deg, rgba(8,145,178,0.94), rgba(14,32,64,0.97))',  grad: 'from-cyan-700/70 via-[#102042] to-[#0e0920]',    nameCls: 'text-cyan-200',    perk: 'Elmas animasyonlu koltuk + 🎨 Özel İsim Rengi Seçimi + 🖼️ Profil Arka Fotoğrafı + %20 indirim + günlük 12.000🪙' },
+      { level: 11, title: 'Kraliyet VIP',  icon: '👑', price: 170000, diamondPrice: 26500, xpPct: 140, goldPct: 32, discountPct: 24, dailyGold: 15000, color: '#fbbf24', glow: 'rgba(251,191,36,0.92)',  seatBg: 'linear-gradient(150deg, rgba(217,119,6,0.94), rgba(66,24,10,0.97))',  grad: 'from-amber-600/70 via-[#2a152e] to-[#0e0920]',   nameCls: 'text-amber-100',   perk: 'Altın taçlı kraliyet koltuğu + %24 indirim + günlük 15.000🪙' },
+      { level: 12, title: 'Kozmik VIP',    icon: '🌌', price: 225000, diamondPrice: 33000, xpPct: 155, goldPct: 35, discountPct: 28, dailyGold: 18500, color: '#818cf8', glow: 'rgba(129,140,248,0.92)', seatBg: 'linear-gradient(150deg, rgba(67,56,202,0.95), rgba(24,12,68,0.98))',  grad: 'from-indigo-700/75 via-[#1c1046] to-[#0e0920]',  nameCls: 'text-indigo-200',  perk: 'Galaktik nebula koltuk + %28 hediye indirimi + günlük 18.500🪙' },
+      { level: 13, title: 'Anka VIP',      icon: '🔥', price: 300000, diamondPrice: 40000, xpPct: 170, goldPct: 38, discountPct: 32, dailyGold: 22500, color: '#fb923c', glow: 'rgba(251,146,60,0.95)',  seatBg: 'linear-gradient(150deg, rgba(234,88,12,0.95), rgba(68,14,14,0.98))',  grad: 'from-orange-600/75 via-[#301020] to-[#0e0920]',  nameCls: 'text-orange-100',  perk: 'Alevli Anka koltuk + %32 hediye indirimi + günlük 22.500🪙' },
+      { level: 14, title: 'Ejderha VIP',   icon: '🐉', price: 400000, diamondPrice: 48000, xpPct: 185, goldPct: 42, discountPct: 36, dailyGold: 27000, color: '#e879f9', glow: 'rgba(232,121,249,0.95)', seatBg: 'linear-gradient(150deg, rgba(192,38,211,0.95), rgba(48,10,72,0.98))', grad: 'from-fuchsia-700/75 via-[#2a1046] to-[#0e0920]', nameCls: 'text-fuchsia-200', perk: 'Ejderha enerjili koltuk + %36 hediye indirimi + günlük 27.000🪙' },
+      { level: 15, title: 'İmparator VIP', icon: '🔱', price: 550000, diamondPrice: 58000, xpPct: 200, goldPct: 45, discountPct: 40, dailyGold: 35000, color: '#fde047', glow: 'rgba(253,224,71,1.0)',   seatBg: 'linear-gradient(145deg, rgba(234,179,8,0.96), rgba(162,28,175,0.88), rgba(20,8,45,0.98))', grad: 'from-amber-500/80 via-fuchsia-800/70 to-[#120829]', nameCls: 'text-yellow-100', perk: 'ZİRVE: Prizmatik İmparator Koltuğu + %40 Hediye İndirimi + 3× XP + 35.000🪙/Gün!' }
     ];
     function getVipNameGradient(lvl = 0) {
       const n = Math.max(0, Math.min(15, Math.floor(Number(lvl) || 0)));
@@ -16437,6 +16468,7 @@
 
       if (eshopTab === 'vip') {
         checkAndEnforceVipExpiration(true);
+        if (typeof autoClaimVipDailyGold === 'function') autoClaimVipDailyGold(true);
         grid.innerHTML = '';
         const myVip = profile.vipLevel || 0;
         const myTier = getVipTier(myVip);
@@ -16465,7 +16497,7 @@
             <div class="text-center py-1.5 px-1 rounded-xl bg-black/35 border border-amber-300/20"><b class="block text-xs text-amber-200">${myTier.dailyGold.toLocaleString('tr-TR')}🪙</b><span class="text-[9px] text-amber-100/65 font-bold">Günlük</span></div>
           </div>` : ''}
           <div class="flex items-center gap-2">
-            ${myTier ? `<button type="button" id="btn-claim-vip-daily" ${alreadyClaimedToday ? 'disabled' : ''} class="flex-1 py-2 px-3 rounded-xl ${alreadyClaimedToday ? 'bg-white/10 text-slate-400 cursor-default' : 'bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 text-slate-950 shadow'} text-xs font-black transition">${alreadyClaimedToday ? '✓ Günlük Ödül Alındı' : `🎁 Günlük +${myTier.dailyGold.toLocaleString('tr-TR')} 🪙 Al`}</button>` : ''}
+            ${myTier ? `<button type="button" id="btn-claim-vip-daily" ${alreadyClaimedToday ? 'disabled' : ''} class="flex-1 py-2 px-3 rounded-xl ${alreadyClaimedToday ? 'bg-white/10 text-slate-400 cursor-default' : 'bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 text-slate-950 shadow'} text-xs font-black transition">${alreadyClaimedToday ? `✓ Günlük Otomatik Ödül Alındı (+${myTier.dailyGold.toLocaleString('tr-TR')} 🪙)` : `🎁 Günlük +${myTier.dailyGold.toLocaleString('tr-TR')} 🪙 Al`}</button>` : ''}
             <span class="px-3 py-2 rounded-xl bg-amber-400/15 border border-amber-300/55 text-amber-200 text-xs font-black shrink-0">VIP ${myVip} / 15</span>
           </div>`;
         const claimBtn = hero.querySelector('#btn-claim-vip-daily');
@@ -23627,7 +23659,6 @@
               </div>
               <div class="zy-v228-host-meta">
                 <div class="zy-v228-host-name-row">
-                  <span class="zy-v228-host-badge">HOST</span>
                   <span class="zy-v228-seat-name">${_seatNameHtml}</span>
                 </div>
                 ${pFounder ? '<span class="founder-gold-badge mt-0.5"><span class="founder-gold-orn">✦ 👑</span><span class="founder-gold-text">𝒦𝒰𝑅𝒰𝒞𝒰</span><span class="founder-gold-orn">✦</span></span>' : ''}
@@ -23644,7 +23675,6 @@
                 </div>
                 <div class="zy-v228-host-meta">
                   <div class="zy-v228-host-name-row">
-                    <span class="zy-v228-host-badge">HOST</span>
                     <span class="zy-v228-seat-name">${_seatNameHtml}</span>
                   </div>
                   ${pFounder ? '<span class="founder-gold-badge mt-0.5"><span class="founder-gold-orn">✦ 👑</span><span class="founder-gold-text">𝒦𝒰𝑅𝒰𝒞𝒰</span><span class="founder-gold-orn">✦</span></span>' : ''}
@@ -30202,6 +30232,7 @@
       const onbModal = document.getElementById('modal-onboarding');
       if (onbModal) onbModal.classList.add('hidden');
       try { if (typeof initStreakAndReferralAfterAuth === 'function') initStreakAndReferralAfterAuth(); } catch {}
+      try { if (typeof autoClaimVipDailyGold === 'function') setTimeout(() => autoClaimVipDailyGold(true), 450); } catch {}
     }
 
     function scheduleAccountProfileSync() {
