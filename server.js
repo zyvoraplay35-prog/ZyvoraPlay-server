@@ -4,6 +4,7 @@ const http = require('http');
 const https = require('https');
 const path = require('path');
 const crypto = require('crypto');
+const net = require('net');
 const tls = require('tls');
 const zlib = require('zlib');
 
@@ -1847,35 +1848,72 @@ function getGmailSmtpCredentials() {
   return { user, pass };
 }
 
-// Zero-dependency native TLS SMTP sender for smtp.gmail.com:465
-function sendGmailSmtpRaw(fromUser, appPass, toEmail, subject, htmlBody) {
+// V235: Mail diagnostics (safe metadata only — never exposes secrets/URLs)
+const mailDiag = {
+  lastProvider: '',
+  lastError: '',
+  lastOkAt: 0,
+  lastAttemptAt: 0
+};
+
+function wrapBase64Lines(b64) {
+  return String(b64 || '').replace(/.{1,76}/g, '$&\r\n').replace(/\r\n$/, '');
+}
+
+function buildMimeEmail(fromUser, toEmail, subject, htmlBody, plainBody) {
+  const b64Subject = '=?UTF-8?B?' + Buffer.from(subject, 'utf8').toString('base64') + '?=';
+  const boundary = 'zyvora_' + crypto.randomBytes(12).toString('hex');
+  const msgId = `<${crypto.randomBytes(12).toString('hex')}.${Date.now()}@zyvoraplay.com>`;
+  const plain = plainBody || String(htmlBody || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const b64Plain = wrapBase64Lines(Buffer.from(plain, 'utf8').toString('base64'));
+  const b64Html = wrapBase64Lines(Buffer.from(htmlBody, 'utf8').toString('base64'));
+  return (
+    `Date: ${new Date().toUTCString()}\r\n` +
+    `Message-ID: ${msgId}\r\n` +
+    `From: "Zyvora Play" <${fromUser}>\r\n` +
+    `Reply-To: <${fromUser}>\r\n` +
+    `To: <${toEmail}>\r\n` +
+    `Subject: ${b64Subject}\r\n` +
+    `MIME-Version: 1.0\r\n` +
+    `Content-Type: multipart/alternative; boundary="${boundary}"\r\n\r\n` +
+    `--${boundary}\r\n` +
+    `Content-Type: text/plain; charset=UTF-8\r\n` +
+    `Content-Transfer-Encoding: base64\r\n\r\n` +
+    `${b64Plain}\r\n` +
+    `--${boundary}\r\n` +
+    `Content-Type: text/html; charset=UTF-8\r\n` +
+    `Content-Transfer-Encoding: base64\r\n\r\n` +
+    `${b64Html}\r\n` +
+    `--${boundary}--\r\n.\r\n`
+  );
+}
+
+// Zero-dependency RFC 5321/5322 TLS SMTP sender for smtp.gmail.com:465
+function sendGmailSmtpRaw(fromUser, appPass, toEmail, subject, htmlBody, plainBody) {
   return new Promise((resolve, reject) => {
-    const sock = tls.connect({ host: 'smtp.gmail.com', port: 465, servername: 'smtp.gmail.com', timeout: 4500 });
+    const sock = tls.connect({ host: 'smtp.gmail.com', port: 465, servername: 'smtp.gmail.com', timeout: 15000 });
+    sock.setTimeout(15000);
     let buf = '';
     let step = 0;
     let done = false;
+    let acceptedAfterData = false;
     const finish = (err) => {
       if (done) return;
       done = true;
       try { sock.end(); } catch {}
+      try { sock.destroy(); } catch {}
       if (err) reject(err); else resolve(true);
     };
     sock.setEncoding('utf8');
-    sock.on('timeout', () => finish(new Error('SMTP_TIMEOUT')));
-    sock.on('error', (err) => finish(err));
+    sock.on('timeout', () => finish(new Error('SMTP_465_TIMEOUT')));
+    sock.on('error', (err) => finish(acceptedAfterData ? null : err));
+    sock.on('close', () => {
+      if (!done) finish(acceptedAfterData ? null : new Error('SMTP_465_CLOSED_EARLY'));
+    });
 
-    const b64Subject = '=?UTF-8?B?' + Buffer.from(subject, 'utf8').toString('base64') + '?=';
-    const rawMsg =
-      `From: "Zyvora Play" <${fromUser}>\r\n` +
-      `To: <${toEmail}>\r\n` +
-      `Subject: ${b64Subject}\r\n` +
-      `MIME-Version: 1.0\r\n` +
-      `Content-Type: text/html; charset=UTF-8\r\n` +
-      `Content-Transfer-Encoding: base64\r\n\r\n` +
-      Buffer.from(htmlBody, 'utf8').toString('base64') + '\r\n.\r\n';
-
+    const rawMsg = buildMimeEmail(fromUser, toEmail, subject, htmlBody, plainBody);
     const commands = [
-      () => `EHLO zyvoraplay.local\r\n`,
+      () => `EHLO zyvoraplay.com\r\n`,
       () => `AUTH LOGIN\r\n`,
       () => Buffer.from(fromUser, 'utf8').toString('base64') + '\r\n',
       () => Buffer.from(appPass, 'utf8').toString('base64') + '\r\n',
@@ -1891,10 +1929,13 @@ function sendGmailSmtpRaw(fromUser, appPass, toEmail, subject, htmlBody) {
       const lines = buf.split(/\r?\n/);
       buf = lines.pop() || '';
       for (const line of lines) {
-        if (!line || /^\d{3}-/.test(line)) continue; // Wait for final line of multi-line SMTP reply
+        if (!line || /^\d{3}-/.test(line)) continue;
         const code = parseInt(line.slice(0, 3), 10);
         if (Number.isNaN(code) || code >= 400) {
-          return finish(new Error(`SMTP_ERROR_${code}: ${line}`));
+          return finish(new Error(`SMTP_465_ERROR_${code}: ${line}`));
+        }
+        if (step === 8 && code >= 200 && code < 300) {
+          acceptedAfterData = true;
         }
         if (step < commands.length) {
           const cmd = commands[step++]();
@@ -1907,15 +1948,123 @@ function sendGmailSmtpRaw(fromUser, appPass, toEmail, subject, htmlBody) {
   });
 }
 
+// Zero-dependency RFC 5321/5322 STARTTLS SMTP sender for smtp.gmail.com:587 (fallback when port 465 is blocked)
+function sendGmailSmtpStartTls(fromUser, appPass, toEmail, subject, htmlBody, plainBody) {
+  return new Promise((resolve, reject) => {
+    const rawSock = net.connect({ host: 'smtp.gmail.com', port: 587 });
+    rawSock.setTimeout(15000);
+    let activeSock = rawSock;
+    let buf = '';
+    let stage = 'greeting'; // greeting -> ehlo1 -> starttls -> ehlo2 -> auth
+    let authStep = 0;
+    let done = false;
+    let acceptedAfterData = false;
+    const finish = (err) => {
+      if (done) return;
+      done = true;
+      try { activeSock.end(); } catch {}
+      try { activeSock.destroy(); } catch {}
+      try { rawSock.destroy(); } catch {}
+      if (err) reject(err); else resolve(true);
+    };
+
+    const rawMsg = buildMimeEmail(fromUser, toEmail, subject, htmlBody, plainBody);
+    const authCommands = [
+      () => `AUTH LOGIN\r\n`,
+      () => Buffer.from(fromUser, 'utf8').toString('base64') + '\r\n',
+      () => Buffer.from(appPass, 'utf8').toString('base64') + '\r\n',
+      () => `MAIL FROM:<${fromUser}>\r\n`,
+      () => `RCPT TO:<${toEmail}>\r\n`,
+      () => `DATA\r\n`,
+      () => rawMsg,
+      () => `QUIT\r\n`
+    ];
+
+    const onData = (chunk) => {
+      buf += chunk;
+      const lines = buf.split(/\r?\n/);
+      buf = lines.pop() || '';
+      for (const line of lines) {
+        if (!line || /^\d{3}-/.test(line)) continue;
+        const code = parseInt(line.slice(0, 3), 10);
+        if (Number.isNaN(code) || code >= 400) {
+          return finish(new Error(`SMTP_587_ERROR_${code}: ${line}`));
+        }
+        if (stage === 'greeting') {
+          stage = 'ehlo1';
+          activeSock.write('EHLO zyvoraplay.com\r\n');
+        } else if (stage === 'ehlo1') {
+          stage = 'starttls';
+          activeSock.write('STARTTLS\r\n');
+        } else if (stage === 'starttls') {
+          stage = 'ehlo2';
+          rawSock.removeAllListeners('data');
+          const tlsSock = tls.connect({ socket: rawSock, servername: 'smtp.gmail.com' }, () => {
+            tlsSock.write('EHLO zyvoraplay.com\r\n');
+          });
+          tlsSock.setTimeout(15000);
+          tlsSock.setEncoding('utf8');
+          tlsSock.on('timeout', () => finish(new Error('SMTP_587_TLS_TIMEOUT')));
+          tlsSock.on('error', (err) => finish(acceptedAfterData ? null : err));
+          tlsSock.on('close', () => { if (!done) finish(acceptedAfterData ? null : new Error('SMTP_587_CLOSED_EARLY')); });
+          tlsSock.on('data', onData);
+          activeSock = tlsSock;
+          buf = '';
+          return;
+        } else if (stage === 'ehlo2') {
+          stage = 'auth';
+          activeSock.write(authCommands[authStep++]());
+        } else if (stage === 'auth') {
+          if (authStep === 7 && code >= 200 && code < 300) acceptedAfterData = true;
+          if (authStep < authCommands.length) {
+            activeSock.write(authCommands[authStep++]());
+          } else {
+            return finish(null);
+          }
+        }
+      }
+    };
+
+    rawSock.setEncoding('utf8');
+    rawSock.on('timeout', () => finish(new Error('SMTP_587_TIMEOUT')));
+    rawSock.on('error', (err) => finish(acceptedAfterData ? null : err));
+    rawSock.on('data', onData);
+  });
+}
+
+async function sendGmailSmtpWithFallback(fromUser, appPass, toEmail, subject, htmlBody, plainBody) {
+  try {
+    await sendGmailSmtpRaw(fromUser, appPass, toEmail, subject, htmlBody, plainBody);
+    mailDiag.lastProvider = 'gmail_smtp_465';
+    mailDiag.lastError = '';
+    mailDiag.lastOkAt = Date.now();
+    return 'gmail_smtp_465';
+  } catch (err465) {
+    console.warn('[Auth] Gmail SMTP 465 basarisiz, 587 STARTTLS deneniyor:', err465.message);
+    try {
+      await sendGmailSmtpStartTls(fromUser, appPass, toEmail, subject, htmlBody, plainBody);
+      mailDiag.lastProvider = 'gmail_smtp_587';
+      mailDiag.lastError = '';
+      mailDiag.lastOkAt = Date.now();
+      return 'gmail_smtp_587';
+    } catch (err587) {
+      mailDiag.lastError = `465: ${err465.message} | 587: ${err587.message}`;
+      throw new Error(`465(${err465.message}) / 587(${err587.message})`);
+    }
+  }
+}
+
 async function deliverVerificationCode(toEmail, code, playerName) {
+  mailDiag.lastAttemptAt = Date.now();
   const { user, pass } = getGmailSmtpCredentials();
   if (!user || !pass) {
     return {
       ok: false,
-      error: 'Gmail gönderici ayarı henüz yapılmamış! Klasördeki GMAIL_AYARLA.bat dosyasına çift tıklayıp gönderici Gmail adresini ve 16 haneli Google Uygulama Şifresini 1 kez kaydet; ardından kod doğrudan Gmail gelen kutuna gidecektir.'
+      error: 'Gmail gönderici ayarı henüz yapılmamış! Sunucuda GMAIL_USER ve GMAIL_APP_PASSWORD tanımlı olmalıdır.'
     };
   }
   try {
+    const plainBody = `Merhaba ${String(playerName || 'Oyuncu')}, Zyvora Play hesap doğrulama kodun: ${code}. Bu kod 5 dakika geçerlidir.`;
     const htmlBody = `
       <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:500px;margin:0 auto;background:linear-gradient(160deg,#12092b 0%,#080416 100%);color:#ffffff;padding:28px;border-radius:20px;border:2px solid #a855f7;box-shadow:0 12px 40px rgba(0,0,0,0.6);">
         <div style="text-align:center;margin-bottom:18px;">
@@ -1928,11 +2077,11 @@ async function deliverVerificationCode(toEmail, code, playerName) {
         <p style="margin:18px 0 0;color:#94a3b8;font-size:12px;text-align:center;">Bu kod <strong>5 dakika</strong> boyunca geçerlidir. Bu işlemi sen yapmadıysan bu e-postayı yok sayabilirsin.</p>
         <div style="margin-top:20px;padding-top:12px;border-top:1px solid rgba(168,85,247,0.3);text-align:center;font-size:11px;color:#a78bfa;font-weight:700;">✦ Zyvora Play • Online Uzun Nərd, Domino &amp; Sesli Odalar ✦</div>
       </div>`;
-    await sendGmailSmtpRaw(user, pass, toEmail, `Zyvora Play Doğrulama Kodu: ${code}`, htmlBody);
-    console.log(`[Auth] 6 haneli dogrulama kodu gercek Gmail ile gonderildi -> ${toEmail}`);
+    const via = await sendGmailSmtpWithFallback(user, pass, toEmail, `Zyvora Play Doğrulama Kodu: ${code}`, htmlBody, plainBody);
+    console.log(`[Auth] 6 haneli dogrulama kodu gercek Gmail (${via}) ile gonderildi -> ${toEmail}`);
     return {
       ok: true,
-      delivery: 'gmail',
+      delivery: via,
       message: `✅ 6 haneli doğrulama kodu ${toEmail} Gmail gelen kutuna gönderildi! (Görmezsen Spam/Gereksiz klasörünü de kontrol et.)`
     };
   } catch (e) {
@@ -1941,13 +2090,14 @@ async function deliverVerificationCode(toEmail, code, playerName) {
     return {
       ok: false,
       error: isAuthErr
-        ? 'Gmail Uygulama Şifresi kabul edilmedi! Normal Gmail şifresi yerine Google Hesabı > Güvenlik > Uygulama Şifreleri bölümünden aldığın 16 haneli şifreyi GMAIL_AYARLA.bat ile kaydet.'
-        : `Gmail e-postası gönderilemedi (${e.message}). İnternet bağlantını ve GMAIL_AYARLA.bat ayarlarını kontrol et.`
+        ? 'Gmail Uygulama Şifresi kabul edilmedi! Google Hesabı > Güvenlik > Uygulama Şifreleri bölümünden aldığın 16 haneli şifreyi GMAIL_APP_PASSWORD olarak kaydet.'
+        : `Gmail e-postası gönderilemedi (${e.message}).`
     };
   }
 }
 
 async function deliverPasswordResetCode(toEmail, code, playerName) {
+  mailDiag.lastAttemptAt = Date.now();
   const { user, pass } = getGmailSmtpCredentials();
   if (!user || !pass) {
     return {
@@ -1956,6 +2106,7 @@ async function deliverPasswordResetCode(toEmail, code, playerName) {
     };
   }
   try {
+    const plainBody = `Merhaba ${String(playerName || 'Oyuncu')}, Zyvora Play şifre sıfırlama kodun: ${code}. Bu kod 10 dakika geçerlidir.`;
     const htmlBody = `
       <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:500px;margin:0 auto;background:linear-gradient(160deg,#12092b 0%,#080416 100%);color:#ffffff;padding:28px;border-radius:20px;border:2px solid #f59e0b;box-shadow:0 12px 40px rgba(0,0,0,0.6);">
         <div style="text-align:center;margin-bottom:18px;">
@@ -1968,11 +2119,11 @@ async function deliverPasswordResetCode(toEmail, code, playerName) {
         <p style="margin:18px 0 0;color:#94a3b8;font-size:12px;text-align:center;">Bu kod <strong>10 dakika</strong> boyunca geçerlidir. Şifre sıfırlama talebini sen yapmadıysan bu e-postayı dikkate alma.</p>
         <div style="margin-top:20px;padding-top:12px;border-top:1px solid rgba(245,158,11,0.3);text-align:center;font-size:11px;color:#fcd34d;font-weight:700;">✦ Zyvora Play • Güvenli Hesap Kurtarma ✦</div>
       </div>`;
-    await sendGmailSmtpRaw(user, pass, toEmail, `Zyvora Play Şifre Sıfırlama Kodu: ${code}`, htmlBody);
-    console.log(`[Auth] Sifre sifirlama kodu gonderildi -> ${toEmail}`);
+    const via = await sendGmailSmtpWithFallback(user, pass, toEmail, `Zyvora Play Şifre Sıfırlama Kodu: ${code}`, htmlBody, plainBody);
+    console.log(`[Auth] Sifre sifirlama kodu (${via}) gonderildi -> ${toEmail}`);
     return {
       ok: true,
-      delivery: 'gmail',
+      delivery: via,
       message: `✅ 6 haneli şifre sıfırlama kodu ${toEmail} Gmail gelen kutuna gönderildi! (Spam/Gereksiz klasörünü de kontrol edebilirsin.)`
     };
   } catch (e) {
@@ -1985,29 +2136,51 @@ async function deliverPasswordResetCode(toEmail, code, playerName) {
 }
 
 async function sendViaHttpsEmailProviders(toEmail, toName, subject, htmlContent) {
+  mailDiag.lastAttemptAt = Date.now();
+  const plainText = String(htmlContent || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const httpsErrors = [];
+
   // 1) Google Apps Script Web App Webhook (100% FREE, sends directly from your Gmail over HTTPS 443 — never blocked on Railway!)
   const webhookUrl = String(process.env.GMAIL_WEBHOOK_URL || '').trim();
   if (webhookUrl && /^https:\/\//i.test(webhookUrl)) {
-    try {
-      const wResp = await fetch(webhookUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        redirect: 'follow',
-        body: JSON.stringify({
-          secret: String(process.env.GMAIL_WEBHOOK_SECRET || 'zyvora_mail_2026'),
-          to: toEmail,
-          subject,
-          html: htmlContent
-        })
-      });
-      const wTxt = await wResp.text();
-      if (wResp.ok && (/"ok"\s*:\s*true/i.test(wTxt) || /SENT/i.test(wTxt))) {
-        console.log(`[Auth] Gmail Apps Script HTTPS ile gercek mail gonderildi -> ${toEmail}`);
-        return { ok: true, delivery: 'gmail_webhook', message: `✅ 6 haneli doğrulama kodu ${toEmail} Gmail gelen kutuna gönderildi!` };
+    const payload = JSON.stringify({
+      secret: String(process.env.GMAIL_WEBHOOK_SECRET || 'zyvora_mail_2026'),
+      to: toEmail,
+      subject,
+      html: htmlContent,
+      plain: plainText
+    });
+    for (const ctype of ['application/json', 'text/plain;charset=utf-8']) {
+      try {
+        const wResp = await fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': ctype, 'Accept': 'application/json, text/plain, */*' },
+          redirect: 'follow',
+          signal: AbortSignal.timeout(15000),
+          body: payload
+        });
+        const finalUrl = String(wResp.url || '');
+        const wTxt = await wResp.text();
+        if (/accounts\.google\.com/i.test(finalUrl) || /ServiceLogin/i.test(wTxt)) {
+          const msg = 'GMAIL_WEBHOOK_URL izin hatasi (Apps Script "Herkes/Anyone" olarak yayinlanmamis)';
+          console.warn('[Auth]', msg);
+          httpsErrors.push(msg);
+          break;
+        }
+        if (wResp.ok && (/"ok"\s*:\s*true/i.test(wTxt) || /\bSENT\b/i.test(wTxt) || /"status"\s*:\s*"ok"/i.test(wTxt))) {
+          mailDiag.lastProvider = 'gmail_webhook';
+          mailDiag.lastError = '';
+          mailDiag.lastOkAt = Date.now();
+          console.log(`[Auth] Gmail Apps Script HTTPS ile gercek mail gonderildi -> ${toEmail}`);
+          return { ok: true, delivery: 'gmail_webhook', message: `✅ 6 haneli doğrulama kodu ${toEmail} Gmail gelen kutuna gönderildi!` };
+        }
+        const snippet = wTxt.replace(/\s+/g, ' ').slice(0, 140);
+        console.warn(`[Auth] GMAIL_WEBHOOK_URL (${ctype}) yaniti:`, wResp.status, snippet);
+        httpsErrors.push(`Webhook HTTP ${wResp.status}: ${snippet}`);
+      } catch (e) {
+        console.warn(`[Auth] GMAIL_WEBHOOK_URL (${ctype}) hatasi:`, e.message);
+        httpsErrors.push(`Webhook err: ${e.message}`);
       }
-      console.warn('[Auth] GMAIL_WEBHOOK_URL yaniti:', wResp.status, wTxt.slice(0, 180));
-    } catch (e) {
-      console.warn('[Auth] GMAIL_WEBHOOK_URL hatasi:', e.message);
     }
   }
   // 2) Brevo HTTPS API (port 443)
@@ -2018,20 +2191,28 @@ async function sendViaHttpsEmailProviders(toEmail, toName, subject, htmlContent)
       const bResp = await fetch('https://api.brevo.com/v3/smtp/email', {
         method: 'POST',
         headers: { 'api-key': brevoKey, 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(15000),
         body: JSON.stringify({
           sender: { name: 'Zyvora Play', email: brevoSender },
           to: [{ email: toEmail, name: toName || 'Oyuncu' }],
           subject,
-          htmlContent
+          htmlContent,
+          textContent: plainText
         })
       });
       if (bResp.ok) {
+        mailDiag.lastProvider = 'brevo_https';
+        mailDiag.lastError = '';
+        mailDiag.lastOkAt = Date.now();
         console.log(`[Auth] Brevo HTTPS ile gercek mail gonderildi -> ${toEmail}`);
         return { ok: true, delivery: 'brevo_https', message: `✅ 6 haneli doğrulama kodu ${toEmail} Gmail gelen kutuna gönderildi!` };
       }
-      console.warn('[Auth] Brevo HTTPS yaniti:', bResp.status, (await bResp.text()).slice(0, 180));
+      const bTxt = (await bResp.text()).slice(0, 180);
+      console.warn('[Auth] Brevo HTTPS yaniti:', bResp.status, bTxt);
+      httpsErrors.push(`Brevo HTTP ${bResp.status}: ${bTxt}`);
     } catch (e) {
       console.warn('[Auth] Brevo HTTPS hatasi:', e.message);
+      httpsErrors.push(`Brevo err: ${e.message}`);
     }
   }
   // 3) Resend HTTPS API (port 443)
@@ -2042,15 +2223,26 @@ async function sendViaHttpsEmailProviders(toEmail, toName, subject, htmlContent)
       const rResp = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: resendFrom, to: [toEmail], subject, html: htmlContent })
+        signal: AbortSignal.timeout(15000),
+        body: JSON.stringify({ from: resendFrom, to: [toEmail], subject, html: htmlContent, text: plainText })
       });
       if (rResp.ok) {
+        mailDiag.lastProvider = 'resend_https';
+        mailDiag.lastError = '';
+        mailDiag.lastOkAt = Date.now();
         console.log(`[Auth] Resend HTTPS ile gercek mail gonderildi -> ${toEmail}`);
         return { ok: true, delivery: 'resend_https', message: `✅ 6 haneli doğrulama kodu ${toEmail} Gmail gelen kutuna gönderildi!` };
       }
+      const rTxt = (await rResp.text()).slice(0, 180);
+      console.warn('[Auth] Resend HTTPS yaniti:', rResp.status, rTxt);
+      httpsErrors.push(`Resend HTTP ${rResp.status}: ${rTxt}`);
     } catch (e) {
       console.warn('[Auth] Resend HTTPS hatasi:', e.message);
+      httpsErrors.push(`Resend err: ${e.message}`);
     }
+  }
+  if (httpsErrors.length) {
+    mailDiag.lastError = httpsErrors.join(' | ').slice(0, 300);
   }
   return null;
 }
@@ -2659,7 +2851,10 @@ async function handleAuthApi(pathname, req, res) {
       hasWebhook: Boolean(String(process.env.GMAIL_WEBHOOK_URL || '').trim()),
       hasBrevo: Boolean(String(process.env.BREVO_API_KEY || '').trim()),
       hasResend: Boolean(String(process.env.RESEND_API_KEY || '').trim()),
-      hasSmtp: Boolean(smtp.user && smtp.pass)
+      hasSmtp: Boolean(smtp.user && smtp.pass),
+      lastProvider: mailDiag.lastProvider || null,
+      lastError: mailDiag.lastError || null,
+      lastOkAt: mailDiag.lastOkAt || 0
     });
   }
 
