@@ -1140,19 +1140,44 @@ async function handleGooglePlayBillingApi(req, res, pathname) {
     if (!purchaseToken || purchaseToken.length < 10) {
       return sendJson(res, 400, { ok: false, error: 'Geçerli Google Play satın alma jetonu (purchaseToken) gerekli.' });
     }
-    if (playPurchasesDb.tokens[purchaseToken]) {
-      return sendJson(res, 409, { ok: false, error: 'Bu satın alma işlemi zaten hesabına tanımlanmış.' });
-    }
 
     const reqPlayerId = String(body.playerId || '').trim();
+    const reqPlayerIdUpper = reqPlayerId.toUpperCase();
     const reqEmail = String(body.email || '').trim().toLowerCase();
     let userRec = token ? await storeGetUserByToken(token) : null;
     if ((!userRec || !userRec.profile) && reqPlayerId) {
       userRec = await storeGetUserByPlayerId(reqPlayerId);
+      if ((!userRec || !userRec.profile) && reqPlayerIdUpper !== reqPlayerId) {
+        userRec = await storeGetUserByPlayerId(reqPlayerIdUpper);
+      }
     }
     if ((!userRec || !userRec.profile) && reqEmail && reqEmail.includes('@')) {
       userRec = await storeGetUserByEmail(reqEmail);
     }
+
+    // Idempotent check: if this purchaseToken was already granted, return 200 OK instead of 409 error
+    if (playPurchasesDb.tokens[purchaseToken]) {
+      const existingRec = playPurchasesDb.tokens[purchaseToken];
+      if (!userRec && existingRec.playerId) {
+        userRec = await storeGetUserByPlayerId(existingRec.playerId);
+      }
+      if (!userRec && existingRec.email) {
+        userRec = await storeGetUserByEmail(existingRec.email);
+      }
+      return sendJson(res, 200, {
+        ok: true,
+        alreadyGranted: true,
+        granted: {
+          productId: item.id,
+          title: item.title,
+          diamonds: item.diamonds,
+          bonusGold: item.bonusGold,
+          grantVipLevel: item.grantVipLevel
+        },
+        profile: userRec && userRec.profile ? userRec.profile : null
+      });
+    }
+
     if (!userRec || !userRec.profile) {
       return sendJson(res, 401, { ok: false, error: 'Satın alma teslimi için aktif oturum bulunamadı.' });
     }
@@ -1161,7 +1186,27 @@ async function handleGooglePlayBillingApi(req, res, pathname) {
     enforceServerVipExpiration(p);
 
     if (item.oneTimeOnly && p.starterPackClaimed) {
-      return sendJson(res, 400, { ok: false, error: 'Bu tek seferlik paket hesabına daha önce tanımlanmış.' });
+      // Idempotent handling for restore retries on already-claimed one-time starter pack
+      playPurchasesDb.tokens[purchaseToken] = {
+        productId,
+        orderId,
+        playerId: p.id || '',
+        email: userRec.email || '',
+        at: Date.now()
+      };
+      savePlayPurchasesDb(playPurchasesDb);
+      return sendJson(res, 200, {
+        ok: true,
+        alreadyGranted: true,
+        granted: {
+          productId: item.id,
+          title: item.title,
+          diamonds: item.diamonds,
+          bonusGold: item.bonusGold,
+          grantVipLevel: item.grantVipLevel
+        },
+        profile: p
+      });
     }
 
     p.diamonds = Math.max(0, Number(p.diamonds || 0)) + item.diamonds;
