@@ -16153,6 +16153,71 @@
       } catch {}
     };
 
+    const ZYVORA_PENDING_PURCHASES_KEY = 'zyvora_pending_play_purchases_v1';
+    let _zyvoraPurchaseLaunchLockAt = 0;
+    const _zyvoraProcessedTokensInSession = new Set();
+
+    function _loadPendingPlayPurchases() {
+      try {
+        const raw = localStorage.getItem(ZYVORA_PENDING_PURCHASES_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch { return []; }
+    }
+
+    function _savePendingPlayPurchases(list) {
+      try {
+        if (!Array.isArray(list) || !list.length) {
+          localStorage.removeItem(ZYVORA_PENDING_PURCHASES_KEY);
+        } else {
+          localStorage.setItem(ZYVORA_PENDING_PURCHASES_KEY, JSON.stringify(list.slice(-15)));
+        }
+      } catch {}
+    }
+
+    function _enqueuePendingPlayPurchase(item) {
+      if (!item || !item.purchaseToken) return;
+      const list = _loadPendingPlayPurchases();
+      if (!list.some(x => x && x.purchaseToken === item.purchaseToken)) {
+        list.push({
+          productId: String(item.productId || ''),
+          purchaseToken: String(item.purchaseToken || ''),
+          orderId: String(item.orderId || ''),
+          at: Date.now()
+        });
+        _savePendingPlayPurchases(list);
+      }
+    }
+
+    function _dequeuePendingPlayPurchase(purchaseToken) {
+      if (!purchaseToken) return;
+      const list = _loadPendingPlayPurchases().filter(x => x && x.purchaseToken !== purchaseToken);
+      _savePendingPlayPurchases(list);
+    }
+
+    function _resolveZyvoraBillingAuth() {
+      let savedAuth = null;
+      try {
+        if (typeof getStoredAuthSession === 'function') savedAuth = getStoredAuthSession();
+      } catch {}
+      if (!savedAuth) {
+        try {
+          const rawA = localStorage.getItem('nerd_auth_session_v41') || sessionStorage.getItem('nerd_auth_session_v41') || localStorage.getItem('zyvora_auth_session') || '';
+          if (rawA) savedAuth = JSON.parse(rawA);
+        } catch {}
+      }
+      const token = (savedAuth && savedAuth.token ? savedAuth.token : '')
+        || (typeof authSession !== 'undefined' && authSession && authSession.token ? authSession.token : '')
+        || (localStorage.getItem('zyvora_auth_token') || '');
+      const reqPlayerId = (typeof profile !== 'undefined' && profile && profile.id ? profile.id : '')
+        || (savedAuth && savedAuth.profile && savedAuth.profile.id ? savedAuth.profile.id : '')
+        || (savedAuth && savedAuth.playerId ? savedAuth.playerId : '');
+      const reqEmail = (savedAuth && savedAuth.email ? savedAuth.email : '')
+        || (typeof authSession !== 'undefined' && authSession && authSession.email ? authSession.email : '')
+        || (typeof profile !== 'undefined' && profile && profile.email ? profile.email : '');
+      return { token: String(token || '').trim(), reqPlayerId: String(reqPlayerId || '').trim(), reqEmail: String(reqEmail || '').trim() };
+    }
+
     window.startZyvoraGooglePlayPurchase = function(productId) {
       if (!window.isZyvoraAndroidBillingAvailable()) {
         showToast('Gerçek parayla Elmas ve VIP paketleri yalnızca Zyvora Play Android uygulamasında Google Play üzerinden satın alınabilir.', 'warn');
@@ -16162,66 +16227,109 @@
         showToast('Bu tek seferlik paket zaten satın alındı!', 'warn');
         return;
       }
+      const now = Date.now();
+      if (now - _zyvoraPurchaseLaunchLockAt < 1500) return;
+      _zyvoraPurchaseLaunchLockAt = now;
       showToast('Google Play ödeme ekranı açılıyor...', 'info');
       try {
         window.ZyvoraAndroid.purchaseProduct(String(productId));
       } catch (e) {
+        _zyvoraPurchaseLaunchLockAt = 0;
         showToast('Google Play ödeme ekranı başlatılamadı.', 'warn');
       }
     };
 
-    window.onZyvoraPurchaseResult = async function(res) {
+    window.onZyvoraPurchaseResult = async function(res, opts = {}) {
       try {
-        if (!res || typeof res !== 'object') return;
+        if (!res || typeof res !== 'object') return false;
+        const silentRestore = Boolean(opts && opts.silentRestore);
         if (res.status === 'cancelled') {
-          showToast('Satın alma işlemi iptal edildi.', 'info');
-          return;
+          _zyvoraPurchaseLaunchLockAt = 0;
+          if (!silentRestore) showToast('Satın alma işlemi iptal edildi.', 'info');
+          return false;
         }
         if (res.status === 'pending') {
-          showToast(res.message || 'Ödeme onay bekliyor. Onaylandığında hesabına otomatik tanımlanacak.', 'info');
-          return;
+          _zyvoraPurchaseLaunchLockAt = 0;
+          if (!silentRestore) showToast(res.message || 'Ödeme onay bekliyor. Onaylandığında hesabına otomatik tanımlanacak.', 'info');
+          return false;
         }
         if (res.status !== 'success') {
+          _zyvoraPurchaseLaunchLockAt = 0;
           const errMsg = String(res.message || '');
-          if (errMsg.includes('teslim onayi basarisiz (2)') || errMsg.includes('onayi basarisiz (2)')) {
-            return;
+          if (
+            errMsg.includes('teslim onayi basarisiz (2)') ||
+            errMsg.includes('onayi basarisiz (2)') ||
+            errMsg.includes('odeme hatasi (7)') ||
+            errMsg.includes('zaten onaylanmis')
+          ) {
+            return false;
           }
-          showToast(errMsg || 'Google Play satın alma başarısız oldu.', 'warn');
-          return;
+          if (!silentRestore) showToast(errMsg || 'Google Play satın alma başarısız oldu.', 'warn');
+          return false;
         }
-        let savedAuth = null;
-        try {
-          const rawA = localStorage.getItem('nerd_auth_session_v41') || sessionStorage.getItem('nerd_auth_session_v41') || localStorage.getItem('zyvora_auth_session') || '';
-          if (rawA) savedAuth = JSON.parse(rawA);
-        } catch {}
-        const token = (typeof getAuthToken === 'function' ? getAuthToken() : '')
-          || (typeof authSession !== 'undefined' && authSession && authSession.token ? authSession.token : '')
-          || (savedAuth && savedAuth.token ? savedAuth.token : '')
-          || (localStorage.getItem('zyvora_auth_token') || '');
-        const reqPlayerId = (typeof profile !== 'undefined' && profile && profile.id ? profile.id : '')
-          || (savedAuth && savedAuth.profile && savedAuth.profile.id ? savedAuth.profile.id : '');
-        const reqEmail = (typeof authSession !== 'undefined' && authSession && authSession.email ? authSession.email : '')
-          || (savedAuth && savedAuth.email ? savedAuth.email : '');
-        const resp = await fetch('/api/billing/google-play/complete', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token ? { 'Authorization': 'Bearer ' + token } : {})
-          },
-          body: JSON.stringify({
-            productId: res.productId,
-            purchaseToken: res.purchaseToken,
-            orderId: res.orderId || '',
-            token,
-            playerId: reqPlayerId,
-            email: reqEmail
-          })
-        });
-        const data = await resp.json();
-        if (!resp.ok || !data || !data.ok) {
-          showToast((data && data.error) || 'Satın alma doğrulaması tamamlanamadı.', 'warn');
-          return;
+
+        const pToken = String(res.purchaseToken || '').trim();
+        if (pToken && _zyvoraProcessedTokensInSession.has(pToken)) {
+          return true;
         }
+
+        const { token, reqPlayerId, reqEmail } = _resolveZyvoraBillingAuth();
+        if (!token && !reqPlayerId && !reqEmail) {
+          _enqueuePendingPlayPurchase(res);
+          return false;
+        }
+
+        let resp = null;
+        let data = null;
+        let lastErr = null;
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          try {
+            resp = await fetch('/api/billing/google-play/complete', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                ...(token ? { 'Authorization': 'Bearer ' + token } : {})
+              },
+              body: JSON.stringify({
+                productId: res.productId,
+                purchaseToken: pToken,
+                orderId: res.orderId || '',
+                token,
+                playerId: reqPlayerId,
+                email: reqEmail
+              })
+            });
+            data = await resp.json().catch(() => null);
+            if (resp.ok && data && data.ok) break;
+            if (resp.status >= 400 && resp.status < 500 && resp.status !== 401 && resp.status !== 408 && resp.status !== 429) {
+              break;
+            }
+          } catch (netErr) {
+            lastErr = netErr;
+          }
+          if (attempt < 3) {
+            await new Promise(r => setTimeout(r, 800 * attempt));
+          }
+        }
+
+        _zyvoraPurchaseLaunchLockAt = 0;
+
+        if (!resp || !resp.ok || !data || !data.ok) {
+          if (!resp || resp.status === 401 || resp.status >= 500 || lastErr) {
+            _enqueuePendingPlayPurchase(res);
+          }
+          if (!silentRestore) {
+            const msg = (data && data.error) ? data.error : 'Bağlantı gecikti; satın alım hesabına otomatik aktarılacak.';
+            showToast(msg, 'warn');
+          }
+          return false;
+        }
+
+        if (pToken) {
+          _zyvoraProcessedTokensInSession.add(pToken);
+          _dequeuePendingPlayPurchase(pToken);
+        }
+
         if (data.profile) {
           Object.assign(profile, data.profile);
           safeSave('nerd_real_profile', profile);
@@ -16230,6 +16338,11 @@
         if (typeof scheduleAccountProfileSync === 'function') scheduleAccountProfileSync();
         try { renderProfileUI(); applyStaffModeUI(); renderVoiceStage(); updateOnlineUI(); broadcastPresence(true); } catch {}
         try { renderEntranceShop(); } catch {}
+
+        if (data.alreadyGranted) {
+          return true;
+        }
+
         if (window.SoundFX && SoundFX.win) SoundFX.win();
         const g = data.granted || {};
         if (g.productId === 'starter_vip3_pack') {
@@ -16237,11 +16350,40 @@
         } else {
           showToast(`💎 +${Number(g.diamonds || 0).toLocaleString('tr-TR')} Elmas ve 🪙 +${Number(g.bonusGold || 0).toLocaleString('tr-TR')} Ekstra Altın hesabına eklendi!`, 'success');
         }
+        return true;
       } catch (err) {
-        showToast('Satın alma sunucuya işlenirken hata oluştu.', 'warn');
+        _zyvoraPurchaseLaunchLockAt = 0;
+        if (res && res.purchaseToken) _enqueuePendingPlayPurchase(res);
+        if (!opts || !opts.silentRestore) {
+          showToast('Satın alma kaydı kuyruğa alındı, bağlantı kurulunca otomatik yüklenecek.', 'warn');
+        }
+        return false;
       }
     };
-    setTimeout(() => { try { window.requestZyvoraPlayPrices(); } catch {} }, 1800);
+
+    window.flushZyvoraPendingPurchases = async function() {
+      const pending = _loadPendingPlayPurchases();
+      if (!pending.length) return;
+      for (const item of pending) {
+        if (!item || !item.purchaseToken) continue;
+        await window.onZyvoraPurchaseResult({
+          status: 'success',
+          productId: item.productId,
+          purchaseToken: item.purchaseToken,
+          orderId: item.orderId || ''
+        }, { silentRestore: true });
+      }
+    };
+
+    setTimeout(() => {
+      try {
+        if (window.ZyvoraAndroid && typeof window.ZyvoraAndroid.onWebReady === 'function') {
+          window.ZyvoraAndroid.onWebReady();
+        }
+      } catch {}
+      try { window.requestZyvoraPlayPrices(); } catch {}
+      try { window.flushZyvoraPendingPurchases(); } catch {}
+    }, 1200);
 
     function renderEntranceShop() {
       updatePurchasesBadges();
@@ -30233,6 +30375,7 @@
       if (onbModal) onbModal.classList.add('hidden');
       try { if (typeof initStreakAndReferralAfterAuth === 'function') initStreakAndReferralAfterAuth(); } catch {}
       try { if (typeof autoClaimVipDailyGold === 'function') setTimeout(() => autoClaimVipDailyGold(true), 450); } catch {}
+      try { if (typeof window.flushZyvoraPendingPurchases === 'function') setTimeout(() => window.flushZyvoraPendingPurchases(), 750); } catch {}
     }
 
     function scheduleAccountProfileSync() {
