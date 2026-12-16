@@ -1208,6 +1208,111 @@ async function handleGooglePlayBillingApi(req, res, pathname) {
     });
   }
 
+  if (req.method === 'POST' && cleanPath === '/api/billing/revenuecat/webhook') {
+    const expectedAuth = String(process.env.REVENUECAT_WEBHOOK_AUTH || '').trim();
+    if (expectedAuth) {
+      const incomingAuth = String(req.headers.authorization || '').trim();
+      const normalizedIncoming = incomingAuth.replace(/^Bearer\s+/i, '');
+      const normalizedExpected = expectedAuth.replace(/^Bearer\s+/i, '');
+      if (!incomingAuth || (incomingAuth !== expectedAuth && normalizedIncoming !== normalizedExpected)) {
+        return sendJson(res, 401, { ok: false, error: 'Geçersiz RevenueCat webhook yetkisi.' });
+      }
+    }
+
+    let body;
+    try { body = await readJsonBody(req, 512 * 1024); } catch { return sendJson(res, 400, { ok: false, error: 'Geçersiz JSON.' }); }
+    const ev = (body && body.event && typeof body.event === 'object') ? body.event : (body || {});
+    const evType = String(ev.type || '').trim().toUpperCase();
+
+    if (evType === 'TEST') {
+      console.log('[RevenueCat Webhook] TEST event received OK');
+      return sendJson(res, 200, { ok: true, received: 'TEST', message: 'Zyvora Play RevenueCat webhook aktif!' });
+    }
+
+    if (evType !== 'NON_RENEWING_PURCHASE' && evType !== 'INITIAL_PURCHASE') {
+      return sendJson(res, 200, { ok: true, ignored: true, type: evType || 'UNKNOWN' });
+    }
+
+    const productId = String(ev.product_id || '').trim();
+    const txId = String(ev.transaction_id || ev.id || '').trim();
+    const appUserId = String(ev.app_user_id || '').trim();
+    const item = GOOGLE_PLAY_CATALOG[productId];
+    if (!item) {
+      console.warn('[RevenueCat Webhook] Unknown productId:', productId);
+      return sendJson(res, 200, { ok: true, ignored: true, reason: 'unknown_product', productId });
+    }
+
+    const rcKey = txId ? `rc:${txId}` : '';
+    const alreadyByOrder = txId && Object.values(playPurchasesDb.tokens || {}).some(t => t && t.orderId && t.orderId === txId);
+    if ((rcKey && playPurchasesDb.tokens[rcKey]) || alreadyByOrder) {
+      return sendJson(res, 200, { ok: true, duplicate: true, transactionId: txId });
+    }
+
+    let userRec = null;
+    if (appUserId) {
+      if (appUserId.includes('@')) {
+        userRec = await storeGetUserByEmail(appUserId);
+      } else {
+        userRec = await storeGetUserByPlayerId(appUserId);
+      }
+    }
+    if (!userRec || !userRec.profile) {
+      console.warn('[RevenueCat Webhook] User not found for app_user_id:', appUserId);
+      return sendJson(res, 200, { ok: true, pending: true, reason: 'user_not_found', appUserId });
+    }
+
+    const p = userRec.profile;
+    enforceServerVipExpiration(p);
+    if (item.oneTimeOnly && p.starterPackClaimed) {
+      return sendJson(res, 200, { ok: true, duplicate: true, reason: 'starter_already_claimed' });
+    }
+
+    p.diamonds = Math.max(0, Number(p.diamonds || 0)) + item.diamonds;
+    p.gold = Math.max(0, Number(p.gold || 0)) + item.bonusGold;
+    if (typeof syncMgCacheExternalGold === 'function' && p.id) syncMgCacheExternalGold(p.id, p.gold);
+    if (item.oneTimeOnly) p.starterPackClaimed = true;
+    if (item.grantVipLevel > 0) {
+      if (Number(p.vipLevel || 0) < item.grantVipLevel) {
+        p.vipLevel = item.grantVipLevel;
+        p.isVip = true;
+        p.vipExpiresAt = Date.now() + VIP_DURATION_MS;
+      } else {
+        p.isVip = true;
+        p.vipExpiresAt = Math.max(Number(p.vipExpiresAt || 0), Date.now()) + VIP_DURATION_MS;
+      }
+    }
+
+    if (rcKey) {
+      playPurchasesDb.tokens[rcKey] = {
+        productId,
+        orderId: txId,
+        playerId: p.id || '',
+        email: userRec.email || '',
+        source: 'revenuecat_webhook',
+        environment: String(ev.environment || ''),
+        at: Date.now()
+      };
+    }
+    playPurchasesDb.history.unshift({
+      productId,
+      title: item.title,
+      orderId: txId,
+      playerId: p.id || '',
+      playerName: p.name || 'Oyuncu',
+      diamonds: item.diamonds,
+      bonusGold: item.bonusGold,
+      grantVipLevel: item.grantVipLevel,
+      source: 'revenuecat_webhook',
+      at: Date.now()
+    });
+    if (playPurchasesDb.history.length > 500) playPurchasesDb.history.length = 500;
+    savePlayPurchasesDb(playPurchasesDb);
+    await storeUpsertUser(userRec);
+
+    console.log(`[RevenueCat Webhook] Credited ${p.id} (${productId}) +${item.diamonds} dia +${item.bonusGold} gold`);
+    return sendJson(res, 200, { ok: true, credited: true, playerId: p.id, productId });
+  }
+
   return sendJson(res, 404, { ok: false, error: 'Bulunamadı.' });
 }
 
@@ -4362,6 +4467,11 @@ if (express && SocketIOServer) {
     handleGooglePlayBillingApi(req, res, p).catch((e) => { console.error('[PlayBilling]', e.message); sendJson(res, 500, { ok: false, error: 'Satın alma doğrulama hatası.' }); });
   });
 
+  app.use('/api/billing/revenuecat', (req, res) => {
+    const p = req.originalUrl.split('?')[0];
+    handleGooglePlayBillingApi(req, res, p).catch((e) => { console.error('[RevenueCat]', e.message); sendJson(res, 500, { ok: false, error: 'RevenueCat webhook hatası.' }); });
+  });
+
   app.use('/api/livekit/token', (req, res) => {
     handleLiveKitTokenApi(req, res);
   });
@@ -5440,7 +5550,7 @@ const activeDamaStates = new Map();
       runSupabaseSelfTest().then((report) => sendJson(res, 200, report)).catch((e) => sendJson(res, 500, { ok: false, error: e.message }));
       return;
     }
-    if (parsedUrl.pathname.startsWith('/api/billing/google-play')) {
+    if (parsedUrl.pathname.startsWith('/api/billing/google-play') || parsedUrl.pathname.startsWith('/api/billing/revenuecat')) {
       handleGooglePlayBillingApi(req, res, parsedUrl.pathname).catch((e) => { console.error('[PlayBilling]', e.message); sendJson(res, 500, { ok: false, error: 'Satın alma doğrulama hatası.' }); });
       return;
     }
