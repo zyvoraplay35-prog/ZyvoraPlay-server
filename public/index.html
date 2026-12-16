@@ -4525,7 +4525,7 @@
   <script>
     (function initZyvoraFreeCdn() {
       const CDN_BASE = 'https://cdn.jsdelivr.net/gh/zyvoraplay35-prog/ZyvoraPlay-server@main/public';
-      const ASSET_PREFIXES = ['/media/', '/gifts/', '/frames/', '/seats/', '/room-bg/', '/vip-icons/', '/level-icons/', '/lobby/', '/sfx/'];
+      const ASSET_PREFIXES = ['/media/', '/gifts/', '/frames/', '/seats/', '/room-bg/', '/vip-icons/', '/level-icons/', '/lobby/', '/sfx/', '/shop/'];
       let cdnEnabled = false;
       const failedPaths = new Set();
 
@@ -13674,7 +13674,7 @@
     // GOOGLE PLAY BILLING 8.3+ WEBVIEW KOPRUSU
     // =========================================================
     window.ZYVORA_PLAY_PRICES = window.ZYVORA_PLAY_PRICES || {};
-    window.ZYVORA_PLAY_SKU_IDS = ['starter_vip3_pack', 'dia_500', 'dia_1200', 'dia_2500', 'dia_5000', 'dia_10000', 'dia_25000'];
+    window.ZYVORA_PLAY_SKU_IDS = ['starter_vip3_pack', 'dia_500', 'dia_1200', 'dia_2500', 'dia_5000', 'dia_10000', 'dia_25000', 'dia_50000', 'dia_75000', 'dia_100000'];
 
     window.isZyvoraAndroidBillingAvailable = function() {
       return Boolean(window.ZyvoraAndroid && typeof window.ZyvoraAndroid.purchaseProduct === 'function');
@@ -13766,7 +13766,7 @@
         if (window.SoundFX && SoundFX.win) SoundFX.win();
         const g = data.granted || {};
         if (g.productId === 'starter_vip3_pack') {
-          showToast('🌟 Yeni Oyuncuya Özel Avantajlı Paket alındı! +3.000 Elmas, +9.000 Altın ve 30 Günlük VIP 10 hesabına tanımlandı!', 'success');
+          showToast('🌟 Yeni Oyuncuya Özel Avantajlı Paket alındı! +7.500 Elmas, +300.000 Altın ve 30 Günlük VIP 10 hesabına tanımlandı!', 'success');
         } else {
           showToast(`💎 +${Number(g.diamonds || 0).toLocaleString('tr-TR')} Elmas ve 🪙 +${Number(g.bonusGold || 0).toLocaleString('tr-TR')} Ekstra Altın hesabına eklendi!`, 'success');
         }
@@ -13903,12 +13903,15 @@
       if (eshopTab === 'diamonds') {
         checkAndEnforceVipExpiration(false);
         const DIAMOND_PACKS = [
-          { id: 'dia_500',   diamonds: 500,   bonusGold: 1000,  priceLabel: '2.99 AZN',  badge: 'BAŞLANGIÇ',  grad: 'from-cyan-900/65 via-[#101c3a] to-[#0b0820]',    border: 'rgba(34,211,238,0.45)' },
-          { id: 'dia_1200',  diamonds: 1200,  bonusGold: 2600,  priceLabel: '6.49 AZN',  badge: 'POPÜLER',    grad: 'from-sky-800/70 via-[#12193e] to-[#0b0820]',     border: 'rgba(56,189,248,0.55)' },
-          { id: 'dia_2500',  diamonds: 2500,  bonusGold: 6000,  priceLabel: '12.99 AZN', badge: '+%20 BONUS', grad: 'from-indigo-800/70 via-[#161542] to-[#0b0820]',  border: 'rgba(129,140,248,0.6)' },
-          { id: 'dia_5000',  diamonds: 5000,  bonusGold: 13500, priceLabel: '24.99 AZN', badge: 'AVANTAJLI',  grad: 'from-violet-800/75 via-[#1e1244] to-[#0b0820]',  border: 'rgba(167,139,250,0.65)' },
-          { id: 'dia_10000', diamonds: 10000, bonusGold: 30000, priceLabel: '44.99 AZN', badge: 'VIP SEÇİM',  grad: 'from-fuchsia-800/75 via-[#251042] to-[#0b0820]', border: 'rgba(232,121,249,0.7)' },
-          { id: 'dia_25000', diamonds: 25000, bonusGold: 85000, priceLabel: '99.99 AZN', badge: 'KRALİYET',   grad: 'from-amber-600/70 via-fuchsia-900/70 to-[#0b0820]', border: 'rgba(251,191,36,0.8)' }
+          { id: 'dia_500',    diamonds: 1000,   bonusGold: 25000,    priceLabel: '2.99 AZN',   badge: 'BAŞLANGIÇ',  grad: 'from-cyan-900/65 via-[#101c3a] to-[#0b0820]',       border: 'rgba(34,211,238,0.45)' },
+          { id: 'dia_1200',   diamonds: 2500,   bonusGold: 75000,    priceLabel: '6.49 AZN',   badge: 'POPÜLER',    grad: 'from-sky-800/70 via-[#12193e] to-[#0b0820]',        border: 'rgba(56,189,248,0.55)' },
+          { id: 'dia_2500',   diamonds: 5500,   bonusGold: 200000,   priceLabel: '12.99 AZN',  badge: '+%20 BONUS', grad: 'from-indigo-800/70 via-[#161542] to-[#0b0820]',     border: 'rgba(129,140,248,0.6)' },
+          { id: 'dia_5000',   diamonds: 12000,  bonusGold: 500000,   priceLabel: '24.99 AZN',  badge: 'AVANTAJLI',  grad: 'from-violet-800/75 via-[#1e1244] to-[#0b0820]',     border: 'rgba(167,139,250,0.65)' },
+          { id: 'dia_10000',  diamonds: 25000,  bonusGold: 1500000,  priceLabel: '44.99 AZN',  badge: 'VIP SEÇİM',  grad: 'from-fuchsia-800/75 via-[#251042] to-[#0b0820]',    border: 'rgba(232,121,249,0.7)' },
+          { id: 'dia_25000',  diamonds: 60000,  bonusGold: 5000000,  priceLabel: '99.99 AZN',  badge: 'KRALİYET',   grad: 'from-amber-700/65 via-fuchsia-900/70 to-[#0b0820]', border: 'rgba(251,191,36,0.75)' },
+          { id: 'dia_50000',  diamonds: 125000, bonusGold: 15000000, priceLabel: '189.99 AZN', badge: 'ELİT VIP',   grad: 'from-rose-700/70 via-purple-950/80 to-[#0b0820]',   border: 'rgba(251,113,133,0.8)' },
+          { id: 'dia_75000',  diamonds: 200000, bonusGold: 30000000, priceLabel: '269.99 AZN', badge: 'SULTAN',     grad: 'from-amber-600/75 via-rose-950/80 to-[#0b0820]',    border: 'rgba(245,158,11,0.88)' },
+          { id: 'dia_100000', diamonds: 300000, bonusGold: 50000000, priceLabel: '339.99 AZN', badge: '👑 İMPARATOR', grad: 'from-amber-500/50 via-[#2a1408] to-[#0d0905]',    border: 'rgba(251,191,36,0.95)', featured: true }
         ];
         grid.innerHTML = '';
         const banner = document.createElement('div');
@@ -13918,38 +13921,44 @@
             <span class="w-11 h-11 rounded-2xl bg-cyan-500/20 border border-cyan-300/60 flex items-center justify-center text-2xl shrink-0">💎</span>
             <div>
               <p class="text-sm font-black text-white">Elmas Paketleri — Her Alımda Ekstra Altın Hediye!</p>
-              <p class="text-[11px] text-cyan-200/90">Paketler 500 Elmas'tan başlar; 500 Elmas alana +1.000 Altın, yüksek paketlerde katlanarak ekstra Altın kazanırsın.</p>
+              <p class="text-[11px] text-cyan-200/90">Paketler 1.000 Elmas'tan 300.000 Elmas'a kadar uzanır; her alımda +25.000'den +50.000.000'a kadar ekstra Altın kazanırsın.</p>
             </div>
           </div>`;
         grid.appendChild(banner);
 
-        // Yeni Oyuncuya Özel Avantajlı Paket (Tek Seferlik — 3.000 Elmas + 9.000 Altın + Otomatik VIP 10 — 14.99 AZN)
+        // Yeni Oyuncuya Özel Avantajlı Paket (Tek Seferlik — 7.500 Elmas + 300.000 Altın + Otomatik VIP 10 — 14.99 AZN)
         const starterClaimed = Boolean(profile.starterPackClaimed);
         const starterCard = document.createElement('div');
         starterCard.className = 'sm:col-span-2 rounded-2xl p-4 bg-gradient-to-br from-amber-600/35 via-fuchsia-900/55 to-[#110826] border-2 flex flex-col justify-between gap-3 transition relative overflow-hidden';
         starterCard.style.borderColor = starterClaimed ? 'rgba(148,163,184,0.45)' : 'rgba(251,191,36,0.9)';
         if (!starterClaimed) starterCard.style.boxShadow = '0 0 28px rgba(251,191,36,0.28)';
         starterCard.innerHTML = `
-          <div class="space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-base font-black text-amber-200 flex items-center gap-1.5"><span>🌟</span><span>Yeni Oyuncuya Özel Avantajlı Paket</span></span>
-              <span class="px-2.5 py-0.5 rounded-full ${starterClaimed ? 'bg-slate-700/70 border border-slate-500/50 text-slate-300' : 'bg-amber-400/25 border border-amber-300/70 text-amber-200'} text-[10px] font-black">${starterClaimed ? '✓ SATIN ALINDI (1/1)' : 'SADECE YENİ OYUNCULARA • TEK SEFERLİK'}</span>
+          <div class="flex flex-col sm:flex-row items-center sm:items-stretch gap-3.5">
+            <div class="relative w-28 h-28 sm:w-32 sm:h-32 shrink-0 rounded-2xl overflow-hidden border-2 border-amber-300/75 bg-[#120826] shadow-[0_0_24px_rgba(251,191,36,0.35)]">
+              <img src="/shop/starter_vip3_pack.webp" alt="Yeni Oyuncu Paketi" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-300 hover:scale-105" />
+              <div class="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/15 rounded-2xl"></div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <div class="rounded-xl px-3 py-2 bg-cyan-500/15 border border-cyan-400/45 flex items-center justify-between">
-                <span class="text-[11px] font-extrabold text-cyan-200">💎 Elmas</span>
-                <span class="text-xs font-black text-white">3.000 💎</span>
+            <div class="flex-1 min-w-0 space-y-2.5 w-full">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-base font-black text-amber-200 flex items-center gap-1.5"><span>🌟</span><span>Yeni Oyuncuya Özel Avantajlı Paket</span></span>
+                <span class="px-2.5 py-0.5 rounded-full ${starterClaimed ? 'bg-slate-700/70 border border-slate-500/50 text-slate-300' : 'bg-amber-400/25 border border-amber-300/70 text-amber-200'} text-[10px] font-black">${starterClaimed ? '✓ SATIN ALINDI (1/1)' : 'SADECE YENİ OYUNCULARA • TEK SEFERLİK'}</span>
               </div>
-              <div class="rounded-xl px-3 py-2 bg-amber-500/15 border border-amber-400/45 flex items-center justify-between">
-                <span class="text-[11px] font-extrabold text-amber-200">🎁 Altın Hediye</span>
-                <span class="text-xs font-black text-amber-300">+9.000 🪙</span>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="rounded-xl px-3 py-2 bg-cyan-500/15 border border-cyan-400/45 flex items-center justify-between">
+                  <span class="text-[11px] font-extrabold text-cyan-200">💎 Elmas</span>
+                  <span class="text-xs font-black text-white">7.500 💎</span>
+                </div>
+                <div class="rounded-xl px-3 py-2 bg-amber-500/15 border border-amber-400/45 flex items-center justify-between">
+                  <span class="text-[11px] font-extrabold text-amber-200">🎁 Altın Hediye</span>
+                  <span class="text-xs font-black text-amber-300">+300.000 🪙</span>
+                </div>
+                <div class="rounded-xl px-3 py-2 bg-fuchsia-500/20 border border-fuchsia-400/55 flex items-center justify-between">
+                  <span class="text-[11px] font-extrabold text-fuchsia-200">👑 Otomatik VIP</span>
+                  <span class="text-xs font-black text-amber-200">VIP 10 (30 Gün)</span>
+                </div>
               </div>
-              <div class="rounded-xl px-3 py-2 bg-fuchsia-500/20 border border-fuchsia-400/55 flex items-center justify-between">
-                <span class="text-[11px] font-extrabold text-fuchsia-200">👑 Otomatik VIP</span>
-                <span class="text-xs font-black text-amber-200">VIP 10 (30 Gün)</span>
-              </div>
+              <p class="text-[11px] text-amber-100/90 leading-snug">Bu paketi satın aldığında <strong>7.500 Elmas</strong>, <strong>300.000 Altın</strong> ve <strong>VIP 10 (Elmas VIP)</strong> hesabına otomatik olarak tanımlanır. Yalnızca yeni başlayan oyuncular için <strong>1 kez</strong> satın alınabilir. Tüm VIP'ler <strong>30 günlüktür</strong>; 30 gün sonunda VIP ve tüm avantajları hesaptan otomatik kaldırılır.</p>
             </div>
-            <p class="text-[11px] text-amber-100/90 leading-snug">Bu paketi satın aldığında <strong>3.000 Elmas</strong>, <strong>9.000 Altın</strong> ve <strong>VIP 10 (Elmas VIP)</strong> hesabına otomatik olarak tanımlanır. Yalnızca yeni başlayan oyuncular için <strong>1 kez</strong> satın alınabilir. Tüm VIP'ler <strong>30 günlüktür</strong>; 30 gün sonunda VIP ve tüm avantajları hesaptan otomatik kaldırılır.</p>
           </div>
           ${starterClaimed
             ? `<button type="button" disabled class="w-full py-2.5 rounded-xl bg-slate-800/90 border border-slate-600/50 text-slate-400 text-xs font-black cursor-not-allowed">✓ Bu Tek Seferlik Paket Zaten Satın Alındı (Tekrar Alınamaz)</button>`
@@ -13966,23 +13975,53 @@
         grid.appendChild(starterCard);
         DIAMOND_PACKS.forEach(pk => {
           const card = document.createElement('div');
-          card.className = `rounded-2xl p-3.5 bg-gradient-to-br ${pk.grad} border flex flex-col justify-between gap-3 transition`;
+          const imgSrc = `/shop/${pk.id}.webp`;
+          const livePrice = (window.ZYVORA_PLAY_PRICES && window.ZYVORA_PLAY_PRICES[pk.id]) || pk.priceLabel;
+          card.className = `${pk.featured ? 'sm:col-span-2 border-2' : 'border'} group rounded-2xl p-3.5 bg-gradient-to-br ${pk.grad} flex flex-col justify-between gap-3 transition duration-200 hover:-translate-y-0.5 relative overflow-hidden`;
           card.style.borderColor = pk.border;
-          card.innerHTML = `
-            <div class="space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-base font-black text-white flex items-center gap-1.5"><span>💎</span><span>${pk.diamonds.toLocaleString('tr-TR')} Elmas</span></span>
-                <span class="px-2 py-0.5 rounded-full bg-cyan-400/20 border border-cyan-300/50 text-cyan-200 text-[9px] font-black">${pk.badge}</span>
+          if (pk.featured) {
+            card.style.boxShadow = '0 0 32px rgba(251,191,36,0.34)';
+            card.innerHTML = `
+              <div class="flex flex-col sm:flex-row items-center gap-4">
+                <div class="relative w-36 h-36 sm:w-40 sm:h-40 shrink-0 rounded-2xl overflow-hidden border-2 border-amber-300/80 bg-[#140929] shadow-[0_0_28px_rgba(251,191,36,0.38)]">
+                  <img src="${imgSrc}" alt="${pk.diamonds.toLocaleString('tr-TR')} Elmas" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                  <div class="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/15 rounded-2xl"></div>
+                </div>
+                <div class="flex-1 min-w-0 w-full space-y-2.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xl font-black text-amber-100 flex items-center gap-1.5 drop-shadow"><span>💎</span><span>${pk.diamonds.toLocaleString('tr-TR')} Elmas</span></span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/80 text-amber-200 text-[10px] font-black tracking-wide">${pk.badge}</span>
+                  </div>
+                  <div class="rounded-xl px-3 py-2.5 bg-amber-500/20 border border-amber-300/60 flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-amber-100">🎁 Ekstra Altın Hediye</span>
+                    <span class="text-sm font-black text-amber-300">+${pk.bonusGold.toLocaleString('tr-TR')} 🪙</span>
+                  </div>
+                  <p class="text-[11px] text-amber-100/85">En yüksek VIP avantajı ve dev altın hazinesi anında hesabına tanımlanır.</p>
+                  <button type="button" class="btn-buy-dia-pack w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-300 via-yellow-300 to-cyan-300 hover:brightness-110 text-slate-950 text-xs font-black transition shadow-lg flex items-center justify-center gap-2">
+                    <span>👑 İmparator Paketini Al</span><span class="px-2.5 py-0.5 rounded-lg bg-slate-950/20 text-[11px]">${livePrice}</span>
+                  </button>
+                </div>
+              </div>`;
+          } else {
+            card.innerHTML = `
+              <div class="space-y-2.5">
+                <div class="relative w-full h-36 sm:h-40 rounded-xl overflow-hidden bg-[#140929] border border-white/10 shadow-inner">
+                  <img src="${imgSrc}" alt="${pk.diamonds.toLocaleString('tr-TR')} Elmas" loading="lazy" decoding="async" class="w-full h-full object-contain bg-[#140929] transition-transform duration-300 group-hover:scale-105" />
+                  <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-sm border border-cyan-300/60 text-cyan-200 text-[9px] font-black tracking-wide shadow">${pk.badge}</span>
+                  <div class="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-black/55 to-transparent"></div>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-base font-black text-white flex items-center gap-1.5"><span>💎</span><span>${pk.diamonds.toLocaleString('tr-TR')} Elmas</span></span>
+                </div>
+                <div class="rounded-xl px-2.5 py-2 bg-amber-500/15 border border-amber-400/45 flex items-center justify-between">
+                  <span class="text-[11px] font-extrabold text-amber-200">🎁 Ekstra Altın</span>
+                  <span class="text-xs font-black text-amber-300">+${pk.bonusGold.toLocaleString('tr-TR')} 🪙</span>
+                </div>
               </div>
-              <div class="rounded-xl px-2.5 py-2 bg-amber-500/15 border border-amber-400/45 flex items-center justify-between">
-                <span class="text-[11px] font-extrabold text-amber-200">🎁 Ekstra Altın Hediye</span>
-                <span class="text-xs font-black text-amber-300">+${pk.bonusGold.toLocaleString('tr-TR')} 🪙</span>
-              </div>
-              <p class="text-[10px] text-slate-300">VIP seviyeleri açmak için Elmas, oyunlara giriş ve hediyeler için ekstra Altın anında hesabına eklenir.</p>
-            </div>
-            <button type="button" class="btn-buy-dia-pack w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 via-sky-400 to-amber-300 hover:brightness-110 text-slate-950 text-xs font-black transition shadow flex items-center justify-center gap-2">
-              <span>💎 Satın Al</span><span class="px-2 py-0.5 rounded-lg bg-slate-950/20 text-[11px]">${(window.ZYVORA_PLAY_PRICES && window.ZYVORA_PLAY_PRICES[pk.id]) || pk.priceLabel}</span>
-            </button>`;
+              <button type="button" class="btn-buy-dia-pack w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 via-sky-400 to-amber-300 hover:brightness-110 text-slate-950 text-xs font-black transition shadow flex items-center justify-center gap-2">
+                <span>💎 Satın Al</span><span class="px-2 py-0.5 rounded-lg bg-slate-950/20 text-[11px]">${livePrice}</span>
+              </button>`;
+          }
           card.querySelector('.btn-buy-dia-pack').addEventListener('click', () => {
             window.startZyvoraGooglePlayPurchase(pk.id);
           });
