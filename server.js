@@ -1144,7 +1144,15 @@ async function handleGooglePlayBillingApi(req, res, pathname) {
       return sendJson(res, 409, { ok: false, error: 'Bu satın alma işlemi zaten hesabına tanımlanmış.' });
     }
 
-    const userRec = token ? await storeGetUserByToken(token) : null;
+    const reqPlayerId = String(body.playerId || '').trim();
+    const reqEmail = String(body.email || '').trim().toLowerCase();
+    let userRec = token ? await storeGetUserByToken(token) : null;
+    if ((!userRec || !userRec.profile) && reqPlayerId) {
+      userRec = await storeGetUserByPlayerId(reqPlayerId);
+    }
+    if ((!userRec || !userRec.profile) && reqEmail && reqEmail.includes('@')) {
+      userRec = await storeGetUserByEmail(reqEmail);
+    }
     if (!userRec || !userRec.profile) {
       return sendJson(res, 401, { ok: false, error: 'Satın alma teslimi için aktif oturum bulunamadı.' });
     }
