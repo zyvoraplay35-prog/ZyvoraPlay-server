@@ -1072,18 +1072,21 @@ const GOOGLE_PLAY_CATALOG = {
   starter_vip3_pack: {
     id: 'starter_vip3_pack',
     title: 'Yeni Oyuncuya Özel Avantajlı Paket',
-    diamonds: 3000,
-    bonusGold: 9000,
+    diamonds: 7500,
+    bonusGold: 300000,
     grantVipLevel: 10,
     oneTimeOnly: true,
     priceLabel: '14.99 AZN'
   },
-  dia_500:   { id: 'dia_500',   title: '500 Elmas Paketi',    diamonds: 500,   bonusGold: 1000,  grantVipLevel: 0, oneTimeOnly: false, priceLabel: '2.99 AZN'  },
-  dia_1200:  { id: 'dia_1200',  title: '1.200 Elmas Paketi',  diamonds: 1200,  bonusGold: 2600,  grantVipLevel: 0, oneTimeOnly: false, priceLabel: '6.49 AZN'  },
-  dia_2500:  { id: 'dia_2500',  title: '2.500 Elmas Paketi',  diamonds: 2500,  bonusGold: 6000,  grantVipLevel: 0, oneTimeOnly: false, priceLabel: '12.99 AZN' },
-  dia_5000:  { id: 'dia_5000',  title: '5.000 Elmas Paketi',  diamonds: 5000,  bonusGold: 13500, grantVipLevel: 0, oneTimeOnly: false, priceLabel: '24.99 AZN' },
-  dia_10000: { id: 'dia_10000', title: '10.000 Elmas Paketi', diamonds: 10000, bonusGold: 30000, grantVipLevel: 0, oneTimeOnly: false, priceLabel: '44.99 AZN' },
-  dia_25000: { id: 'dia_25000', title: '25.000 Elmas Paketi', diamonds: 25000, bonusGold: 85000, grantVipLevel: 0, oneTimeOnly: false, priceLabel: '99.99 AZN' }
+  dia_500:    { id: 'dia_500',    title: '1.000 Elmas Paketi',   diamonds: 1000,   bonusGold: 25000,    grantVipLevel: 0, oneTimeOnly: false, priceLabel: '2.99 AZN'   },
+  dia_1200:   { id: 'dia_1200',   title: '2.500 Elmas Paketi',   diamonds: 2500,   bonusGold: 75000,    grantVipLevel: 0, oneTimeOnly: false, priceLabel: '6.49 AZN'   },
+  dia_2500:   { id: 'dia_2500',   title: '5.500 Elmas Paketi',   diamonds: 5500,   bonusGold: 200000,   grantVipLevel: 0, oneTimeOnly: false, priceLabel: '12.99 AZN'  },
+  dia_5000:   { id: 'dia_5000',   title: '12.000 Elmas Paketi',  diamonds: 12000,  bonusGold: 500000,   grantVipLevel: 0, oneTimeOnly: false, priceLabel: '24.99 AZN'  },
+  dia_10000:  { id: 'dia_10000',  title: '25.000 Elmas Paketi',  diamonds: 25000,  bonusGold: 1500000,  grantVipLevel: 0, oneTimeOnly: false, priceLabel: '44.99 AZN'  },
+  dia_25000:  { id: 'dia_25000',  title: '60.000 Elmas Paketi',  diamonds: 60000,  bonusGold: 5000000,  grantVipLevel: 0, oneTimeOnly: false, priceLabel: '99.99 AZN'  },
+  dia_50000:  { id: 'dia_50000',  title: '125.000 Elmas Paketi', diamonds: 125000, bonusGold: 15000000, grantVipLevel: 0, oneTimeOnly: false, priceLabel: '189.99 AZN' },
+  dia_75000:  { id: 'dia_75000',  title: '200.000 Elmas Paketi', diamonds: 200000, bonusGold: 30000000, grantVipLevel: 0, oneTimeOnly: false, priceLabel: '269.99 AZN' },
+  dia_100000: { id: 'dia_100000', title: '300.000 Elmas Paketi', diamonds: 300000, bonusGold: 50000000, grantVipLevel: 0, oneTimeOnly: false, priceLabel: '339.99 AZN' }
 };
 
 function loadPlayPurchasesDb() {
