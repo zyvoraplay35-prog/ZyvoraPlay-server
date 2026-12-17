@@ -8420,6 +8420,9 @@
             <button id="btn-hero-minigames" type="button" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500/85 via-orange-500/85 to-fuchsia-600/85 hover:brightness-110 border border-amber-300/70 text-white text-xs font-black flex items-center gap-1.5 shadow-[0_0_16px_rgba(245,158,11,0.4)] transition active:scale-95">
               <span>🎰</span><span>Mini Oyunlar</span>
             </button>
+            <button id="btn-hero-clan" type="button" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500/25 via-yellow-500/20 to-amber-600/30 hover:brightness-115 border border-amber-400/55 text-amber-200 text-xs font-extrabold flex items-center gap-1.5 shadow-lg shadow-amber-500/10 transition active:scale-95">
+              <span>🛡️</span><span id="btn-hero-clan-label">Ailəm &amp; Lig</span>
+            </button>
           </div>
         </div>
       </div>
@@ -9620,6 +9623,8 @@
             <button id="voice-room-gift-history-btn" type="button" title="Oda Hediye Geçmişi" class="zy-v228-stat-pill">⭐ 0</button>
             <span id="livekit-hd-badge" class="zy-v228-stat-pill hd-pill">HD</span>
             <button id="btn-room-membership" type="button" class="zy-v228-stat-pill zy-v228-mem-pill">✓ Üyesin</button>
+            <button id="btn-voice-pk-open" type="button" title="Canlı PK Düellosu" class="zy-v228-stat-pill" style="background:linear-gradient(90deg,rgba(220,38,38,.45),rgba(245,158,11,.45),rgba(37,99,235,.45));border-color:rgba(251,191,36,.65);color:#fef08a;font-weight:900;">⚔️ PK</button>
+            <button id="btn-voice-clan-open" type="button" title="Klan / Ailə Merkezi" class="zy-v228-stat-pill" style="background:rgba(245,196,81,.18);border-color:rgba(245,196,81,.55);color:#fde68a;font-weight:800;">🛡️ <span id="voice-clan-pill-text">Ailə</span></button>
           </div>
 
           <button id="voice-room-xp-strip-btn" type="button" title="Oda seviye ve XP ilerlemesini gör" class="zy-v228-xp-capsule">
@@ -9652,6 +9657,59 @@
 
         <!-- VOICE STAGE SHELL (Top Royal Host Seat + 2x4 Circular Seats) -->
         <div id="voice-left-stage-shell" class="lg:col-span-7 vc-studio-shell vc-ref-backdrop rounded-2xl sm:rounded-3xl p-2 sm:p-4 space-y-2.5 sm:space-y-3">
+          <!-- V242: ODA VS ODA PK DAVET BİLDİRİMİ -->
+          <div id="zy-pk-invite-banner" class="hidden rounded-2xl p-2.5 bg-gradient-to-r from-red-950/95 via-[#1c1324]/95 to-blue-950/95 border border-amber-400/65 shadow-xl flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[11px] font-black text-amber-300 truncate">⚔️ Oda vs Oda PK Daveti!</div>
+              <div id="zy-pk-invite-text" class="text-[10px] text-slate-200 truncate">Bir oda düelloya davet ediyor...</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btn-pk-invite-decline" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold text-slate-200">Reddet</button>
+              <button id="btn-pk-invite-accept" type="button" class="px-3 py-1 rounded-lg bg-gradient-to-r from-amber-400 to-yellow-500 text-[#141005] text-[10px] font-black">Kabul Et</button>
+            </div>
+          </div>
+
+          <!-- V242: CANLI PK DÜELLOSU HUD -->
+          <div id="zy-pk-arena-hud" class="hidden rounded-2xl p-2.5 sm:p-3 bg-gradient-to-b from-[#1d1019]/95 via-[#111322]/95 to-[#0b0d17]/95 border border-amber-400/55 shadow-2xl">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-1.5">
+                <span id="zy-pk-mode-badge" class="px-2 py-0.5 rounded-md bg-red-500/25 border border-red-400/45 text-[9px] font-black text-red-200 uppercase tracking-wider">KOLTUK PK</span>
+                <span id="zy-pk-fever-badge" class="hidden px-2 py-0.5 rounded-md bg-amber-500/30 border border-amber-300/70 text-[9px] font-black text-amber-200 animate-pulse">⚡ x2 SON 30 SN!</span>
+              </div>
+              <div class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/75 border border-amber-400/55">
+                <span class="text-[10px]">⏱️</span>
+                <span id="zy-pk-timer" class="text-[11px] font-black text-amber-200 tabular-nums">03:00</span>
+              </div>
+              <button id="btn-zy-pk-end" type="button" class="px-2 py-0.5 rounded-md bg-white/10 hover:bg-red-500/30 border border-white/15 text-[9px] font-bold text-slate-200 transition">Bitir</button>
+            </div>
+            <div class="flex items-center justify-between text-[11px] font-extrabold mb-1">
+              <div class="flex items-center gap-1 text-rose-300 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+                <span id="zy-pk-left-name" class="truncate">Sol Takım</span>
+                <span id="zy-pk-left-score" class="text-white tabular-nums ml-1">0</span>
+              </div>
+              <div class="flex items-center gap-1 text-sky-300 min-w-0">
+                <span id="zy-pk-right-score" class="text-white tabular-nums mr-1">0</span>
+                <span id="zy-pk-right-name" class="truncate">Sağ Takım</span>
+                <span class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>
+              </div>
+            </div>
+            <div id="zy-pk-bar-track" class="relative h-5 rounded-full overflow-hidden bg-slate-900 border border-white/25 flex">
+              <div id="zy-pk-bar-left" class="h-full bg-gradient-to-r from-red-700 via-rose-500 to-amber-400 transition-all duration-300 flex items-center pl-2 text-[9px] font-black text-white" style="width:50%">
+                <span id="zy-pk-left-pct">50%</span>
+              </div>
+              <div id="zy-pk-bar-right" class="h-full bg-gradient-to-l from-blue-700 via-sky-500 to-cyan-400 transition-all duration-300 flex items-center justify-end pr-2 text-[9px] font-black text-white flex-1">
+                <span id="zy-pk-right-pct">50%</span>
+              </div>
+              <div id="zy-pk-spark" class="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 text-sm drop-shadow-[0_0_8px_#fde047]" style="left:50%">⚡</div>
+            </div>
+            <div class="mt-2 grid grid-cols-2 gap-1.5">
+              <button id="btn-zy-pk-gift-left" type="button" class="py-1.5 px-2 rounded-xl bg-rose-600/30 hover:bg-rose-600/45 border border-rose-400/50 text-[10px] font-extrabold text-rose-100 truncate transition">🎁 Sol Tarafa Hediye At</button>
+              <button id="btn-zy-pk-gift-right" type="button" class="py-1.5 px-2 rounded-xl bg-sky-600/30 hover:bg-sky-600/45 border border-sky-400/50 text-[10px] font-extrabold text-sky-100 truncate transition">🎁 Sağ Tarafa Hediye At</button>
+            </div>
+            <div id="zy-pk-last-fx" class="hidden mt-1.5 text-center text-[10px] font-bold text-amber-200 truncate"></div>
+          </div>
+
           <!-- In-App YouTube Cinema Stage (Hidden until opened from Daha Fazla by authorized host/staff) -->
           <div id="voice-youtube-stage" class="hidden rounded-2xl sm:rounded-3xl overflow-hidden bg-[#090516] border border-red-500/55 shadow-[0_0_32px_rgba(239,68,68,0.26)]">
             <div class="px-3 py-2 sm:px-4 sm:py-2.5 bg-gradient-to-r from-red-950/95 via-[#1a0b2e] to-[#0f0820] border-b border-red-500/30 flex items-center justify-between gap-2 flex-wrap">
@@ -39997,6 +40055,21 @@
             }
           };
           window._applyIncomingUnoSync = _handleUnoSync;
+          window.__zyV242Bridge = {
+            getProfile: () => (typeof profile !== 'undefined' ? profile : null),
+            getCurrentRoom: () => (typeof currentRoom !== 'undefined' ? currentRoom : ''),
+            getOnlinePlayers: () => (typeof onlinePlayers !== 'undefined' ? onlinePlayers : null),
+            getRoomMetas: () => (typeof roomMetas !== 'undefined' ? roomMetas : (typeof discoveredRooms !== 'undefined' ? discoveredRooms : null)),
+            adjustGold: (delta) => (typeof adjustMyGold === 'function' ? adjustMyGold(delta) : false),
+            openGiftFor: (targetId, targetName) => {
+              if (typeof openRoomGiftModal === 'function') { openRoomGiftModal(targetId || '', targetName || ''); return true; }
+              if (typeof openGiftModalForPlayer === 'function' && targetId) { openGiftModalForPlayer({ id: targetId, name: targetName || targetId }); return true; }
+              const giftBtn = document.querySelector('#btn-voice-gift, [data-action="open-gift"], #voice-gift-btn');
+              if (giftBtn) { giftBtn.click(); return true; }
+              return false;
+            },
+            notify: (msg) => { if (typeof showToast === 'function') showToast(msg); }
+          };
           socket.on('uno-sync', _handleUnoSync);
           // keep hook active across socket reconnects
         }
@@ -48750,6 +48823,885 @@ ${shareUrl}`;
       <div id="all-gifts-modal-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 overflow-y-auto custom-scroll pr-0.5 flex-1"></div>
     </div>
   </div>
+
+
+  <!-- ========================================================= -->
+  <!-- V242: KLAN (AİLƏ) MERKEZİ & CANLI PK MODALLARI            -->
+  <!-- ========================================================= -->
+
+  <!-- MODAL: PK Kurulumu (Koltuk vs Koltuk / Oda vs Oda) -->
+  <div id="modal-pk-setup" class="fixed inset-0 z-[112] hidden bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-3">
+    <div class="np-panel rounded-3xl max-w-md w-full p-4 sm:p-5 border border-amber-400/50 shadow-2xl space-y-3.5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">⚔️</span>
+          <h3 class="text-sm sm:text-base font-black text-amber-200">Canlı PK Düellosu Başlat</h3>
+        </div>
+        <button id="btn-close-pk-setup" type="button" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button id="pk-tab-seat" type="button" class="p-2.5 rounded-xl border border-amber-400 bg-amber-400/20 text-left transition">
+          <div class="text-xs font-black text-amber-200">🪑 Koltuk vs Koltuk</div>
+          <div class="text-[10px] text-slate-300 mt-0.5">Oda içi 2 koltuk kapışsın</div>
+        </button>
+        <button id="pk-tab-room" type="button" class="p-2.5 rounded-xl border border-white/15 bg-white/5 text-left transition">
+          <div class="text-xs font-black text-slate-200">🏰 Oda vs Oda</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">Başka odaya PK daveti at</div>
+        </button>
+      </div>
+
+      <!-- Seat vs Seat Options -->
+      <div id="pk-setup-seat-fields" class="space-y-2.5">
+        <div>
+          <label class="block text-[11px] font-bold text-rose-300 mb-1">Sol Taraf (Kırmızı/Altın)</label>
+          <select id="pk-select-left" class="w-full rounded-xl bg-slate-900 border border-white/15 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-sky-300 mb-1">Sağ Taraf (Mavi/Safir)</label>
+          <select id="pk-select-right" class="w-full rounded-xl bg-slate-900 border border-white/15 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400"></select>
+        </div>
+      </div>
+
+      <!-- Room vs Room Options -->
+      <div id="pk-setup-room-fields" class="hidden space-y-2.5">
+        <div>
+          <label class="block text-[11px] font-bold text-amber-200 mb-1">Rakip Sesli Oda Seç veya Kodu Yaz</label>
+          <select id="pk-select-target-room" class="w-full rounded-xl bg-slate-900 border border-white/15 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400 mb-2"></select>
+          <input id="pk-input-target-room" type="text" placeholder="Veya Oda Kodu (ör. VIP-100)" class="w-full rounded-xl bg-slate-900 border border-white/15 px-3 py-2 text-xs text-white uppercase focus:outline-none focus:border-amber-400" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-bold text-slate-300 mb-1.5">Düello Süresi (Son 30 sn x2 Bonus)</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button data-pkdur="60" type="button" class="js-v242-pk-dur py-2 rounded-xl border border-white/15 bg-white/5 text-xs font-bold text-slate-300">1 Dakika</button>
+          <button data-pkdur="180" type="button" class="js-v242-pk-dur py-2 rounded-xl border border-amber-400 bg-amber-400/20 text-xs font-black text-amber-200">3 Dakika</button>
+          <button data-pkdur="300" type="button" class="js-v242-pk-dur py-2 rounded-xl border border-white/15 bg-white/5 text-xs font-bold text-slate-300">5 Dakika</button>
+        </div>
+      </div>
+
+      <button id="btn-confirm-v242-pk" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-red-600 via-amber-500 to-blue-600 text-white text-xs font-black tracking-wide shadow-lg hover:brightness-110 transition">
+        🔥 PK DÜELLOSUNU BAŞLAT
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: PK Zafer (Victory) Ekranı -->
+  <div id="modal-pk-victory" class="fixed inset-0 z-[115] hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rounded-3xl max-w-sm w-full p-5 text-center bg-gradient-to-b from-[#2b1e0a] via-[#131624] to-[#0b0d16] border-2 border-amber-400/75 shadow-2xl space-y-3">
+      <div class="text-5xl">🏆</div>
+      <div class="text-[11px] font-black tracking-widest text-amber-300 uppercase">PK DÜELLOSU TAMAMLANDI</div>
+      <h3 id="v242-pk-win-title" class="text-xl font-black text-amber-200">ZAFER!</h3>
+      <p id="v242-pk-win-scores" class="text-xs font-bold text-slate-200">0 — 0</p>
+      <div class="rounded-2xl bg-black/55 border border-amber-400/30 p-3 space-y-1.5 text-left">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-400">👑 Maçın MVP'si</span>
+          <span id="v242-pk-win-mvp" class="font-black text-amber-200">—</span>
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-400">🛡️ Ailə XP Kazancı</span>
+          <span id="v242-pk-win-xp" class="font-black text-emerald-300">+0 XP</span>
+        </div>
+      </div>
+      <button id="btn-close-pk-victory" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-[#141005] text-xs font-black hover:brightness-110 transition">Odaya Dön</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Klan / Ailə (Ailə) Merkezi -->
+  <div id="modal-clan-hub" class="fixed inset-0 z-[110] hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4">
+    <div class="np-panel rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden border border-amber-400/50 shadow-2xl bg-[#0e111b]">
+      <!-- Top Modal Bar -->
+      <div class="px-4 py-3 bg-gradient-to-r from-amber-500/20 via-[#151826] to-amber-500/15 border-b border-amber-400/25 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="clan-hub-crest" class="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-400/50 flex items-center justify-center text-lg shrink-0">🛡️</span>
+          <div class="min-w-0">
+            <h3 id="clan-hub-title" class="text-sm font-black text-amber-100 truncate">Ailə (Klan) Merkezi</h3>
+            <p id="clan-hub-sub" class="text-[10px] text-amber-200/80 truncate">Kendi aileni kur, haftalık ligde zirveye çık!</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-open-clan-create" type="button" class="px-2.5 py-1.5 rounded-xl bg-amber-400 text-[#141005] text-[10px] font-black hover:brightness-110 transition">+ Ailə Kur</button>
+          <button id="btn-close-clan-hub" type="button" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">✕</button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs inside Clan Hub -->
+      <div class="px-3 pt-2.5 pb-2 grid grid-cols-4 gap-1.5 shrink-0 border-b border-white/10">
+        <button data-ctab="chat" type="button" class="js-v242-ctab py-1.5 rounded-xl text-[11px] font-black bg-amber-400 text-[#141005] transition">💬 Sohbet</button>
+        <button data-ctab="members" type="button" class="js-v242-ctab py-1.5 rounded-xl text-[11px] font-bold bg-white/5 text-slate-300 hover:bg-white/10 transition">👥 Üyeler</button>
+        <button data-ctab="ranking" type="button" class="js-v242-ctab py-1.5 rounded-xl text-[11px] font-bold bg-white/5 text-slate-300 hover:bg-white/10 transition">🏆 Lig</button>
+        <button data-ctab="quests" type="button" class="js-v242-ctab py-1.5 rounded-xl text-[11px] font-bold bg-white/5 text-slate-300 hover:bg-white/10 transition">🎯 Görevler</button>
+      </div>
+
+      <!-- Panel: Chat / Browse (when not in clan, shows Browse & Join!) -->
+      <div id="v242-cpanel-chat" class="flex-1 flex flex-col overflow-hidden p-3 space-y-2">
+        <div id="v242-no-clan-browse" class="hidden flex-1 flex flex-col overflow-hidden space-y-2">
+          <div class="p-3 rounded-2xl bg-amber-500/15 border border-amber-400/35 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-black text-amber-200">Henüz bir ailen yok!</div>
+              <div class="text-[10px] text-slate-300">Aşağıdan bir aileye katıl veya 5.000 Altın ile kendi aileni kur.</div>
+            </div>
+            <button id="btn-noclan-create" type="button" class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-400 text-[#141005] text-[10px] font-black">Ailə Kur</button>
+          </div>
+          <input id="v242-clan-search" type="text" placeholder="Aile adı veya [ETİKET] ara..." class="w-full rounded-xl bg-white/5 border border-white/15 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400" />
+          <div id="v242-clan-browse-list" class="flex-1 overflow-y-auto custom-scroll space-y-1.5 pr-0.5"></div>
+        </div>
+
+        <div id="v242-in-clan-chat" class="hidden flex-1 flex flex-col overflow-hidden space-y-2">
+          <div id="v242-clan-announce" class="px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/35 text-[11px] font-semibold text-amber-200">📌 Duyuru yükleniyor...</div>
+          <div id="v242-clan-chat-msgs" class="flex-1 overflow-y-auto custom-scroll space-y-2 pr-0.5 min-h-[210px] max-h-[320px]"></div>
+          <form id="v242-clan-chat-form" class="flex items-center gap-2 pt-1">
+            <input id="v242-clan-chat-input" type="text" placeholder="Ailə sohbetine yaz..." autocomplete="off" class="flex-1 rounded-full bg-white/5 border border-white/15 px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400" />
+            <button type="submit" class="px-4 py-2 rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 text-[#141005] text-xs font-black">Gönder</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Panel: Members & Join Requests -->
+      <div id="v242-cpanel-members" class="hidden flex-1 overflow-y-auto custom-scroll p-3 space-y-2.5">
+        <div id="v242-clan-requests-wrap" class="hidden space-y-1.5">
+          <div class="text-[11px] font-black text-amber-300">📩 Bekleyen Katılım Başvuruları</div>
+          <div id="v242-clan-requests-list" class="space-y-1.5"></div>
+        </div>
+        <div id="v242-clan-members-list" class="space-y-1.5"></div>
+      </div>
+
+      <!-- Panel: Weekly Leaderboard -->
+      <div id="v242-cpanel-ranking" class="hidden flex-1 overflow-y-auto custom-scroll p-3 space-y-3">
+        <div class="p-2.5 rounded-2xl bg-gradient-to-r from-amber-500/20 via-yellow-500/10 to-amber-500/20 border border-amber-400/40 text-center">
+          <div class="text-xs font-black text-amber-200">🏆 Haftalık Ailə Hediye &amp; PK Ligi</div>
+          <div class="text-[10px] text-slate-300 mt-0.5">Oda hediyeleri ve PK zaferleri aileni canlı yükseltir • 1. Aileye Altın Taç Ödülü</div>
+        </div>
+        <div id="v242-clan-ranking-list" class="space-y-1.5"></div>
+      </div>
+
+      <!-- Panel: Quests & Settings -->
+      <div id="v242-cpanel-quests" class="hidden flex-1 overflow-y-auto custom-scroll p-3 space-y-3">
+        <div id="v242-clan-quests-list" class="space-y-2"></div>
+        <div id="v242-clan-settings-box" class="hidden p-3 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+          <div class="text-xs font-black text-amber-200">⚙️ Ailə Yönetimi</div>
+          <input id="v242-edit-announce" type="text" maxlength="120" placeholder="Sabitlenecek aile duyurusu..." class="w-full rounded-xl bg-slate-900 border border-white/15 px-3 py-2 text-xs text-white" />
+          <input id="v242-edit-motto" type="text" maxlength="64" placeholder="Aile sloganı..." class="w-full rounded-xl bg-slate-900 border border-white/15 px-3 py-2 text-xs text-white" />
+          <div class="flex items-center justify-between gap-2">
+            <select id="v242-edit-joinmode" class="rounded-xl bg-slate-900 border border-white/15 px-3 py-2 text-xs text-white">
+              <option value="open">Herkese Açık Katılım</option>
+              <option value="approval">Lider Onaylı Katılım</option>
+            </select>
+            <button id="btn-save-clan-settings" type="button" class="px-4 py-2 rounded-xl bg-amber-400 text-[#141005] text-xs font-black">Kaydet</button>
+          </div>
+        </div>
+        <div id="v242-clan-leave-wrap" class="hidden pt-1">
+          <button id="btn-v242-leave-clan" type="button" class="w-full py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/45 text-rose-200 text-xs font-extrabold">Ailədən Ayrıl</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Yeni Ailə Kur -->
+  <div id="modal-clan-create" class="fixed inset-0 z-[114] hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="np-panel rounded-3xl max-w-md w-full p-4 sm:p-5 border border-amber-400/50 shadow-2xl space-y-3 bg-[#101320]">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm sm:text-base font-black text-amber-200">🛡️ Yeni Ailə (Klan) Kur</h3>
+        <button id="btn-close-clan-create" type="button" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">✕</button>
+      </div>
+      <form id="v242-create-clan-form" class="space-y-3">
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-2">
+            <label class="block text-[10px] font-bold text-slate-300 mb-1">Ailə Adı</label>
+            <input id="v242-new-clan-name" type="text" maxlength="26" required placeholder="ör. QARABAĞ EFSANELERİ" class="w-full rounded-xl bg-slate-900 border border-white/15 px-3 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-300 mb-1">Etiket (2-4)</label>
+            <input id="v242-new-clan-tag" type="text" maxlength="4" required placeholder="AZE" class="w-full rounded-xl bg-slate-900 border border-white/15 px-3 py-2 text-xs font-black uppercase text-amber-300" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-300 mb-1">Slogan</label>
+          <input id="v242-new-clan-motto" type="text" maxlength="64" placeholder="Birlikte zirveye!" class="w-full rounded-xl bg-slate-900 border border-white/15 px-3 py-2 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-300 mb-1">Katılım Ayarı</label>
+          <select id="v242-new-clan-joinmode" class="w-full rounded-xl bg-slate-900 border border-white/15 px-3 py-2 text-xs text-white">
+            <option value="open">Herkese Açık</option>
+            <option value="approval">Lider Onaylı</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-300 mb-1">Ailə Arması</label>
+          <div class="grid grid-cols-6 gap-1.5">
+            <button type="button" data-crest="🦅" class="js-v242-crest h-10 rounded-xl bg-amber-400/25 border border-amber-400 text-lg">🦅</button>
+            <button type="button" data-crest="🐺" class="js-v242-crest h-10 rounded-xl bg-white/5 border border-white/15 text-lg">🐺</button>
+            <button type="button" data-crest="👑" class="js-v242-crest h-10 rounded-xl bg-white/5 border border-white/15 text-lg">👑</button>
+            <button type="button" data-crest="🔥" class="js-v242-crest h-10 rounded-xl bg-white/5 border border-white/15 text-lg">🔥</button>
+            <button type="button" data-crest="🦁" class="js-v242-crest h-10 rounded-xl bg-white/5 border border-white/15 text-lg">🦁</button>
+            <button type="button" data-crest="⚔️" class="js-v242-crest h-10 rounded-xl bg-white/5 border border-white/15 text-lg">⚔️</button>
+          </div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-[#141005] text-xs font-black">
+          🛡️ Ailəyi Kur (5.000 Altın)
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script id="zy-v242-clan-pk-controller">
+  (function () {
+    const CLAN_CREATE_COST = 5000;
+    const st = {
+      myClan: null,
+      tags: {},
+      rankings: [],
+      activeTab: 'chat',
+      selectedCrest: '🦅',
+      pkMode: 'seat',
+      pkDur: 180,
+      pk: null,
+      pendingInvite: null
+    };
+
+    function bridge() { return window.__zyV242Bridge || {}; }
+    function sock() { return window.socket || null; }
+    function me() { return (bridge().getProfile && bridge().getProfile()) || { id: '', name: 'Oyuncu', avatar: '🎮', gold: 0 }; }
+    function curRoom() { return (bridge().getCurrentRoom && bridge().getCurrentRoom()) || ''; }
+    function toast(m) { if (bridge().notify) bridge().notify(m); }
+    function fmt(n) { return Number(n || 0).toLocaleString('tr-TR'); }
+    function esc(s) { return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function norm(s) { return String(s || '').trim().toUpperCase(); }
+
+    window.zyvoraClanTagFor = function (userId) {
+      const info = st.tags[norm(userId)];
+      return info ? `[${info.tag}]` : '';
+    };
+
+    function updateMyClanBadges() {
+      const p = me();
+      const tagInfo = st.myClan ? { tag: st.myClan.tag, crest: st.myClan.crest } : st.tags[norm(p.id)];
+      const pill = document.getElementById('voice-clan-pill-text');
+      const heroLbl = document.getElementById('btn-hero-clan-label');
+      if (pill) pill.textContent = tagInfo ? `[${tagInfo.tag}] Ailə` : 'Ailə';
+      if (heroLbl) heroLbl.textContent = tagInfo ? `[${tagInfo.tag}] Ailəm` : 'Ailəm & Lig';
+    }
+
+    function requestClanState() {
+      const s = sock();
+      if (!s || !s.connected) return;
+      const p = me();
+      s.emit('clan_get_state', { userId: p.id });
+    }
+
+    // ---------- CLAN RENDERING ----------
+    function renderClanHub() {
+      updateMyClanBadges();
+      const c = st.myClan;
+      const title = document.getElementById('clan-hub-title');
+      const sub = document.getElementById('clan-hub-sub');
+      const crest = document.getElementById('clan-hub-crest');
+      const btnCreate = document.getElementById('btn-open-clan-create');
+
+      if (c) {
+        if (title) title.textContent = `[${c.tag}] ${c.name}`;
+        if (sub) sub.textContent = `Seviye ${c.level} • ${(c.members || []).length}/30 Üye • Haftalık ${fmt(c.weeklyXp)} XP`;
+        if (crest) crest.textContent = c.crest || '🛡️';
+        if (btnCreate) btnCreate.classList.add('hidden');
+      } else {
+        if (title) title.textContent = 'Ailə (Klan) Merkezi';
+        if (sub) sub.textContent = 'Bir aileye katıl veya 5.000 Altın ile kendi aileni kur';
+        if (crest) crest.textContent = '🛡️';
+        if (btnCreate) btnCreate.classList.remove('hidden');
+      }
+
+      // Chat vs Browse
+      const noClanBox = document.getElementById('v242-no-clan-browse');
+      const inClanBox = document.getElementById('v242-in-clan-chat');
+      if (noClanBox) noClanBox.classList.toggle('hidden', !!c);
+      if (inClanBox) inClanBox.classList.toggle('hidden', !c);
+
+      if (!c) {
+        renderBrowseClans();
+      } else {
+        const ann = document.getElementById('v242-clan-announce');
+        if (ann) ann.textContent = '📌 ' + (c.announcement || c.motto || 'Hoş geldiniz!');
+        const msgBox = document.getElementById('v242-clan-chat-msgs');
+        if (msgBox) {
+          msgBox.innerHTML = (c.chat || []).map((m) => {
+            if (m.role === 'system') {
+              return `<div class="text-center text-[10px] text-emerald-300/90 py-0.5">${esc(m.text)}</div>`;
+            }
+            const rLbl = m.role === 'leader' ? 'Lider' : (m.role === 'officer' ? 'Yardımcı' : 'Üye');
+            const rCls = m.role === 'leader' ? 'bg-amber-400/25 text-amber-300' : (m.role === 'officer' ? 'bg-sky-400/20 text-sky-300' : 'bg-white/10 text-slate-300');
+            return `<div class="p-2 rounded-2xl bg-black/45 border border-white/10">
+              <div class="flex items-center gap-1.5 mb-0.5">
+                <span class="px-1.5 py-[1px] rounded text-[9px] font-black ${rCls}">${rLbl}</span>
+                <span class="text-[11px] font-bold text-amber-100">${esc(m.userName)}</span>
+              </div>
+              <div class="text-xs text-slate-200 break-words">${esc(m.text)}</div>
+            </div>`;
+          }).join('') || '<div class="text-center text-xs text-slate-400 py-8">Henüz mesaj yok. İlk mesajı sen yaz!</div>';
+          msgBox.scrollTop = msgBox.scrollHeight;
+        }
+      }
+
+      renderClanMembers();
+      renderClanRankings();
+      renderClanQuests();
+    }
+
+    function renderBrowseClans() {
+      const list = document.getElementById('v242-clan-browse-list');
+      if (!list) return;
+      const q = (document.getElementById('v242-clan-search')?.value || '').trim().toLowerCase();
+      const items = (st.rankings || []).filter((c) => !q || c.name.toLowerCase().includes(q) || c.tag.toLowerCase().includes(q));
+      if (!items.length) {
+        list.innerHTML = '<div class="text-center text-xs text-slate-400 py-8">Henüz kurulmuş aile yok. İlk aileni sen kur! 🛡️</div>';
+        return;
+      }
+      list.innerHTML = items.map((c) => `
+        <div class="p-2.5 rounded-2xl bg-black/45 border border-white/10 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/35 flex items-center justify-center text-xl shrink-0">${esc(c.crest)}</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-[1px] rounded bg-amber-400/20 text-amber-300 text-[10px] font-black">[${esc(c.tag)}]</span>
+                <span class="text-xs font-bold text-white truncate">${esc(c.name)}</span>
+              </div>
+              <div class="text-[10px] text-slate-400">Lv.${c.level} • ${c.memberCount}/30 Üye • ${fmt(c.weeklyXp)} XP</div>
+            </div>
+          </div>
+          <button data-joinid="${esc(c.id)}" type="button" class="js-v242-join shrink-0 px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-400/50 text-[10px] font-black text-amber-200">${c.joinMode === 'approval' ? 'Başvur' : 'Katıl'}</button>
+        </div>
+      `).join('');
+      list.querySelectorAll('.js-v242-join').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = me();
+          sock()?.emit('clan_join', { clanId: btn.dataset.joinid, userId: p.id, userName: p.name, userAvatar: p.avatar }, (res) => {
+            if (!res || !res.ok) return toast((res && res.error) || 'Katılınamadı.');
+            if (res.pending) return toast(res.message || 'Başvuru gönderildi!');
+            st.myClan = res.myClan;
+            if (res.rankings) st.rankings = res.rankings;
+            toast('Aileye katıldın!');
+            renderClanHub();
+          });
+        });
+      });
+    }
+
+    function renderClanMembers() {
+      const list = document.getElementById('v242-clan-members-list');
+      const reqWrap = document.getElementById('v242-clan-requests-wrap');
+      const reqList = document.getElementById('v242-clan-requests-list');
+      if (!list) return;
+      const c = st.myClan;
+      if (!c) {
+        if (reqWrap) reqWrap.classList.add('hidden');
+        list.innerHTML = '<div class="text-center text-xs text-slate-400 py-8">Üyeleri görmek için bir aileye katıl.</div>';
+        return;
+      }
+      const p = me();
+      const myRole = ((c.members || []).find((m) => norm(m.id) === norm(p.id)) || {}).role || 'member';
+      const isLeader = myRole === 'leader';
+      const canApprove = isLeader || myRole === 'officer';
+
+      if (reqWrap && reqList) {
+        const reqs = c.requests || [];
+        reqWrap.classList.toggle('hidden', !(canApprove && reqs.length));
+        reqList.innerHTML = reqs.map((r) => `
+          <div class="p-2 rounded-xl bg-amber-500/10 border border-amber-400/35 flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-white truncate">${esc(r.name)}</span>
+            <div class="flex gap-1 shrink-0">
+              <button data-reqid="${esc(r.id)}" data-ok="1" type="button" class="js-v242-req px-2.5 py-1 rounded-lg bg-emerald-500/30 text-emerald-200 text-[10px] font-black">Onayla</button>
+              <button data-reqid="${esc(r.id)}" data-ok="0" type="button" class="js-v242-req px-2.5 py-1 rounded-lg bg-rose-500/25 text-rose-200 text-[10px] font-bold">Reddet</button>
+            </div>
+          </div>`).join('');
+        reqList.querySelectorAll('.js-v242-req').forEach((b) => {
+          b.addEventListener('click', () => {
+            sock()?.emit('clan_handle_request', { userId: p.id, targetId: b.dataset.reqid, approve: b.dataset.ok === '1' }, (res) => {
+              if (res && res.ok && res.myClan) { st.myClan = res.myClan; renderClanHub(); }
+            });
+          });
+        });
+      }
+
+      list.innerHTML = (c.members || []).map((m) => {
+        const rLbl = m.role === 'leader' ? '👑 Lider' : (m.role === 'officer' ? '⭐ Yardımcı' : 'Üye');
+        return `<div class="p-2.5 rounded-2xl bg-black/45 border border-white/10 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full ${m.online ? 'bg-emerald-400' : 'bg-slate-600'} shrink-0"></span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold text-white truncate">${esc(m.name)}</span>
+                <span class="px-1.5 py-[1px] rounded bg-amber-400/15 text-amber-300 text-[9px] font-bold">${rLbl}</span>
+              </div>
+              <div class="text-[10px] text-slate-400">Haftalık: <span class="text-amber-300 font-bold">${fmt(m.weeklyXp)} XP</span></div>
+            </div>
+          </div>
+          ${(isLeader && m.role !== 'leader') ? `<div class="flex gap-1 shrink-0">
+            <button data-mid="${esc(m.id)}" data-act="toggle_officer" type="button" class="js-v242-mact px-2 py-1 rounded-lg bg-white/10 hover:bg-amber-400/25 text-[10px] font-bold text-amber-200">${m.role === 'officer' ? 'Üye Yap' : 'Yardımcı'}</button>
+            <button data-mid="${esc(m.id)}" data-act="kick" type="button" class="js-v242-mact px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-[10px] font-bold text-rose-200">At</button>
+          </div>` : ''}
+        </div>`;
+      }).join('');
+      list.querySelectorAll('.js-v242-mact').forEach((b) => {
+        b.addEventListener('click', () => {
+          sock()?.emit('clan_member_action', { userId: p.id, targetId: b.dataset.mid, action: b.dataset.act }, (res) => {
+            if (res && res.ok && res.myClan) { st.myClan = res.myClan; renderClanHub(); toast('Üye güncellendi.'); }
+          });
+        });
+      });
+    }
+
+    function renderClanRankings() {
+      const list = document.getElementById('v242-clan-ranking-list');
+      if (!list) return;
+      const items = st.rankings || [];
+      if (!items.length) {
+        list.innerHTML = '<div class="text-center text-xs text-slate-400 py-8">Haftalık lig henüz boş. İlk aileni kurup 1. sırayı al! 🏆</div>';
+        return;
+      }
+      const medals = ['🥇', '🥈', '🥉'];
+      list.innerHTML = items.map((c, idx) => {
+        const isMine = st.myClan && st.myClan.id === c.id;
+        return `<div class="p-2.5 rounded-2xl bg-black/50 border ${isMine ? 'border-amber-400/75' : 'border-white/10'} flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-6 text-center text-sm font-black ${idx < 3 ? 'text-amber-300' : 'text-slate-400'}">${medals[idx] || ('#' + (idx + 1))}</span>
+            <span class="text-lg">${esc(c.crest)}</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-[1px] rounded bg-amber-400/20 text-amber-300 text-[10px] font-black">[${esc(c.tag)}]</span>
+                <span class="text-xs font-bold text-white truncate">${esc(c.name)}</span>
+              </div>
+              <div class="text-[10px] text-slate-400">Lv.${c.level} • ${c.memberCount} Üye</div>
+            </div>
+          </div>
+          <div class="text-xs font-black text-amber-200 tabular-nums shrink-0">${fmt(c.weeklyXp)} XP</div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderClanQuests() {
+      const qBox = document.getElementById('v242-clan-quests-list');
+      const setBox = document.getElementById('v242-clan-settings-box');
+      const leaveWrap = document.getElementById('v242-clan-leave-wrap');
+      if (!qBox) return;
+      const c = st.myClan;
+      if (!c) {
+        qBox.innerHTML = '<div class="text-center text-xs text-slate-400 py-8">Görevleri açmak için bir aileye katıl.</div>';
+        if (setBox) setBox.classList.add('hidden');
+        if (leaveWrap) leaveWrap.classList.add('hidden');
+        return;
+      }
+      if (leaveWrap) leaveWrap.classList.remove('hidden');
+      const p = me();
+      const myRole = ((c.members || []).find((m) => norm(m.id) === norm(p.id)) || {}).role || 'member';
+      const canEdit = myRole === 'leader' || myRole === 'officer';
+      if (setBox) {
+        setBox.classList.toggle('hidden', !canEdit);
+        if (canEdit) {
+          const ea = document.getElementById('v242-edit-announce');
+          const em = document.getElementById('v242-edit-motto');
+          const ej = document.getElementById('v242-edit-joinmode');
+          if (ea && !ea.value) ea.value = c.announcement || '';
+          if (em && !em.value) em.value = c.motto || '';
+          if (ej) ej.value = c.joinMode || 'open';
+        }
+      }
+
+      const q = c.quests || { pkWins: 0, giftXp: 0, chatMsgs: 0, claimed: {} };
+      const defs = [
+        { id: 'pk_win', title: 'Canlı PK Düellosu Kazan', cur: q.pkWins || 0, goal: 1, reward: 2500 },
+        { id: 'gift_5k', title: 'Ailece 5.000 Puan Hediye At', cur: q.giftXp || 0, goal: 5000, reward: 1500 },
+        { id: 'chat_5', title: 'Aile Sohbetine 5 Mesaj Yaz', cur: q.chatMsgs || 0, goal: 5, reward: 500 }
+      ];
+      qBox.innerHTML = defs.map((d) => {
+        const claimed = !!(q.claimed && q.claimed[d.id]);
+        const done = d.cur >= d.goal;
+        const pct = Math.min(100, Math.round((d.cur / d.goal) * 100));
+        return `<div class="p-3 rounded-2xl bg-black/45 border ${done && !claimed ? 'border-amber-400/60' : 'border-white/10'}">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-amber-100">${d.title}</div>
+              <div class="text-[10px] text-emerald-300 font-bold">Ödül: +${fmt(d.reward)} Ailə XP</div>
+            </div>
+            ${claimed
+              ? '<span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] font-black">✓ Alındı</span>'
+              : (done
+                  ? `<button data-qid="${d.id}" type="button" class="js-v242-claim px-3 py-1.5 rounded-lg bg-amber-400 text-[#141005] text-[10px] font-black">Ödülü Al</button>`
+                  : `<span class="text-[10px] font-bold text-slate-400 tabular-nums">${fmt(d.cur)}/${fmt(d.goal)}</span>`)}
+          </div>
+          <div class="mt-2 h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full bg-gradient-to-r from-amber-400 to-emerald-400" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join('');
+      qBox.querySelectorAll('.js-v242-claim').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sock()?.emit('clan_quest_claim', { userId: p.id, questId: btn.dataset.qid }, (res) => {
+            if (!res || !res.ok) return toast((res && res.error) || 'Ödül alınamadı.');
+            st.myClan = res.myClan;
+            if (res.rankings) st.rankings = res.rankings;
+            toast(`+${fmt(res.reward)} Ailə XP eklendi!`);
+            renderClanHub();
+          });
+        });
+      });
+    }
+
+    // ---------- PK RENDERING ----------
+    function renderPkHud() {
+      const hud = document.getElementById('zy-pk-arena-hud');
+      const btnHdr = document.getElementById('btn-voice-pk-open');
+      if (!hud) return;
+      const pk = st.pk;
+      if (!pk) {
+        hud.classList.add('hidden');
+        if (btnHdr) btnHdr.textContent = '⚔️ PK';
+        return;
+      }
+      hud.classList.remove('hidden');
+      if (btnHdr) btnHdr.textContent = '⚔️ PK CANLI';
+
+      const m = Math.floor((pk.timeLeft || 0) / 60);
+      const s = (pk.timeLeft || 0) % 60;
+      document.getElementById('zy-pk-mode-badge').textContent = pk.mode === 'room' ? 'ODA VS ODA PK' : 'KOLTUK PK';
+      document.getElementById('zy-pk-fever-badge').classList.toggle('hidden', !pk.fever);
+      document.getElementById('zy-pk-timer').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+
+      const lTag = pk.left.tag ? `[${pk.left.tag}] ` : '';
+      const rTag = pk.right.tag ? `[${pk.right.tag}] ` : '';
+      document.getElementById('zy-pk-left-name').textContent = lTag + pk.left.name;
+      document.getElementById('zy-pk-right-name').textContent = rTag + pk.right.name;
+      document.getElementById('zy-pk-left-score').textContent = fmt(pk.left.score);
+      document.getElementById('zy-pk-right-score').textContent = fmt(pk.right.score);
+
+      const tot = (pk.left.score || 0) + (pk.right.score || 0);
+      const lp = tot > 0 ? Math.max(12, Math.min(88, Math.round((pk.left.score / tot) * 100))) : 50;
+      const rp = 100 - lp;
+      document.getElementById('zy-pk-bar-left').style.width = lp + '%';
+      document.getElementById('zy-pk-left-pct').textContent = lp + '%';
+      document.getElementById('zy-pk-right-pct').textContent = rp + '%';
+      document.getElementById('zy-pk-spark').style.left = lp + '%';
+
+      const fxEl = document.getElementById('zy-pk-last-fx');
+      if (fxEl && pk.lastGiftFx) {
+        fxEl.classList.remove('hidden');
+        fxEl.textContent = `🎁 ${pk.lastGiftFx.fromName} → ${pk.lastGiftFx.side === 'left' ? pk.left.name : pk.right.name} (+${fmt(pk.lastGiftFx.points)}${pk.lastGiftFx.mult > 1 ? ' x2!' : ''})`;
+      }
+    }
+
+    function openPkSetupModal() {
+      const selL = document.getElementById('pk-select-left');
+      const selR = document.getElementById('pk-select-right');
+      const selRoom = document.getElementById('pk-select-target-room');
+      const p = me();
+      const rc = curRoom();
+      const peersMap = bridge().getOnlinePlayers ? bridge().getOnlinePlayers() : null;
+      const candidates = [{ id: p.id, name: p.name + ' (Sen)' }];
+      if (peersMap && typeof peersMap.forEach === 'function') {
+        peersMap.forEach((u) => {
+          if (u && u.id && norm(u.id) !== norm(p.id) && (!rc || norm(u.room) === norm(rc) || norm(u.listenRoom) === norm(rc))) {
+            candidates.push({ id: u.id, name: u.name || u.id });
+          }
+        });
+      }
+      if (candidates.length < 2) candidates.push({ id: 'SEAT_RIVAL', name: 'Rakip Koltuk' });
+      const optsHtml = candidates.map((c) => `<option value="${esc(c.id)}" data-name="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+      if (selL) selL.innerHTML = optsHtml;
+      if (selR) { selR.innerHTML = optsHtml; if (selR.options.length > 1) selR.selectedIndex = 1; }
+
+      if (selRoom) {
+        const rMap = bridge().getRoomMetas ? bridge().getRoomMetas() : null;
+        const rOpts = ['<option value="">Aktif Oda Seç...</option>'];
+        if (rMap && typeof rMap.forEach === 'function') {
+          rMap.forEach((rm, code) => {
+            const cCode = norm(code || (rm && rm.room));
+            if (cCode && cCode !== norm(rc)) {
+              const rName = (rm && rm.meta && rm.meta.name) || cCode;
+              rOpts.push(`<option value="${esc(cCode)}">${esc(rName)} (${esc(cCode)})</option>`);
+            }
+          });
+        }
+        selRoom.innerHTML = rOpts.join('');
+      }
+      document.getElementById('modal-pk-setup')?.classList.remove('hidden');
+    }
+
+    // ---------- EVENT WIRING ----------
+    function wireUI() {
+      const openClan = () => {
+        document.getElementById('modal-clan-hub')?.classList.remove('hidden');
+        requestClanState();
+        renderClanHub();
+      };
+      document.getElementById('btn-hero-clan')?.addEventListener('click', openClan);
+      document.getElementById('btn-voice-clan-open')?.addEventListener('click', openClan);
+      document.getElementById('btn-close-clan-hub')?.addEventListener('click', () => document.getElementById('modal-clan-hub')?.classList.add('hidden'));
+
+      document.querySelectorAll('.js-v242-ctab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          st.activeTab = btn.dataset.ctab;
+          ['chat', 'members', 'ranking', 'quests'].forEach((t) => {
+            document.getElementById('v242-cpanel-' + t)?.classList.toggle('hidden', t !== st.activeTab);
+          });
+          document.querySelectorAll('.js-v242-ctab').forEach((b) => {
+            const on = b.dataset.ctab === st.activeTab;
+            b.className = on
+              ? 'js-v242-ctab py-1.5 rounded-xl text-[11px] font-black bg-amber-400 text-[#141005] transition'
+              : 'js-v242-ctab py-1.5 rounded-xl text-[11px] font-bold bg-white/5 text-slate-300 hover:bg-white/10 transition';
+          });
+          renderClanHub();
+        });
+      });
+
+      document.getElementById('v242-clan-search')?.addEventListener('input', renderBrowseClans);
+
+      // Create Clan Modal
+      const openCreate = () => document.getElementById('modal-clan-create')?.classList.remove('hidden');
+      document.getElementById('btn-open-clan-create')?.addEventListener('click', openCreate);
+      document.getElementById('btn-noclan-create')?.addEventListener('click', openCreate);
+      document.getElementById('btn-close-clan-create')?.addEventListener('click', () => document.getElementById('modal-clan-create')?.classList.add('hidden'));
+
+      document.querySelectorAll('.js-v242-crest').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          st.selectedCrest = btn.dataset.crest;
+          document.querySelectorAll('.js-v242-crest').forEach((b) => {
+            const on = b.dataset.crest === st.selectedCrest;
+            b.className = on
+              ? 'js-v242-crest h-10 rounded-xl bg-amber-400/25 border border-amber-400 text-lg'
+              : 'js-v242-crest h-10 rounded-xl bg-white/5 border border-white/15 text-lg';
+          });
+        });
+      });
+
+      document.getElementById('v242-create-clan-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const p = me();
+        const isStaff = !!(p.isAdmin || p.isOwner || p.isFounder || p.role === 'founder' || p.role === 'admin');
+        if (!isStaff && (Number(p.gold) || 0) < CLAN_CREATE_COST) {
+          return toast(`Aile kurmak için ${fmt(CLAN_CREATE_COST)} Altın gerekli!`);
+        }
+        const payload = {
+          userId: p.id,
+          userName: p.name,
+          userAvatar: p.avatar,
+          name: document.getElementById('v242-new-clan-name')?.value || '',
+          tag: document.getElementById('v242-new-clan-tag')?.value || '',
+          motto: document.getElementById('v242-new-clan-motto')?.value || '',
+          joinMode: document.getElementById('v242-new-clan-joinmode')?.value || 'open',
+          crest: st.selectedCrest
+        };
+        sock()?.emit('clan_create', payload, (res) => {
+          if (!res || !res.ok) return toast((res && res.error) || 'Aile kurulamadı.');
+          if (!isStaff && bridge().adjustGold) bridge().adjustGold(-CLAN_CREATE_COST);
+          st.myClan = res.myClan;
+          if (res.rankings) st.rankings = res.rankings;
+          document.getElementById('modal-clan-create')?.classList.add('hidden');
+          toast(`🛡️ [${res.myClan.tag}] ${res.myClan.name} kuruldu!`);
+          renderClanHub();
+        });
+      });
+
+      document.getElementById('v242-clan-chat-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('v242-clan-chat-input');
+        const txt = (inp?.value || '').trim();
+        if (!txt) return;
+        const p = me();
+        sock()?.emit('clan_chat', { userId: p.id, text: txt }, (res) => {
+          if (res && res.ok) inp.value = '';
+        });
+      });
+
+      document.getElementById('btn-save-clan-settings')?.addEventListener('click', () => {
+        const p = me();
+        sock()?.emit('clan_update', {
+          userId: p.id,
+          announcement: document.getElementById('v242-edit-announce')?.value || '',
+          motto: document.getElementById('v242-edit-motto')?.value || '',
+          joinMode: document.getElementById('v242-edit-joinmode')?.value || 'open'
+        }, (res) => {
+          if (res && res.ok) { st.myClan = res.myClan; renderClanHub(); toast('Aile ayarları kaydedildi.'); }
+        });
+      });
+
+      document.getElementById('btn-v242-leave-clan')?.addEventListener('click', () => {
+        const p = me();
+        sock()?.emit('clan_leave', { userId: p.id }, (res) => {
+          if (res && res.ok) {
+            st.myClan = null;
+            if (res.rankings) st.rankings = res.rankings;
+            toast('Aileden ayrıldın.');
+            renderClanHub();
+          }
+        });
+      });
+
+      // PK Setup & Controls
+      document.getElementById('btn-voice-pk-open')?.addEventListener('click', openPkSetupModal);
+      document.getElementById('btn-close-pk-setup')?.addEventListener('click', () => document.getElementById('modal-pk-setup')?.classList.add('hidden'));
+
+      document.getElementById('pk-tab-seat')?.addEventListener('click', () => {
+        st.pkMode = 'seat';
+        document.getElementById('pk-setup-seat-fields')?.classList.remove('hidden');
+        document.getElementById('pk-setup-room-fields')?.classList.add('hidden');
+        document.getElementById('pk-tab-seat').className = 'p-2.5 rounded-xl border border-amber-400 bg-amber-400/20 text-left transition';
+        document.getElementById('pk-tab-room').className = 'p-2.5 rounded-xl border border-white/15 bg-white/5 text-left transition';
+      });
+      document.getElementById('pk-tab-room')?.addEventListener('click', () => {
+        st.pkMode = 'room';
+        document.getElementById('pk-setup-seat-fields')?.classList.add('hidden');
+        document.getElementById('pk-setup-room-fields')?.classList.remove('hidden');
+        document.getElementById('pk-tab-room').className = 'p-2.5 rounded-xl border border-amber-400 bg-amber-400/20 text-left transition';
+        document.getElementById('pk-tab-seat').className = 'p-2.5 rounded-xl border border-white/15 bg-white/5 text-left transition';
+      });
+
+      document.querySelectorAll('.js-v242-pk-dur').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          st.pkDur = parseInt(btn.dataset.pkdur, 10) || 180;
+          document.querySelectorAll('.js-v242-pk-dur').forEach((b) => {
+            const on = parseInt(b.dataset.pkdur, 10) === st.pkDur;
+            b.className = on
+              ? 'js-v242-pk-dur py-2 rounded-xl border border-amber-400 bg-amber-400/20 text-xs font-black text-amber-200'
+              : 'js-v242-pk-dur py-2 rounded-xl border border-white/15 bg-white/5 text-xs font-bold text-slate-300';
+          });
+        });
+      });
+
+      document.getElementById('btn-confirm-v242-pk')?.addEventListener('click', () => {
+        const rc = curRoom();
+        if (!rc) return toast('Önce bir sesli odaya gir.');
+        const p = me();
+        if (st.pkMode === 'seat') {
+          const selL = document.getElementById('pk-select-left');
+          const selR = document.getElementById('pk-select-right');
+          const leftOpt = selL?.options[selL.selectedIndex];
+          const rightOpt = selR?.options[selR.selectedIndex];
+          sock()?.emit('pk_start_seat', {
+            room: rc,
+            left: { id: leftOpt?.value || p.id, name: (leftOpt?.dataset.name || p.name).replace(' (Sen)', '') },
+            right: { id: rightOpt?.value || 'SEAT_2', name: (rightOpt?.dataset.name || 'Rakip').replace(' (Sen)', '') },
+            durationSec: st.pkDur,
+            startedBy: p.name
+          }, (res) => {
+            if (!res || !res.ok) return toast((res && res.error) || 'PK başlatılamadı.');
+            document.getElementById('modal-pk-setup')?.classList.add('hidden');
+            toast('⚔️ Canlı Koltuk PK başladı!');
+          });
+        } else {
+          const toRoom = (document.getElementById('pk-input-target-room')?.value || document.getElementById('pk-select-target-room')?.value || '').trim().toUpperCase();
+          if (!toRoom) return toast('Rakip oda seç veya oda kodunu yaz.');
+          const roomTitle = document.getElementById('voice-room-title')?.textContent?.trim() || rc;
+          sock()?.emit('pk_invite_room', {
+            fromRoom: rc,
+            fromRoomName: roomTitle,
+            fromHostId: p.id,
+            fromHostName: p.name,
+            toRoom,
+            durationSec: st.pkDur
+          }, (res) => {
+            if (!res || !res.ok) return toast((res && res.error) || 'Davet gönderilemedi.');
+            document.getElementById('modal-pk-setup')?.classList.add('hidden');
+            toast(`⚔️ ${toRoom} odasına PK daveti gönderildi!`);
+          });
+        }
+      });
+
+      document.getElementById('btn-zy-pk-end')?.addEventListener('click', () => {
+        const rc = curRoom();
+        if (rc) sock()?.emit('pk_end', { room: rc });
+      });
+
+      document.getElementById('btn-zy-pk-gift-left')?.addEventListener('click', () => {
+        if (st.pk && bridge().openGiftFor) bridge().openGiftFor(st.pk.left.id, st.pk.left.name);
+      });
+      document.getElementById('btn-zy-pk-gift-right')?.addEventListener('click', () => {
+        if (st.pk && bridge().openGiftFor) bridge().openGiftFor(st.pk.right.id, st.pk.right.name);
+      });
+
+      document.getElementById('btn-pk-invite-accept')?.addEventListener('click', () => {
+        if (!st.pendingInvite) return;
+        const roomTitle = document.getElementById('voice-room-title')?.textContent?.trim() || curRoom();
+        sock()?.emit('pk_respond_invite', { inviteId: st.pendingInvite.id, accept: true, toRoomName: roomTitle });
+        st.pendingInvite = null;
+        document.getElementById('zy-pk-invite-banner')?.classList.add('hidden');
+      });
+      document.getElementById('btn-pk-invite-decline')?.addEventListener('click', () => {
+        if (!st.pendingInvite) return;
+        sock()?.emit('pk_respond_invite', { inviteId: st.pendingInvite.id, accept: false });
+        st.pendingInvite = null;
+        document.getElementById('zy-pk-invite-banner')?.classList.add('hidden');
+      });
+
+      document.getElementById('btn-close-pk-victory')?.addEventListener('click', () => {
+        document.getElementById('modal-pk-victory')?.classList.add('hidden');
+      });
+    }
+
+    function attachSocketListeners() {
+      const s = sock();
+      if (!s || s.__zyV242Bound) return;
+      s.__zyV242Bound = true;
+
+      s.on('clan-state', (d) => {
+        if (!d) return;
+        st.myClan = d.myClan || null;
+        if (d.userClanTags) st.tags = d.userClanTags;
+        if (d.rankings) st.rankings = d.rankings;
+        renderClanHub();
+      });
+      s.on('clan-my-update', (c) => {
+        st.myClan = c || null;
+        renderClanHub();
+      });
+      s.on('clan-tags-update', (tags) => {
+        if (tags) st.tags = tags;
+        updateMyClanBadges();
+      });
+
+      s.on('pk-state', (pk) => {
+        st.pk = pk || null;
+        renderPkHud();
+      });
+      s.on('pk-room-invite', (inv) => {
+        if (!inv) return;
+        st.pendingInvite = inv;
+        const txt = document.getElementById('zy-pk-invite-text');
+        if (txt) txt.textContent = `${inv.fromRoomName} (${inv.fromHostName}) • ${Math.round(inv.durationSec / 60)} dk Oda PK istiyor!`;
+        document.getElementById('zy-pk-invite-banner')?.classList.remove('hidden');
+      });
+      s.on('pk-invite-declined', (d) => {
+        toast(`${(d && d.toRoom) || 'Rakip oda'} PK davetini reddetti.`);
+      });
+      s.on('pk-ended', (res) => {
+        st.pk = null;
+        renderPkHud();
+        if (!res) return;
+        document.getElementById('v242-pk-win-title').textContent =
+          res.winnerSide === 'draw' ? 'BERABERE!' : `ZAFER: ${res.winnerName}!`;
+        document.getElementById('v242-pk-win-scores').textContent =
+          `${res.left.name} ${fmt(res.left.score)}  —  ${fmt(res.right.score)} ${res.right.name}`;
+        document.getElementById('v242-pk-win-mvp').textContent =
+          res.mvp ? `${res.mvp.name} (+${fmt(res.mvp.points)})` : '—';
+        document.getElementById('v242-pk-win-xp').textContent =
+          res.winnerClanXp ? `+${fmt(res.winnerClanXp)} Ailə XP` : '+0 XP';
+        document.getElementById('modal-pk-victory')?.classList.remove('hidden');
+      });
+
+      if (s.connected) requestClanState();
+      s.on('connect', requestClanState);
+    }
+
+    function boot() {
+      wireUI();
+      const poll = setInterval(() => {
+        if (sock()) {
+          attachSocketListeners();
+          clearInterval(poll);
+        }
+      }, 400);
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+    else boot();
+  })();
+  </script>
 
 </body>
 </html>
