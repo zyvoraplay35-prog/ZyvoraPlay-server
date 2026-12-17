@@ -6816,11 +6816,9 @@ function bjIsNatural21(cards) {
 }
 
 function bjFinishDealerAndSettle(session, entry, pid) {
-  const anyAlive = session.hands.some(h => bjHandScore(h.cards) <= 21);
-  if (anyAlive) {
-    while (bjHandScore(session.dealerCards) < 17) {
-      session.dealerCards.push(bjDrawCard(pid));
-    }
+  // v241: Dealer ALWAYS draws to at least 17 (even if player busted > 21)
+  while (bjHandScore(session.dealerCards) < 17) {
+    session.dealerCards.push(bjDrawCard(pid));
   }
   const dScore = bjHandScore(session.dealerCards);
   const dNatural = bjIsNatural21(session.dealerCards);
