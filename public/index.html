@@ -52,7 +52,11 @@
       padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
     }
     body.nard-landscape-active {
-      overflow: hidden;
+      overflow: hidden !important;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       padding-bottom: 0;
     }
     .glass-card {
@@ -104,28 +108,27 @@
     }
     #nard-rotator {
       position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
+      inset: 0;
+      top: 0;
+      left: 0;
+      transform: none;
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
-      width: 100dvw;
+      width: 100vw;
       height: 100dvh;
-      max-width: none;
-      max-height: none;
+      max-width: 100vw;
+      max-height: 100dvh;
       overflow: hidden;
       overscroll-behavior: none;
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
-      transform-origin: center center;
-      will-change: transform;
     }
     #nard-rotator.portrait-rotated {
-      width: 100dvh;
-      height: 100dvw;
-      transform: translate(-50%, -50%) rotate(90deg);
+      width: 100vw;
+      height: 100dvh;
+      transform: none;
     }
 
     .pip-grid {
@@ -8159,7 +8162,7 @@
   <div id="nard-landscape-stage">
     <div id="nard-rotator">
       <!-- Ultra-Sleek Single-Line Landscape HUD Bar (Zero Wrapping on Mobile) -->
-      <div class="px-2.5 h-10 min-h-[40px] max-h-[40px] bg-gradient-to-r from-[#140a04]/95 via-[#1f1007]/95 to-[#140a04]/95 border-b border-amber-700/40 flex items-center justify-between gap-1.5 shrink-0 whitespace-nowrap overflow-x-auto overflow-y-hidden custom-scroll">
+      <div class="px-2 py-1.5 min-h-[40px] bg-gradient-to-r from-[#140a04]/95 via-[#1f1007]/95 to-[#140a04]/95 border-b border-amber-700/40 flex items-center justify-between gap-1.5 flex-wrap shrink-0 w-full max-w-full overflow-x-hidden">
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="btn-nard-minimize" type="button" title="Oyunu Küçült" class="px-2.5 py-1 rounded-lg bg-amber-500/90 hover:bg-amber-400 text-slate-950 text-[11px] font-black flex items-center gap-1 transition shadow">
             <i data-lucide="minimize-2" class="w-3.5 h-3.5"></i><span>Küçült</span>
@@ -9086,7 +9089,7 @@
 
       <!-- Main Felt Table (Interactive High-DPI Canvas) -->
       <div class="relative rounded-3xl overflow-hidden border-[3px] border-[#5b381e] shadow-2xl bg-[#072a1d]">
-        <canvas id="domino-canvas" class="w-full h-[220px] sm:h-[270px] lg:h-[300px] block cursor-pointer touch-manipulation"></canvas>
+        <canvas id="domino-canvas" class="w-full h-[300px] sm:h-[340px] lg:h-[380px] block cursor-pointer touch-manipulation"></canvas>
 
         <!-- Gather / Shuffle Animation Status Banner -->
         <div id="domino-anim-banner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full bg-slate-950/90 border border-amber-400/50 text-amber-300 text-xs font-extrabold shadow-xl flex items-center gap-2 pointer-events-none">
@@ -25843,25 +25846,22 @@
       if (!force && _lastNardWinW && Math.abs(window.innerWidth - _lastNardWinW) < 22 && Math.abs(window.innerHeight - _lastNardWinH) < 22) return;
       _lastNardWinW = window.innerWidth; _lastNardWinH = window.innerHeight;
       const rotator = document.getElementById('nard-rotator');
-      const isPortrait = window.innerHeight > window.innerWidth;
-      rotator.classList.toggle('portrait-rotated', isPortrait);
-      if (isPortrait) {
-        rotator.style.width = window.innerHeight + 'px';
-        rotator.style.height = window.innerWidth + 'px';
-      } else {
-        rotator.style.width = window.innerWidth + 'px';
-        rotator.style.height = window.innerHeight + 'px';
-      }
+      // v239: Never auto-rotate the screen — keep board fixed in the user's current orientation
+      rotator.classList.remove('portrait-rotated');
+      rotator.style.width = window.innerWidth + 'px';
+      rotator.style.height = window.innerHeight + 'px';
 
       const wrap = document.getElementById('nard-canvas-wrap');
-      // Compute logical landscape dimensions inside the wrap
-      const availW = (isPortrait ? window.innerHeight : window.innerWidth) - 16;
-      const availH = (isPortrait ? window.innerWidth : window.innerHeight) - 52;
-      const targetAspect = 1.85; // Authentic wide wooden nard board ratio (matches video!)
+      const wrapRect = wrap ? wrap.getBoundingClientRect() : null;
+      const availW = Math.max(280, Math.floor((wrapRect && wrapRect.width > 120 ? wrapRect.width : window.innerWidth) - 12));
+      const availH = Math.max(200, Math.floor((wrapRect && wrapRect.height > 120 ? wrapRect.height : (window.innerHeight - 88)) - 12));
+      const isPortrait = window.innerHeight > window.innerWidth;
+      // On upright portrait phones use a taller, easy-to-see board aspect so it fills width comfortably without shrinking
+      const targetAspect = isPortrait ? 1.18 : 1.78;
       let cw = availW, ch = cw / targetAspect;
       if (ch > availH) { ch = availH; cw = ch * targetAspect; }
-      cw = Math.max(320, Math.floor(cw));
-      ch = Math.max(180, Math.floor(ch));
+      cw = Math.max(280, Math.floor(cw));
+      ch = Math.max(200, Math.floor(ch));
 
       const dpr = window.devicePixelRatio || 1;
       nardCanvas.width = cw * dpr;
@@ -26502,7 +26502,9 @@
         // 365 Mode 300+ Rule: Once a player reaches 300+, opponent's remaining tiles do NOT add points at round end
         pts = 0;
       } else if (dominoState.ruleMode === '365') {
-        pts = Math.round(rawPips / 5) * 5;
+        pts = (rawPips === 0 && loserCount === 1 && loserHand[0][0] === 0 && loserHand[0][1] === 0)
+          ? 10
+          : (rawPips > 0 ? Math.ceil(rawPips / 5) * 5 : 0);
       } else {
         pts = (rawPips === 0 && loserCount === 1 && loserHand[0][0] === 0 && loserHand[0][1] === 0) ? 10 : rawPips;
       }
@@ -26783,18 +26785,24 @@
           const nextIsDbl = !!(nextTile && nextTile.isDouble);
           const canTurn = !isDbl && !nextIsDbl;
 
-          if (dir === 'right' && stepDir === 'right' && countInSeg >= 5 && canTurn) {
+          const forceTurnV = !isDbl && countInSeg >= 3;
+          const forceTurnH = !isDbl && countInSeg >= 4;
+          if (dir === 'right' && stepDir === 'right' && ((countInSeg >= 3 && canTurn) || forceTurnH)) {
             stepDir = 'bottom'; curX = cx + HALF_SHIFT; curY = cy + h / 2 + G; countInSeg = 0;
-          } else if (dir === 'right' && stepDir === 'bottom' && countInSeg >= 2 && canTurn) {
+          } else if (dir === 'right' && stepDir === 'bottom' && ((countInSeg >= 2 && canTurn) || forceTurnV)) {
             stepDir = 'left'; curX = cx - w / 2 - G; curY = cy + HALF_SHIFT; countInSeg = 0;
-          } else if (dir === 'left' && stepDir === 'left' && countInSeg >= 5 && canTurn) {
+          } else if (dir === 'left' && stepDir === 'left' && ((countInSeg >= 3 && canTurn) || forceTurnH)) {
             stepDir = 'top'; curX = cx - HALF_SHIFT; curY = cy - h / 2 - G; countInSeg = 0;
-          } else if (dir === 'left' && stepDir === 'top' && countInSeg >= 2 && canTurn) {
+          } else if (dir === 'left' && stepDir === 'top' && ((countInSeg >= 2 && canTurn) || forceTurnV)) {
             stepDir = 'right'; curX = cx + w / 2 + G; curY = cy - HALF_SHIFT; countInSeg = 0;
-          } else if (dir === 'top' && stepDir === 'top' && countInSeg >= 3 && canTurn) {
+          } else if (dir === 'top' && stepDir === 'top' && ((countInSeg >= 2 && canTurn) || forceTurnV)) {
             stepDir = 'right'; curX = cx + w / 2 + G; curY = cy - HALF_SHIFT; countInSeg = 0;
-          } else if (dir === 'bottom' && stepDir === 'bottom' && countInSeg >= 3 && canTurn) {
+          } else if (dir === 'top' && stepDir === 'right' && ((countInSeg >= 3 && canTurn) || forceTurnH)) {
+            stepDir = 'bottom'; curX = cx + HALF_SHIFT; curY = cy + h / 2 + G; countInSeg = 0;
+          } else if (dir === 'bottom' && stepDir === 'bottom' && ((countInSeg >= 2 && canTurn) || forceTurnV)) {
             stepDir = 'left'; curX = cx - w / 2 - G; curY = cy + HALF_SHIFT; countInSeg = 0;
+          } else if (dir === 'bottom' && stepDir === 'left' && ((countInSeg >= 3 && canTurn) || forceTurnH)) {
+            stepDir = 'top'; curX = cx - HALF_SHIFT; curY = cy - h / 2 - G; countInSeg = 0;
           }
         };
         armTiles.forEach((t, armIdx) => placeStep(t, false, armIdx));
@@ -26957,8 +26965,8 @@
       layout.items.forEach(expand);
       validDirs.forEach(d => { if (layout.slots[d]) expand(layout.slots[d]); });
 
-      const pad = 28;
-      const scale = Math.min(1.08, (W - pad * 2) / Math.max(100, maxX - minX), (H - pad * 2) / Math.max(80, maxY - minY));
+      const pad = 12;
+      const scale = Math.min(1.18, (W - pad * 2) / Math.max(96, maxX - minX), (H - pad * 2) / Math.max(76, maxY - minY));
       const offsetX = W / 2 - ((minX + maxX) / 2) * scale;
       const offsetY = H / 2 - ((minY + maxY) / 2) * scale;
 
