@@ -7804,6 +7804,36 @@
     box-shadow: 0 0 14px rgba(245, 196, 81, 0.28) !important;
   }
 </style>
+
+  <style id="zy-v244-ultra-css">
+    /* V244 Ultra High-Graphics Gold & Obsidian PK + Ailə Upgrade */
+    #zy-pk-arena-hud {
+      background: linear-gradient(155deg, rgba(38,28,16,.94) 0%, rgba(15,17,28,.96) 55%, rgba(9,11,18,.98) 100%) !important;
+      border: 1px solid rgba(248,204,88,.55) !important;
+      box-shadow: 0 12px 32px rgba(0,0,0,.72), inset 0 1px 0 rgba(255,240,179,.28) !important;
+    }
+    #zy-pk-bar-track {
+      border: 1px solid rgba(255,224,130,.52) !important;
+      box-shadow: 0 0 16px rgba(245,196,81,.22), inset 0 2px 6px rgba(0,0,0,.85) !important;
+    }
+    #zy-pk-bar-left {
+      background: linear-gradient(90deg, #7f1d1d 0%, #e11d48 46%, #f59e0b 90%, #fef08a 100%) !important;
+      box-shadow: 0 0 14px rgba(244,63,94,.55) !important;
+    }
+    #zy-pk-bar-right {
+      background: linear-gradient(270deg, #1e3a8a 0%, #0284c7 46%, #22d3ee 90%, #cffafe 100%) !important;
+      box-shadow: 0 0 14px rgba(14,165,233,.55) !important;
+    }
+    #modal-clan-hub > div,
+    #modal-pk-setup > div,
+    #modal-pk-victory > div {
+      border: 1.5px solid rgba(248,204,88,.55) !important;
+      box-shadow: 0 24px 70px rgba(0,0,0,.88), inset 0 1px 0 rgba(255,242,178,.28) !important;
+    }
+    #zy-pk-spark {
+      filter: drop-shadow(0 0 10px #fde047) !important;
+    }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- Preloaded Zero-Latency Audio for Bakü Alev Kuleleri Gift -->
@@ -9592,7 +9622,11 @@
               <button id="voice-room-level-badge" type="button" title="Oda Seviye ve XP Bilgisi" class="zy-v228-room-lv-tag">Lv.0</button>
             </div>
             <div class="zy-v228-room-title-box">
-              <h2 id="voice-room-title" title="Oda profilini gör" class="zy-v228-room-title">ZYVORA ROYAL LOUNGE</h2>
+              <div class="zy-v244-moved-stats flex items-center gap-1 min-w-0 flex-nowrap overflow-x-auto" style="scrollbar-width:none;">
+                <h2 id="voice-room-title" title="Oda profilini gör" class="zy-v228-room-title shrink-0">ZYVORA ROYAL LOUNGE</h2>
+                <button id="voice-room-pop-badge" type="button" title="Oda Popülerliği ve XP Detayları" class="zy-v228-stat-pill shrink-0" style="padding:1px 6px;font-size:9px;background:linear-gradient(135deg,rgba(239,68,68,.32),rgba(185,28,28,.48));border-color:rgba(252,165,165,.55);color:#ffe4e6;font-weight:900;">🔥 0</button>
+                <button id="voice-room-gift-history-btn" type="button" title="Oda Hediye Geçmişi" class="zy-v228-stat-pill shrink-0" style="padding:1px 6px;font-size:9px;background:linear-gradient(135deg,rgba(245,196,81,.30),rgba(180,118,12,.48));border-color:rgba(253,224,71,.65);color:#fef3c7;font-weight:900;">⭐ 0</button>
+              </div>
               <div class="zy-v228-room-subline">
                 <span class="zy-v228-hd-dot"></span>
                 <span id="zy-v228-room-code-sub">ID: VIP-999 • VIP Oda</span> <button id="voice-room-clan-inline-badge" type="button" class="hidden ml-1 px-1.5 py-[0.5px] rounded bg-amber-500/25 border border-amber-400/65 text-[9px] font-black text-amber-200 align-middle"></button>
@@ -9619,8 +9653,8 @@
 
         <div class="zy-v228-header-row-2">
           <div class="zy-v228-stat-pills">
-            <button id="voice-room-pop-badge" type="button" title="Oda Popülerliği ve XP Detayları" class="zy-v228-stat-pill">🔥 0</button>
-            <button id="voice-room-gift-history-btn" type="button" title="Oda Hediye Geçmişi" class="zy-v228-stat-pill">⭐ 0</button>
+            
+            
             <span id="livekit-hd-badge" class="zy-v228-stat-pill hd-pill">HD</span>
             <button id="btn-room-membership" type="button" class="zy-v228-stat-pill zy-v228-mem-pill">✓ Üyesin</button>
             <button id="btn-voice-pk-open" type="button" title="Canlı PK Düellosu" class="zy-v228-stat-pill" style="background:linear-gradient(90deg,rgba(220,38,38,.45),rgba(245,158,11,.45),rgba(37,99,235,.45));border-color:rgba(251,191,36,.65);color:#fef08a;font-weight:900;">⚔️ PK</button>
@@ -11179,6 +11213,21 @@
           <div class="flex gap-2">
             <button type="button" id="btn-settings-room-open" class="flex-1 py-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/45 text-emerald-200 text-xs font-black transition">🟢 Odayı Aç</button>
             <button type="button" id="btn-settings-room-close" class="flex-1 py-2 rounded-xl bg-rose-600/30 hover:bg-rose-600/50 border border-rose-400/50 text-rose-200 text-xs font-black transition">🚫 Odayı Kapat</button>
+          </div>
+        </div>
+
+        <!-- V244: Oda Koltuk Sayısı (Sadece Oda Sahibi ve Yöneticisi) -->
+        <div id="settings-room-seat-count-wrap" class="rounded-2xl p-3 bg-[#0c0820]/90 border border-amber-400/35 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-extrabold text-amber-200">🪑 Oda Koltuk Sayısı</p>
+            <span id="settings-seat-count-label" class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/45 text-amber-200 text-[10px] font-black">9 Koltuk</span>
+          </div>
+          <p class="text-[10px] text-slate-400">Sadece oda sahibi ve yöneticiler koltuk sayısını değiştirebilir.</p>
+          <div id="settings-seat-count-btns" class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-seatcount="8" class="js-room-seat-cnt-btn py-2 rounded-xl bg-white/5 border border-white/15 text-xs font-bold text-slate-200 hover:border-amber-400/50 transition">8</button>
+            <button type="button" data-seatcount="9" class="js-room-seat-cnt-btn py-2 rounded-xl bg-amber-400/25 border border-amber-400 text-xs font-black text-amber-200 transition">9</button>
+            <button type="button" data-seatcount="16" class="js-room-seat-cnt-btn py-2 rounded-xl bg-white/5 border border-white/15 text-xs font-bold text-slate-200 hover:border-amber-400/50 transition">16</button>
+            <button type="button" data-seatcount="21" class="js-room-seat-cnt-btn py-2 rounded-xl bg-white/5 border border-white/15 text-xs font-bold text-slate-200 hover:border-amber-400/50 transition">21</button>
           </div>
         </div>
 
@@ -19081,12 +19130,14 @@
       const sel = document.getElementById('gift-recipient-select');
       const targetId = sel ? sel.value : '';
       const peers = getRoomPeers().filter(p => !isUserBlocked(p.id));
+      // V244: Toplu hediyede izleyici modunda (voiceSeat === -1) olanları sayma; sadece koltukta oturanlara gönder!
+      const seatedPeers = peers.filter(p => typeof p.voiceSeat === 'number' && p.voiceSeat >= 0);
       const isAll = targetId === '__ALL__';
-      const targets = isAll ? peers : (targetId ? peers.filter(p => normRoom(p.id) === normRoom(targetId)) : []);
+      const targets = isAll ? seatedPeers : (targetId ? peers.filter(p => normRoom(p.id) === normRoom(targetId)) : []);
       const gift = getGiftById(selectedGiftId);
       const unitPrice = gift ? getVipDiscountedPrice(gift.price) : 0;
       const qty = Math.max(1, Math.min(999999, Math.floor(Number(selectedGiftQty) || 1)));
-      const recipientCount = isAll ? peers.length : (targets.length > 0 ? 1 : 0);
+      const recipientCount = isAll ? seatedPeers.length : (targets.length > 0 ? 1 : 0);
       // Toplu hediyede tek havuz maliyeti alınır ve bonus altın odadaki tüm oyunculara eşit bölünür
       const totalPrice = isAll ? (unitPrice * qty) : (unitPrice * qty * Math.max(1, recipientCount));
       return { isAll, targetId, peers, targets, recipientCount, gift, unitPrice, qty, totalPrice };
@@ -20997,6 +21048,10 @@
       const passEl = document.getElementById('settings-room-password-input');
       if (passEl) passEl.value = m.password || '';
       window.pendingSettingsRoomClosed = !!m.isClosed;
+      window.pendingSettingsSeatCount = [8, 9, 16, 21].includes(Number(m.seatCount)) ? Number(m.seatCount) : 9;
+      const _scWrap = document.getElementById('settings-room-seat-count-wrap');
+      if (_scWrap) _scWrap.classList.toggle('hidden', !_isStaffForSeats);
+      if (typeof window.__zySyncSeatCountUI === 'function') window.__zySyncSeatCountUI(window.pendingSettingsSeatCount);
       const clLbl = document.getElementById('settings-room-closed-label');
       if (clLbl) {
         clLbl.textContent = window.pendingSettingsRoomClosed ? '🚫 Oda Kapalı' : '🟢 Oda Açık';
@@ -23912,6 +23967,11 @@
       broadcastPresence();
     }
 
+    function getRoomSeatLimit(roomCode) {
+      const m = ensureRoomMeta(roomCode || currentRoom);
+      const sc = Number(m && m.seatCount);
+      return [8, 9, 16, 21].includes(sc) ? sc : 9;
+    }
     function renderVoiceStage() {
       if (typeof updateFloatingVoiceBubble === 'function') updateFloatingVoiceBubble();
       const _ownerPill = document.getElementById('voice-room-owner-pill');
@@ -23931,7 +23991,12 @@
       grid.innerHTML = '';
       if (hostSlot) hostSlot.innerHTML = '';
 
-      const TOTAL_VOICE_SEATS = 9; // Seat 0 = Top Royal Host Throne + Seats 1..8 = 2x4 Circular Grid
+      const TOTAL_VOICE_SEATS = (typeof getRoomSeatLimit === 'function') ? getRoomSeatLimit(currentRoom) : 9;
+      if (grid) {
+        if (TOTAL_VOICE_SEATS >= 21) grid.className = 'relative grid grid-cols-5 gap-y-2.5 gap-x-1 sm:gap-2.5 px-0.5';
+        else if (TOTAL_VOICE_SEATS >= 16) grid.className = 'relative grid grid-cols-5 gap-y-2.5 gap-x-1 sm:gap-3 px-0.5';
+        else grid.className = 'relative grid grid-cols-4 gap-y-3 gap-x-2 sm:gap-4 px-1';
+      }
       const _roomMetaObj = ensureRoomMeta(currentRoom);
       const _activeSeatStyle = (_roomMetaObj && _roomMetaObj.seatStyle) ? _roomMetaObj.seatStyle : 'simple_clean';
       const _isSimpleSeat = (_activeSeatStyle === 'simple_clean');
@@ -32347,7 +32412,7 @@
         if (myVoiceSeat === -1) {
           const occupied = new Set(getRoomPeers().map(p => p.voiceSeat).filter(s => typeof s === 'number' && s >= 0));
           let free = 0;
-          for (let i = 0; i < 9; i++) { if (!occupied.has(i)) { free = i; break; } }
+          for (let i = 0; i < getRoomSeatLimit(currentRoom); i++) { if (!occupied.has(i)) { free = i; break; } }
           moveToVoiceSeat(free);
         } else {
           moveToVoiceSeat(-1);
@@ -33155,12 +33220,12 @@
         const t = activePlayerActionTarget;
         if (!t || !canEditRoom(currentRoom, profile.id)) return;
         const m = ensureRoomMeta(currentRoom);
-        const occupied = new Set(getRoomPeers().map(p => p.voiceSeat).filter(s => s >= 0 && s < 9));
-        if (myVoiceSeat >= 0 && myVoiceSeat < 9) occupied.add(myVoiceSeat);
+        const occupied = new Set(getRoomPeers().map(p => p.voiceSeat).filter(s => s >= 0 && s < getRoomSeatLimit(currentRoom)));
+        if (myVoiceSeat >= 0 && myVoiceSeat < getRoomSeatLimit(currentRoom)) occupied.add(myVoiceSeat);
         const lockedEmpty = (m.lockedSeats || []).filter(si => !occupied.has(si));
         let targetSeat = lockedEmpty.length > 0 ? lockedEmpty[0] : -1;
         if (targetSeat === -1) {
-          for (let i = 0; i < 9; i++) { if (!occupied.has(i)) { targetSeat = i; break; } }
+          for (let i = 0; i < getRoomSeatLimit(currentRoom); i++) { if (!occupied.has(i)) { targetSeat = i; break; } }
         }
         if (targetSeat === -1) {
           showToast('Davet edilecek boş koltuk kalmadı!', 'warn');
@@ -33261,6 +33326,8 @@
         const newPass = (document.getElementById('settings-room-password-input')?.value || '').trim();
         m.password = newPass;
         m.isClosed = !!window.pendingSettingsRoomClosed;
+        const _nextSc = Number(window.pendingSettingsSeatCount);
+        if ([8, 9, 16, 21].includes(_nextSc)) m.seatCount = _nextSc;
         m.updatedAt = Date.now();
         safeSave('nerd_room_directory', roomDirectory);
         sendNet('room_meta', { room: c, meta: m, action: 'edit_room' });
@@ -33270,6 +33337,7 @@
         if (cb) cb.classList.toggle('hidden', !m.isClosed);
         if (normRoom(currentRoom) === c) {
           applyVoiceRoomBackground(m.roomBg || 'zyvora_default', m.roomBgConfig, m.customRoomBg || '');
+          if (typeof renderVoiceStage === 'function') renderVoiceStage();
         }
         updateRoomMembershipUI();
         appendChat('Sistem', `Oda ayarları güncellendi: ${m.name}${m.password ? ' • 🔒 Şifreli' : ''}${m.isClosed ? ' • 🚫 Kapalı' : ''}`, true);
@@ -48872,8 +48940,16 @@ ${shareUrl}`;
 
       <div class="grid grid-cols-2 gap-2">
         <button id="pk-tab-seat" type="button" class="p-2.5 rounded-xl border border-amber-400 bg-amber-400/20 text-left transition">
-          <div class="text-xs font-black text-amber-200">🪑 Koltuk vs Koltuk</div>
-          <div class="text-[10px] text-slate-300 mt-0.5">Oda içi 2 koltuk kapışsın</div>
+          <div class="text-xs font-black text-amber-200">🪑 1 vs 1 Koltuk</div>
+          <div class="text-[10px] text-slate-300 mt-0.5">2 oyuncu birebir kapışsın</div>
+        </button>
+        <button id="pk-tab-6v6" type="button" class="p-2.5 rounded-xl border border-white/15 bg-white/5 text-left transition">
+          <div class="text-xs font-black text-slate-200">🔥 6 vs 6 Takım</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">Koltuklar 2 dev takıma bölünür</div>
+        </button>
+        <button id="pk-tab-8v8" type="button" class="p-2.5 rounded-xl border border-white/15 bg-white/5 text-left transition">
+          <div class="text-xs font-black text-slate-200">⚡ 8 vs 8 Dev Arena</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">Tüm oda Kırmızı vs Mavi</div>
         </button>
         <button id="pk-tab-room" type="button" class="p-2.5 rounded-xl border border-white/15 bg-white/5 text-left transition">
           <div class="text-xs font-black text-slate-200">🏰 Oda vs Oda</div>
@@ -49152,7 +49228,7 @@ ${shareUrl}`;
 
       if (c) {
         if (title) title.textContent = `[${c.tag}] ${c.name}`;
-        if (sub) sub.textContent = `Seviye ${c.level} • ${(c.members || []).length}/30 Üye • Haftalık ${fmt(c.weeklyXp)} XP${c.roomName ? ' • 🏰 ' + c.roomName : ''}`;
+        if (sub) sub.textContent = `Seviye ${c.level} • ${(c.members || []).length}/1.000 Üye • Haftalık ${fmt(c.weeklyXp)} XP${c.roomName ? ' • 🏰 ' + c.roomName : ''}`;
         if (crest) crest.textContent = c.crest || '🛡️';
         if (btnCreate) btnCreate.classList.add('hidden');
       } else {
@@ -49216,7 +49292,7 @@ ${shareUrl}`;
                 <span class="px-1.5 py-[1px] rounded bg-amber-400/20 text-amber-300 text-[10px] font-black">[${esc(c.tag)}]</span>
                 <span class="text-xs font-bold text-white truncate">${esc(c.name)}</span>
               </div>
-              <div class="text-[10px] text-slate-400">Lv.${c.level} • ${c.memberCount}/30 Üye • ${fmt(c.weeklyXp)} XP</div>
+              <div class="text-[10px] text-slate-400">Lv.${c.level} • ${c.memberCount}/1.000 Üye • ${fmt(c.weeklyXp)} XP</div>
             </div>
           </div>
           <button data-joinid="${esc(c.id)}" type="button" class="js-v242-join shrink-0 px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-400/50 text-[10px] font-black text-amber-200">${c.joinMode === 'approval' ? 'Başvur' : 'Katıl'}</button>
