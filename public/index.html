@@ -1175,6 +1175,23 @@
     #voice-studio-grid.yt-cinema-mode #voice-left-stage-shell .vc-wave-banner {
       display: none !important;
     }
+    /* v238: Mini Games GPU & layout containment performance boost */
+    #mg-roulette-zones,
+    .mg-rzone,
+    #mg-roulette-live-players {
+      contain: layout style;
+    }
+    .mg-fly-chip {
+      will-change: transform, opacity;
+    }
+    @media (max-width: 1023px) {
+      #modal-minigame-shell .backdrop-blur-md,
+      #modal-minigame-shell .backdrop-blur-sm,
+      #modal-minigame-shell .backdrop-blur {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+      }
+    }
     /* v237: Strict mobile containment & compact cinema sizing for YouTube Oda Sineması */
     #voice-studio-grid,
     #voice-cinema-main-col,
@@ -44590,13 +44607,41 @@ ${shareUrl}`;
       function getMyGold() {
         return Math.max(0, Math.floor(Number((typeof profile !== 'undefined' && profile) ? profile.gold : 0) || 0));
       }
+      let _mgProfileSaveTimer = null;
+      let _mgProfileDirty = false;
+      function flushMgProfileSaveNow() {
+        if (_mgProfileSaveTimer) { clearTimeout(_mgProfileSaveTimer); _mgProfileSaveTimer = null; }
+        if (!_mgProfileDirty || typeof profile === 'undefined' || !profile) return;
+        _mgProfileDirty = false;
+        try { if (typeof safeSave === 'function') safeSave('nerd_real_profile', profile, true); } catch {}
+      }
+      function scheduleMgProfileSave() {
+        _mgProfileDirty = true;
+        if (_mgProfileSaveTimer) clearTimeout(_mgProfileSaveTimer);
+        _mgProfileSaveTimer = setTimeout(flushMgProfileSaveNow, 900);
+      }
+      function syncLightweightGoldText() {
+        const gStr = getMyGold().toLocaleString('tr-TR');
+        const pg = document.getElementById('profile-gold');
+        if (pg) pg.textContent = gStr;
+        const tg = document.getElementById('top-gold');
+        if (tg) tg.textContent = gStr;
+      }
+      document.addEventListener('visibilitychange', () => { if (document.hidden) flushMgProfileSaveNow(); });
+      window.addEventListener('pagehide', flushMgProfileSaveNow);
+
       function setExactMyGold(exactGold) {
         if (typeof profile === 'undefined' || !profile) return;
         const g = Math.max(0, Math.floor(Number(exactGold) || 0));
+        if (profile.gold === g) { refreshWalletDisplay(); return; }
         profile.gold = g;
         window._lastMgGoldMutationAt = Date.now();
-        try { if (typeof safeSave === 'function') safeSave('nerd_real_profile', profile, true); } catch {}
-        try { if (typeof renderProfileUI === 'function') renderProfileUI(); } catch {}
+        scheduleMgProfileSave();
+        if (!shellOpen) {
+          try { if (typeof renderProfileUI === 'function') renderProfileUI(); } catch {}
+        } else {
+          syncLightweightGoldText();
+        }
         refreshWalletDisplay();
         if (typeof updateCrashActionBtn === 'function') updateCrashActionBtn();
       }
@@ -44604,11 +44649,15 @@ ${shareUrl}`;
         if (typeof profile === 'undefined' || !profile) return;
         profile.gold = Math.max(0, Math.floor((Number(profile.gold) || 0) + delta));
         window._lastMgGoldMutationAt = Date.now();
-        try { if (typeof safeSave === 'function') safeSave('nerd_real_profile', profile, true); } catch {}
+        scheduleMgProfileSave();
         if (!skipHttpSync) {
           try { if (typeof syncGoldToAuthServer === 'function') syncGoldToAuthServer(); } catch {}
         }
-        try { if (typeof renderProfileUI === 'function') renderProfileUI(); } catch {}
+        if (!shellOpen) {
+          try { if (typeof renderProfileUI === 'function') renderProfileUI(); } catch {}
+        } else {
+          syncLightweightGoldText();
+        }
         refreshWalletDisplay();
       }
       function refreshWalletDisplay() {
@@ -45094,9 +45143,15 @@ ${shareUrl}`;
       }
 
       const ROUL_ZONE_LABEL = { zero: '0', d1: '1-12', d2: '13-24', d3: '25-36', red: 'Kırmızı', black: 'Siyah', odd: 'Tek', even: 'Çift' };
+      let _roulLivePlSig = '';
       function renderRouletteLivePlayers() {
         const el = document.getElementById('mg-roulette-live-players');
         if (!el) return;
+        const sig = roul.phase === 'result'
+          ? 'R:' + (roul.topWinners || []).slice(0, 8).map(w => `${w.name}:${w.win}`).join('|')
+          : 'P:' + (roul.livePlayers || []).slice(0, 15).map(p => `${p.playerId || p.name}:${p.totalBet || 0}`).join('|');
+        if (sig === _roulLivePlSig) return;
+        _roulLivePlSig = sig;
         if (roul.phase === 'result' && Array.isArray(roul.topWinners) && roul.topWinners.length) {
           el.innerHTML = roul.topWinners.slice(0, 8).map(w => {
             const av = (typeof renderAvatarInnerHtml === 'function')
@@ -45144,6 +45199,7 @@ ${shareUrl}`;
       function animateFlyingChipToZone(zone, amount, isMine, targetX, targetY) {
         try {
           if (!shellOpen || activeTab !== 'roulette') return;
+          if (document.querySelectorAll('.mg-fly-chip').length >= 5) return;
           const box = document.querySelector(`#mg-roulette-zones .mg-rzone[data-zone="${zone}"]`);
           if (!box) return;
           const dstRect = box.getBoundingClientRect();
@@ -45272,6 +45328,7 @@ ${shareUrl}`;
           return;
         }
         const isOnline = typeof socket !== 'undefined' && socket && socket.connected;
+        const isFirstBetThisRound = Object.keys(roul.myBets || {}).length === 0;
         mgAudio.playChipClick();
         adjustMyGold(-amt, isOnline);
         roul.myBets[zone] = (roul.myBets[zone] || 0) + amt;
@@ -45285,12 +45342,13 @@ ${shareUrl}`;
           roul.zoneChips[zone].push({ id: 'loc_' + (roul.localChipSeq++), zone, amount: amt, playerId: pid, x: tx, y: ty });
         }
         if (isOnline) {
+          const rawAvPhoto = (isFirstBetThisRound && profile && typeof profile.avatarPhoto === 'string' && profile.avatarPhoto.length < 48000) ? profile.avatarPhoto : '';
           socket.emit('mg_roulette_bet', {
             token: getMyAuthToken(),
             playerId: pid,
             name: profile ? profile.name : 'Oyuncu',
             avatar: profile ? profile.avatar : '🎮',
-            avatarPhoto: profile ? (profile.avatarPhoto || '') : '',
+            avatarPhoto: rawAvPhoto,
             zone,
             amount: amt
           });
@@ -45883,8 +45941,14 @@ ${shareUrl}`;
             }
           }
           if (Array.isArray(d.livePlayers)) roul.livePlayers = d.livePlayers;
-          renderRouletteLivePlayers();
-          renderRouletteZones();
+          if (!window._roulUiRaf) {
+            window._roulUiRaf = requestAnimationFrame(() => {
+              window._roulUiRaf = 0;
+              if (!shellOpen || activeTab !== 'roulette') return;
+              renderRouletteLivePlayers();
+              renderRouletteZones();
+            });
+          }
         });
         socket.on('mg-roulette-spin', (d) => {
           if (!d) return;
@@ -45939,13 +46003,28 @@ ${shareUrl}`;
       }
 
       let rafId = 0;
+      let _mgLastWatchdogAt = 0;
+      let _mgLastRoulIdleDrawAt = 0;
       function tickLoop(perfNow) {
         if (!shellOpen) { rafId = 0; return; }
-        tickOfflineFallbackIfNeeded();
-        if (activeTab === 'crash') drawCrashCanvas(perfNow);
-        else if (activeTab === 'roulette') drawRouletteCanvas(perfNow);
-        else if (activeTab === 'zar' && typeof drawZarFrame === 'function') drawZarFrame(perfNow);
-        else if (activeTab === 'kazi' && typeof drawKaziFrame === 'function') drawKaziFrame(perfNow);
+        if (!document.hidden) {
+          if (perfNow - _mgLastWatchdogAt >= 350) {
+            _mgLastWatchdogAt = perfNow;
+            tickOfflineFallbackIfNeeded();
+          }
+          if (activeTab === 'crash') {
+            drawCrashCanvas(perfNow);
+          } else if (activeTab === 'roulette') {
+            if (roul.phase === 'spinning' || (perfNow - _mgLastRoulIdleDrawAt >= 33)) {
+              _mgLastRoulIdleDrawAt = perfNow;
+              drawRouletteCanvas(perfNow);
+            }
+          } else if (activeTab === 'zar' && typeof drawZarFrame === 'function') {
+            drawZarFrame(perfNow);
+          } else if (activeTab === 'kazi' && typeof drawKaziFrame === 'function') {
+            drawKaziFrame(perfNow);
+          }
+        }
         rafId = requestAnimationFrame(tickLoop);
       }
 
@@ -46030,6 +46109,8 @@ ${shareUrl}`;
         document.getElementById('modal-minigame-shell')?.classList.add('hidden');
         shellOpen = false;
         window._mgShellOpen = false;
+        flushMgProfileSaveNow();
+        try { if (typeof renderProfileUI === 'function') renderProfileUI(); } catch {}
         if ((hasActiveCrash || hasActiveRoul) && typeof showToast === 'function') {
           showToast('🎮 Oyunun arka planda devam ediyor! Kazanırsan altının hesabına otomatik eklenecek.');
         }
@@ -48417,10 +48498,21 @@ ${shareUrl}`;
             }
           }
         }
+        let _dustLastFrame = 0;
+        window.addEventListener('resize', () => { if (!screenVoice.classList.contains('hidden')) resize(); }, { passive: true });
         function tick(now) {
           rafId = 0;
           if (screenVoice.classList.contains('hidden')) return;
-          resize();
+          if (document.hidden || window._mgShellOpen) {
+            rafId = requestAnimationFrame(tick);
+            return;
+          }
+          if (now - _dustLastFrame < 42) {
+            rafId = requestAnimationFrame(tick);
+            return;
+          }
+          _dustLastFrame = now;
+          if (canvas.width < 10 || canvas.height < 10) resize();
           const w = canvas.width, h = canvas.height;
           ctx.clearRect(0, 0, w, h);
           const t = (now || 0) * 0.001;
