@@ -9091,6 +9091,12 @@
       <div class="relative rounded-3xl overflow-hidden border-[3px] border-[#5b381e] shadow-2xl bg-[#072a1d]">
         <canvas id="domino-canvas" class="w-full h-[300px] sm:h-[340px] lg:h-[380px] block cursor-pointer touch-manipulation"></canvas>
 
+        <!-- v240: 2'li / 3'lü / 4'lü Çoklu Qoşa Tıklanabilir Bildirim Butonu -->
+        <button id="btn-domino-multi-qosa" type="button" class="hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 z-30 max-w-[94%] px-3.5 py-2 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-400 hover:brightness-110 active:scale-95 text-slate-950 text-[11px] sm:text-xs font-black shadow-[0_0_24px_rgba(251,191,36,0.75)] border-2 border-white/75 flex items-center justify-center gap-1.5 whitespace-nowrap transition animate-pulse cursor-pointer">
+          <span>⚡</span>
+          <span id="domino-multi-qosa-text">2'li Qoşa Düş! (+20 Puan)</span>
+        </button>
+
         <!-- Gather / Shuffle Animation Status Banner -->
         <div id="domino-anim-banner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full bg-slate-950/90 border border-amber-400/50 text-amber-300 text-xs font-extrabold shadow-xl flex items-center gap-2 pointer-events-none">
           <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
@@ -26385,6 +26391,175 @@
       }
     }
 
+    // v240: Domino 365 — 2'li / 3'lü / 4'lü Çoklu Qoşa (Çift Taş) Aynı Anda Düşme Motoru
+    function _checkDominoSpinnerActivation(st) {
+      if (!st || st.ruleMode !== '365' || st.spinner || !st.center) return null;
+      if (st.center.isDouble && st.arms.left.length > 0 && st.arms.right.length > 0) {
+        return { loc: 'center', idx: -1, val: st.center.a };
+      }
+      for (const armName of ['left', 'right']) {
+        const arr = st.arms[armName];
+        for (let i = 0; i < arr.length - 1; i++) {
+          if (arr[i].isDouble) return { loc: armName, idx: i, val: arr[i].out };
+        }
+      }
+      return null;
+    }
+
+    function findBestDominoMultiQosaCombo(st, player) {
+      if (!st || st.ruleMode !== '365' || st.phase !== 'playing' || st.roundWinner || !st.center) return null;
+      const hand = (st.hands && st.hands[player]) ? st.hands[player] : [];
+      const openEnds = getDominoOpenEnds(st);
+      if (hand.length < 2 || openEnds.length < 2) return null;
+
+      // Collect all double (qoşa) tiles in hand that match at least one open end
+      const doubles = [];
+      for (let i = 0; i < hand.length; i++) {
+        const t = hand[i];
+        if (t && t[0] === t[1]) {
+          const matchingDirs = openEnds.filter(e => e.val === t[0]).map(e => e.dir);
+          if (matchingDirs.length > 0) {
+            doubles.push({ idx: i, val: t[0], dirs: matchingDirs });
+          }
+        }
+      }
+      if (doubles.length < 2) return null;
+
+      let best = null;
+      const usedDirs = new Set();
+      const chosen = [];
+
+      function dfs(startIdx) {
+        if (chosen.length >= 2) {
+          // Simulate placing all chosen qoşa tiles simultaneously
+          const sim = {
+            ruleMode: '365',
+            center: st.center,
+            spinner: st.spinner ? { ...st.spinner } : null,
+            arms: {
+              left: st.arms.left.slice(),
+              right: st.arms.right.slice(),
+              top: st.arms.top.slice(),
+              bottom: st.arms.bottom.slice()
+            }
+          };
+          for (const c of chosen) {
+            sim.arms[c.dir].push({ in: c.val, out: c.val, isDouble: true });
+          }
+          const sp = _checkDominoSpinnerActivation(sim);
+          if (sp) sim.spinner = sp;
+          const sum = computeDominoEndsSum(sim);
+          if (sum > 0 && sum % 5 === 0) {
+            const rank = chosen.length * 10000 + sum;
+            if (!best || rank > best.rank) {
+              best = {
+                rank,
+                count: chosen.length,
+                points: sum,
+                combo: chosen.map(c => ({ idx: c.idx, val: c.val, dir: c.dir }))
+              };
+            }
+          }
+        }
+        if (chosen.length >= 4) return;
+        for (let i = startIdx; i < doubles.length; i++) {
+          const d = doubles[i];
+          for (const dir of d.dirs) {
+            if (usedDirs.has(dir)) continue;
+            usedDirs.add(dir);
+            chosen.push({ idx: d.idx, val: d.val, dir });
+            dfs(i + 1);
+            chosen.pop();
+            usedDirs.delete(dir);
+            break; // One distinct open end of the same value gives identical pip sum
+          }
+        }
+      }
+      dfs(0);
+      return best;
+    }
+
+    function playDominoMultiQosaCombo(player) {
+      if (typeof isSpectatingLiveGame !== 'undefined' && isSpectatingLiveGame) { showToast('👁️ Canlı izleyici modundasın — taş oynayamazsın.', 'info'); return; }
+      if (!dominoState || dominoState.phase !== 'playing' || dominoState.roundWinner) return;
+      const best = findBestDominoMultiQosaCombo(dominoState, player);
+      if (!best || !best.combo || best.combo.length < 2) return;
+
+      // Place all 2/3/4 qoşa tiles onto their matched open ends simultaneously
+      let lastKey = dominoState.lastPlacedKey;
+      for (const step of best.combo) {
+        dominoState.arms[step.dir].push({ in: step.val, out: step.val, isDouble: true });
+        lastKey = `${step.dir}-${dominoState.arms[step.dir].length - 1}`;
+      }
+      // Remove played tiles from hand (descending index order)
+      const idxsDesc = best.combo.map(c => c.idx).sort((a, b) => b - a);
+      for (const idx of idxsDesc) {
+        dominoState.hands[player].splice(idx, 1);
+      }
+      dominoState.passes = 0;
+
+      // Check Telefon (spinner) activation
+      const newSpinner = _checkDominoSpinnerActivation(dominoState);
+      if (newSpinner) {
+        dominoState.spinner = newSpinner;
+        spawnDominoPopup(`📞 TELEFON [${newSpinner.val}-${newSpinner.val}]!`, '#38bdf8');
+      }
+
+      dominoState.starterTile = null;
+      dominoState.starterReason = null;
+      dominoState.lastPlacedKey = lastKey;
+      domLastPlaceAnim = { born: performance.now(), dur: 420, key: lastKey };
+      domSelectedIdx = null;
+      domBazarOpen = false;
+      SoundFX.domino();
+      startDominoAnimLoop();
+
+      // Award points (always adds on top of 365; round continues until hand empties or locks!)
+      const tilesDesc = best.combo.map(c => `${c.val}/${c.val}`).join(' + ');
+      const earned = best.points;
+      dominoState.score[player] = (dominoState.score[player] || 0) + earned;
+      dominoState.lastScoreEvent = {
+        player,
+        pts: earned,
+        sum: earned,
+        text: `⚡ Oyuncu ${player} ${best.count}'li Qoşa (${tilesDesc}) ile +${earned} puan yazdı!`
+      };
+      SoundFX.win();
+      spawnDominoPopup(`⚡ ${best.count}'Lİ QOŞA! +${earned} PUAN!`, '#fbbf24');
+      flashScoreDelta(player, earned);
+      showToast(`⚡ ${best.count}'li Qoşa (${tilesDesc}) düştü! +${earned} Puan Yazıldı!`, 'success');
+
+      if (dominoState.hands[player].length === 0) {
+        finishDominoRound(player, 'emptied');
+        return;
+      }
+
+      dominoState.turn = player === 1 ? 2 : 1;
+      renderDomino();
+      if (gameMode === 'online') sendNet('domino_sync', { room: currentRoom, game: 'domino', state: dominoState });
+    }
+
+    function updateDominoMultiQosaBanner(mySeat, isMyTurn) {
+      const btn = document.getElementById('btn-domino-multi-qosa');
+      const txt = document.getElementById('domino-multi-qosa-text');
+      if (!btn || !txt) return;
+      if (!isMyTurn || !dominoState || dominoState.ruleMode !== '365' || dominoState.phase !== 'playing' || dominoState.roundWinner) {
+        btn.classList.add('hidden');
+        btn.onclick = null;
+        return;
+      }
+      const best = findBestDominoMultiQosaCombo(dominoState, mySeat);
+      if (!best) {
+        btn.classList.add('hidden');
+        btn.onclick = null;
+        return;
+      }
+      const labelTiles = best.combo.map(c => `${c.val}/${c.val}`).join(' + ');
+      txt.textContent = `${best.count}'li Qoşa Düş! (${labelTiles}) → +${best.points} Puan`;
+      btn.classList.remove('hidden');
+      btn.onclick = () => playDominoMultiQosaCombo(mySeat);
+    }
+
     function playDominoTile(player, tileIdx, dir) {
       if (typeof isSpectatingLiveGame !== 'undefined' && isSpectatingLiveGame) { showToast('👁️ Canlı izleyici modundasın — taş oynayamazsın.', 'info'); return; }
       if (!dominoState || dominoState.phase !== 'playing' || dominoState.roundWinner) return;
@@ -27121,6 +27296,7 @@
         : (gameMode === 'local' ? dominoState.turn : getMySeatNumber());
       const isMyTurn = !isPicking && !dominoState.roundWinner && (gameMode === 'local' || dominoState.turn === mySeat);
       const target = dominoState.targetScore || (dominoState.ruleMode === '365' ? 365 : 101);
+      updateDominoMultiQosaBanner(mySeat, isMyTurn);
       const bazarLeft = getDominoBazarRemaining(dominoState).length;
 
       // Update locked 101 / 365 room mode pill (separate rooms for 101 vs 365)
