@@ -1175,6 +1175,64 @@
     #voice-studio-grid.yt-cinema-mode #voice-left-stage-shell .vc-wave-banner {
       display: none !important;
     }
+    /* v237: Strict mobile containment & compact cinema sizing for YouTube Oda Sineması */
+    #voice-studio-grid,
+    #voice-cinema-main-col,
+    #voice-cinema-stage-slot,
+    #voice-cinema-chat-slot,
+    #voice-youtube-stage {
+      min-width: 0 !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    #voice-cinema-main-col {
+      width: 100% !important;
+      overflow-x: hidden !important;
+    }
+    #voice-youtube-stage {
+      width: 100% !important;
+      overflow-x: hidden !important;
+    }
+    #voice-yt-iframe-wrap {
+      width: 100% !important;
+      max-width: 100% !important;
+      aspect-ratio: 16 / 9;
+    }
+    #voice-yt-player-mount,
+    #voice-yt-player-mount iframe,
+    #voice-yt-native-video {
+      width: 100% !important;
+      height: 100% !important;
+      max-width: 100% !important;
+      display: block;
+    }
+    @media (max-width: 1023px) {
+      #voice-cinema-stage-slot {
+        padding: 0 8px !important;
+      }
+      #voice-yt-iframe-wrap {
+        max-height: 215px !important;
+      }
+      #voice-youtube-stage:fullscreen #voice-yt-iframe-wrap,
+      #voice-youtube-stage:-webkit-full-screen #voice-yt-iframe-wrap {
+        max-height: none !important;
+        height: 100% !important;
+      }
+      #voice-yt-browse-panel {
+        max-width: 100% !important;
+        overflow-x: hidden !important;
+      }
+      #voice-yt-controls-bar {
+        padding: 6px 8px !important;
+      }
+      #voice-yt-controls-bar > div {
+        flex-wrap: wrap !important;
+        gap: 4px !important;
+      }
+      #voice-yt-search-results {
+        max-height: 240px !important;
+      }
+    }
     #voice-studio-grid.yt-cinema-mode #voice-cinema-chat-slot #voice-right-chat-shell {
       position: static !important;
       top: auto !important;
@@ -6219,13 +6277,10 @@
      1. NET (BULANIKSIZ) SESLİ ODA ARKA PLANI — ZERO BLUR, FULL-BLEED HD
      ========================================================================= */
   #voice-room-bg-blur {
-    display: none !important;
-    opacity: 0 !important;
-    filter: none !important;
-    visibility: hidden !important;
+    filter: blur(22px) brightness(0.45) saturate(1.18);
   }
   #voice-room-bg-main {
-    object-fit: cover !important;
+    object-fit: cover;
     filter: none !important;
     opacity: 1 !important;
   }
@@ -6721,20 +6776,19 @@
     pointer-events: none !important;
   }
   #voice-room-bg-blur {
-    display: none !important;
-    opacity: 0 !important;
-    visibility: hidden !important;
+    display: none;
+    opacity: 0;
   }
   #voice-room-bg-main {
     position: absolute !important;
     inset: 0 !important;
     width: 100% !important;
     height: 100% !important;
-    object-fit: cover !important;
-    object-position: center top !important;
+    object-fit: cover;
+    object-position: 50% 50%;
     filter: none !important;
     opacity: 1 !important;
-    transform: scale(1.01);
+    transform: none;
   }
   #voice-room-bg-scrim {
     position: absolute !important;
@@ -9565,7 +9619,7 @@
       <!-- 2-Column Studio Body (Mobile: Vertical Full-Bleed Reference Layout | Desktop: Seats Left + Chat Right) -->
       <div id="voice-studio-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-2 sm:gap-3.5 items-start">
         <!-- CINEMA MODE CENTER-LEFT MAIN COLUMN -->
-        <div id="voice-cinema-main-col" class="hidden lg:col-span-8 xl:col-span-9 flex flex-col gap-2.5 sm:gap-3.5">
+        <div id="voice-cinema-main-col" class="hidden lg:col-span-8 xl:col-span-9 flex flex-col gap-2.5 sm:gap-3.5 min-w-0 w-full max-w-full">
           <div id="voice-cinema-stage-slot"></div>
           <div id="voice-cinema-chat-slot"></div>
         </div>
@@ -9582,7 +9636,7 @@
                   <p id="voice-yt-host-label" class="text-[10px] text-red-200/85 truncate">Uygulama İçi Canlı Sinema • Link veya Arama ile İzle</p>
                 </div>
               </div>
-              <div class="flex items-center gap-1.5 shrink-0">
+              <div class="flex items-center gap-1 flex-wrap max-w-full">
                 <button id="btn-yt-tab-player" type="button" class="px-2.5 py-1.5 rounded-xl bg-red-600/80 hover:bg-red-600 border border-red-300/60 text-[10px] sm:text-[11px] font-black text-white transition">🎬 Oynatıcı</button>
                 <button id="btn-yt-tab-browse" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-red-500/35 border border-white/15 text-[10px] sm:text-[11px] font-black text-red-100 transition">🔍 YouTube Ara</button>
                 <button id="btn-voice-yt-queue-toggle" type="button" class="px-2 py-1.5 rounded-xl bg-violet-500/25 hover:bg-violet-500/45 border border-violet-400/45 text-[10px] font-black text-violet-100 transition" title="Video Sırası">📋 <span id="voice-yt-queue-count">0</span></button>
@@ -10480,7 +10534,7 @@
                   <button type="button" id="btn-profile-gifts-more" class="hidden px-2.5 py-0.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 text-[10px] font-black transition">Daha Fazla ▾</button>
                 </div>
               </div>
-              <div id="profile-received-gifts-grid" class="grid grid-cols-3 gap-2"></div>
+              <div id="profile-received-gifts-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
             </div>
 
             <!-- Top Gift Senders -->
@@ -11557,7 +11611,7 @@
                 <button type="button" id="btn-up-gifts-more" class="hidden px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[10px] font-black">Daha Fazla ▾</button>
               </div>
             </div>
-            <div id="up-gifts-grid" class="grid grid-cols-3 gap-2"></div>
+            <div id="up-gifts-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
           </div>
 
           <!-- Top Gifters -->
@@ -14426,6 +14480,27 @@
       if (vgs && !vgs.classList.contains('hidden')) return true;
       return false;
     }
+
+    function canShowGlobalLuxuryBanner() {
+      try { return typeof isUserInActiveGameView === 'function' ? !isUserInActiveGameView() : true; } catch { return true; }
+    }
+    window.canShowGlobalLuxuryBanner = canShowGlobalLuxuryBanner;
+
+    function saveProfileToServer(immediate = false) {
+      try {
+        if (typeof scheduleAccountProfileSync === 'function') {
+          scheduleAccountProfileSync(immediate ? 50 : 600);
+        }
+      } catch {}
+    }
+    window.saveProfileToServer = saveProfileToServer;
+
+    function renderOwnedRoomsCards() {
+      try {
+        if (typeof renderOwnedRoomsUI === 'function') renderOwnedRoomsUI();
+      } catch {}
+    }
+    window.renderOwnedRoomsCards = renderOwnedRoomsCards;
 
     function enqueueLuxuryGlobalBanner(cfg) {
       if (!cfg) return;
@@ -18574,6 +18649,34 @@
       prev.count = Number(prev.count || 0) + q;
       targetObj.giftSenders[sKey] = prev;
     }
+    function _buildGiftShowcaseCardHtml(gid, cnt, lastSendersMap) {
+      const g = getGiftById(gid);
+      const ls = lastSendersMap && lastSendersMap[gid];
+      const senderName = ls && ls.name ? escapeHtml(ls.name) : '';
+      return `<div class="relative p-2.5 rounded-2xl bg-gradient-to-b from-[#1a123e] to-[#120c2b] border border-pink-400/30 shadow-md flex flex-col items-center text-center gap-1.5">
+        <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/40 text-[10px] font-black text-amber-300 leading-none">x${cnt}</span>
+        <span class="w-12 h-12 rounded-xl bg-[#221750] border border-amber-300/35 p-1.5 flex items-center justify-center shrink-0 mt-0.5">${renderGiftArtworkSvg(g, 'w-full h-full')}</span>
+        <p class="text-[11px] font-extrabold text-white leading-tight w-full px-0.5 break-words">${escapeHtml(g.name)}</p>
+        <div class="inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-full bg-black/35 border border-amber-400/25 text-[10px] font-black text-amber-200 whitespace-nowrap">🪙 ${(g.price || 0).toLocaleString('tr-TR')}</div>
+        ${senderName ? `<p class="text-[10px] text-pink-200/90 font-bold truncate w-full px-1">Son: ${senderName}</p>` : ''}
+      </div>`;
+    }
+
+    function openAllGiftsShowcaseModal(entries, lastSendersMap, totalCount) {
+      const modal = document.getElementById('modal-all-gifts-showcase');
+      const grid = document.getElementById('all-gifts-modal-grid');
+      const sub = document.getElementById('all-gifts-modal-sub');
+      const closeBtn = document.getElementById('btn-close-all-gifts-modal');
+      if (!modal || !grid) return;
+      const totalGold = entries.reduce((s, [gid, cnt]) => s + ((getGiftById(gid).price || 0) * Number(cnt || 0)), 0);
+      if (sub) sub.textContent = `${totalCount} Hediye • ${entries.length} Çeşit • 🪙 ${totalGold.toLocaleString('tr-TR')}`;
+      grid.innerHTML = entries.map(([gid, cnt]) => _buildGiftShowcaseCardHtml(gid, cnt, lastSendersMap)).join('');
+      modal.classList.remove('hidden');
+      if (closeBtn) closeBtn.onclick = () => modal.classList.add('hidden');
+      modal.onclick = (ev) => { if (ev.target === modal) modal.classList.add('hidden'); };
+    }
+    window.openAllGiftsShowcaseModal = openAllGiftsShowcaseModal;
+
     function renderProfileGiftsShowcase(gridEl, moreBtnEl, gMap, lastSendersMap, expandedFlag, onToggle, emptyText) {
       if (!gridEl) return 0;
       const entries = Object.entries(gMap || {})
@@ -18585,36 +18688,22 @@
           return Number(b[1]) - Number(a[1]);
         });
       const totalCount = entries.reduce((sum, [, cnt]) => sum + Number(cnt || 0), 0);
-      const maxInitial = 6;
-      const hasMore = entries.length > maxInitial;
+      const maxInitial = 4;
       if (moreBtnEl) {
-        moreBtnEl.classList.toggle('hidden', !hasMore);
-        if (hasMore) {
-          moreBtnEl.textContent = expandedFlag ? 'Daha Az ▴' : `Daha Fazla (+${entries.length - maxInitial}) ▾`;
-          moreBtnEl.onclick = onToggle;
+        moreBtnEl.classList.toggle('hidden', entries.length === 0);
+        if (entries.length > 0) {
+          moreBtnEl.textContent = entries.length > maxInitial
+            ? `Daha Fazlası (+${entries.length - maxInitial}) ▾`
+            : `Daha Fazlası (${entries.length}) ▾`;
+          moreBtnEl.onclick = () => openAllGiftsShowcaseModal(entries, lastSendersMap, totalCount);
         }
       }
       if (entries.length === 0) {
         gridEl.innerHTML = `<div class="col-span-full text-center py-3 text-[11px] text-slate-400">${emptyText || 'Henüz hediye alınmadı.'}</div>`;
         return 0;
       }
-      const shown = expandedFlag ? entries : entries.slice(0, maxInitial);
-      gridEl.innerHTML = shown.map(([gid, cnt]) => {
-        const g = getGiftById(gid);
-        const ls = lastSendersMap && lastSendersMap[gid];
-        const senderName = ls && ls.name ? escapeHtml(ls.name) : '';
-        return `<div class="p-2 rounded-xl bg-[#150f33] border border-pink-400/30 flex items-center gap-2.5">
-          <span class="w-11 h-11 rounded-xl bg-[#1f1548] border border-amber-300/35 p-1 flex items-center justify-center shrink-0">${renderGiftArtworkSvg(g, 'w-full h-full')}</span>
-          <div class="min-w-0 flex-1">
-            <p class="text-[11px] font-extrabold text-white truncate">${escapeHtml(g.name)}</p>
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-[10px] font-black text-amber-300">x${cnt}</span>
-              <span class="text-[9px] font-bold text-amber-200/80">🪙 ${(g.price || 0).toLocaleString('tr-TR')}</span>
-            </div>
-            ${senderName ? `<p class="text-[9px] text-pink-200/90 font-bold truncate mt-0.5">Son: ${senderName}</p>` : ''}
-          </div>
-        </div>`;
-      }).join('');
+      const shown = entries.slice(0, maxInitial);
+      gridEl.innerHTML = shown.map(([gid, cnt]) => _buildGiftShowcaseCardHtml(gid, cnt, lastSendersMap)).join('');
       return totalCount;
     }
     function renderTopGiftersLeaderboard(boxEl, giftSendersMap) {
@@ -20512,12 +20601,30 @@
       return VOICE_ROOM_BACKGROUNDS.find(b => b.id === bgId) || VOICE_ROOM_BACKGROUNDS[0];
     }
 
+    function saveRoomMeta(roomCode) {
+      try {
+        if (roomCode) ensureRoomMeta(normRoom(roomCode));
+        safeSave('nerd_room_directory', roomDirectory);
+      } catch {}
+    }
+    window.saveRoomMeta = saveRoomMeta;
+
+    function broadcastRoomMeta(roomCode, action = 'edit_room') {
+      try {
+        const c = normRoom(roomCode || window.editingRoomSettingsCode || currentRoom);
+        if (!c) return;
+        const m = ensureRoomMeta(c);
+        sendNet('room_meta', { room: c, meta: m, action: action || 'edit_room' });
+      } catch {}
+    }
+    window.broadcastRoomMeta = broadcastRoomMeta;
+
     function applyVoiceRoomBackground(bgId, bgConfig = null, customBgUrl = '') {
       const bg = getVoiceRoomBgObj(bgId);
       const _isDefRoyal = !bgId || bgId === 'zyvora_default' || bgId === 'royal_palace';
       const url = (customBgUrl && typeof customBgUrl === 'string' && customBgUrl.trim()) ? customBgUrl.trim() : (_isDefRoyal && window.__ZY_ROYAL_PALACE_BG_URI ? window.__ZY_ROYAL_PALACE_BG_URI : bg.url);
       const cfg = (bgConfig && typeof bgConfig === 'object') ? bgConfig : { fit: 'cover', zoom: 100, posX: 50, posY: 50 };
-      const fit = 'cover';
+      const fit = cfg.fit === 'contain' ? 'contain' : 'cover';
       const zoom = Math.min(200, Math.max(100, Number(cfg.zoom) || 100));
       const posX = Math.min(100, Math.max(0, Number(cfg.posX ?? 50)));
       const posY = Math.min(100, Math.max(0, Number(cfg.posY ?? 50)));
@@ -20525,13 +20632,20 @@
       const blurImg = document.getElementById('voice-room-bg-blur');
       if (mainImg) {
         if (mainImg.getAttribute('src') !== url) mainImg.src = url;
-        mainImg.style.objectFit = fit;
-        mainImg.style.objectPosition = `${posX}% ${posY}%`;
-        mainImg.style.transform = zoom > 100 ? `scale(${(zoom / 100).toFixed(2)})` : 'none';
+        mainImg.style.setProperty('object-fit', fit, 'important');
+        mainImg.style.setProperty('object-position', `${posX}% ${posY}%`, 'important');
+        mainImg.style.setProperty('transform-origin', `${posX}% ${posY}%`, 'important');
+        mainImg.style.setProperty('transform', zoom > 100 ? `scale(${(zoom / 100).toFixed(2)})` : 'none', 'important');
       }
       if (blurImg) {
         if (blurImg.getAttribute('src') !== url) blurImg.src = url;
-        blurImg.style.opacity = '0'; blurImg.style.display = 'none';
+        if (fit === 'contain') {
+          blurImg.style.display = 'block';
+          blurImg.style.opacity = '0.78';
+        } else {
+          blurImg.style.opacity = '0';
+          blurImg.style.display = 'none';
+        }
       }
     }
 
@@ -20551,6 +20665,7 @@
         pImg.src = url;
         pImg.style.objectFit = fit;
         pImg.style.objectPosition = `${posX}% ${posY}%`;
+        pImg.style.transformOrigin = `${posX}% ${posY}%`;
         pImg.style.transform = zoom > 100 ? `scale(${(zoom / 100).toFixed(2)})` : 'none';
       }
       if (pBlur) pBlur.src = url;
@@ -20666,8 +20781,9 @@
           meta.updatedAt = Date.now();
           saveRoomMeta(targetCode);
           renderSettingsRoomBgGrid(bg.id, targetCode);
-          if (normRoom(currentRoom) === targetCode && currentScreen === 'voice') {
-            applyVoiceRoomBackground(bg.id, meta.roomBgConfig, ''); syncRoomBgCropPreviewUI(targetCode);
+          syncRoomBgCropPreviewUI(targetCode);
+          if (normRoom(currentRoom) === targetCode) {
+            applyVoiceRoomBackground(bg.id, meta.roomBgConfig, '');
           }
           if (typeof socket !== 'undefined' && socket && socket.connected) {
             socket.emit('room_meta', { type: 'room_meta', room: targetCode, meta, action: 'edit_room' });
@@ -32864,11 +32980,14 @@
         if (pb) pb.classList.toggle('hidden', !m.password);
         const cb = document.getElementById('voice-room-closed-badge');
         if (cb) cb.classList.toggle('hidden', !m.isClosed);
+        if (normRoom(currentRoom) === c) {
+          applyVoiceRoomBackground(m.roomBg || 'zyvora_default', m.roomBgConfig, m.customRoomBg || '');
+        }
         updateRoomMembershipUI();
         appendChat('Sistem', `Oda ayarları güncellendi: ${m.name}${m.password ? ' • 🔒 Şifreli' : ''}${m.isClosed ? ' • 🚫 Kapalı' : ''}`, true);
         try { refreshStaffRoomsControlList(); renderVoiceRoomsHub(); } catch {}
         document.getElementById('modal-room-settings').classList.add('hidden');
-        showToast('✅ Oda ayarları (isim, şifre ve durum) güncellendi!', 'success');
+        showToast('✅ Oda ayarları ve arka plan güncellendi!', 'success');
       });
       document.getElementById('btn-random-room').addEventListener('click', () => {
         const code = generateRandomRoomCode();
@@ -48338,6 +48457,24 @@ ${shareUrl}`;
 })();
 </script>
 
+
+
+  <!-- MODAL: Tüm Hediye Vitrini (v236) -->
+  <div id="modal-all-gifts-showcase" class="fixed inset-0 z-[105] hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+    <div class="np-panel rounded-3xl max-w-lg w-full p-4 sm:p-5 shadow-2xl border border-amber-400/45 space-y-3 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/45 flex items-center justify-center text-lg shrink-0">🎁</span>
+          <div class="min-w-0">
+            <h3 id="all-gifts-modal-title" class="text-sm font-black text-white truncate">Tüm Hediye Vitrini</h3>
+            <p id="all-gifts-modal-sub" class="text-[11px] text-amber-200/85 truncate">0 Hediye</p>
+          </div>
+        </div>
+        <button type="button" id="btn-close-all-gifts-modal" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-black flex items-center justify-center shrink-0">✕</button>
+      </div>
+      <div id="all-gifts-modal-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 overflow-y-auto custom-scroll pr-0.5 flex-1"></div>
+    </div>
+  </div>
 
 </body>
 </html>
