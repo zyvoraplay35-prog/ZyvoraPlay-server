@@ -9595,7 +9595,7 @@
               <h2 id="voice-room-title" title="Oda profilini gör" class="zy-v228-room-title">ZYVORA ROYAL LOUNGE</h2>
               <div class="zy-v228-room-subline">
                 <span class="zy-v228-hd-dot"></span>
-                <span id="zy-v228-room-code-sub">ID: VIP-999 • VIP Oda</span>
+                <span id="zy-v228-room-code-sub">ID: VIP-999 • VIP Oda</span> <button id="voice-room-clan-inline-badge" type="button" class="hidden ml-1 px-1.5 py-[0.5px] rounded bg-amber-500/25 border border-amber-400/65 text-[9px] font-black text-amber-200 align-middle"></button>
                 <span id="voice-room-pass-badge" class="hidden text-amber-300 text-[9px] font-black">🔒</span>
                 <span id="voice-room-closed-badge" class="hidden text-rose-300 text-[9px] font-black">🚫</span>
               </div>
@@ -13140,6 +13140,19 @@
 
         <!-- SEKME 3: ODALAR -->
         <div data-sp-pane="rooms" class="sp-pane hidden space-y-2.5">
+          <!-- V243: Yetkili Paneli Aile (Klan) Silme -->
+          <div class="sp-card danger space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-xs font-black text-rose-200">🛡️ Aile (Klan) Yönetimi &amp; Silme</h4>
+              <button type="button" id="btn-staff-list-clans" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-black text-amber-200">📋 Aileleri Listele</button>
+            </div>
+            <div class="flex gap-1.5">
+              <input id="staff-delete-clan-query" type="text" placeholder="Aile adı, [ETİKET] veya Aile ID yaz..." class="flex-1 bg-[#14081c] border border-rose-400/40 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-400" />
+              <button type="button" id="btn-staff-delete-clan" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-black shrink-0">🗑️ Sil</button>
+            </div>
+            <div id="staff-clans-list" class="hidden space-y-1.5 max-h-44 overflow-y-auto custom-scroll pr-1 pt-1 border-t border-white/10"></div>
+          </div>
+
           <!-- Şifresiz Oda Girişi -->
           <div class="sp-card gold space-y-2">
             <h4 class="text-xs font-black text-cyan-300">🔑 Şifresiz Oda Girişi</h4>
@@ -24001,9 +24014,13 @@
           const _seatEffectiveTier = (_seatRel && typeof resolveEffectiveBondFrameTier === 'function')
             ? resolveEffectiveBondFrameTier(_seatRel.type, _seatBondLv, _seatSelTier)
             : _seatBondLv;
-          const _seatNameHtml = (_seatRel && typeof formatBondLevelNameSpan === 'function')
+          const _seatClanTag = (typeof window.zyvoraClanTagFor === 'function') ? window.zyvoraClanTagFor(p.id) : '';
+          const _seatClanHtml = _seatClanTag
+            ? `<span class="inline-block mr-1 px-1 py-[0.5px] rounded bg-amber-500/30 border border-amber-400/70 text-[8.5px] font-black text-amber-200 align-middle leading-tight shadow-sm">${escapeHtml(_seatClanTag)}</span>`
+            : '';
+          const _seatNameHtml = _seatClanHtml + ((_seatRel && typeof formatBondLevelNameSpan === 'function')
             ? formatBondLevelNameSpan(p.name, _seatRel.type, _seatEffectiveTier)
-            : formatVipNameSpan(p.name, pVip ? pVip.level : 0, p.nameColor || '');
+            : formatVipNameSpan(p.name, pVip ? pVip.level : 0, p.nameColor || ''));
           const _seatBondBadge = '';
 
           card.dataset.seatPlayerId = String(p.id || '').trim().toUpperCase();
@@ -27958,6 +27975,18 @@
         div.className = isSystem ? 'text-emerald-400/90 italic text-[11px] px-1' : 'py-1 px-1 text-slate-100 relative overflow-visible';
 
         let vipTag = '';
+        if (!isSystem && typeof window.zyvoraClanTagFor === 'function') {
+          let _cUid = (senderAvatarInfo && senderAvatarInfo.id) || '';
+          if (!_cUid && sender === profile.name) _cUid = profile.id;
+          if (!_cUid && typeof onlinePlayers !== 'undefined') {
+            const _mp = Array.from(onlinePlayers.values()).find(u => u && u.name === sender);
+            if (_mp) _cUid = _mp.id;
+          }
+          const _cTag = _cUid ? window.zyvoraClanTagFor(_cUid) : '';
+          if (_cTag) {
+            vipTag += `<span class="px-1.5 py-[1px] rounded bg-amber-500/25 border border-amber-400/65 text-[9px] font-black text-amber-200 mr-1 inline-flex items-center">${escapeHtml(_cTag)}</span>`;
+          }
+        }
         if (vt) {
           const senderIconVar = getEffectiveVipIcon(vt.level, senderAvatarInfo && senderAvatarInfo.vipIcon);
           const crownSuffix = vt.level >= 13 ? ` • ${escapeHtml(vt.title)}` : '';
@@ -40068,7 +40097,8 @@
               if (giftBtn) { giftBtn.click(); return true; }
               return false;
             },
-            notify: (msg) => { if (typeof showToast === 'function') showToast(msg); }
+            notify: (msg) => { if (typeof showToast === 'function') showToast(msg); },
+            refreshSeats: () => { if (typeof renderVoiceStage === 'function') renderVoiceStage(); }
           };
           socket.on('uno-sync', _handleUnoSync);
           // keep hook active across socket reconnects
@@ -49006,6 +49036,11 @@ ${shareUrl}`;
         <button id="btn-close-clan-create" type="button" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">✕</button>
       </div>
       <form id="v242-create-clan-form" class="space-y-3">
+        <div>
+          <label class="block text-[10px] font-bold text-amber-200 mb-1">🏰 Bağlanacak Odan (Oda Sahibi + En Az Lv. 25)</label>
+          <select id="v242-new-clan-room" class="w-full rounded-xl bg-slate-900 border border-amber-400/40 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400"></select>
+          <p id="v242-new-clan-room-hint" class="text-[10px] text-amber-300/90 mt-1">Aile kurmak için sahip olduğun odanın en az Lv. 25 olması gerekir.</p>
+        </div>
         <div class="grid grid-cols-3 gap-2">
           <div class="col-span-2">
             <label class="block text-[10px] font-bold text-slate-300 mb-1">Ailə Adı</label>
@@ -49052,6 +49087,7 @@ ${shareUrl}`;
       myClan: null,
       tags: {},
       rankings: [],
+      ownedRooms: [],
       activeTab: 'chat',
       selectedCrest: '🦅',
       pkMode: 'seat',
@@ -49081,6 +49117,21 @@ ${shareUrl}`;
       const heroLbl = document.getElementById('btn-hero-clan-label');
       if (pill) pill.textContent = tagInfo ? `[${tagInfo.tag}] Ailə` : 'Ailə';
       if (heroLbl) heroLbl.textContent = tagInfo ? `[${tagInfo.tag}] Ailəm` : 'Ailəm & Lig';
+      const inlineB = document.getElementById('voice-room-clan-inline-badge');
+      if (inlineB) {
+        const rc = norm(curRoom());
+        const roomClan = (st.rankings || []).find((c) => rc && norm(c.roomCode) === rc) || (st.myClan && norm(st.myClan.roomCode) === rc ? st.myClan : null);
+        if (roomClan) {
+          inlineB.textContent = `🛡️ [${roomClan.tag}]`;
+          inlineB.classList.remove('hidden');
+        } else if (tagInfo) {
+          inlineB.textContent = `🛡️ [${tagInfo.tag}]`;
+          inlineB.classList.remove('hidden');
+        } else {
+          inlineB.classList.add('hidden');
+        }
+      }
+      if (bridge().refreshSeats) bridge().refreshSeats();
     }
 
     function requestClanState() {
@@ -49101,7 +49152,7 @@ ${shareUrl}`;
 
       if (c) {
         if (title) title.textContent = `[${c.tag}] ${c.name}`;
-        if (sub) sub.textContent = `Seviye ${c.level} • ${(c.members || []).length}/30 Üye • Haftalık ${fmt(c.weeklyXp)} XP`;
+        if (sub) sub.textContent = `Seviye ${c.level} • ${(c.members || []).length}/30 Üye • Haftalık ${fmt(c.weeklyXp)} XP${c.roomName ? ' • 🏰 ' + c.roomName : ''}`;
         if (crest) crest.textContent = c.crest || '🛡️';
         if (btnCreate) btnCreate.classList.add('hidden');
       } else {
@@ -49453,7 +49504,30 @@ ${shareUrl}`;
       document.getElementById('v242-clan-search')?.addEventListener('input', renderBrowseClans);
 
       // Create Clan Modal
-      const openCreate = () => document.getElementById('modal-clan-create')?.classList.remove('hidden');
+      const populateOwnedRoomsSelect = () => {
+        const sel = document.getElementById('v242-new-clan-room');
+        const hint = document.getElementById('v242-new-clan-room-hint');
+        if (!sel) return;
+        const rooms = st.ownedRooms || [];
+        if (!rooms.length) {
+          sel.innerHTML = '<option value="">Sahip olduğun sesli oda bulunamadı</option>';
+          if (hint) hint.textContent = '🔒 Aile kurmak için önce kendi sesli odanın sahibi olmalısın ve odan Lv. 25 olmalı.';
+          return;
+        }
+        sel.innerHTML = rooms.map((r) => {
+          const status = r.hasClan ? `🔒 [${r.clanTag}] Bağlı` : (r.level >= 25 ? '✅ Uygun' : '🔒 Lv. 25 Gerekli');
+          return `<option value="${esc(r.code)}">${esc(r.name)} (${esc(r.code)}) — Lv.${r.level} ${status}</option>`;
+        }).join('');
+        const eligible = rooms.some((r) => r.level >= 25 && !r.hasClan);
+        if (hint) hint.textContent = eligible
+          ? '✅ Lv. 25+ odan seçili! Kuracağın aile bu odaya bağlanacak.'
+          : '🔒 Odan en az Lv. 25 olduktan sonra aile açılabilir.';
+      };
+      const openCreate = () => {
+        requestClanState();
+        populateOwnedRoomsSelect();
+        document.getElementById('modal-clan-create')?.classList.remove('hidden');
+      };
       document.getElementById('btn-open-clan-create')?.addEventListener('click', openCreate);
       document.getElementById('btn-noclan-create')?.addEventListener('click', openCreate);
       document.getElementById('btn-close-clan-create')?.addEventListener('click', () => document.getElementById('modal-clan-create')?.classList.add('hidden'));
@@ -49484,6 +49558,7 @@ ${shareUrl}`;
           name: document.getElementById('v242-new-clan-name')?.value || '',
           tag: document.getElementById('v242-new-clan-tag')?.value || '',
           motto: document.getElementById('v242-new-clan-motto')?.value || '',
+          roomCode: document.getElementById('v242-new-clan-room')?.value || '',
           joinMode: document.getElementById('v242-new-clan-joinmode')?.value || 'open',
           crest: st.selectedCrest
         };
@@ -49632,6 +49707,56 @@ ${shareUrl}`;
       document.getElementById('btn-close-pk-victory')?.addEventListener('click', () => {
         document.getElementById('modal-pk-victory')?.classList.add('hidden');
       });
+      document.getElementById('voice-room-clan-inline-badge')?.addEventListener('click', openClan);
+      window.__zyPopulateClanRooms = populateOwnedRoomsSelect;
+
+      // V243: Yetkili Paneli Aile Listele & Sil
+      const renderStaffClansList = (clans) => {
+        const box = document.getElementById('staff-clans-list');
+        if (!box) return;
+        box.classList.remove('hidden');
+        if (!clans || !clans.length) {
+          box.innerHTML = '<div class="text-center text-[11px] text-slate-400 py-3">Kayıtlı aile bulunmuyor.</div>';
+          return;
+        }
+        box.innerHTML = clans.map((c) => `
+          <div class="p-2 rounded-xl bg-black/50 border border-white/10 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[11px] font-black text-amber-200 truncate">[${esc(c.tag)}] ${esc(c.name)}</div>
+              <div class="text-[9.5px] text-slate-400 truncate">ID: ${esc(c.id)} • ${c.roomCode ? 'Oda: ' + esc(c.roomCode) + ' • ' : ''}${c.memberCount} Üye</div>
+            </div>
+            <button type="button" data-delclan="${esc(c.id)}" class="js-staff-del-clan-row shrink-0 px-2.5 py-1 rounded-lg bg-red-600/80 hover:bg-red-500 text-white text-[10px] font-black">Sil</button>
+          </div>`).join('');
+        box.querySelectorAll('.js-staff-del-clan-row').forEach((b) => {
+          b.addEventListener('click', () => {
+            sock()?.emit('staff_delete_clan', { query: b.dataset.delclan }, (res) => {
+              if (!res || !res.ok) return toast((res && res.error) || 'Aile silinemedi.');
+              toast(`🗑️ [${res.deleted.tag}] ${res.deleted.name} silindi!`);
+              renderStaffClansList(res.clans || []);
+              requestClanState();
+            });
+          });
+        });
+      };
+
+      document.getElementById('btn-staff-list-clans')?.addEventListener('click', () => {
+        sock()?.emit('staff_list_clans', {}, (res) => {
+          if (res && res.ok) renderStaffClansList(res.clans || []);
+        });
+      });
+
+      document.getElementById('btn-staff-delete-clan')?.addEventListener('click', () => {
+        const inp = document.getElementById('staff-delete-clan-query');
+        const q = (inp?.value || '').trim();
+        if (!q) return toast('Silinecek ailenin adını, etiketini veya ID bilgisini yaz.');
+        sock()?.emit('staff_delete_clan', { query: q }, (res) => {
+          if (!res || !res.ok) return toast((res && res.error) || 'Aile bulunamadı.');
+          if (inp) inp.value = '';
+          toast(`🗑️ [${res.deleted.tag}] ${res.deleted.name} kalıcı olarak silindi!`);
+          renderStaffClansList(res.clans || []);
+          requestClanState();
+        });
+      });
     }
 
     function attachSocketListeners() {
@@ -49644,6 +49769,8 @@ ${shareUrl}`;
         st.myClan = d.myClan || null;
         if (d.userClanTags) st.tags = d.userClanTags;
         if (d.rankings) st.rankings = d.rankings;
+        if (Array.isArray(d.ownedRooms)) st.ownedRooms = d.ownedRooms;
+        if (typeof window.__zyPopulateClanRooms === 'function') window.__zyPopulateClanRooms();
         renderClanHub();
       });
       s.on('clan-my-update', (c) => {
