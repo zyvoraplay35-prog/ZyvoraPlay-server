@@ -5063,7 +5063,7 @@ function buildClanRankings() {
       weeklyXp: Math.floor(Number(c.weeklyXp) || 0),
       totalXp: Math.floor(Number(c.totalXp) || 0),
       memberCount: (c.members || []).length,
-      maxMembers: 30,
+      maxMembers: 1000,
       joinMode: c.joinMode || 'open',
       leaderName: c.leaderName || '',
       roomCode: c.roomCode || '',
@@ -5238,19 +5238,22 @@ function startPkDuelServer({ mode, rooms, left, right, durationSec, startedBy })
   const dur = Math.max(30, Math.min(600, Math.floor(Number(durationSec) || 180)));
   const duel = {
     id: 'pk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-    mode: mode === 'room' ? 'room' : 'seat',
+    mode: mode === 'room' ? 'room' : (mode === '6v6' || mode === '8v8' ? mode : 'seat'),
     rooms: cleanRooms,
+    format: String((left && left.format) || (mode === 'room' ? 'room' : '1v1')),
     left: {
       id: normId(left && left.id) || 'LEFT',
+      ids: Array.isArray(left && left.ids) ? left.ids.map((x) => normId(x)).filter(Boolean) : [normId(left && left.id) || 'LEFT'],
       ownerId: normId((left && (left.ownerId || left.id)) || ''),
-      name: String((left && left.name) || 'Sol Takım').slice(0, 32),
+      name: String((left && left.name) || 'Kırmızı Takım').slice(0, 32),
       tag: String((left && left.tag) || '').slice(0, 6),
       roomCode: normId((left && left.roomCode) || cleanRooms[0])
     },
     right: {
       id: normId(right && right.id) || 'RIGHT',
+      ids: Array.isArray(right && right.ids) ? right.ids.map((x) => normId(x)).filter(Boolean) : [normId(right && right.id) || 'RIGHT'],
       ownerId: normId((right && (right.ownerId || right.id)) || ''),
-      name: String((right && right.name) || 'Sağ Takım').slice(0, 32),
+      name: String((right && right.name) || 'Mavi Takım').slice(0, 32),
       tag: String((right && right.tag) || '').slice(0, 6),
       roomCode: normId((right && right.roomCode) || cleanRooms[cleanRooms.length - 1])
     },
@@ -5301,15 +5304,20 @@ function recordGiftIntoPkAndClan(rc, d) {
       side = (normId(rc) === normId(duel.left.roomCode)) ? 'left' : 'right';
     } else {
       const toUid = normId(d.toId);
+      const leftIds = Array.isArray(duel.left.ids) ? duel.left.ids : [normId(duel.left.id)];
+      const rightIds = Array.isArray(duel.right.ids) ? duel.right.ids : [normId(duel.right.id)];
       if (d.pkSide === 'left' || d.pkSide === 'right') {
         side = d.pkSide;
+      } else if (toUid && leftIds.includes(toUid)) {
+        side = 'left';
+      } else if (toUid && rightIds.includes(toUid)) {
+        side = 'right';
       } else if (toUid && toUid === normId(duel.left.id)) {
         side = 'left';
       } else if (toUid && toUid === normId(duel.right.id)) {
         side = 'right';
       } else {
-        // If someone sends a gift to the room in general during seat PK, credit left side if sender matches left clan or default left
-        side = (normId(d.fromId) === normId(duel.right.id)) ? 'right' : 'left';
+        side = rightIds.includes(normId(d.fromId)) ? 'right' : 'left';
       }
     }
 
@@ -5906,6 +5914,11 @@ function recordGiftIntoPkAndClan(rc, d) {
           socket.to(rc).emit('room-meta', { type: 'room_meta', room: rc, meta: d.meta || {}, action: d.action || 'sync' });
           return;
         }
+        if (d && d.meta && d.meta.seatCount !== undefined) {
+          const allowedSeatCounts = [8, 9, 16, 21];
+          const sc = Number(d.meta.seatCount);
+          d.meta.seatCount = allowedSeatCounts.includes(sc) ? sc : 9;
+        }
         const saved = upsertPersistentRoom(rc, d);
         if (saved) { roomMetas.set(rc, saved); io.emit('room-meta', saved); }
       }
@@ -6254,7 +6267,7 @@ function recordGiftIntoPkAndClan(rc, d) {
       const clan = serverClansDb.clans && serverClansDb.clans[d && d.clanId];
       if (!uid || !clan) return reply({ ok: false, error: 'Aile bulunamadı.' });
       if (getUserClan(uid)) return reply({ ok: false, error: 'Zaten bir ailedesin.' });
-      if ((clan.members || []).length >= 30) return reply({ ok: false, error: 'Bu aile dolu (30/30).' });
+      if ((clan.members || []).length >= 1000) return reply({ ok: false, error: 'Bu aile dolu (1000/1000).' });
 
       if (clan.joinMode === 'approval') {
         clan.requests = clan.requests || [];
@@ -6290,7 +6303,7 @@ function recordGiftIntoPkAndClan(rc, d) {
       const reqObj = clan.requests.splice(reqIdx, 1)[0];
 
       if (d && d.approve) {
-        if ((clan.members || []).length >= 30) return reply({ ok: false, error: 'Aile dolu (30/30).' });
+        if ((clan.members || []).length >= 1000) return reply({ ok: false, error: 'Aile dolu (1000/1000).' });
         if (!getUserClan(targetId)) {
           clan.members.push({ id: targetId, name: reqObj.name, avatar: reqObj.avatar || '🎮', role: 'member', joinedAt: Date.now(), weeklyXp: 0 });
           serverClansDb.userClanMap[targetId] = clan.id;
@@ -6485,20 +6498,25 @@ function recordGiftIntoPkAndClan(rc, d) {
       const u = onlineUsers.get(socket.id) || {};
       const leftClan = d.left && d.left.id ? getUserClan(d.left.id) : null;
       const rightClan = d.right && d.right.id ? getUserClan(d.right.id) : null;
+      const reqFmt = (d.format === '6v6' || d.format === '8v8') ? d.format : 'seat';
       const duel = startPkDuelServer({
-        mode: 'seat',
+        mode: reqFmt,
         rooms: [rc],
         left: {
+          format: reqFmt,
           id: (d.left && d.left.id) || u.id || 'SEAT_1',
+          ids: (d.left && Array.isArray(d.left.ids) && d.left.ids.length) ? d.left.ids : [(d.left && d.left.id) || u.id || 'SEAT_1'],
           ownerId: (d.left && d.left.id) || u.id || '',
-          name: (d.left && d.left.name) || u.name || 'Sol Koltuk',
+          name: (d.left && d.left.name) || u.name || (reqFmt === 'seat' ? 'Sol Koltuk' : 'Kırmızı Takım'),
           tag: leftClan ? leftClan.tag : '',
           roomCode: rc
         },
         right: {
+          format: reqFmt,
           id: (d.right && d.right.id) || 'SEAT_2',
+          ids: (d.right && Array.isArray(d.right.ids) && d.right.ids.length) ? d.right.ids : [(d.right && d.right.id) || 'SEAT_2'],
           ownerId: (d.right && d.right.id) || '',
-          name: (d.right && d.right.name) || 'Sağ Koltuk',
+          name: (d.right && d.right.name) || (reqFmt === 'seat' ? 'Sağ Koltuk' : 'Mavi Takım'),
           tag: rightClan ? rightClan.tag : '',
           roomCode: rc
         },
