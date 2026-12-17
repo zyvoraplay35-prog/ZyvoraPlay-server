@@ -4902,6 +4902,388 @@ const activeDamaStates = new Map();
     if (changed) broadcastOpenGameTables();
   }
 
+
+// =========================================================
+// V242: KLAN (AİLƏ) SİSTEMİ & CANLI PK DÜELLOSU MOTORU
+// =========================================================
+const CLANS_FILE = path.join(DATA_DIR, 'clans.json');
+
+function getWeekStartTs() {
+  const d = new Date();
+  const day = d.getUTCDay();
+  const diff = (day === 0 ? -6 : 1 - day);
+  d.setUTCDate(d.getUTCDate() + diff);
+  d.setUTCHours(0, 0, 0, 0);
+  return d.getTime();
+}
+
+function loadClansDb() {
+  try {
+    if (fs.existsSync(CLANS_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(CLANS_FILE, 'utf8'));
+      if (parsed && typeof parsed === 'object') {
+        if (!parsed.clans || typeof parsed.clans !== 'object') parsed.clans = {};
+        if (!parsed.userClanMap || typeof parsed.userClanMap !== 'object') parsed.userClanMap = {};
+        if (!parsed.weekStartTs) parsed.weekStartTs = getWeekStartTs();
+        return parsed;
+      }
+    }
+  } catch (e) {
+    console.warn('[V242 Clans] load error:', e && e.message);
+  }
+  return { clans: {}, userClanMap: {}, weekStartTs: getWeekStartTs(), lastWeekWinner: null };
+}
+
+const serverClansDb = loadClansDb();
+let _clansSaveTimer = null;
+
+function saveClansDb() {
+  if (_clansSaveTimer) return;
+  _clansSaveTimer = setTimeout(() => {
+    _clansSaveTimer = null;
+    try {
+      if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+      fs.writeFileSync(CLANS_FILE, JSON.stringify(serverClansDb, null, 2), 'utf8');
+    } catch (e) {
+      console.warn('[V242 Clans] save error:', e && e.message);
+    }
+  }, 400);
+}
+
+function maybeResetWeeklyClans() {
+  const curWeek = getWeekStartTs();
+  if (!serverClansDb.weekStartTs || serverClansDb.weekStartTs < curWeek) {
+    const sorted = Object.values(serverClansDb.clans || {}).sort((a, b) => (b.weeklyXp || 0) - (a.weeklyXp || 0));
+    if (sorted.length > 0 && (sorted[0].weeklyXp || 0) > 0) {
+      serverClansDb.lastWeekWinner = {
+        id: sorted[0].id,
+        tag: sorted[0].tag,
+        name: sorted[0].name,
+        crest: sorted[0].crest,
+        weeklyXp: sorted[0].weeklyXp || 0,
+        weekEndedAt: Date.now()
+      };
+    }
+    Object.values(serverClansDb.clans || {}).forEach((c) => {
+      c.weeklyXp = 0;
+      c.quests = { pkWins: 0, giftXp: 0, chatMsgs: 0, claimed: {} };
+      (c.members || []).forEach((m) => { m.weeklyXp = 0; });
+    });
+    serverClansDb.weekStartTs = curWeek;
+    saveClansDb();
+  }
+}
+
+function computeClanLevel(totalXp) {
+  const xp = Math.max(0, Number(totalXp) || 0);
+  return Math.max(1, Math.floor(Math.sqrt(xp / 1200)) + 1);
+}
+
+function getUserClan(userId) {
+  const uid = normId(userId);
+  if (!uid) return null;
+  const cid = serverClansDb.userClanMap[uid];
+  if (!cid) return null;
+  return serverClansDb.clans[cid] || null;
+}
+
+function buildClanTagsMap() {
+  const out = {};
+  for (const [uid, cid] of Object.entries(serverClansDb.userClanMap || {})) {
+    const c = serverClansDb.clans[cid];
+    if (c) out[uid] = { tag: c.tag, crest: c.crest, name: c.name, id: c.id };
+  }
+  return out;
+}
+
+function buildClanRankings() {
+  maybeResetWeeklyClans();
+  return Object.values(serverClansDb.clans || {})
+    .map((c) => ({
+      id: c.id,
+      tag: c.tag,
+      name: c.name,
+      crest: c.crest || '🛡️',
+      motto: c.motto || '',
+      level: computeClanLevel(c.totalXp || 0),
+      weeklyXp: Math.floor(Number(c.weeklyXp) || 0),
+      totalXp: Math.floor(Number(c.totalXp) || 0),
+      memberCount: (c.members || []).length,
+      maxMembers: 30,
+      joinMode: c.joinMode || 'open',
+      leaderName: c.leaderName || ''
+    }))
+    .sort((a, b) => (b.weeklyXp - a.weeklyXp) || (b.totalXp - a.totalXp));
+}
+
+function sanitizeClanForClient(clan) {
+  if (!clan) return null;
+  const onlineSet = new Set();
+  for (const [, u] of onlineUsers.entries()) {
+    if (u && u.id) onlineSet.add(normId(u.id));
+  }
+  const q = clan.quests || { pkWins: 0, giftXp: 0, chatMsgs: 0, claimed: {} };
+  return {
+    id: clan.id,
+    name: clan.name,
+    tag: clan.tag,
+    crest: clan.crest || '🛡️',
+    motto: clan.motto || '',
+    announcement: clan.announcement || '',
+    joinMode: clan.joinMode || 'open',
+    leaderId: clan.leaderId,
+    leaderName: clan.leaderName,
+    level: computeClanLevel(clan.totalXp || 0),
+    weeklyXp: Math.floor(Number(clan.weeklyXp) || 0),
+    totalXp: Math.floor(Number(clan.totalXp) || 0),
+    createdAt: clan.createdAt || Date.now(),
+    members: (clan.members || []).map((m) => ({
+      id: m.id,
+      name: m.name,
+      avatar: m.avatar || '🎮',
+      role: m.role || 'member',
+      weeklyXp: Math.floor(Number(m.weeklyXp) || 0),
+      online: onlineSet.has(normId(m.id))
+    })).sort((a, b) => {
+      const ord = { leader: 0, officer: 1, member: 2 };
+      return (ord[a.role] - ord[b.role]) || (b.weeklyXp - a.weeklyXp);
+    }),
+    requests: (clan.requests || []).slice(-30),
+    chat: (clan.chat || []).slice(-80),
+    quests: {
+      pkWins: Number(q.pkWins) || 0,
+      giftXp: Number(q.giftXp) || 0,
+      chatMsgs: Number(q.chatMsgs) || 0,
+      claimed: q.claimed || {}
+    }
+  };
+}
+
+function addClanXp(userId, amount, questKey) {
+  const amt = Math.max(0, Math.floor(Number(amount) || 0));
+  if (!amt && !questKey) return null;
+  maybeResetWeeklyClans();
+  const clan = getUserClan(userId);
+  if (!clan) return null;
+  clan.weeklyXp = (Number(clan.weeklyXp) || 0) + amt;
+  clan.totalXp = (Number(clan.totalXp) || 0) + amt;
+  clan.level = computeClanLevel(clan.totalXp);
+  const uid = normId(userId);
+  const mem = (clan.members || []).find((m) => normId(m.id) === uid);
+  if (mem) mem.weeklyXp = (Number(mem.weeklyXp) || 0) + amt;
+  if (!clan.quests) clan.quests = { pkWins: 0, giftXp: 0, chatMsgs: 0, claimed: {} };
+  if (questKey === 'pkWins') clan.quests.pkWins = (Number(clan.quests.pkWins) || 0) + 1;
+  if (questKey === 'giftXp') clan.quests.giftXp = (Number(clan.quests.giftXp) || 0) + amt;
+  if (questKey === 'chatMsgs') clan.quests.chatMsgs = (Number(clan.quests.chatMsgs) || 0) + 1;
+  saveClansDb();
+  return clan;
+}
+
+function emitClanMembersUpdate(clan) {
+  if (!clan) return;
+  const payload = sanitizeClanForClient(clan);
+  const memberIds = new Set((clan.members || []).map((m) => normId(m.id)));
+  for (const [sid, u] of onlineUsers.entries()) {
+    if (u && u.id && memberIds.has(normId(u.id))) {
+      io.to(sid).emit('clan-my-update', payload);
+    }
+  }
+}
+
+// ----- CANLI PK DÜELLOSU ENGINE -----
+const activePkDuels = new Map();       // roomCode -> duel object (both rooms share same ref in room-vs-room)
+const pendingPkInvites = new Map();    // inviteId -> { id, fromRoom, fromRoomName, fromHostId, fromHostName, toRoom, durationSec, createdAt }
+
+function serializePkDuel(duel) {
+  if (!duel) return null;
+  let topMvp = null;
+  for (const entry of Object.values(duel.mvpMap || {})) {
+    if (!topMvp || entry.points > topMvp.points) topMvp = entry;
+  }
+  return {
+    id: duel.id,
+    mode: duel.mode,
+    rooms: duel.rooms,
+    left: { ...duel.left, score: Math.floor(duel.leftScore || 0) },
+    right: { ...duel.right, score: Math.floor(duel.rightScore || 0) },
+    durationSec: duel.durationSec,
+    timeLeft: Math.max(0, Math.floor(duel.timeLeft || 0)),
+    fever: (duel.timeLeft || 0) <= 30 && (duel.timeLeft || 0) > 0,
+    startedAt: duel.startedAt,
+    startedBy: duel.startedBy,
+    mvp: topMvp,
+    lastGiftFx: duel.lastGiftFx || null
+  };
+}
+
+function broadcastPkState(duel) {
+  if (!duel) return;
+  const snap = serializePkDuel(duel);
+  (duel.rooms || []).forEach((rc) => {
+    io.to(rc).emit('pk-state', snap);
+  });
+}
+
+function finishPkDuelServer(duel, endedEarlyBy) {
+  if (!duel || duel._finished) return;
+  duel._finished = true;
+  if (duel._timer) { clearInterval(duel._timer); duel._timer = null; }
+  (duel.rooms || []).forEach((rc) => {
+    if (activePkDuels.get(rc) === duel) activePkDuels.delete(rc);
+  });
+
+  const leftScore = Math.floor(duel.leftScore || 0);
+  const rightScore = Math.floor(duel.rightScore || 0);
+  const winnerSide = leftScore === rightScore ? 'draw' : (leftScore > rightScore ? 'left' : 'right');
+  const winnerInfo = winnerSide === 'draw' ? null : (winnerSide === 'left' ? duel.left : duel.right);
+  const loserInfo = winnerSide === 'draw' ? null : (winnerSide === 'left' ? duel.right : duel.left);
+
+  let topMvp = null;
+  for (const entry of Object.values(duel.mvpMap || {})) {
+    if (!topMvp || entry.points > topMvp.points) topMvp = entry;
+  }
+
+  let winnerClanXp = 0;
+  if (winnerInfo && winnerInfo.ownerId) {
+    const wc = addClanXp(winnerInfo.ownerId, 2500, 'pkWins');
+    if (wc) { winnerClanXp = 2500; emitClanMembersUpdate(wc); }
+  }
+  if (loserInfo && loserInfo.ownerId) {
+    const lc = addClanXp(loserInfo.ownerId, 500, null);
+    if (lc) emitClanMembersUpdate(lc);
+  }
+
+  const resultPayload = {
+    id: duel.id,
+    mode: duel.mode,
+    rooms: duel.rooms,
+    left: { ...duel.left, score: leftScore },
+    right: { ...duel.right, score: rightScore },
+    winnerSide,
+    winnerName: winnerSide === 'draw' ? 'Berabere!' : (winnerInfo.name || 'Kazanan'),
+    mvp: topMvp,
+    winnerClanXp,
+    endedEarlyBy: endedEarlyBy || ''
+  };
+  (duel.rooms || []).forEach((rc) => {
+    io.to(rc).emit('pk-ended', resultPayload);
+  });
+}
+
+function startPkDuelServer({ mode, rooms, left, right, durationSec, startedBy }) {
+  const cleanRooms = Array.from(new Set((rooms || []).map((r) => normId(r)).filter(Boolean)));
+  if (!cleanRooms.length) return null;
+  cleanRooms.forEach((rc) => {
+    const old = activePkDuels.get(rc);
+    if (old) finishPkDuelServer(old, 'yeni_pk');
+  });
+  const dur = Math.max(30, Math.min(600, Math.floor(Number(durationSec) || 180)));
+  const duel = {
+    id: 'pk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    mode: mode === 'room' ? 'room' : 'seat',
+    rooms: cleanRooms,
+    left: {
+      id: normId(left && left.id) || 'LEFT',
+      ownerId: normId((left && (left.ownerId || left.id)) || ''),
+      name: String((left && left.name) || 'Sol Takım').slice(0, 32),
+      tag: String((left && left.tag) || '').slice(0, 6),
+      roomCode: normId((left && left.roomCode) || cleanRooms[0])
+    },
+    right: {
+      id: normId(right && right.id) || 'RIGHT',
+      ownerId: normId((right && (right.ownerId || right.id)) || ''),
+      name: String((right && right.name) || 'Sağ Takım').slice(0, 32),
+      tag: String((right && right.tag) || '').slice(0, 6),
+      roomCode: normId((right && right.roomCode) || cleanRooms[cleanRooms.length - 1])
+    },
+    leftScore: 0,
+    rightScore: 0,
+    durationSec: dur,
+    timeLeft: dur,
+    startedAt: Date.now(),
+    startedBy: String(startedBy || ''),
+    mvpMap: {},
+    lastGiftFx: null,
+    _finished: false,
+    _timer: null
+  };
+  cleanRooms.forEach((rc) => activePkDuels.set(rc, duel));
+  broadcastPkState(duel);
+  duel._timer = setInterval(() => {
+    if (duel._finished) return;
+    duel.timeLeft -= 1;
+    if (duel.timeLeft <= 0) {
+      duel.timeLeft = 0;
+      finishPkDuelServer(duel, '');
+    } else {
+      duel.lastGiftFx = null;
+      broadcastPkState(duel);
+    }
+  }, 1000);
+  return duel;
+}
+
+function recordGiftIntoPkAndClan(rc, d) {
+  try {
+    const rawVal = Math.max(0, Math.floor(Number(d.price) || Number(d.rawGiftXp) || 0));
+    if (rawVal <= 0) return;
+
+    // 1) Clan Weekly XP credit for sender
+    if (d.fromId) {
+      const updatedClan = addClanXp(d.fromId, rawVal, 'giftXp');
+      if (updatedClan) emitClanMembersUpdate(updatedClan);
+    }
+
+    // 2) Live PK score credit
+    const duel = activePkDuels.get(rc);
+    if (!duel || duel._finished) return;
+
+    let side = null;
+    if (duel.mode === 'room') {
+      side = (normId(rc) === normId(duel.left.roomCode)) ? 'left' : 'right';
+    } else {
+      const toUid = normId(d.toId);
+      if (d.pkSide === 'left' || d.pkSide === 'right') {
+        side = d.pkSide;
+      } else if (toUid && toUid === normId(duel.left.id)) {
+        side = 'left';
+      } else if (toUid && toUid === normId(duel.right.id)) {
+        side = 'right';
+      } else {
+        // If someone sends a gift to the room in general during seat PK, credit left side if sender matches left clan or default left
+        side = (normId(d.fromId) === normId(duel.right.id)) ? 'right' : 'left';
+      }
+    }
+
+    const mult = duel.timeLeft <= 30 ? 2 : 1;
+    const pts = rawVal * mult;
+    if (side === 'left') duel.leftScore += pts;
+    else duel.rightScore += pts;
+
+    const senderKey = normId(d.fromId) || String(d.fromName || 'anon');
+    if (!duel.mvpMap[senderKey]) {
+      duel.mvpMap[senderKey] = {
+        id: d.fromId || '',
+        name: String(d.fromName || 'Oyuncu').slice(0, 26),
+        points: 0,
+        side
+      };
+    }
+    duel.mvpMap[senderKey].points += pts;
+    duel.lastGiftFx = {
+      side,
+      points: pts,
+      mult,
+      fromName: String(d.fromName || 'Oyuncu').slice(0, 26),
+      giftId: String(d.giftId || ''),
+      ts: Date.now()
+    };
+    broadcastPkState(duel);
+  } catch (e) {
+    console.warn('[V242 PK Gift Hook] error:', e && e.message);
+  }
+}
+
   io.on('connection', (socket) => {
     socket.on('register-user', (user) => {
       const prev = onlineUsers.get(socket.id);
@@ -4957,6 +5339,8 @@ const activeDamaStates = new Map();
         socket._lastPresRoom = nextTargetRoom || '';
         roomMetas.forEach((rm) => socket.emit('room-meta', rm));
         socket.emit('open-game-tables', getOpenGameTablesList());
+        socket.emit('clan-tags-update', buildClanTagsMap());
+        if (nextTargetRoom) { const _pkNow = activePkDuels.get(normId(nextTargetRoom)); if (_pkNow) socket.emit('pk-state', serializePkDuel(_pkNow)); }
         if (nextTargetRoom) {
           const activeYt = roomYoutubes.get(normId(nextTargetRoom));
           if (activeYt && activeYt.active) socket.emit('youtube-state', activeYt);
@@ -5559,6 +5943,7 @@ const activeDamaStates = new Map();
       if (giftRoomXp > 0) {
         applyServerRoomXp(rc, giftRoomXp, 0, d.batchGiftXpId || d.id || '', d);
       }
+      recordGiftIntoPkAndClan(rc, d);
       socket.to(d.room).emit('room-gift', d);
     });
     socket.on('room_entrance', (d) => { if (d && d.room) socket.to(d.room).emit('room-entrance', d); });
@@ -5713,6 +6098,352 @@ const activeDamaStates = new Map();
     socket.on('staff_deactivate', (d) => {
       recordStaffDeactivation(d && d.playerId ? d.playerId : '', socket.id);
     });
+
+    // =========================================================
+    // V242: KLAN (AİLƏ) & CANLI PK SOCKET OLAYLARI
+    // =========================================================
+    socket.on('clan_get_state', (d, cb) => {
+      maybeResetWeeklyClans();
+      const u = onlineUsers.get(socket.id) || {};
+      const uid = normId((d && d.userId) || u.id || '');
+      const myClan = uid ? sanitizeClanForClient(getUserClan(uid)) : null;
+      const payload = {
+        myClan,
+        userClanTags: buildClanTagsMap(),
+        rankings: buildClanRankings(),
+        lastWeekWinner: serverClansDb.lastWeekWinner || null,
+        weekStartTs: serverClansDb.weekStartTs || getWeekStartTs()
+      };
+      if (typeof cb === 'function') cb({ ok: true, ...payload });
+      socket.emit('clan-state', payload);
+    });
+
+    socket.on('clan_create', (d, cb) => {
+      const reply = (res) => { if (typeof cb === 'function') cb(res); };
+      const u = onlineUsers.get(socket.id) || {};
+      const uid = normId((d && d.userId) || u.id || '');
+      const uname = String((d && d.userName) || u.name || 'Oyuncu').trim().slice(0, 28);
+      const uavatar = String((d && d.userAvatar) || u.avatar || '👑').slice(0, 12);
+      if (!uid) return reply({ ok: false, error: 'Önce giriş yapmalısın.' });
+      if (getUserClan(uid)) return reply({ ok: false, error: 'Zaten bir ailenin üyesisin. Önce mevcut ailenden ayrıl.' });
+
+      const name = String((d && d.name) || '').trim().slice(0, 26);
+      const tag = String((d && d.tag) || '').trim().toUpperCase().replace(/[^A-Z0-9ƏÖÜĞÇŞİ]/g, '').slice(0, 4);
+      const crest = String((d && d.crest) || '🦅').trim().slice(0, 8) || '🦅';
+      const motto = String((d && d.motto) || 'Birlikte zirveye!').trim().slice(0, 64);
+      const joinMode = (d && d.joinMode === 'approval') ? 'approval' : 'open';
+
+      if (name.length < 3) return reply({ ok: false, error: 'Aile adı en az 3 karakter olmalı.' });
+      if (tag.length < 2) return reply({ ok: false, error: 'Aile etiketi 2-4 harf/rakam olmalı (ör. AZE).' });
+
+      const dupTag = Object.values(serverClansDb.clans || {}).some((c) => String(c.tag || '').toUpperCase() === tag);
+      if (dupTag) return reply({ ok: false, error: `[${tag}] etiketi başka bir aile tarafından kullanılıyor.` });
+
+      const clanId = 'clan_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const newClan = {
+        id: clanId,
+        name,
+        tag,
+        crest,
+        motto,
+        announcement: `🛡️ [${tag}] ${name} kuruldu! Hoş geldiniz.`,
+        joinMode,
+        leaderId: uid,
+        leaderName: uname,
+        createdAt: Date.now(),
+        level: 1,
+        weeklyXp: 0,
+        totalXp: 0,
+        members: [{ id: uid, name: uname, avatar: uavatar, role: 'leader', joinedAt: Date.now(), weeklyXp: 0 }],
+        requests: [],
+        chat: [{ id: 'cm_' + Date.now(), userId: uid, userName: uname, role: 'leader', text: `🛡️ [${tag}] ${name} ailesi kuruldu!`, ts: Date.now() }],
+        quests: { pkWins: 0, giftXp: 0, chatMsgs: 0, claimed: {} }
+      };
+      serverClansDb.clans[clanId] = newClan;
+      serverClansDb.userClanMap[uid] = clanId;
+      saveClansDb();
+
+      io.emit('clan-tags-update', buildClanTagsMap());
+      reply({ ok: true, myClan: sanitizeClanForClient(newClan), rankings: buildClanRankings() });
+    });
+
+    socket.on('clan_join', (d, cb) => {
+      const reply = (res) => { if (typeof cb === 'function') cb(res); };
+      const u = onlineUsers.get(socket.id) || {};
+      const uid = normId((d && d.userId) || u.id || '');
+      const uname = String((d && d.userName) || u.name || 'Oyuncu').trim().slice(0, 28);
+      const uavatar = String((d && d.userAvatar) || u.avatar || '🎮').slice(0, 12);
+      const clan = serverClansDb.clans && serverClansDb.clans[d && d.clanId];
+      if (!uid || !clan) return reply({ ok: false, error: 'Aile bulunamadı.' });
+      if (getUserClan(uid)) return reply({ ok: false, error: 'Zaten bir ailedesin.' });
+      if ((clan.members || []).length >= 30) return reply({ ok: false, error: 'Bu aile dolu (30/30).' });
+
+      if (clan.joinMode === 'approval') {
+        clan.requests = clan.requests || [];
+        if (!clan.requests.some((r) => normId(r.id) === uid)) {
+          clan.requests.push({ id: uid, name: uname, avatar: uavatar, requestedAt: Date.now() });
+          saveClansDb();
+          emitClanMembersUpdate(clan);
+        }
+        return reply({ ok: true, pending: true, message: 'Katılım başvurusu aile liderine iletildi.' });
+      }
+
+      clan.members.push({ id: uid, name: uname, avatar: uavatar, role: 'member', joinedAt: Date.now(), weeklyXp: 0 });
+      clan.chat.push({ id: 'cm_' + Date.now(), userId: 'SYS', userName: 'Sistem', role: 'system', text: `🎉 ${uname} aileye katıldı!`, ts: Date.now() });
+      serverClansDb.userClanMap[uid] = clan.id;
+      saveClansDb();
+      io.emit('clan-tags-update', buildClanTagsMap());
+      emitClanMembersUpdate(clan);
+      reply({ ok: true, myClan: sanitizeClanForClient(clan), rankings: buildClanRankings() });
+    });
+
+    socket.on('clan_handle_request', (d, cb) => {
+      const reply = (res) => { if (typeof cb === 'function') cb(res); };
+      const u = onlineUsers.get(socket.id) || {};
+      const actorId = normId((d && d.userId) || u.id || '');
+      const clan = getUserClan(actorId);
+      if (!clan) return reply({ ok: false, error: 'Aile bulunamadı.' });
+      const actor = (clan.members || []).find((m) => normId(m.id) === actorId);
+      if (!actor || (actor.role !== 'leader' && actor.role !== 'officer')) return reply({ ok: false, error: 'Yetkin yok.' });
+
+      const targetId = normId(d && d.targetId);
+      const reqIdx = (clan.requests || []).findIndex((r) => normId(r.id) === targetId);
+      if (reqIdx < 0) return reply({ ok: false, error: 'Başvuru bulunamadı.' });
+      const reqObj = clan.requests.splice(reqIdx, 1)[0];
+
+      if (d && d.approve) {
+        if ((clan.members || []).length >= 30) return reply({ ok: false, error: 'Aile dolu (30/30).' });
+        if (!getUserClan(targetId)) {
+          clan.members.push({ id: targetId, name: reqObj.name, avatar: reqObj.avatar || '🎮', role: 'member', joinedAt: Date.now(), weeklyXp: 0 });
+          serverClansDb.userClanMap[targetId] = clan.id;
+          clan.chat.push({ id: 'cm_' + Date.now(), userId: 'SYS', userName: 'Sistem', role: 'system', text: `✅ ${reqObj.name} aileye kabul edildi!`, ts: Date.now() });
+        }
+      }
+      saveClansDb();
+      io.emit('clan-tags-update', buildClanTagsMap());
+      emitClanMembersUpdate(clan);
+      reply({ ok: true, myClan: sanitizeClanForClient(clan) });
+    });
+
+    socket.on('clan_leave', (d, cb) => {
+      const reply = (res) => { if (typeof cb === 'function') cb(res); };
+      const u = onlineUsers.get(socket.id) || {};
+      const uid = normId((d && d.userId) || u.id || '');
+      const clan = getUserClan(uid);
+      if (!clan) return reply({ ok: false, error: 'Bir ailede değilsin.' });
+
+      clan.members = (clan.members || []).filter((m) => normId(m.id) !== uid);
+      delete serverClansDb.userClanMap[uid];
+
+      if (clan.members.length === 0) {
+        delete serverClansDb.clans[clan.id];
+      } else if (normId(clan.leaderId) === uid) {
+        const nextLeader = clan.members.find((m) => m.role === 'officer') || clan.members[0];
+        nextLeader.role = 'leader';
+        clan.leaderId = nextLeader.id;
+        clan.leaderName = nextLeader.name;
+        clan.chat.push({ id: 'cm_' + Date.now(), userId: 'SYS', userName: 'Sistem', role: 'system', text: `👑 Yeni aile lideri: ${nextLeader.name}`, ts: Date.now() });
+        emitClanMembersUpdate(clan);
+      } else {
+        emitClanMembersUpdate(clan);
+      }
+      saveClansDb();
+      io.emit('clan-tags-update', buildClanTagsMap());
+      reply({ ok: true, rankings: buildClanRankings() });
+    });
+
+    socket.on('clan_member_action', (d, cb) => {
+      const reply = (res) => { if (typeof cb === 'function') cb(res); };
+      const u = onlineUsers.get(socket.id) || {};
+      const actorId = normId((d && d.userId) || u.id || '');
+      const clan = getUserClan(actorId);
+      if (!clan) return reply({ ok: false, error: 'Aile bulunamadı.' });
+      const actor = (clan.members || []).find((m) => normId(m.id) === actorId);
+      if (!actor || actor.role !== 'leader') return reply({ ok: false, error: 'Sadece aile lideri yetki verebilir.' });
+
+      const targetId = normId(d && d.targetId);
+      const target = (clan.members || []).find((m) => normId(m.id) === targetId);
+      if (!target || target.role === 'leader') return reply({ ok: false, error: 'Geçersiz üye.' });
+
+      if (d.action === 'toggle_officer') {
+        target.role = target.role === 'officer' ? 'member' : 'officer';
+      } else if (d.action === 'kick') {
+        clan.members = clan.members.filter((m) => normId(m.id) !== targetId);
+        delete serverClansDb.userClanMap[targetId];
+        findSocketsByUserId(targetId).forEach((sid) => io.to(sid).emit('clan-my-update', null));
+      }
+      saveClansDb();
+      io.emit('clan-tags-update', buildClanTagsMap());
+      emitClanMembersUpdate(clan);
+      reply({ ok: true, myClan: sanitizeClanForClient(clan) });
+    });
+
+    socket.on('clan_update', (d, cb) => {
+      const reply = (res) => { if (typeof cb === 'function') cb(res); };
+      const u = onlineUsers.get(socket.id) || {};
+      const actorId = normId((d && d.userId) || u.id || '');
+      const clan = getUserClan(actorId);
+      if (!clan) return reply({ ok: false, error: 'Aile bulunamadı.' });
+      const actor = (clan.members || []).find((m) => normId(m.id) === actorId);
+      if (!actor || (actor.role !== 'leader' && actor.role !== 'officer')) return reply({ ok: false, error: 'Yetkin yok.' });
+
+      if (typeof d.motto === 'string') clan.motto = d.motto.trim().slice(0, 64);
+      if (typeof d.announcement === 'string') clan.announcement = d.announcement.trim().slice(0, 120);
+      if (typeof d.crest === 'string' && d.crest.trim()) clan.crest = d.crest.trim().slice(0, 8);
+      if (d.joinMode === 'open' || d.joinMode === 'approval') clan.joinMode = d.joinMode;
+      saveClansDb();
+      io.emit('clan-tags-update', buildClanTagsMap());
+      emitClanMembersUpdate(clan);
+      reply({ ok: true, myClan: sanitizeClanForClient(clan) });
+    });
+
+    socket.on('clan_chat', (d, cb) => {
+      const reply = (res) => { if (typeof cb === 'function') cb(res); };
+      const u = onlineUsers.get(socket.id) || {};
+      const uid = normId((d && d.userId) || u.id || '');
+      const text = String((d && d.text) || '').trim().slice(0, 260);
+      const clan = getUserClan(uid);
+      if (!clan || !text) return reply({ ok: false });
+      const mem = (clan.members || []).find((m) => normId(m.id) === uid);
+      const msg = {
+        id: 'cm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        userId: uid,
+        userName: (mem && mem.name) || u.name || 'Üye',
+        role: (mem && mem.role) || 'member',
+        text,
+        ts: Date.now()
+      };
+      clan.chat = clan.chat || [];
+      clan.chat.push(msg);
+      if (clan.chat.length > 120) clan.chat = clan.chat.slice(-120);
+      addClanXp(uid, 5, 'chatMsgs');
+      emitClanMembersUpdate(clan);
+      reply({ ok: true, msg });
+    });
+
+    socket.on('clan_quest_claim', (d, cb) => {
+      const reply = (res) => { if (typeof cb === 'function') cb(res); };
+      const u = onlineUsers.get(socket.id) || {};
+      const uid = normId((d && d.userId) || u.id || '');
+      const clan = getUserClan(uid);
+      if (!clan) return reply({ ok: false, error: 'Aile bulunamadı.' });
+      const q = clan.quests || (clan.quests = { pkWins: 0, giftXp: 0, chatMsgs: 0, claimed: {} });
+      q.claimed = q.claimed || {};
+      const qid = String((d && d.questId) || '');
+      const rules = {
+        pk_win: { ok: (q.pkWins || 0) >= 1, reward: 2500 },
+        gift_5k: { ok: (q.giftXp || 0) >= 5000, reward: 1500 },
+        chat_5: { ok: (q.chatMsgs || 0) >= 5, reward: 500 }
+      };
+      const rule = rules[qid];
+      if (!rule || !rule.ok || q.claimed[qid]) return reply({ ok: false, error: 'Görev henüz tamamlanmadı veya ödül alındı.' });
+      q.claimed[qid] = true;
+      clan.weeklyXp = (Number(clan.weeklyXp) || 0) + rule.reward;
+      clan.totalXp = (Number(clan.totalXp) || 0) + rule.reward;
+      clan.level = computeClanLevel(clan.totalXp);
+      saveClansDb();
+      emitClanMembersUpdate(clan);
+      reply({ ok: true, reward: rule.reward, myClan: sanitizeClanForClient(clan), rankings: buildClanRankings() });
+    });
+
+    // ----- CANLI PK SOCKET OLAYLARI -----
+    socket.on('pk_get_state', (d, cb) => {
+      const rc = normId(d && d.room);
+      const duel = rc ? activePkDuels.get(rc) : null;
+      const snap = duel ? serializePkDuel(duel) : null;
+      if (typeof cb === 'function') cb({ ok: true, pk: snap });
+      if (snap) socket.emit('pk-state', snap);
+    });
+
+    socket.on('pk_start_seat', (d, cb) => {
+      const reply = (res) => { if (typeof cb === 'function') cb(res); };
+      const rc = normId(d && d.room);
+      if (!rc) return reply({ ok: false, error: 'Oda bulunamadı.' });
+      const u = onlineUsers.get(socket.id) || {};
+      const leftClan = d.left && d.left.id ? getUserClan(d.left.id) : null;
+      const rightClan = d.right && d.right.id ? getUserClan(d.right.id) : null;
+      const duel = startPkDuelServer({
+        mode: 'seat',
+        rooms: [rc],
+        left: {
+          id: (d.left && d.left.id) || u.id || 'SEAT_1',
+          ownerId: (d.left && d.left.id) || u.id || '',
+          name: (d.left && d.left.name) || u.name || 'Sol Koltuk',
+          tag: leftClan ? leftClan.tag : '',
+          roomCode: rc
+        },
+        right: {
+          id: (d.right && d.right.id) || 'SEAT_2',
+          ownerId: (d.right && d.right.id) || '',
+          name: (d.right && d.right.name) || 'Sağ Koltuk',
+          tag: rightClan ? rightClan.tag : '',
+          roomCode: rc
+        },
+        durationSec: d.durationSec || 180,
+        startedBy: u.name || d.startedBy || 'Kurucu'
+      });
+      reply({ ok: !!duel, pk: serializePkDuel(duel) });
+    });
+
+    socket.on('pk_invite_room', (d, cb) => {
+      const reply = (res) => { if (typeof cb === 'function') cb(res); };
+      const fromRoom = normId(d && d.fromRoom);
+      const toRoom = normId(d && d.toRoom);
+      if (!fromRoom || !toRoom || fromRoom === toRoom) return reply({ ok: false, error: 'Geçerli bir rakip oda seç.' });
+      if (activePkDuels.has(fromRoom) || activePkDuels.has(toRoom)) return reply({ ok: false, error: 'Odalardan birinde zaten aktif PK var.' });
+
+      const u = onlineUsers.get(socket.id) || {};
+      const inv = {
+        id: 'pkinv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        fromRoom,
+        fromRoomName: String((d && d.fromRoomName) || fromRoom).slice(0, 28),
+        fromHostId: normId((d && d.fromHostId) || u.id || ''),
+        fromHostName: String((d && d.fromHostName) || u.name || 'Oda Sahibi').slice(0, 26),
+        toRoom,
+        durationSec: Math.max(60, Math.min(600, Math.floor(Number(d && d.durationSec) || 180))),
+        createdAt: Date.now()
+      };
+      pendingPkInvites.set(inv.id, inv);
+      setTimeout(() => pendingPkInvites.delete(inv.id), 45000);
+      io.to(toRoom).emit('pk-room-invite', inv);
+      reply({ ok: true, inviteId: inv.id });
+    });
+
+    socket.on('pk_respond_invite', (d, cb) => {
+      const reply = (res) => { if (typeof cb === 'function') cb(res); };
+      const inv = pendingPkInvites.get(d && d.inviteId);
+      if (!inv) return reply({ ok: false, error: 'PK davetinin süresi doldu.' });
+      pendingPkInvites.delete(inv.id);
+      if (!d || !d.accept) {
+        io.to(inv.fromRoom).emit('pk-invite-declined', { toRoom: inv.toRoom });
+        return reply({ ok: true, accepted: false });
+      }
+      const u = onlineUsers.get(socket.id) || {};
+      const leftClan = inv.fromHostId ? getUserClan(inv.fromHostId) : null;
+      const rightClan = u.id ? getUserClan(u.id) : null;
+      const targetMeta = roomMetas.get(inv.toRoom);
+      const toRoomName = (d.toRoomName) || (targetMeta && targetMeta.meta && targetMeta.meta.name) || inv.toRoom;
+      const duel = startPkDuelServer({
+        mode: 'room',
+        rooms: [inv.fromRoom, inv.toRoom],
+        left: { id: inv.fromRoom, ownerId: inv.fromHostId, name: inv.fromRoomName, tag: leftClan ? leftClan.tag : '', roomCode: inv.fromRoom },
+        right: { id: inv.toRoom, ownerId: u.id || '', name: toRoomName, tag: rightClan ? rightClan.tag : '', roomCode: inv.toRoom },
+        durationSec: inv.durationSec,
+        startedBy: inv.fromHostName
+      });
+      reply({ ok: true, accepted: true, pk: serializePkDuel(duel) });
+    });
+
+    socket.on('pk_end', (d, cb) => {
+      const rc = normId(d && d.room);
+      const duel = rc ? activePkDuels.get(rc) : null;
+      if (duel) {
+        const u = onlineUsers.get(socket.id) || {};
+        finishPkDuelServer(duel, u.name || 'Yönetici');
+      }
+      if (typeof cb === 'function') cb({ ok: true });
+    });
+
     socket.on('disconnect', () => {
       if (typeof handleMiniGameDisconnectFlush === 'function') handleMiniGameDisconnectFlush(socket.id);
       removeSocketFromGameTables(socket.id);
