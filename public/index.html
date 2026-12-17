@@ -46925,9 +46925,8 @@ ${shareUrl}`;
       }
       function _bjFinishOffline(sess) {
         const h = sess.hands[0];
-        if (_bjScore(h.cards) <= 21) {
-          while (_bjScore(sess.dealerCards) < 17) sess.dealerCards.push(_bjDraw());
-        }
+        // v241: Dealer ALWAYS draws to at least 17 (even if player busted > 21)
+        while (_bjScore(sess.dealerCards) < 17) sess.dealerCards.push(_bjDraw());
         const dSc = _bjScore(sess.dealerCards);
         const dNat = sess.dealerCards.length === 2 && dSc === 21;
         const pSc = _bjScore(h.cards);
