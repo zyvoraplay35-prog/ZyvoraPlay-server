@@ -21528,7 +21528,7 @@
     const urlRoomParam = (() => { try { return new URLSearchParams(window.location.search).get('room'); } catch { return null; } })();
     let currentRoom = (urlRoomParam && urlRoomParam.trim().length >= 2) ? urlRoomParam.trim().toUpperCase().slice(0, 12) : '';
     let gameMode = 'online'; // Real-time online by default!
-    let micActive = false, deafened = false, micStream = null, analyser = null, micAnimId = null, myVoiceSeat = 0; // 0..7 seated, -1 spectator
+    let micActive = false, deafened = false, micStream = null, analyser = null, micAnimId = null, myVoiceSeat = -1; // -1 spectator (default), 0..20 seated
 
     let bc = null, socket = null;
     // PeerJS Internet P2P Room Mesh (Works across two phones/devices over the real internet!)
@@ -23490,7 +23490,7 @@
       const paSeatMuteBtn = document.getElementById('btn-pa-toggle-seat-mute');
       if (paSeatMuteBtn) {
         const targetSeatIdx = (typeof livePeer.voiceSeat === 'number') ? livePeer.voiceSeat : -1;
-        const canToggleSeatMute = canEditRoom(currentRoom, profile.id) && targetSeatIdx >= 0 && targetSeatIdx < 9;
+        const canToggleSeatMute = canEditRoom(currentRoom, profile.id) && targetSeatIdx >= 0 && targetSeatIdx < getRoomSeatLimit(currentRoom);
         paSeatMuteBtn.classList.toggle('hidden', !canToggleSeatMute);
         if (canToggleSeatMute) {
           const sMuted = isSeatMuted(targetSeatIdx, currentRoom);
@@ -23955,16 +23955,28 @@
         myVoiceSeat = -1;
         showToast('İzleyici moduna geçtin — konuşulanları ve sohbeti takip edebilirsin.', 'info');
       } else {
+        const seatLimit = (typeof getRoomSeatLimit === 'function') ? getRoomSeatLimit(currentRoom) : 9;
+        if (seatIdx < 0 || seatIdx >= seatLimit) return;
+        if (seatIdx === 0 && !canEditRoom(currentRoom, profile.id)) {
+          showToast('👑 Sunucu koltuğuna yalnızca Oda Sahibi, Oda Yöneticisi veya Yetkililer oturabilir!', 'warn');
+          return;
+        }
+        const alreadyTaken = getRoomPeers().some(p => typeof p.voiceSeat === 'number' && p.voiceSeat === seatIdx && normRoom(p.id) !== normRoom(profile.id));
+        if (alreadyTaken) {
+          showToast(`🪑 ${seatIdx === 0 ? 'Sunucu koltuğu' : `Koltuk ${seatIdx + 1}`} şu an dolu!`, 'warn');
+          return;
+        }
         if (isSeatLocked(seatIdx) && !bypassLock && !canEditRoom(currentRoom, profile.id)) {
           showToast(`🔒 Koltuk ${seatIdx + 1} kilitli! Oturmak için oda sahibi veya yönetici daveti gerekir.`, 'warn');
           return;
         }
         myVoiceSeat = seatIdx;
+        const seatName = seatIdx === 0 ? 'Sunucu koltuğuna' : `Koltuk ${seatIdx + 1}'e`;
         if (isSeatMuted(seatIdx, currentRoom)) {
           if (micActive) { try { toggleMic(); } catch {} }
-          showToast(`🔇 Koltuk ${seatIdx + 1}'e oturdun (Susturulmuş koltuk — ses açamazsın, yazı yazabilirsin).`, 'info');
+          showToast(`🔇 ${seatName} oturdun (Susturulmuş koltuk — ses açamazsın, yazı yazabilirsin).`, 'info');
         } else {
-          showToast(`Koltuk ${seatIdx + 1}'e geçtin!`, 'success');
+          showToast(`${seatName} geçtin!`, 'success');
         }
       }
       if (myVoiceSeat < 0 && typeof stopRoomMusic === 'function' && roomMusicIsPlaying) {
@@ -24031,15 +24043,15 @@
 
       getRoomPeers().forEach(p => {
         const peerObj = { id: p.id, name: p.name, avatar: p.avatar, avatarPhoto: p.avatarPhoto || '', nameColor: p.nameColor || '', mic: !!p.mic, isSelf: false };
-        const ps = (typeof p.voiceSeat === 'number') ? p.voiceSeat : -2;
-        if (ps === -1) {
+        const ps = (typeof p.voiceSeat === 'number') ? p.voiceSeat : -1;
+        if (ps < 0 || ps >= TOTAL_VOICE_SEATS) {
           spectators.push(peerObj);
-        } else if (ps >= 0 && ps < TOTAL_VOICE_SEATS && !seats[ps]) {
+        } else if (ps === 0 && !canEditRoom(currentRoom, p.id) && !p.founderBadgeActive && !p.isStaff) {
+          spectators.push(peerObj);
+        } else if (!seats[ps]) {
           seats[ps] = peerObj;
         } else {
-          const freeIdx = seats.findIndex(s => !s);
-          if (freeIdx !== -1) seats[freeIdx] = peerObj;
-          else spectators.push(peerObj);
+          spectators.push(peerObj);
         }
       });
 
@@ -24182,7 +24194,7 @@
             card.addEventListener('click', () => {
               const smBtn = document.getElementById('btn-self-quick-seat-mute');
               if (smBtn) {
-                const canMut = canEditRoom(currentRoom, profile.id) && myVoiceSeat >= 0 && myVoiceSeat < 9;
+                const canMut = canEditRoom(currentRoom, profile.id) && myVoiceSeat >= 0 && myVoiceSeat < getRoomSeatLimit(currentRoom);
                 smBtn.classList.toggle('hidden', !canMut);
                 if (canMut) {
                   const sMuted = isSeatMuted(myVoiceSeat, currentRoom);
@@ -27967,8 +27979,11 @@
       const isSameActiveRoom = !!(nextRoomNorm && prevRoomNorm && nextRoomNorm === prevRoomNorm);
       currentRoom = nextCode;
       if (!isSameActiveRoom) {
-        if (!opts.keepVoiceAlive && activeVoiceRoomCode && activeVoiceRoomCode !== nextRoomNorm) {
+        if (!opts.keepVoiceAlive) {
           myVoiceSeat = -1;
+          if (typeof micActive !== 'undefined' && micActive && typeof toggleMic === 'function') { try { toggleMic(); } catch {} }
+        }
+        if (!opts.keepVoiceAlive && activeVoiceRoomCode && activeVoiceRoomCode !== nextRoomNorm) {
           activeVoiceRoomCode = '';
           if (typeof disconnectLiveKitRoom === 'function') disconnectLiveKitRoom();
         }
@@ -30775,6 +30790,7 @@
       if (name === 'voice') {
         const targetVoiceNorm = normRoom(currentRoom);
         const alreadyInSameVoice = !!(activeVoiceRoomCode && targetVoiceNorm && activeVoiceRoomCode === targetVoiceNorm);
+        if (!alreadyInSameVoice) { myVoiceSeat = -1; }
         if (targetVoiceNorm) activeVoiceRoomCode = targetVoiceNorm;
         if (isStaffMode && isStaffInvisible) { myVoiceSeat = -1; }
         renderVoiceStage();
@@ -32432,8 +32448,17 @@
       document.getElementById('btn-spectator-toggle').addEventListener('click', () => {
         if (myVoiceSeat === -1) {
           const occupied = new Set(getRoomPeers().map(p => p.voiceSeat).filter(s => typeof s === 'number' && s >= 0));
-          let free = 0;
-          for (let i = 0; i < getRoomSeatLimit(currentRoom); i++) { if (!occupied.has(i)) { free = i; break; } }
+          const canHost = canEditRoom(currentRoom, profile.id);
+          const startIdx = canHost ? 0 : 1;
+          const limit = getRoomSeatLimit(currentRoom);
+          let free = -1;
+          for (let i = startIdx; i < limit; i++) {
+            if (!occupied.has(i) && (canHost || !isSeatLocked(i))) { free = i; break; }
+          }
+          if (free === -1) {
+            showToast('🪑 Şu an oturabileceğin boş koltuk yok!', 'warn');
+            return;
+          }
           moveToVoiceSeat(free);
         } else {
           moveToVoiceSeat(-1);
@@ -33988,7 +34013,7 @@
           document.getElementById('modal-player-action')?.classList.add('hidden');
         });
         document.getElementById('btn-self-quick-seat-mute')?.addEventListener('click', () => {
-          if (myVoiceSeat >= 0 && myVoiceSeat < 9 && canEditRoom(currentRoom, profile.id)) {
+          if (myVoiceSeat >= 0 && myVoiceSeat < getRoomSeatLimit(currentRoom) && canEditRoom(currentRoom, profile.id)) {
             setSeatMute(myVoiceSeat, !isSeatMuted(myVoiceSeat, currentRoom), currentRoom);
           }
           document.getElementById('modal-self-seat-quick')?.classList.add('hidden');
