@@ -1679,13 +1679,32 @@ async function handleStaffModerationApi(req, res) {
   return sendJson(res, 200, { ok: true, ...data });
 }
 
+function cleanEnvVal(v) {
+  return String(v || '').trim().replace(/^["']+|["']+$/g, '').trim();
+}
+
 function getLiveKitConfig() {
-  let url = String(process.env.LIVEKIT_URL || process.env.LIVEKIT_WS_URL || '').trim().replace(/\/+$/, '');
+  let url = cleanEnvVal(
+    process.env.LIVEKIT_URL ||
+    process.env.LIVEKIT_WS_URL ||
+    process.env.LIVEKIT_HOST ||
+    process.env.LIVEKIT_SERVER_URL ||
+    process.env.NEXT_PUBLIC_LIVEKIT_URL ||
+    process.env.VITE_LIVEKIT_URL ||
+    ''
+  ).replace(/\/+$/, '');
   if (/^https:\/\//i.test(url)) url = url.replace(/^https:\/\//i, 'wss://');
   else if (/^http:\/\//i.test(url)) url = url.replace(/^http:\/\//i, 'ws://');
-  const apiKey = String(process.env.LIVEKIT_API_KEY || '').trim();
-  const apiSecret = String(process.env.LIVEKIT_API_SECRET || '').trim();
-  return { enabled: !!(url && apiKey && apiSecret), url, apiKey, apiSecret };
+  else if (url && !/^wss?:\/\//i.test(url)) url = 'wss://' + url;
+  const apiKey = cleanEnvVal(process.env.LIVEKIT_API_KEY || process.env.LIVEKIT_KEY || '');
+  const apiSecret = cleanEnvVal(process.env.LIVEKIT_API_SECRET || process.env.LIVEKIT_SECRET || '');
+  const missing = [];
+  if (!url) missing.push('LIVEKIT_URL');
+  if (!apiKey) missing.push('LIVEKIT_API_KEY');
+  if (!apiSecret) missing.push('LIVEKIT_API_SECRET');
+  let host = '';
+  try { if (url) host = new URL(url).host; } catch {}
+  return { enabled: missing.length === 0, url, apiKey, apiSecret, missing, host };
 }
 
 function base64UrlEncode(input) {
@@ -1722,7 +1741,7 @@ async function handleLiveKitTokenApi(req, res) {
   if (req.method !== 'POST') return sendJson(res, 405, { ok: false, error: 'Sadece POST desteklenir.' });
   const lk = getLiveKitConfig();
   if (!lk.enabled) {
-    return sendJson(res, 200, { ok: true, enabled: false });
+    return sendJson(res, 200, { ok: true, enabled: false, reason: 'missing_env', missing: lk.missing || [] });
   }
   let body;
   try { body = await readJsonBody(req); }
@@ -4711,6 +4730,7 @@ if (express && SocketIOServer) {
       supabaseKeyType: supabaseDiag.keyType,
       supabaseLastError: supabaseDiag.lastError,
       livekit: getLiveKitConfig().enabled,
+      livekitDiag: (() => { const lk = getLiveKitConfig(); return { enabled: lk.enabled, missing: lk.missing, host: lk.host }; })(),
       gmailSmtp: !!(gm.user && gm.pass)
     });
   });
