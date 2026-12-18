@@ -1680,7 +1680,9 @@ async function handleStaffModerationApi(req, res) {
 }
 
 function getLiveKitConfig() {
-  const url = String(process.env.LIVEKIT_URL || '').trim();
+  let url = String(process.env.LIVEKIT_URL || process.env.LIVEKIT_WS_URL || '').trim().replace(/\/+$/, '');
+  if (/^https:\/\//i.test(url)) url = url.replace(/^https:\/\//i, 'wss://');
+  else if (/^http:\/\//i.test(url)) url = url.replace(/^http:\/\//i, 'ws://');
   const apiKey = String(process.env.LIVEKIT_API_KEY || '').trim();
   const apiSecret = String(process.env.LIVEKIT_API_SECRET || '').trim();
   return { enabled: !!(url && apiKey && apiSecret), url, apiKey, apiSecret };
