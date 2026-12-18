@@ -5539,7 +5539,7 @@ const activeDamaStates = new Map();
           return;
         }
         if (d && d.meta && d.meta.seatCount !== undefined) {
-          const allowedSeatCounts = [8, 9, 16, 21];
+          const allowedSeatCounts = [6, 8, 9, 16, 21];
           const sc = Number(d.meta.seatCount);
           d.meta.seatCount = allowedSeatCounts.includes(sc) ? sc : 9;
         }
