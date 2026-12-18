@@ -22143,8 +22143,8 @@
 
       const recordOneChunk = () => {
         if (!voiceRelayActive || !micActive || !micStream) return;
-        if (p2pCalls.size > 0) {
-          voiceRelayTimer = setTimeout(recordOneChunk, 800);
+        if (lkConnected && lkRoom) {
+          stopVoiceRelay();
           return;
         }
         try {
@@ -24021,6 +24021,8 @@
         stopRoomMusic(true, 'Koltuktan kalktığın için oda müziği durduruldu.');
       }
       if (typeof updateRoomMusicAccessUI === 'function') updateRoomMusicAccessUI();
+      if (lkRoom && typeof lkRoom.startAudio === 'function') { try { lkRoom.startAudio().catch(() => {}); } catch {} }
+      if (!deafened && typeof scheduleAudioResumeBurst === 'function') { try { scheduleAudioResumeBurst(); } catch {} }
       renderVoiceStage();
       broadcastPresence();
     }
@@ -24471,10 +24473,17 @@
             lkRoom.remoteParticipants.forEach((rp) => {
               if (!rp || !rp.audioTrackPublications) return;
               rp.audioTrackPublications.forEach((pub) => {
-                if (pub && pub.track && pub.isSubscribed) {
+                if (!pub) return;
+                if (!pub.isSubscribed && typeof pub.setSubscribed === 'function') {
+                  try { pub.setSubscribed(true); } catch {}
+                }
+                if (pub.track && pub.isSubscribed) {
                   const k = pub.trackSid || rp.identity || '';
                   const existing = lkAudioEls.get(k);
-                  if (!existing || !document.body.contains(existing)) {
+                  const liveTracks = existing && existing.srcObject && typeof existing.srcObject.getAudioTracks === 'function'
+                    ? existing.srcObject.getAudioTracks() : [];
+                  const isStale = !existing || !document.body.contains(existing) || (liveTracks.length > 0 && liveTracks.every(t => t.readyState === 'ended'));
+                  if (isStale) {
                     attachLiveKitRemoteAudio(pub.track, pub, rp, lkRoom);
                   }
                 }
@@ -24535,7 +24544,7 @@
       el.muted = Boolean(deafened || (pIdent && typeof isPeerDeafenedByMe === 'function' && isPeerDeafenedByMe(pIdent)));
       el.setAttribute('playsinline', '');
       el.setAttribute('autoplay', '');
-      el.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0.001;pointer-events:none;left:-9999px;top:-9999px;';
+      el.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0.001;pointer-events:none;right:0;bottom:0;';
       document.body.appendChild(el);
       lkAudioEls.set(key, el);
       try { if (typeof currentScreen !== 'undefined' && currentScreen === 'mafia' && typeof syncMafiaNightVoiceIsolation === 'function') syncMafiaNightVoiceIsolation(); } catch {}
@@ -24614,7 +24623,7 @@
     async function connectLiveKitRoom(roomCode) {
       const targetRoom = normRoom(roomCode || getActiveVoiceRoomCode() || '');
       if (!targetRoom || !isAuthenticated) return false;
-      const sdkReady = await ensureLiveKitSdkLoaded(4500);
+      const sdkReady = await ensureLiveKitSdkLoaded(8000);
       if (!sdkReady || !window.LivekitClient) return false;
       if (lkConnected && lkRoom && lkRoom.state === 'connected' && lkRoomName === targetRoom) {
         try { await lkRoom.startAudio(); } catch {}
@@ -24664,12 +24673,12 @@
           const room = new LK.Room({
             adaptiveStream: false,
             dynacast: false,
-            stopLocalTrackOnUnpublish: true,
+            stopLocalTrackOnUnpublish: false,
             audioCaptureDefaults: VOICE_AUDIO_OPTS,
             publishDefaults: {
-              dtx: false,
+              dtx: true,
               red: true,
-              audioPreset: { maxBitrate: 48000 }
+              audioPreset: { maxBitrate: 24000 }
             }
           });
           room.on(LK.RoomEvent.TrackSubscribed, (track, pub, participant) => {
@@ -24742,7 +24751,20 @@
             }
           });
 
-          await room.connect(data.url, data.token);
+          if (LK.RoomEvent.TrackUnmuted) {
+            room.on(LK.RoomEvent.TrackUnmuted, (pub, participant) => {
+              if (mySeq !== lkSessionSeq) return;
+              if (pub && !pub.isSubscribed && typeof pub.setSubscribed === 'function') {
+                try { pub.setSubscribed(true); } catch {}
+              }
+              if (pub && pub.track && participant && !participant.isLocal) {
+                attachLiveKitRemoteAudio(pub.track, pub, participant, room);
+              }
+              if (!deafened) scheduleAudioResumeBurst();
+            });
+          }
+
+          await room.connect(data.url, data.token, { autoSubscribe: true });
           if (mySeq !== lkSessionSeq) {
             try { await room.disconnect(); } catch {}
             return false;
@@ -24753,11 +24775,15 @@
           lkRoomName = targetRoom;
           lkReconnectAttempts = 0;
 
-          // Attach any remote audio tracks already subscribed during connect
+          // Subscribe & attach ALL remote audio tracks already present in room
           try {
             room.remoteParticipants.forEach((rp) => {
               rp.audioTrackPublications.forEach((pub) => {
-                if (pub && pub.track) attachLiveKitRemoteAudio(pub.track, pub, rp, room);
+                if (!pub) return;
+                if (!pub.isSubscribed && typeof pub.setSubscribed === 'function') {
+                  try { pub.setSubscribed(true); } catch {}
+                }
+                if (pub.track) attachLiveKitRemoteAudio(pub.track, pub, rp, room);
               });
             });
           } catch {}
@@ -24823,29 +24849,55 @@
     async function syncLiveKitMicState(enabled) {
       if (lkConnected && lkRoom && lkRoom.localParticipant) {
         try {
+          const existingPubs = Array.from(lkRoom.localParticipant.audioTrackPublications.values());
           if (enabled) {
-            // Check if an existing published mic track became stale/ended on Android WebView
-            const existingPubs = Array.from(lkRoom.localParticipant.audioTrackPublications.values());
+            // Remove only truly dead/ended tracks
+            let livePub = null;
             for (const pub of existingPubs) {
               const mst = pub && pub.track && pub.track.mediaStreamTrack;
-              if (pub && pub.track && (!mst || mst.readyState === 'ended')) {
+              if (pub && pub.track && mst && mst.readyState === 'live') {
+                livePub = pub;
+              } else if (pub && pub.track) {
                 try { await lkRoom.localParticipant.unpublishTrack(pub.track, true); } catch {}
               }
             }
+            // Fast Soft-Unmute: reuse live track without re-acquiring Android hardware mic!
+            if (livePub) {
+              try {
+                livePub.track.mediaStreamTrack.enabled = true;
+                if (livePub.isMuted && typeof livePub.unmute === 'function') await livePub.unmute();
+                if (typeof livePub.track.unmute === 'function') await livePub.track.unmute();
+              } catch {}
+              return true;
+            }
+            // First-time publish (or track had died)
             await lkRoom.localParticipant.setMicrophoneEnabled(true, VOICE_AUDIO_OPTS);
-            // Double-check the published track is actually live & unmuted
             const pubs = Array.from(lkRoom.localParticipant.audioTrackPublications.values());
             const activePub = pubs.find(p => p && p.track && p.track.mediaStreamTrack && p.track.mediaStreamTrack.readyState === 'live');
             if (activePub) {
               try {
-                if (activePub.isMuted && typeof activePub.unmute === 'function') await activePub.unmute();
                 activePub.track.mediaStreamTrack.enabled = true;
+                if (activePub.isMuted && typeof activePub.unmute === 'function') await activePub.unmute();
               } catch {}
               return true;
             }
             return false;
           } else {
-            await lkRoom.localParticipant.setMicrophoneEnabled(false);
+            // Soft-Mute: keep hardware track warm & muted to prevent Android WebView mic lockout!
+            let mutedAny = false;
+            for (const pub of existingPubs) {
+              if (pub && pub.track && pub.track.mediaStreamTrack && pub.track.mediaStreamTrack.readyState === 'live') {
+                try {
+                  if (!pub.isMuted && typeof pub.mute === 'function') await pub.mute();
+                  if (typeof pub.track.mute === 'function') await pub.track.mute();
+                  pub.track.mediaStreamTrack.enabled = false;
+                  mutedAny = true;
+                } catch {}
+              }
+            }
+            if (!mutedAny) {
+              try { await lkRoom.localParticipant.setMicrophoneEnabled(false); } catch {}
+            }
             return true;
           }
         } catch (e) {
