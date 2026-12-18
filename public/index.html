@@ -9912,18 +9912,18 @@
               <div id="voice-yt-player-mount" class="w-full h-full"></div>
               <video id="voice-yt-native-video" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="hidden w-full h-full object-contain bg-black" playsinline autoplay controls controlsList="nodownload"></video>
               <!-- Exact Preview Idle Screen -->
-              <div id="voice-yt-empty-overlay" class="hidden absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(124,58,237,0.14),rgba(10,5,24,0.98)_75%)] flex flex-col items-center justify-center p-4 text-center gap-3">
+              <div id="voice-yt-empty-overlay" class="hidden absolute inset-0 z-20 cursor-pointer bg-[radial-gradient(circle_at_center,rgba(124,58,237,0.14),rgba(10,5,24,0.98)_75%)] flex flex-col items-center justify-center p-4 text-center gap-3" style="z-index:20;pointer-events:auto;">
                 <p class="text-xs sm:text-sm font-bold text-slate-100 max-w-[265px] leading-snug">Tüm oda arkadaşlarınızla izlemek ve sohbet etmek için YouTube videosu seçin</p>
                 <button id="btn-voice-yt-open-browse-empty" type="button" class="px-6 py-2.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:brightness-110 text-slate-950 text-xs font-black shadow-[0_6px_24px_rgba(245,158,11,0.5)] transition active:scale-95">＋ Video Ekle</button>
               </div>
-              <div id="voice-yt-loading-overlay" class="hidden absolute inset-0 bg-cover bg-center flex flex-col items-center justify-center p-4 text-center">
+              <div id="voice-yt-loading-overlay" class="hidden absolute inset-0 z-20 bg-cover bg-center flex flex-col items-center justify-center p-4 text-center" style="z-index:21;">
                 <div class="absolute inset-0 bg-[#070412]/80 backdrop-blur-[2px]"></div>
                 <div class="relative z-10 space-y-2">
                   <div class="w-9 h-9 mx-auto rounded-full border-2 border-amber-400/30 border-t-amber-400 animate-spin"></div>
                   <p id="voice-yt-loading-text" class="text-xs font-black text-white">⚡ Video bağlanıyor...</p>
                 </div>
               </div>
-              <div id="voice-yt-local-card" class="hidden absolute inset-0 bg-cover bg-center flex flex-col justify-end p-3.5 sm:p-5">
+              <div id="voice-yt-local-card" class="hidden absolute inset-0 z-20 bg-cover bg-center flex flex-col justify-end p-3.5 sm:p-5" style="z-index:22;">
                 <div class="absolute inset-0 bg-gradient-to-t from-[#080412] via-[#080412]/75 to-black/35"></div>
                 <div class="relative z-10 space-y-2">
                   <span id="voice-yt-local-channel" class="text-[10px] font-bold text-slate-200 truncate">YouTube Kanalı</span>
@@ -35220,7 +35220,8 @@
         if (ytPlayer && typeof ytPlayer.loadVideoById === 'function' && document.getElementById('voice-yt-player-inner')) {
           try {
             const liveSec = (shouldPlay && ytLastSentAt) ? Math.max(0, startSec + (Date.now() - ytLastSentAt) / 1000) : Math.max(0, startSec || 0);
-            if (activeRoomYoutubeId !== vid) {
+            if (window._zyYtLoadedVideoId !== vid) {
+              window._zyYtLoadedVideoId = vid;
               ytPlayer.loadVideoById({ videoId: vid, startSeconds: liveSec });
             } else if (typeof startSec === 'number') {
               const cur = ytPlayer.getCurrentTime ? ytPlayer.getCurrentTime() : 0;
@@ -35231,6 +35232,7 @@
             return;
           } catch {}
         }
+        window._zyYtLoadedVideoId = vid;
 
         // Destroy any stale player instance
         if (ytPlayer) { try { ytPlayer.destroy(); } catch {} ytPlayer = null; }
@@ -35808,6 +35810,7 @@
       function clearLocalRoomYoutube() {
         ytResolveNonce++;
         activeRoomYoutubeId = '';
+        window._zyYtLoadedVideoId = '';
         roomYoutubeCollapsed = false;
         ytIsPlaying = false;
         ytActiveEngine = 'none';
@@ -36029,13 +36032,20 @@
           switchYtCinemaTab('browse');
           const res = document.getElementById('voice-yt-search-results');
           if (res && res.children.length === 0) loadYtCategory('popular');
-          setTimeout(() => document.getElementById('voice-yt-search-input')?.focus(), 50);
+          if (window.innerWidth >= 1024) setTimeout(() => document.getElementById('voice-yt-search-input')?.focus(), 50);
         });
-        document.getElementById('btn-voice-yt-open-browse-empty')?.addEventListener('click', () => {
+        const _openYtBrowsePicker = (e) => {
+          if (e) e.stopPropagation();
+          if (!isRoomYoutubeAuthorized()) {
+            showToast('Sadece oda sahibi ve yöneticiler video ekleyebilir!', 'warn');
+            return;
+          }
           switchYtCinemaTab('browse');
           const res = document.getElementById('voice-yt-search-results');
           if (res && res.children.length === 0) loadYtCategory('popular');
-        });
+        };
+        document.getElementById('btn-voice-yt-open-browse-empty')?.addEventListener('click', _openYtBrowsePicker);
+        document.getElementById('voice-yt-empty-overlay')?.addEventListener('click', _openYtBrowsePicker);
         document.getElementById('btn-close-yt-browse-sheet')?.addEventListener('click', () => {
           switchYtCinemaTab('player');
         });
