@@ -1334,10 +1334,7 @@
         gap: 0 2px !important;
         padding: 0 !important;
       }
-      /* V265: Show 6 seats (1 host + 5 seats) in YouTube Cinema, while NEVER hiding an occupied seat 7-9 */
-      body.voice-mobile-immersive #voice-studio-grid.yt-cinema-mode #voice-stage-grid > :nth-child(n+6):not(:has(.zy-v228-seat-avatar-frame)):not(:has(.zy-seat-avatar-core)) {
-        display: none !important;
-      }
+      /* V267: Seat count is natively 6 (1 host + 5 seats) in YouTube Cinema */
       /* V262: Keep chat input dock 100% visible above Android/iOS soft keyboard */
       body.voice-mobile-immersive.voice-kb-open #voice-studio-grid.yt-cinema-mode #voice-yt-iframe-wrap {
         max-height: 132px !important;
@@ -11430,7 +11427,8 @@
             <span id="settings-seat-count-label" class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/45 text-amber-200 text-[10px] font-black">9 Koltuk</span>
           </div>
           <p class="text-[10px] text-slate-400">Sadece oda sahibi ve yöneticiler koltuk sayısını değiştirebilir.</p>
-          <div id="settings-seat-count-btns" class="grid grid-cols-4 gap-1.5">
+          <div id="settings-seat-count-btns" class="grid grid-cols-5 gap-1.5">
+            <button type="button" data-seatcount="6" class="js-room-seat-cnt-btn py-2 rounded-xl bg-white/5 border border-white/15 text-xs font-bold text-slate-200 hover:border-amber-400/50 transition">6</button>
             <button type="button" data-seatcount="8" class="js-room-seat-cnt-btn py-2 rounded-xl bg-white/5 border border-white/15 text-xs font-bold text-slate-200 hover:border-amber-400/50 transition">8</button>
             <button type="button" data-seatcount="9" class="js-room-seat-cnt-btn py-2 rounded-xl bg-amber-400/25 border border-amber-400 text-xs font-black text-amber-200 transition">9</button>
             <button type="button" data-seatcount="16" class="js-room-seat-cnt-btn py-2 rounded-xl bg-white/5 border border-white/15 text-xs font-bold text-slate-200 hover:border-amber-400/50 transition">16</button>
@@ -19996,7 +19994,7 @@
           if (local.customRoomBg !== incoming.customRoomBg) _visualChanged = true;
           local.customRoomBg = incoming.customRoomBg;
         }
-        if (incoming.seatCount !== undefined && [8, 9, 16, 21].includes(Number(incoming.seatCount))) {
+        if (incoming.seatCount !== undefined && [6, 8, 9, 16, 21].includes(Number(incoming.seatCount))) {
           const _nextSc = Number(incoming.seatCount);
           if (Number(local.seatCount) !== _nextSc) {
             local.seatCount = _nextSc;
@@ -21372,7 +21370,7 @@
       const passEl = document.getElementById('settings-room-password-input');
       if (passEl) passEl.value = m.password || '';
       window.pendingSettingsRoomClosed = !!m.isClosed;
-      window.pendingSettingsSeatCount = [8, 9, 16, 21].includes(Number(m.seatCount)) ? Number(m.seatCount) : 9;
+      window.pendingSettingsSeatCount = [6, 8, 9, 16, 21].includes(Number(m.seatCount)) ? Number(m.seatCount) : 9;
       const _scWrap = document.getElementById('settings-room-seat-count-wrap');
       if (_scWrap) _scWrap.classList.toggle('hidden', !_canEditCosmetics);
       if (typeof window.__zySyncSeatCountUI === 'function') window.__zySyncSeatCountUI(window.pendingSettingsSeatCount);
@@ -24364,9 +24362,15 @@
     }
 
     function getRoomSeatLimit(roomCode) {
+      // V267: Automatically use 6 seats (1 Host + 5 Seats) whenever YouTube Cinema is open in the active room
+      if (typeof ytCinemaLayoutActive !== 'undefined' && ytCinemaLayoutActive) {
+        const targetNorm = normRoom(roomCode || currentRoom || '');
+        const curNorm = normRoom(currentRoom || '');
+        if (!targetNorm || targetNorm === curNorm) return 6;
+      }
       const m = ensureRoomMeta(roomCode || currentRoom);
       const sc = Number(m && m.seatCount);
-      return [8, 9, 16, 21].includes(sc) ? sc : 9;
+      return [6, 8, 9, 16, 21].includes(sc) ? sc : 9;
     }
     function renderVoiceStage() {
       if (typeof updateFloatingVoiceBubble === 'function') updateFloatingVoiceBubble();
@@ -24392,7 +24396,10 @@
         myVoiceSeat = -1;
       }
       if (grid) {
-        if (TOTAL_VOICE_SEATS >= 21) {
+        if (TOTAL_VOICE_SEATS === 6) {
+          grid.classList.add('zy-stage-cols-5');
+          grid.classList.remove('zy-stage-compact-16', 'zy-stage-compact-21');
+        } else if (TOTAL_VOICE_SEATS >= 21) {
           grid.className = 'relative grid grid-cols-5 zy-stage-cols-5 zy-stage-compact-21 gap-y-2 gap-x-0.5 px-0.5';
           grid.style.gridTemplateColumns = 'repeat(5, minmax(0, 1fr))';
         } else if (TOTAL_VOICE_SEATS >= 16) {
@@ -34247,7 +34254,7 @@
         m.password = newPass;
         m.isClosed = !!window.pendingSettingsRoomClosed;
         const _nextSc = Number(window.pendingSettingsSeatCount);
-        if ([8, 9, 16, 21].includes(_nextSc)) m.seatCount = _nextSc;
+        if ([6, 8, 9, 16, 21].includes(_nextSc)) m.seatCount = _nextSc;
         m.updatedAt = Date.now();
         safeSave('nerd_room_directory', roomDirectory);
         sendNet('room_meta', { room: c, meta: m, action: 'edit_room' });
@@ -34256,7 +34263,7 @@
         const cb = document.getElementById('voice-room-closed-badge');
         if (cb) cb.classList.toggle('hidden', !m.isClosed);
         if (normRoom(currentRoom) === c) {
-          const _newLim = [8, 9, 16, 21].includes(Number(m.seatCount)) ? Number(m.seatCount) : 9;
+          const _newLim = [6, 8, 9, 16, 21].includes(Number(m.seatCount)) ? Number(m.seatCount) : 9;
           if (typeof myVoiceSeat === 'number' && myVoiceSeat >= _newLim) myVoiceSeat = -1;
           applyVoiceRoomBackground(m.roomBg || 'zyvora_default', m.roomBgConfig, m.customRoomBg || '');
           if (typeof renderVoiceStage === 'function') renderVoiceStage();
@@ -35583,6 +35590,18 @@
           seatGrid.classList.remove('grid-cols-2');
           seatGrid.classList.add('grid-cols-4');
         }
+        // V267: Auto-switch seat count to 6 on YouTube open (relocating user if seated >= 6) and restore on close
+        if (active && typeof myVoiceSeat === 'number' && myVoiceSeat >= 6) {
+          const occupiedNow = new Set();
+          try { getRoomPeers().forEach(p => { if (typeof p.voiceSeat === 'number' && p.voiceSeat >= 0) occupiedNow.add(p.voiceSeat); }); } catch {}
+          let nextSeat = -1;
+          for (let s = 1; s < 6; s++) {
+            if (!occupiedNow.has(s) && !(typeof isSeatLocked === 'function' && isSeatLocked(s))) { nextSeat = s; break; }
+          }
+          myVoiceSeat = nextSeat;
+          if (typeof broadcastPresence === 'function') broadcastPresence(true);
+        }
+        if (typeof renderVoiceStage === 'function') renderVoiceStage();
       }
 
       function switchYtCinemaTab(tab) {
@@ -49878,7 +49897,7 @@ ${shareUrl}`;
   <!-- V245 Fixes: Seat Count Selector UI/Sync + Clan localStorage Cache -->
   <script id="zy-v245-fixes-js">
   (function () {
-    const ALLOWED_SEATS = [8, 9, 16, 21];
+    const ALLOWED_SEATS = [6, 8, 9, 16, 21];
     window.__zySyncSeatCountUI = function (val) {
       const sc = ALLOWED_SEATS.includes(Number(val)) ? Number(val) : 9;
       window.pendingSettingsSeatCount = sc;
