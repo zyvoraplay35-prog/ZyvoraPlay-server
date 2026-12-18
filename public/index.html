@@ -22859,7 +22859,7 @@
             }
           }
         } else if (msg.type === 'voice_chunk' && !isPacketFromMe(msg) && (msg._senderSid ? true : msg.senderId !== profile.id)) {
-          if (!isUserBlocked(msg.senderId) && !isPeerDeafenedByMe(msg.senderId)) playIncomingVoiceChunk(msg.data, msg.mime, msg.senderId);
+          if (!lkConnected && !isUserBlocked(msg.senderId) && !isPeerDeafenedByMe(msg.senderId)) playIncomingVoiceChunk(msg.data, msg.mime, msg.senderId);
         } else if (msg.type === 'music_chunk' && !isPacketFromMe(msg) && (msg._senderSid ? true : msg.senderId !== profile.id)) {
           const rNorm = normRoom(msg.room || '');
           if ((!rNorm || rNorm === normRoom(currentRoom)) && !isUserBlocked(msg.senderId) && !roomMusicLocalMuted && !deafened) {
@@ -24445,9 +24445,9 @@
     const VOICE_AUDIO_OPTS = {
       echoCancellation: true,
       noiseSuppression: true,
-      autoGainControl: true,
-      channelCount: 1
+      autoGainControl: true
     };
+    let micToggleBusy = false;
     let micAnalyserCtx = null;
 
     let _audioResumeTimers = [];
@@ -24870,14 +24870,48 @@
               } catch {}
               return true;
             }
-            // First-time publish (or track had died)
-            await lkRoom.localParticipant.setMicrophoneEnabled(true, VOICE_AUDIO_OPTS);
-            const pubs = Array.from(lkRoom.localParticipant.audioTrackPublications.values());
-            const activePub = pubs.find(p => p && p.track && p.track.mediaStreamTrack && p.track.mediaStreamTrack.readyState === 'live');
+            // Stage 1: Standard LiveKit mic publish with safe constraints
+            try {
+              await lkRoom.localParticipant.setMicrophoneEnabled(true, VOICE_AUDIO_OPTS);
+            } catch (e1) {
+              console.warn('[LiveKit] Stage 1 mic failed, retrying default:', e1 && e1.message);
+              // Stage 2: Plain default constraints (for strict Android WebViews)
+              try {
+                await lkRoom.localParticipant.setMicrophoneEnabled(true);
+              } catch (e2) {
+                console.warn('[LiveKit] Stage 2 mic failed, trying manual publishTrack:', e2 && e2.message);
+              }
+            }
+            let pubs = Array.from(lkRoom.localParticipant.audioTrackPublications.values());
+            let activePub = pubs.find(p => p && p.track && p.track.mediaStreamTrack && p.track.mediaStreamTrack.readyState === 'live');
+            // Stage 3: Manual getUserMedia -> LocalAudioTrack -> publishTrack guarantee!
+            if (!activePub && window.LivekitClient && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+              try {
+                const rawStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const rawTrack = rawStream.getAudioTracks()[0];
+                if (rawTrack && rawTrack.readyState === 'live') {
+                  const LK = window.LivekitClient;
+                  const lkLocalTrack = (typeof LK.LocalAudioTrack === 'function')
+                    ? new LK.LocalAudioTrack(rawTrack, undefined, false)
+                    : rawTrack;
+                  await lkRoom.localParticipant.publishTrack(lkLocalTrack, {
+                    name: 'microphone',
+                    source: LK.Track && LK.Track.Source ? LK.Track.Source.Microphone : undefined,
+                    dtx: true,
+                    red: true
+                  });
+                  pubs = Array.from(lkRoom.localParticipant.audioTrackPublications.values());
+                  activePub = pubs.find(p => p && p.track && p.track.mediaStreamTrack && p.track.mediaStreamTrack.readyState === 'live');
+                }
+              } catch (e3) {
+                console.warn('[LiveKit] Stage 3 manual publish failed:', e3 && e3.message);
+              }
+            }
             if (activePub) {
               try {
                 activePub.track.mediaStreamTrack.enabled = true;
                 if (activePub.isMuted && typeof activePub.unmute === 'function') await activePub.unmute();
+                if (typeof activePub.track.unmute === 'function') await activePub.track.unmute();
               } catch {}
               return true;
             }
@@ -24908,6 +24942,11 @@
     }
 
     async function toggleMic() {
+      if (micToggleBusy) return;
+      micToggleBusy = true;
+      try { return await _toggleMicInner(); } finally { micToggleBusy = false; }
+    }
+    async function _toggleMicInner() {
       const btn = document.getElementById('btn-mic-toggle');
       const nbtn = document.getElementById('btn-nard-mic');
       const dbtn = document.getElementById('btn-domino-mic');
@@ -24962,9 +25001,33 @@
               }
             }
           }
+          if (!lkOk && activeVoiceTarget && typeof connectLiveKitRoom === 'function') {
+            // One clean LiveKit reconnect + publish retry before ever touching fallback
+            try {
+              const reConn = await connectLiveKitRoom(activeVoiceTarget);
+              if (reConn && lkConnected && lkRoom && lkRoom.localParticipant) {
+                lkOk = await syncLiveKitMicState(true);
+                if (lkOk) {
+                  try { await lkRoom.startAudio(); } catch {}
+                  const audioPubs2 = Array.from(lkRoom.localParticipant.audioTrackPublications.values());
+                  const activePub2 = audioPubs2.find(p => p && p.track && p.track.mediaStreamTrack && p.track.mediaStreamTrack.readyState === 'live') || audioPubs2[0];
+                  const lkTrack2 = activePub2 && activePub2.track && activePub2.track.mediaStreamTrack;
+                  if (lkTrack2) {
+                    micStream = new MediaStream([lkTrack2]);
+                    micStream._fromLiveKit = true;
+                  }
+                }
+              }
+            } catch {}
+          }
           if (!lkOk) {
+            if (lkConnected) {
+              micActive = false;
+              showToast('⚠️ Mikrofon ses yayını başlatılamadı. Uygulama mikrofon iznini kontrol edip tekrar dene.', 'warn');
+              return;
+            }
             micStream = await navigator.mediaDevices.getUserMedia({
-              audio: VOICE_AUDIO_OPTS
+              audio: true
             });
             try {
               const C = window.AudioContext || window.webkitAudioContext;
