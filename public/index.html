@@ -1271,7 +1271,86 @@
       width: 100% !important;
     }
     #voice-studio-grid.yt-cinema-mode #voice-chat-messages {
-      height: 205px !important;
+      height: auto !important;
+      flex: 1 1 auto !important;
+      min-height: 90px !important;
+    }
+    /* === V261: 1-TO-1 WEPLAY-STYLE YOUTUBE CINEMA MODE ON MOBILE === */
+    @media (max-width: 1023px) {
+      body.voice-mobile-immersive #voice-studio-grid.yt-cinema-mode {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 6px !important;
+        overflow: hidden !important;
+      }
+      body.voice-mobile-immersive #voice-studio-grid.yt-cinema-mode #voice-cinema-main-col {
+        order: 1 !important;
+        flex: 0 0 auto !important;
+        width: 100% !important;
+        padding: 0 6px !important;
+      }
+      body.voice-mobile-immersive #voice-studio-grid.yt-cinema-mode #voice-cinema-stage-slot {
+        padding: 0 !important;
+      }
+      body.voice-mobile-immersive #voice-studio-grid.yt-cinema-mode #voice-left-stage-shell {
+        order: 2 !important;
+        flex: 0 0 auto !important;
+        width: 100% !important;
+        padding: 2px 6px 4px !important;
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        align-items: flex-start !important;
+        justify-content: center !important;
+        gap: 4px !important;
+        max-height: 158px !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        -webkit-overflow-scrolling: touch !important;
+        touch-action: pan-y !important;
+      }
+      body.voice-mobile-immersive #voice-studio-grid.yt-cinema-mode #voice-host-seat-slot {
+        display: flex !important;
+        justify-content: center !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 20% !important;
+        flex: 0 0 20% !important;
+      }
+      body.voice-mobile-immersive #voice-studio-grid.yt-cinema-mode #voice-stage-grid {
+        flex: 1 1 78% !important;
+        width: 100% !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 6px 2px !important;
+        padding: 0 !important;
+      }
+      body.voice-mobile-immersive #voice-studio-grid.yt-cinema-mode .zy-v228-seat-ring,
+      body.voice-mobile-immersive #voice-studio-grid.yt-cinema-mode .zy-v228-seat-avatar-frame,
+      body.voice-mobile-immersive #voice-studio-grid.yt-cinema-mode .zy-v228-seat-empty,
+      body.voice-mobile-immersive #voice-studio-grid.yt-cinema-mode .zy-v228-seat-empty.is-host-empty,
+      body.voice-mobile-immersive #voice-studio-grid.yt-cinema-mode .zy-v228-host-ring {
+        width: 44px !important;
+        height: 44px !important;
+      }
+      body.voice-mobile-immersive #voice-studio-grid.yt-cinema-mode .zy-v228-seat-label,
+      body.voice-mobile-immersive #voice-studio-grid.yt-cinema-mode .zy-v228-seat-name {
+        font-size: 9px !important;
+        max-width: 58px !important;
+      }
+      body.voice-mobile-immersive #voice-studio-grid.yt-cinema-mode .zy-v228-host-badge {
+        display: none !important;
+      }
+      body.voice-mobile-immersive #voice-studio-grid.yt-cinema-mode #voice-right-chat-shell {
+        order: 3 !important;
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+      }
+      body.voice-mobile-immersive #voice-studio-grid.yt-cinema-mode #voice-yt-iframe-wrap {
+        max-height: 196px !important;
+      }
     }
     @media (min-width: 1024px) {
       #voice-studio-grid.yt-cinema-mode #voice-chat-messages {
@@ -6802,15 +6881,60 @@
       padding: 6px 10px 6px !important;
       overflow-x: hidden !important;
     }
-    body.voice-mobile-immersive #voice-seat-react-tray {
-      width: calc(100vw - 16px) !important;
-      max-width: calc(100vw - 16px) !important;
-      margin: 0 8px 6px !important;
-      overflow-x: hidden !important;
+    body.voice-mobile-immersive #voice-seat-react-tray,
+    #screen-voice #voice-seat-react-tray {
+      position: fixed !important;
+      left: 8px !important;
+      right: 8px !important;
+      bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+      width: auto !important;
+      max-width: 520px !important;
+      margin: 0 auto !important;
+      z-index: 87 !important;
+      max-height: 60dvh !important;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden !important;
+      border-radius: 24px !important;
+      background: rgba(16, 18, 34, 0.98) !important;
+      border: 1px solid rgba(251, 191, 36, 0.35) !important;
+      box-shadow: 0 -10px 44px rgba(0, 0, 0, 0.88) !important;
     }
-    body.voice-mobile-immersive #voice-seat-react-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    #screen-voice #voice-seat-react-tray.hidden {
+      display: none !important;
+    }
+    body.voice-mobile-immersive #voice-seat-react-grid,
+    #screen-voice #voice-seat-react-grid {
+      display: grid !important;
+      grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+      padding: 14px 12px 18px !important;
       width: 100% !important;
+      max-height: 48dvh !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      -webkit-overflow-scrolling: touch !important;
+      touch-action: pan-y !important;
+      overscroll-behavior-y: contain !important;
+    }
+    #screen-voice #voice-seat-react-grid .zy-emoji-sheet-cell {
+      min-height: 58px !important;
+      height: 58px !important;
+      border-radius: 16px !important;
+      background: rgba(255, 255, 255, 0.06) !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      transition: transform 0.14s ease, background 0.14s ease !important;
+    }
+    #screen-voice #voice-seat-react-grid .zy-emoji-sheet-cell:active {
+      transform: scale(0.92);
+      background: rgba(251, 191, 36, 0.22) !important;
+    }
+    #screen-voice #voice-seat-react-grid .zy-emoji-sheet-cell svg {
+      width: 42px !important;
+      height: 42px !important;
     }
   }
 
@@ -9703,67 +9827,44 @@
 
         <!-- VOICE STAGE SHELL (Top Royal Host Seat + 2x4 Circular Seats) -->
         <div id="voice-left-stage-shell" class="lg:col-span-7 vc-studio-shell vc-ref-backdrop rounded-2xl sm:rounded-3xl p-2 sm:p-4 space-y-2.5 sm:space-y-3">
-<!-- In-App YouTube Cinema Stage (Hidden until opened from Daha Fazla by authorized host/staff) -->
-          <div id="voice-youtube-stage" class="hidden rounded-2xl sm:rounded-3xl overflow-hidden bg-[#090516] border border-red-500/55 shadow-[0_0_32px_rgba(239,68,68,0.26)]">
-            <div class="px-3 py-2 sm:px-4 sm:py-2.5 bg-gradient-to-r from-red-950/95 via-[#1a0b2e] to-[#0f0820] border-b border-red-500/30 flex items-center justify-between gap-2 flex-wrap">
+<!-- In-App YouTube Cinema Stage (V261: 1-to-1 WePlay-Style Cinema Card + Slide-Up Picker Sheet) -->
+          <div id="voice-youtube-stage" class="hidden rounded-2xl overflow-hidden bg-[#0c061d] border border-amber-400/50 shadow-[0_10px_32px_rgba(0,0,0,0.78)]">
+            <!-- Slim Integrated Cinema Header (Matches Preview Video 1-to-1) -->
+            <div class="px-2.5 py-1.5 bg-[#120926]/95 border-b border-amber-400/20 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-red-600 to-rose-600 border border-red-300/60 flex items-center justify-center text-sm shrink-0 shadow-[0_0_14px_rgba(239,68,68,0.5)]">▶</span>
+                <span class="w-6 h-5 rounded-md bg-red-600 flex items-center justify-center text-[10px] font-black text-white shrink-0 shadow-[0_0_10px_rgba(239,68,68,0.55)]">▶</span>
                 <div class="min-w-0">
-                  <p id="voice-yt-video-title" class="text-xs sm:text-sm font-black text-white truncate">YouTube Oda Sineması</p>
-                  <p id="voice-yt-host-label" class="text-[10px] text-red-200/85 truncate">Uygulama İçi Canlı Sinema • Link veya Arama ile İzle</p>
+                  <p id="voice-yt-video-title" class="text-[11px] sm:text-xs font-black text-white truncate">YouTube</p>
+                  <p id="voice-yt-host-label" class="hidden text-[9px] text-amber-200/80 truncate">Canlı Oda Sineması</p>
                 </div>
               </div>
-              <div class="flex items-center gap-1 flex-wrap max-w-full">
-                <button id="btn-yt-tab-player" type="button" class="px-2.5 py-1.5 rounded-xl bg-red-600/80 hover:bg-red-600 border border-red-300/60 text-[10px] sm:text-[11px] font-black text-white transition">🎬 Oynatıcı</button>
-                <button id="btn-yt-tab-browse" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-300/55 text-[10px] sm:text-[11px] font-black text-amber-200 transition">＋ Video Ekle</button>
-                <button id="btn-voice-yt-queue-toggle" type="button" class="px-2 py-1.5 rounded-xl bg-violet-500/25 hover:bg-violet-500/45 border border-violet-400/45 text-[10px] font-black text-violet-100 transition" title="Video Sırası">📋 <span id="voice-yt-queue-count">0</span></button>
-                <button id="btn-voice-yt-fullscreen" type="button" class="px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[10px] font-bold text-slate-200 transition" title="Tam Ekran">⛶</button>
-                <button id="btn-voice-yt-collapse" type="button" class="px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[10px] font-bold text-slate-200 transition" title="Küçült/Büyüt">🔽</button>
-                <button id="btn-voice-yt-close-room" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-600/65 hover:bg-rose-600 border border-rose-300/60 text-[10px] sm:text-[11px] font-black text-white transition" title="Sinemayı Kapat">✕ Kapat</button>
+              <div class="flex items-center gap-1 shrink-0">
+                <button id="btn-yt-tab-player" type="button" class="hidden"></button>
+                <button id="btn-yt-tab-browse" type="button" class="hidden px-2 py-1 rounded-full bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/60 text-[10px] font-black text-amber-200 transition">＋ Video</button>
+                <button id="btn-voice-yt-queue-toggle" type="button" class="px-2.5 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/55 text-[10px] font-black text-amber-200 transition" title="Video Sırası">Sıra (<span id="voice-yt-queue-count">0</span>)</button>
+                <button id="btn-voice-yt-fullscreen" type="button" class="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-[10px] font-bold text-slate-200 flex items-center justify-center transition" title="Tam Ekran">⛶</button>
+                <button id="btn-voice-yt-collapse" type="button" class="hidden">🔽</button>
+                <button id="btn-voice-yt-close-room" type="button" class="hidden w-6 h-6 rounded-full bg-white/10 hover:bg-rose-600 border border-white/20 text-[11px] font-black text-white flex items-center justify-center transition" title="Sinemayı Kapat">✕</button>
               </div>
             </div>
-            <div id="voice-yt-file-mode-banner" class="hidden px-3 py-2 sm:px-4 bg-gradient-to-r from-amber-950/90 via-orange-950/85 to-red-950/90 border-b border-amber-400/40 flex items-center justify-between gap-2 flex-wrap">
-              <p class="text-[11px] font-bold text-amber-100 leading-snug">⚠️ Canlı sunucu üzerinden açıldığında YouTube HD arama ve oynatma aktif olur.</p>
-              <a id="btn-yt-open-localhost" href="http://localhost:3000" class="hidden px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black shadow shrink-0 transition">🚀 Canlı Modda Aç</a>
+            <div id="voice-yt-file-mode-banner" class="hidden px-3 py-1.5 bg-amber-950/90 border-b border-amber-400/40 flex items-center justify-between gap-2">
+              <p class="text-[10px] font-bold text-amber-100">⚠️ Canlı sunucu üzerinden açıldığında YouTube HD aktif olur.</p>
+              <a id="btn-yt-open-localhost" href="http://localhost:3000" class="hidden px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-black shrink-0">🚀 Canlı Mod</a>
             </div>
-            <form id="voice-yt-inapp-search-bar" class="hidden px-3 py-2 sm:px-4 bg-[#110824] border-b border-violet-500/25 flex items-center gap-2">
-              <div class="flex-1 flex items-center gap-2 bg-[#080414] border border-red-500/35 focus-within:border-red-400 rounded-xl px-3 py-1.5 transition">
-                <span class="text-red-400 text-xs shrink-0">🔍</span>
-                <input id="voice-yt-search-input" type="text" autocomplete="off" placeholder="Video, şarkı ara veya YouTube linki yapıştır..." class="flex-1 bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none min-w-0" />
-                <button id="btn-voice-yt-search-clear" type="button" class="hidden text-slate-400 hover:text-white text-xs px-1">✕</button>
-              </div>
-              <button id="btn-voice-yt-paste-link" type="button" class="px-2.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-[11px] font-black shrink-0 transition" title="Panodan YouTube Linki Yapıştır">📋 Yapıştır</button>
-              <button type="submit" class="px-3 py-2 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:brightness-110 text-white text-xs font-black shadow shrink-0 transition">Ara</button>
-            </form>
-            <div id="voice-yt-browse-panel" class="hidden bg-[#0a0518] p-3 sm:p-4 space-y-3">
-              <div id="voice-yt-cat-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                <button type="button" class="yt-cat-pill active" data-yt-cat="popular">🔥 Popüler</button>
-                <button type="button" class="yt-cat-pill" data-yt-cat="azerbaycan">🇦🇿 Azerbaycan</button>
-                <button type="button" class="yt-cat-pill" data-yt-cat="music">🎵 Müzik</button>
-                <button type="button" class="yt-cat-pill" data-yt-cat="dizi">🎬 Dizi &amp; Film</button>
-                <button type="button" class="yt-cat-pill" data-yt-cat="sport">⚽ Spor</button>
-                <button type="button" class="yt-cat-pill" data-yt-cat="gaming">🎮 Oyun</button>
-                <button type="button" class="yt-cat-pill" data-yt-cat="lofi">🌙 Lofi &amp; Rahat</button>
-              </div>
-              <div class="flex items-center justify-between gap-2">
-                <p id="voice-yt-browse-status" class="text-[11px] font-bold text-slate-300">Bir video seç veya yukarıdan ara</p>
-              </div>
-              <div id="voice-yt-search-results" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5 max-h-[340px] overflow-y-auto pr-1 custom-scroll"></div>
-            </div>
-            <div id="voice-yt-iframe-wrap" class="relative w-full aspect-video bg-black overflow-hidden">
+            <!-- 16:9 Cinema Stage -->
+            <div id="voice-yt-iframe-wrap" class="relative w-full aspect-video bg-[#080414] overflow-hidden">
               <div id="voice-yt-player-mount" class="w-full h-full"></div>
               <video id="voice-yt-native-video" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="hidden w-full h-full object-contain bg-black" playsinline autoplay controls controlsList="nodownload"></video>
-              <div id="voice-yt-empty-overlay" class="hidden absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(239,68,68,0.16),rgba(7,4,18,0.97)_70%)] flex flex-col items-center justify-center p-5 text-center gap-2.5">
-                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-red-600 to-rose-600 border border-amber-300/60 flex items-center justify-center text-2xl shadow-[0_0_24px_rgba(239,68,68,0.5)]">▶</div>
-                <p class="text-sm font-black text-white tracking-tight">YouTube Oda Sineması</p>
-                <p class="text-[11px] text-slate-300/85 max-w-[240px]">Video seç veya YouTube linki yapıştır, odadaki herkesle senkronize izle</p>
-                <button id="btn-voice-yt-open-browse-empty" type="button" class="mt-1 px-5 py-2 rounded-full bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:brightness-110 text-slate-950 text-xs font-black shadow-[0_6px_22px_rgba(245,158,11,0.45)] transition active:scale-95">＋ Video Ekle</button>
+              <!-- Exact Preview Idle Screen -->
+              <div id="voice-yt-empty-overlay" class="hidden absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(124,58,237,0.14),rgba(10,5,24,0.98)_75%)] flex flex-col items-center justify-center p-4 text-center gap-3">
+                <p class="text-xs sm:text-sm font-bold text-slate-100 max-w-[265px] leading-snug">Tüm oda arkadaşlarınızla izlemek ve sohbet etmek için YouTube videosu seçin</p>
+                <button id="btn-voice-yt-open-browse-empty" type="button" class="px-6 py-2.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:brightness-110 text-slate-950 text-xs font-black shadow-[0_6px_24px_rgba(245,158,11,0.5)] transition active:scale-95">＋ Video Ekle</button>
               </div>
               <div id="voice-yt-loading-overlay" class="hidden absolute inset-0 bg-cover bg-center flex flex-col items-center justify-center p-4 text-center">
                 <div class="absolute inset-0 bg-[#070412]/80 backdrop-blur-[2px]"></div>
                 <div class="relative z-10 space-y-2">
-                  <div class="w-10 h-10 mx-auto rounded-full border-2 border-red-500/30 border-t-red-500 animate-spin"></div>
-                  <p id="voice-yt-loading-text" class="text-xs font-black text-white">⚡ Video akışı bağlanıyor...</p>
+                  <div class="w-9 h-9 mx-auto rounded-full border-2 border-amber-400/30 border-t-amber-400 animate-spin"></div>
+                  <p id="voice-yt-loading-text" class="text-xs font-black text-white">⚡ Video bağlanıyor...</p>
                 </div>
               </div>
               <div id="voice-yt-local-card" class="hidden absolute inset-0 bg-cover bg-center flex flex-col justify-end p-3.5 sm:p-5">
@@ -9780,34 +9881,74 @@
                 </div>
               </div>
             </div>
-            <div id="voice-yt-controls-bar" class="hidden px-3 py-2 bg-[#0e0820] border-t border-white/10 space-y-1.5">
+            <!-- Compact Sleek Controls Bar -->
+            <div id="voice-yt-controls-bar" class="hidden px-2.5 py-1.5 bg-[#0e0820] border-t border-white/10 space-y-1">
               <div class="flex items-center gap-2">
-                <span id="voice-yt-cur-time" class="text-[10px] font-mono text-slate-300 w-9 shrink-0">0:00</span>
-                <input id="voice-yt-seek" type="range" min="0" max="100" value="0" step="0.5" class="flex-1 accent-red-500 cursor-pointer h-1.5" />
-                <span id="voice-yt-dur-time" class="text-[10px] font-mono text-slate-400 w-9 text-right shrink-0">0:00</span>
+                <span id="voice-yt-cur-time" class="text-[10px] font-mono text-amber-200 w-8 shrink-0">0:00</span>
+                <input id="voice-yt-seek" type="range" min="0" max="100" value="0" step="0.5" class="flex-1 accent-amber-400 cursor-pointer h-1" />
+                <span id="voice-yt-dur-time" class="text-[10px] font-mono text-slate-400 w-8 text-right shrink-0">0:00</span>
               </div>
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                <div id="voice-yt-host-controls" class="hidden flex items-center gap-1.5">
-                  <button id="btn-yt-back10" type="button" class="px-2 py-1 rounded-lg bg-white/10 text-[10px] font-black text-white">⏪ -10s</button>
-                  <button id="btn-yt-playpause" type="button" class="px-3 py-1 rounded-lg bg-red-600 text-[10px] font-black text-white">⏸ Duraklat</button>
-                  <button id="btn-yt-fwd10" type="button" class="px-2 py-1 rounded-lg bg-white/10 text-[10px] font-black text-white">+10s ⏩</button>
-                  <button id="btn-yt-next" type="button" class="px-2 py-1 rounded-lg bg-violet-500/25 text-[10px] font-black text-violet-100">⏭ Sıradaki</button>
-                  <button id="btn-yt-loop" type="button" class="px-2 py-1 rounded-lg bg-white/10 text-[10px] font-black text-slate-200">🔁</button>
-                  <select id="voice-yt-speed" class="px-1.5 py-1 rounded-lg bg-[#160d2e] border border-violet-400/35 text-[10px] font-bold text-violet-100">
+              <div class="flex items-center justify-between gap-1.5">
+                <div id="voice-yt-host-controls" class="hidden flex items-center gap-1">
+                  <button id="btn-yt-back10" type="button" class="px-1.5 py-0.5 rounded-lg bg-white/10 text-[10px] font-black text-white">⏪</button>
+                  <button id="btn-yt-playpause" type="button" class="px-2.5 py-0.5 rounded-lg bg-red-600 text-[10px] font-black text-white">⏸</button>
+                  <button id="btn-yt-fwd10" type="button" class="px-1.5 py-0.5 rounded-lg bg-white/10 text-[10px] font-black text-white">⏩</button>
+                  <button id="btn-yt-next" type="button" class="px-2 py-0.5 rounded-lg bg-violet-500/25 text-[10px] font-black text-violet-100">⏭</button>
+                  <button id="btn-yt-loop" type="button" class="px-1.5 py-0.5 rounded-lg bg-white/10 text-[10px] font-black text-slate-200">🔁</button>
+                  <select id="voice-yt-speed" class="px-1 py-0.5 rounded-lg bg-[#160d2e] border border-violet-400/35 text-[9px] font-bold text-violet-100">
                     <option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option>
                   </select>
                 </div>
-                <div id="voice-yt-viewer-badge" class="text-[10px] font-bold text-slate-300 flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span><span>Senkronize</span>
+                <div id="voice-yt-viewer-badge" class="text-[10px] font-bold text-amber-200 flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span><span>Senkronize</span>
                 </div>
-                <div class="flex items-center gap-1.5">
-                  <button id="btn-yt-mute-local" type="button" class="px-2 py-1 rounded-lg bg-white/10 text-[10px] font-bold text-white">🔊</button>
-                  <input id="voice-yt-vol" type="range" min="0" max="100" value="80" class="w-16 accent-red-400 cursor-pointer h-1.5" />
+                <div class="flex items-center gap-1">
+                  <button id="btn-yt-mute-local" type="button" class="px-1.5 py-0.5 rounded-lg bg-white/10 text-[10px] font-bold text-white">🔊</button>
+                  <input id="voice-yt-vol" type="range" min="0" max="100" value="80" class="w-14 accent-amber-400 cursor-pointer h-1" />
                 </div>
               </div>
             </div>
-            <div id="voice-yt-queue-panel" class="hidden px-3 py-2 bg-[#0b061a] border-t border-violet-500/25 space-y-1.5">
-              <div id="voice-yt-queue-list" class="space-y-1 max-h-36 overflow-y-auto custom-scroll"></div>
+            <div id="voice-yt-queue-panel" class="hidden px-2.5 py-2 bg-[#0b061a] border-t border-amber-400/25 space-y-1.5">
+              <div id="voice-yt-queue-list" class="space-y-1 max-h-32 overflow-y-auto custom-scroll"></div>
+            </div>
+          </div>
+
+          <!-- V261: SLIDE-UP YOUTUBE PICKER SHEET MODAL (Matches Preview Video 00:03-00:07 1-to-1) -->
+          <div id="voice-yt-browse-panel" class="hidden fixed inset-0 z-[94] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="w-full max-w-lg h-[82dvh] sm:h-[78dvh] rounded-t-3xl sm:rounded-3xl bg-[#110824] border-t sm:border border-amber-400/40 shadow-[0_-16px_50px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden">
+              <!-- Sheet Top Bar -->
+              <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-2 shrink-0 bg-[#150a2c]">
+                <button id="btn-close-yt-browse-sheet" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-black flex items-center justify-center transition">✕</button>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px] font-black">▶</span>
+                  <span class="text-sm font-black text-white tracking-tight">YouTube</span>
+                </div>
+                <button id="btn-voice-yt-paste-link" type="button" class="px-3 py-1.5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/60 text-amber-200 text-[11px] font-black shrink-0 transition">Linki Yapıştır</button>
+              </div>
+              <!-- Search Form -->
+              <form id="voice-yt-inapp-search-bar" class="px-3.5 pt-3 pb-2 flex items-center gap-2 shrink-0">
+                <div class="flex-1 flex items-center gap-2 bg-[#080414] border border-violet-400/35 focus-within:border-amber-400 rounded-2xl px-3 py-2 transition">
+                  <span class="text-slate-400 text-xs shrink-0">🔍</span>
+                  <input id="voice-yt-search-input" type="text" autocomplete="off" placeholder="Ara: video, şarkı veya YouTube linki..." class="flex-1 bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none min-w-0" />
+                  <button id="btn-voice-yt-search-clear" type="button" class="hidden text-slate-400 hover:text-white text-xs px-1">✕</button>
+                </div>
+                <button type="submit" class="px-3.5 py-2 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 hover:brightness-110 text-white text-xs font-black shadow shrink-0 transition">Ara</button>
+              </form>
+              <!-- Category Pills -->
+              <div id="voice-yt-cat-chips" class="px-3.5 pb-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+                <button type="button" class="yt-cat-pill active" data-yt-cat="popular">🔥 Popüler</button>
+                <button type="button" class="yt-cat-pill" data-yt-cat="azerbaycan">🇦🇿 Azerbaycan</button>
+                <button type="button" class="yt-cat-pill" data-yt-cat="music">🎵 Müzik</button>
+                <button type="button" class="yt-cat-pill" data-yt-cat="dizi">🎬 Dizi &amp; Film</button>
+                <button type="button" class="yt-cat-pill" data-yt-cat="sport">⚽ Spor</button>
+                <button type="button" class="yt-cat-pill" data-yt-cat="gaming">🎮 Oyun</button>
+                <button type="button" class="yt-cat-pill" data-yt-cat="lofi">🌙 Lofi &amp; Rahat</button>
+              </div>
+              <div class="px-4 pb-1.5 shrink-0">
+                <p id="voice-yt-browse-status" class="text-[11px] font-bold text-slate-400">Bir video seç veya yukarıdan ara</p>
+              </div>
+              <!-- Scrollable Video List -->
+              <div id="voice-yt-search-results" class="flex-1 min-h-0 px-3.5 pb-6 space-y-2.5 overflow-y-auto custom-scroll" style="-webkit-overflow-scrolling:touch;touch-action:pan-y;"></div>
             </div>
           </div>
 
@@ -35228,20 +35369,26 @@
             }).catch(() => {});
           }
         }
+        const _isMobCinema = window.innerWidth < 1024;
         if (active) {
           grid.classList.add('yt-cinema-mode');
           mainCol.classList.remove('hidden');
-          // Move Big YouTube Screen to TOP/CENTER slot
+          // Move YouTube Cinema Card to TOP slot
           if (stage.parentElement !== stageSlot) stageSlot.appendChild(stage);
           stage.classList.remove('hidden');
-          // Move Sohbet & Üyeler panel DIRECTLY BELOW Big YouTube Screen
-          if (rightChat.parentElement !== chatSlot) chatSlot.appendChild(rightChat);
-          rightChat.classList.remove('lg:col-span-4', 'lg:sticky', 'lg:top-[68px]');
-          // Dock 8 Voice Seats + Controls on the FAR RIGHT column (2x4 grid)
-          leftShell.classList.remove('lg:col-span-8');
-          leftShell.classList.add('lg:col-span-4', 'xl:col-span-3', 'lg:sticky', 'lg:top-[68px]');
-          seatGrid.classList.remove('grid-cols-4');
-          seatGrid.classList.add('grid-cols-2');
+          if (_isMobCinema) {
+            // V261 Mobile 1-to-1: Video (Top) -> Compact 5-Col Seats (Middle) -> Live Chat + Dock (Bottom)
+            if (rightChat.parentElement !== grid) grid.appendChild(rightChat);
+            leftShell.classList.remove('lg:col-span-4', 'xl:col-span-3', 'lg:sticky', 'lg:top-[68px]');
+          } else {
+            // Desktop: Video + Chat on Left, Seats docked on Right
+            if (rightChat.parentElement !== chatSlot) chatSlot.appendChild(rightChat);
+            rightChat.classList.remove('lg:col-span-4', 'lg:sticky', 'lg:top-[68px]');
+            leftShell.classList.remove('lg:col-span-8');
+            leftShell.classList.add('lg:col-span-4', 'xl:col-span-3', 'lg:sticky', 'lg:top-[68px]');
+            seatGrid.classList.remove('grid-cols-4');
+            seatGrid.classList.add('grid-cols-2');
+          }
         } else {
           grid.classList.remove('yt-cinema-mode');
           mainCol.classList.add('hidden');
@@ -35267,37 +35414,18 @@
         const iframeWrap = document.getElementById('voice-yt-iframe-wrap');
         const ctrlBar = document.getElementById('voice-yt-controls-bar');
         const emptyOv = document.getElementById('voice-yt-empty-overlay');
-        const btnPl = document.getElementById('btn-yt-tab-player');
-        const btnBr = document.getElementById('btn-yt-tab-browse');
-
         const searchBarEl = document.getElementById('voice-yt-inapp-search-bar');
+
+        // Always keep cinema player stage visible behind the slide-up sheet!
+        if (iframeWrap) iframeWrap.classList.toggle('hidden', roomYoutubeCollapsed);
+        if (emptyOv) emptyOv.classList.toggle('hidden', !!activeRoomYoutubeId);
+        if (ctrlBar) ctrlBar.classList.toggle('hidden', roomYoutubeCollapsed || !activeRoomYoutubeId || ytActiveEngine === 'none');
+
         if (target === 'browse') {
           if (searchBarEl) searchBarEl.classList.remove('hidden');
           if (browsePanel) browsePanel.classList.remove('hidden');
-          if (iframeWrap) iframeWrap.classList.add('hidden');
-          if (ctrlBar) ctrlBar.classList.add('hidden');
-          if (btnBr) {
-            btnBr.classList.add('bg-red-600/80', 'border-red-300/60', 'text-white');
-            btnBr.classList.remove('bg-white/10', 'border-white/15', 'text-red-100');
-          }
-          if (btnPl) {
-            btnPl.classList.remove('bg-red-600/80', 'border-red-300/60', 'text-white');
-            btnPl.classList.add('bg-white/10', 'border-white/15', 'text-red-100');
-          }
         } else {
-          if (searchBarEl) searchBarEl.classList.add('hidden');
           if (browsePanel) browsePanel.classList.add('hidden');
-          if (iframeWrap) iframeWrap.classList.toggle('hidden', roomYoutubeCollapsed);
-          if (emptyOv) emptyOv.classList.toggle('hidden', !!activeRoomYoutubeId);
-          if (ctrlBar) ctrlBar.classList.toggle('hidden', roomYoutubeCollapsed || !activeRoomYoutubeId || ytActiveEngine === 'none');
-          if (btnPl) {
-            btnPl.classList.add('bg-red-600/80', 'border-red-300/60', 'text-white');
-            btnPl.classList.remove('bg-white/10', 'border-white/15', 'text-red-100');
-          }
-          if (btnBr) {
-            btnBr.classList.remove('bg-red-600/80', 'border-red-300/60', 'text-white');
-            btnBr.classList.add('bg-white/10', 'border-white/15', 'text-red-100');
-          }
         }
       }
 
@@ -35315,24 +35443,21 @@
           const vid = item.videoId;
           if (!vid || !/^[a-zA-Z0-9_-]{11}$/.test(vid)) return;
           const card = document.createElement('div');
-          card.className = 'yt-result-card flex flex-col cursor-pointer group';
+          card.className = 'yt-result-card flex items-stretch gap-2.5 p-2 rounded-2xl bg-[#180d32] border border-white/10 hover:border-amber-400/50 cursor-pointer group transition';
           const thumb = item.thumbnail || `https://i.ytimg.com/vi/${vid}/mqdefault.jpg`;
           card.innerHTML = `
-            <div class="relative aspect-video bg-black overflow-hidden">
+            <div class="relative w-32 h-20 rounded-xl bg-black overflow-hidden shrink-0">
               <img src="${thumb}" alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-              <div class="absolute inset-0 bg-black/25 group-hover:bg-black/10 transition flex items-center justify-center">
-                <span class="w-10 h-10 rounded-full bg-red-600/90 text-white flex items-center justify-center text-sm shadow-lg opacity-90 group-hover:scale-110 transition">▶</span>
-              </div>
-              ${item.duration ? `<span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/80 text-[9px] font-mono font-bold text-white">${escapeHtml(String(item.duration))}</span>` : ''}
+              ${item.duration ? `<span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/85 text-[9px] font-mono font-bold text-white">${escapeHtml(String(item.duration))}</span>` : ''}
             </div>
-            <div class="p-2.5 flex-1 flex flex-col justify-between gap-2">
+            <div class="flex-1 min-w-0 flex flex-col justify-between py-0.5">
               <div class="space-y-0.5">
                 <p class="text-[11px] font-black text-white leading-snug line-clamp-2">${escapeHtml(item.title || 'YouTube Videosu')}</p>
                 <p class="text-[10px] text-slate-400 truncate">${escapeHtml(item.author || 'YouTube')}</p>
               </div>
-              <div class="flex items-center gap-1.5 pt-0.5">
-                <button type="button" class="btn-yt-card-play flex-1 py-1.5 px-2 rounded-lg bg-gradient-to-r from-red-600 to-rose-600 hover:brightness-110 text-white text-[10px] font-black transition">▶ Odada İzle</button>
-                <button type="button" class="btn-yt-card-queue py-1.5 px-2 rounded-lg bg-violet-500/25 hover:bg-violet-500/45 border border-violet-400/40 text-violet-100 text-[10px] font-black transition" title="Sıraya Ekle">➕ Sıra</button>
+              <div class="flex items-center gap-1.5 pt-1">
+                <button type="button" class="btn-yt-card-play px-3 py-1 rounded-full bg-gradient-to-r from-red-600 to-rose-600 hover:brightness-110 text-white text-[10px] font-black transition">▶ Odada İzle</button>
+                <button type="button" class="btn-yt-card-queue px-2.5 py-1 rounded-full bg-violet-500/25 hover:bg-violet-500/45 border border-violet-400/45 text-violet-100 text-[10px] font-black transition" title="Sıraya Ekle">＋ Sıra</button>
               </div>
             </div>
           `;
@@ -35593,6 +35718,8 @@
         if (localCard) localCard.classList.add('hidden');
         const emptyOv = document.getElementById('voice-yt-empty-overlay');
         if (emptyOv) emptyOv.classList.add('hidden');
+        const browseSheet = document.getElementById('voice-yt-browse-panel');
+        if (browseSheet) browseSheet.classList.add('hidden');
         const colBtn = document.getElementById('btn-voice-yt-collapse');
         if (colBtn) colBtn.textContent = '🔽';
         setYoutubeCinemaLayout(false);
@@ -35780,7 +35907,7 @@
           if (ytCinemaLayoutActive && !activeRoomYoutubeId) {
             setYoutubeCinemaLayout(false);
           } else {
-            openInAppYoutubeCinema(activeRoomYoutubeId ? 'player' : 'browse');
+            openInAppYoutubeCinema('player');
           }
         });
         document.getElementById('btn-close-room-yt-modal')?.addEventListener('click', closeYtModal);
@@ -35796,6 +35923,12 @@
           switchYtCinemaTab('browse');
           const res = document.getElementById('voice-yt-search-results');
           if (res && res.children.length === 0) loadYtCategory('popular');
+        });
+        document.getElementById('btn-close-yt-browse-sheet')?.addEventListener('click', () => {
+          switchYtCinemaTab('player');
+        });
+        document.getElementById('voice-yt-browse-panel')?.addEventListener('click', (e) => {
+          if (e.target && e.target.id === 'voice-yt-browse-panel') switchYtCinemaTab('player');
         });
         document.getElementById('btn-voice-yt-fullscreen')?.addEventListener('click', () => {
           const wrap = document.getElementById('voice-youtube-stage') || document.getElementById('voice-yt-iframe-wrap');
@@ -45424,6 +45557,12 @@ ${shareUrl}`;
         });
         closeBtn?.addEventListener('click', () => {
           tray.classList.add('hidden');
+        });
+        document.addEventListener('click', (e) => {
+          if (tray.classList.contains('hidden')) return;
+          if (!tray.contains(e.target) && !toggleBtn.contains(e.target)) {
+            tray.classList.add('hidden');
+          }
         });
       }
 
