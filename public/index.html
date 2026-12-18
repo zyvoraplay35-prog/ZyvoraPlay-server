@@ -13015,19 +13015,21 @@
             <div class="pt-1 border-t border-white/10 space-y-2">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-black text-fuchsia-300">🎬 Giriş Efekti (Çanta)</span>
-                <span class="px-2 py-0.5 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200 text-[9px] font-black">11 EFEKT</span>
+                <span class="px-2 py-0.5 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200 text-[9px] font-black">12 EFEKT</span>
               </div>
               <select id="staff-entrance-select" class="w-full bg-[#090618] border border-fuchsia-400/40 rounded-xl px-2.5 py-2 text-xs font-bold text-white">
-                <option value="fire_lion">🔥 Alevli Aslan Kralı (500K Video + Ses)</option>
-                <option value="thunder_wolf">⚡ Şimşek Alfa Kurt (500K Video + Ses)</option>
-                <option value="golden_hypercar_gala">🏎️ Altın Hiper Araba &amp; Saray Galası (Video + Ses)</option>
-                <option value="dragon_cup">🐉 Altın Ejderha &amp; Aslan Kupası (Video + Ses)</option>
-                <option value="imperial_gala">👑 İmparator Galası &amp; Aslan Tahtı (Video + Ses)</option>
-                <option value="lion">🦁 Kral Aslan Tahtı (Video + Ses)</option>
-                <option value="wolf">🐺 Dolunay Alfa Bozkurt (Video + Ses)</option>
-                <option value="starship">🚀 Galaktik Uzay Gemisi</option>
-                <option value="dragon">🐉 İmparator Ejderhası</option>
-                <option value="hypercar">🏎️ Altın Hiper Spor Araba</option>
+                <option value="fire_lion">🔥 Alevli Aslan Kralı (1.25M Video + Ses)</option>
+                <option value="thunder_wolf">⚡ Şimşek Alfa Kurt (1.25M Video + Ses)</option>
+                <option value="lightning_hypercar">🏎️ Şimşek Süper Araba (625K Video + Ses)</option>
+                <option value="golden_hypercar_gala">🏎️ Altın Hiper Araba &amp; Saray Galası (300K Video + Ses)</option>
+                <option value="dragon_cup">🐉 Altın Ejderha &amp; Aslan Kupası (225K Video + Ses)</option>
+                <option value="imperial_gala">👑 İmparator Galası &amp; Aslan Tahtı (187.5K Video + Ses)</option>
+                <option value="golden_galaxy_jet">✈️ Altın Galaksi Jeti (157.5K Video + Ses)</option>
+                <option value="lion">🦁 Kral Aslan Tahtı (87.5K Video + Ses)</option>
+                <option value="wolf">🐺 Dolunay Alfa Bozkurt (50K Video + Ses)</option>
+                <option value="hypercar">🏎️ Altın Hiper Spor Araba (37.5K)</option>
+                <option value="galaxy_butterfly">🦋 Galaksi Kelebeği (22.5K Video + Ses)</option>
+                <option value="crystal_rose">💎 Kristal Elmas Gül (9K Video + Ses)</option>
               </select>
               <div class="flex gap-1.5">
                 <button type="button" id="btn-staff-give-entrance" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-fuchsia-600 to-violet-600 hover:brightness-110 text-white text-xs font-black transition cursor-pointer">✨ Efekt Ver</button>
@@ -13035,11 +13037,13 @@
               </div>
               <div class="flex gap-1.5 pt-1">
                 <select id="staff-fx-select" class="flex-1 bg-[#090618] border border-fuchsia-400/30 rounded-xl px-2 py-1.5 text-[11px] text-white">
+                  <option value="crystal_rose">💎 Kristal Elmas Gül (VIP FX)</option>
+                  <option value="galaxy_butterfly">🦋 Galaksi Kelebeği (VIP FX)</option>
                   <option value="hypercar">🏎️ Altın Hiper Spor Araba (VIP FX)</option>
                   <option value="wolf">🐺 Alfa Bozkurt (VIP FX)</option>
-                  <option value="dragon">🐉 İmparator Ejderhası (VIP FX)</option>
                   <option value="lion">🦁 Kral Aslan Tahtı (VIP FX)</option>
-                  <option value="starship">🚀 Galaktik Uzay Gemisi (VIP FX)</option>
+                  <option value="golden_galaxy_jet">✈️ Altın Galaksi Jeti (VIP FX)</option>
+                  <option value="lightning_hypercar">🏎️ Şimşek Süper Araba (VIP FX)</option>
                 </select>
                 <button type="button" id="btn-staff-give-fx" class="px-3 py-1.5 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xs font-black transition shrink-0 cursor-pointer">FX Ver</button>
               </div>
@@ -14992,11 +14996,39 @@
     // 6 Full-Screen 60FPS Animated VIP Room Entrance Effects (No Static Photo Box! Minimum 10.000 Altın)
     const ENTRANCE_EFFECTS = [
       {
+        id: 'crystal_rose',
+        icon: '💎',
+        name: 'Kristal Elmas Gül',
+        tier: 'EFSANE • VİDEO + SES',
+        price: 9000,
+        desc: 'Parıldayan kristal elmas gül yaprakları ve ışık huzmeleriyle görkemli odaya giriş — orijinal video & ses.',
+        accent: '#38bdf8',
+        bgGrad: 'from-sky-950/90 via-[#15183e] to-[#09071a]',
+        fxType: 'crystal_rose',
+        videoUrl: '/media/crystal_rose.mp4',
+        thumb: '/media/crystal_rose.webp',
+        durationMs: 8500
+      },
+      {
+        id: 'galaxy_butterfly',
+        icon: '🦋',
+        name: 'Galaksi Kelebeği',
+        tier: 'EFSANE • VİDEO + SES',
+        price: 22500,
+        desc: 'Kozmik yıldız tozları saçarak süzülen neon Galaksi Kelebeği ile büyüleyici giriş — orijinal video & ses.',
+        accent: '#e879f9',
+        bgGrad: 'from-fuchsia-950/90 via-[#1e1042] to-[#09071a]',
+        fxType: 'galaxy_butterfly',
+        videoUrl: '/media/galaxy_butterfly.mp4',
+        thumb: '/media/galaxy_butterfly.webp',
+        durationMs: 8500
+      },
+      {
         id: 'hypercar',
         icon: '🏎️',
         name: 'Altın Hiper Spor Araba',
         tier: 'SÜPER VIP • DRİFT',
-        price: 15000,
+        price: 37500,
         desc: 'Mat siyah ve altın hiper spor araba; yanan farlar, hız çizgileri, drift dumanı ve egzoz kıvılcımlarıyla giriş.',
         accent: '#fbbf24',
         bgGrad: 'from-yellow-950/90 via-[#1f1606] to-[#0e0a1f]',
@@ -15007,7 +15039,7 @@
         icon: '🐺',
         name: 'Dolunay Alfa Bozkurt',
         tier: 'ÖZEL • VİDEO + SES',
-        price: 20000,
+        price: 50000,
         desc: 'Elektrik mavisi dolunayda şimşekli pençe yarıklarıyla beliren efsanevi Alfa Bozkurt ve gerçek uluma — sinematik video & ses.',
         accent: '#38bdf8',
         bgGrad: 'from-sky-950/90 via-[#0b1c36] to-[#0c0820]',
@@ -15017,22 +15049,11 @@
         durationMs: 9000
       },
       {
-        id: 'dragon',
-        icon: '🐉',
-        name: 'İmparator Ejderhası',
-        tier: 'EFSANEVİ • ŞİMŞEK',
-        price: 25000,
-        desc: 'Süzülerek kıvrılan zırhlı obsidyen-altın ejderha, kanat çırpışı ve ekrana çakan mor şimşekler.',
-        accent: '#a855f7',
-        bgGrad: 'from-purple-950/90 via-[#1d0c3a] to-[#0a071d]',
-        fxType: 'dragon'
-      },
-      {
         id: 'lion',
         icon: '🦁',
         name: 'Kral Aslan Tahtı',
         tier: 'İMPARATOR • VİDEO + SES',
-        price: 35000,
+        price: 87500,
         desc: 'Alevli imparator tacıyla inen, uçan obsidyen-altın tahtında kükreyen Kral Aslan ve altın yağmuru — sinematik video & ses.',
         accent: '#f59e0b',
         bgGrad: 'from-amber-950/90 via-[#241136] to-[#0b071e]',
@@ -15042,22 +15063,25 @@
         durationMs: 9000
       },
       {
-        id: 'starship',
-        icon: '🚀',
-        name: 'Galaktik Uzay Gemisi',
-        tier: 'ULTRA VIP • HİPERUZAY',
-        price: 50000,
-        desc: 'Dönen neon hiperuzay portalından ışık hızında fırlayan lüks yıldız gemisi ve kozmik şok dalgaları.',
-        accent: '#c084fc',
-        bgGrad: 'from-fuchsia-950/90 via-[#140e3c] to-[#08061a]',
-        fxType: 'starship'
+        id: 'golden_galaxy_jet',
+        icon: '✈️',
+        name: 'Altın Galaksi Jeti',
+        tier: 'KRALİYET • VİDEO + SES',
+        price: 157500,
+        desc: 'Yıldızların arasından altın izler bırakarak süzülen süpersonik Altın Galaksi Jeti — orijinal video & ses.',
+        accent: '#fbbf24',
+        bgGrad: 'from-amber-950/90 via-[#111d42] to-[#08071a]',
+        fxType: 'golden_galaxy_jet',
+        videoUrl: '/media/golden_galaxy_jet.mp4',
+        thumb: '/media/golden_galaxy_jet.webp',
+        durationMs: 8500
       },
       {
         id: 'imperial_gala',
         icon: '👑',
         name: 'İmparator Galası & Aslan Tahtı',
         tier: 'KRALİYET • VİDEO + SES',
-        price: 75000,
+        price: 187500,
         desc: 'Kırmızı halıdan yürüyen beyaz smokinli imparator, altın kupa ve kükreyen aslan-kaplan tahtı — orijinal animasyon & ses.',
         accent: '#fbbf24',
         bgGrad: 'from-amber-950/90 via-[#2a1506] to-[#0b071e]',
@@ -15071,7 +15095,7 @@
         icon: '🐉',
         name: 'Altın Ejderha & Aslan Kupası',
         tier: 'EFSANEVİ • VİDEO + SES',
-        price: 90000,
+        price: 225000,
         desc: 'Mücevherlerle dövülen altın kupa, kükreyen iki altın aslan ve göğe yükselen altın ejderha — orijinal animasyon & ses.',
         accent: '#f59e0b',
         bgGrad: 'from-yellow-950/90 via-[#241236] to-[#08061a]',
@@ -15085,7 +15109,7 @@
         icon: '🏎️',
         name: 'Altın Hiper Araba & Saray Galası',
         tier: 'ZİRVE VIP • VİDEO + SES',
-        price: 120000,
+        price: 300000,
         desc: 'Kıvılcımlar saçarak tüneli yaran altın hiper araba, havai fişekli saray merdivenlerinde görkemli giriş — orijinal animasyon & ses.',
         accent: '#fde047',
         bgGrad: 'from-amber-950/90 via-[#1f1338] to-[#070616]',
@@ -15095,11 +15119,25 @@
         durationMs: 11000
       },
       {
+        id: 'lightning_hypercar',
+        icon: '🏎️',
+        name: 'Şimşek Süper Araba',
+        tier: 'İMPARATOR • VİDEO + SES',
+        price: 625000,
+        desc: 'Mor şimşekler ve altın kıvılcımlar saçarak sahneye dalan Şimşek Süper Araba — orijinal video & ses.',
+        accent: '#c084fc',
+        bgGrad: 'from-purple-950/90 via-[#24123b] to-[#070616]',
+        fxType: 'lightning_hypercar',
+        videoUrl: '/media/lightning_hypercar.mp4',
+        thumb: '/media/lightning_hypercar.webp',
+        durationMs: 8500
+      },
+      {
         id: 'fire_lion',
         icon: '🔥',
         name: 'Alevli Aslan Kralı',
         tier: 'EFSANE • VİDEO + SES',
-        price: 500000,
+        price: 1250000,
         desc: 'Şimşekler ve kor kıvılcımları eşliğinde alevden yelesiyle yürüyen efsanevi Alevli Aslan — baştan sona tam video & orijinal ses.',
         accent: '#f97316',
         bgGrad: 'from-orange-950/90 via-[#2d1205] to-[#0a0614]',
@@ -15113,7 +15151,7 @@
         icon: '⚡',
         name: 'Şimşek Alfa Kurt',
         tier: 'EFSANE • VİDEO + SES',
-        price: 500000,
+        price: 1250000,
         desc: 'Dolunay altında mavi şimşekler ve parlayan gözlerle yürüyen efsanevi Şimşek Alfa Kurt — baştan sona tam video & orijinal ses.',
         accent: '#38bdf8',
         bgGrad: 'from-sky-950/90 via-[#0b1f3a] to-[#070b18]',
@@ -42095,7 +42133,18 @@ ${shareUrl}`;
     function renderAdjacentCpHearts(grid, seats) {
       if (!grid || !Array.isArray(seats)) return;
       grid.querySelectorAll('.cp-adjacent-heart, .dost-adjacent-emblem, .bond-elec-bridge').forEach(el => el.remove());
-      const pairs = [[1, 2], [2, 3], [3, 4], [5, 6], [6, 7], [7, 8]];
+      const totalSeats = seats.length;
+      const cols = totalSeats >= 16 ? 5 : 4;
+      const gridSeatCount = Math.max(0, totalSeats - 1);
+      const rows = Math.max(1, Math.ceil(gridSeatCount / cols));
+      const pairs = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols - 1; c++) {
+          const a = 1 + r * cols + c;
+          const b = a + 1;
+          if (b < totalSeats) pairs.push([a, b]);
+        }
+      }
       pairs.forEach(([a, b]) => {
         const pa = seats[a];
         const pb = seats[b];
@@ -42106,10 +42155,11 @@ ${shareUrl}`;
         const isCpPair = rel.type === 'cp';
         const lv = Math.max(1, Math.min(50, Math.floor(Number(rel.level) || 1)));
         const p = (lv - 1) / 49; // Smooth 0.0 -> 1.0 scaling across Lv.1 -> Lv.50
-        const rowIdx = a <= 4 ? 0 : 1;
-        const leftCol = (a <= 4 ? a - 1 : a - 5);
-        const leftPct = (leftCol + 1) * 25;
-        const topPct = rowIdx === 0 ? 22 : 72;
+        const posA = a - 1;
+        const rowIdx = Math.floor(posA / cols);
+        const leftCol = posA % cols;
+        const leftPct = ((leftCol + 1) / cols) * 100;
+        const topPct = ((rowIdx + 0.40) / rows) * 100;
 
         // Level-scaled electric intensity (Lv.1 -> Lv.50)
         const uid = (isCpPair ? 'elCp' : 'elDf') + a + '_' + b + '_' + lv;
@@ -42144,6 +42194,7 @@ ${shareUrl}`;
         emblem.className = `bond-elec-bridge ${isCpPair ? 'cp-adjacent-heart' : 'dost-adjacent-emblem'}`;
         emblem.style.left = `${leftPct}%`;
         emblem.style.top = `${topPct}%`;
+        if (cols >= 5) emblem.style.transform = 'translate(-50%, -50%) scale(0.74)';
         emblem.style.setProperty('--elec-spd', spd);
         emblem.style.setProperty('--elec-spd2', spd2);
         emblem.style.setProperty('--elec-pulse', pulseSpd);
