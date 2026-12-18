@@ -1296,33 +1296,50 @@
         order: 2 !important;
         flex: 0 0 auto !important;
         width: 100% !important;
-        padding: 2px 6px 4px !important;
+        padding: 2px 4px 2px !important;
         display: flex !important;
         flex-direction: row !important;
-        flex-wrap: wrap !important;
-        align-items: flex-start !important;
-        justify-content: center !important;
-        gap: 4px !important;
-        max-height: 158px !important;
-        overflow-y: auto !important;
-        overflow-x: hidden !important;
-        -webkit-overflow-scrolling: touch !important;
-        touch-action: pan-y !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 0 !important;
+        max-height: 76px !important;
+        overflow: hidden !important;
       }
       body.voice-mobile-immersive #voice-studio-grid.yt-cinema-mode #voice-host-seat-slot {
         display: flex !important;
         justify-content: center !important;
+        align-items: flex-start !important;
         padding: 0 !important;
         margin: 0 !important;
-        width: 20% !important;
-        flex: 0 0 20% !important;
+        width: 16.666% !important;
+        max-width: 16.666% !important;
+        flex: 0 0 16.666% !important;
       }
       body.voice-mobile-immersive #voice-studio-grid.yt-cinema-mode #voice-stage-grid {
-        flex: 1 1 78% !important;
-        width: 100% !important;
+        flex: 0 0 83.333% !important;
+        width: 83.333% !important;
+        max-width: 83.333% !important;
         grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-        gap: 6px 2px !important;
+        gap: 0 2px !important;
         padding: 0 !important;
+      }
+      /* V262: Show ONLY 6 seats total (1 host + 5 seats) when YouTube Cinema is open */
+      body.voice-mobile-immersive #voice-studio-grid.yt-cinema-mode #voice-stage-grid > :nth-child(n+6) {
+        display: none !important;
+      }
+      /* V262: Keep chat input dock 100% visible above Android/iOS soft keyboard */
+      body.voice-mobile-immersive.voice-kb-open #voice-studio-grid.yt-cinema-mode #voice-yt-iframe-wrap {
+        max-height: 132px !important;
+      }
+      body.voice-mobile-immersive.voice-kb-open #voice-studio-grid.yt-cinema-mode #voice-left-stage-shell {
+        display: none !important;
+      }
+      body.voice-mobile-immersive.voice-kb-open #voice-chat-messages {
+        min-height: 44px !important;
+      }
+      body.voice-mobile-immersive.voice-kb-open .zy-v228-bottom-dock {
+        padding-bottom: 8px !important;
       }
       body.voice-mobile-immersive #voice-studio-grid.yt-cinema-mode .zy-v228-seat-ring,
       body.voice-mobile-immersive #voice-studio-grid.yt-cinema-mode .zy-v228-seat-avatar-frame,
@@ -7625,15 +7642,19 @@
     box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45);
   }
   .zy-v228-chat-input {
-    flex: 1 1 0% !important;
-    width: 0 !important;
-    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 60px !important;
     background: transparent !important;
     border: 0 !important;
     outline: none !important;
     color: #f8fafc !important;
-    font-size: 11.5px !important;
+    font-size: 14px !important;
     font-weight: 500 !important;
+    direction: ltr !important;
+    unicode-bidi: plaintext !important;
+    text-align: left !important;
+    caret-color: #fbbf24 !important;
   }
   .zy-v228-chat-input::placeholder {
     color: rgba(203, 213, 225, 0.62);
@@ -10040,7 +10061,7 @@
             <!-- V228.1: EXACT SINGLE-ROW ROYAL STUDIO BOTTOM DOCK (ZERO OVERFLOW ON 360px) -->
             <div class="zy-v228-bottom-dock">
               <form id="voice-chat-form" class="zy-v228-chat-input-pill">
-                <input id="voice-chat-input" type="text" placeholder="Sohbete yaz..." class="zy-v228-chat-input" />
+                <input id="voice-chat-input" type="text" dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="send" placeholder="Sohbete yaz..." class="zy-v228-chat-input" />
                 <button id="btn-voice-seat-react" type="button" title="Koltuk Tepkileri" class="zy-v228-react-btn">😊</button>
                 <button type="submit" class="zy-v228-send-btn" title="Gönder">➤</button>
               </form>
@@ -33038,6 +33059,59 @@
           moveToVoiceSeat(-1);
         }
       });
+      // === V262: SOFT KEYBOARD VIEWPORT & LTR CARET CONTROLLER FOR VOICE CHAT ===
+      (() => {
+        const screenVoice = document.getElementById('screen-voice');
+        const vcInp = document.getElementById('voice-chat-input');
+        const msgBox = document.getElementById('voice-chat-messages');
+        if (!screenVoice || !vcInp) return;
+
+        const syncVoiceKeyboardViewport = () => {
+          if (!document.body.classList.contains('voice-mobile-immersive') || screenVoice.classList.contains('hidden')) {
+            document.body.classList.remove('voice-kb-open');
+            screenVoice.style.height = '';
+            screenVoice.style.top = '';
+            screenVoice.style.bottom = '';
+            return;
+          }
+          const vv = window.visualViewport;
+          const winH = window.innerHeight || document.documentElement.clientHeight || 0;
+          const vvH = vv ? vv.height : winH;
+          const vvTop = vv ? vv.offsetTop : 0;
+          const kbActive = (document.activeElement === vcInp) || (winH - vvH > 110);
+          if (kbActive && vv && vvH > 180) {
+            document.body.classList.add('voice-kb-open');
+            screenVoice.style.setProperty('top', Math.max(0, Math.round(vvTop)) + 'px', 'important');
+            screenVoice.style.setProperty('height', Math.round(vvH) + 'px', 'important');
+            screenVoice.style.setProperty('bottom', 'auto', 'important');
+            if (msgBox) msgBox.scrollTop = msgBox.scrollHeight;
+          } else if (!kbActive) {
+            document.body.classList.remove('voice-kb-open');
+            screenVoice.style.removeProperty('top');
+            screenVoice.style.removeProperty('height');
+            screenVoice.style.removeProperty('bottom');
+          }
+        };
+
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', syncVoiceKeyboardViewport);
+          window.visualViewport.addEventListener('scroll', syncVoiceKeyboardViewport);
+        }
+        window.addEventListener('resize', syncVoiceKeyboardViewport);
+        vcInp.addEventListener('focus', () => {
+          document.body.classList.add('voice-kb-open');
+          setTimeout(() => {
+            syncVoiceKeyboardViewport();
+            try { vcInp.scrollIntoView({ block: 'nearest', behavior: 'instant' }); } catch {}
+            if (msgBox) msgBox.scrollTop = msgBox.scrollHeight;
+          }, 80);
+          setTimeout(syncVoiceKeyboardViewport, 280);
+        });
+        vcInp.addEventListener('blur', () => {
+          setTimeout(syncVoiceKeyboardViewport, 120);
+        });
+      })();
+
       let _lastVoiceChatSubmitTxt = '', _lastVoiceChatSubmitAt = 0;
       document.getElementById('voice-chat-form').addEventListener('submit', (e) => {
         e.preventDefault();
