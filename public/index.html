@@ -22068,7 +22068,7 @@
     }
     function playIncomingVoiceChunk(b64, mime, senderId = 'global') {
       if (deafened || !b64) return;
-      if (isLiveKitHandlingVoice() && lkRoom.remoteParticipants && lkRoom.remoteParticipants.size > 0) return;
+      if (isLiveKitHandlingVoice()) return;
       if (senderId && senderId !== 'global') {
         const sp = onlinePlayers.get(senderId);
         if (sp && typeof sp.voiceSeat === 'number' && sp.voiceSeat >= 0 && isSeatMuted(sp.voiceSeat, currentRoom)) {
@@ -22186,7 +22186,7 @@
     }
 
     function attachRemoteAudioStream(peerId, stream) {
-      if (isLiveKitHandlingVoice() && lkRoom.remoteParticipants && lkRoom.remoteParticipants.size > 0) return;
+      if (isLiveKitHandlingVoice()) return;
       const box = document.getElementById('remote-audio-container');
       if (!box) return;
       let audio = document.getElementById('audio-' + peerId);
@@ -22205,12 +22205,21 @@
     }
 
     function callRemotePeerVoice(remotePeerId) {
-      if (!p2pPeer || !micStream || p2pCalls.has(remotePeerId)) return;
+      if (isLiveKitHandlingVoice()) return;
+      if (!p2pPeer || !micStream) return;
+      const existing = p2pCalls.get(remotePeerId);
+      if (existing) {
+        const isAlive = existing.open !== false && (!existing.peerConnection || ['new', 'connecting', 'connected'].includes(existing.peerConnection.iceConnectionState));
+        if (isAlive) return;
+        try { existing.close(); } catch {}
+        p2pCalls.delete(remotePeerId);
+      }
       const call = p2pPeer.call(remotePeerId, micStream);
       if (!call) return;
       p2pCalls.set(remotePeerId, call);
       call.on('stream', (remoteStream) => attachRemoteAudioStream(remotePeerId, remoteStream));
-      call.on('close', () => p2pCalls.delete(remotePeerId));
+      call.on('close', () => { if (p2pCalls.get(remotePeerId) === call) p2pCalls.delete(remotePeerId); });
+      call.on('error', () => { if (p2pCalls.get(remotePeerId) === call) p2pCalls.delete(remotePeerId); });
     }
 
     function destroyInternetRoom() {
@@ -22253,7 +22262,7 @@
           attachP2PDataConn(conn);
         });
         guestPeer.on('call', (call) => {
-          if (isLiveKitHandlingVoice() && lkRoom.remoteParticipants && lkRoom.remoteParticipants.size > 0) { try { call.close(); } catch {} return; }
+          if (isLiveKitHandlingVoice()) { try { call.close(); } catch {} return; }
           call.answer(micActive && micStream ? micStream : undefined);
           call.on('stream', (remoteStream) => attachRemoteAudioStream(call.peer, remoteStream));
         });
@@ -22279,7 +22288,7 @@
         attachP2PDataConn(conn);
       });
       hostPeer.on('call', (call) => {
-        if (isLiveKitHandlingVoice() && lkRoom.remoteParticipants && lkRoom.remoteParticipants.size > 0) { try { call.close(); } catch {} return; }
+        if (isLiveKitHandlingVoice()) { try { call.close(); } catch {} return; }
         call.answer(micActive && micStream ? micStream : undefined);
         call.on('stream', (remoteStream) => attachRemoteAudioStream(call.peer, remoteStream));
       });
@@ -24430,22 +24439,81 @@
     }
 
     // =========================================================
-    // LIVEKIT HD VOICE ROOM ENGINE (AUTO-FALLBACK TO LOCAL VOICE)
+    // LIVEKIT HD VOICE ROOM ENGINE v258 (PRO MOBILE SFU + ZERO-CUTOUT)
     // =========================================================
     let lkRoom = null;
     let lkConnected = false;
     let lkRoomName = '';
+    let lkStatusState = 'idle'; // 'idle' | 'connecting' | 'connected' | 'error'
+    let lkLastError = '';
     const lkAudioEls = new Map();
+
+    function getVoiceApiBase() {
+      try {
+        const loc = window.location;
+        if (!loc || !/^https?:$/i.test(loc.protocol)) {
+          return 'https://zyvoraplay-server-production.up.railway.app';
+        }
+        if (/^(localhost|127\.0\.0\.1)$/i.test(loc.hostname) && loc.port !== '3000' && loc.port !== '8080') {
+          return 'https://zyvoraplay-server-production.up.railway.app';
+        }
+      } catch {}
+      return '';
+    }
 
     function updateLiveKitBadge() {
       const el = document.getElementById('livekit-hd-badge');
-      if (el) el.classList.toggle('hidden', !lkConnected);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.style.cursor = 'pointer';
+      if (lkConnected && lkRoom && lkRoom.state === 'connected') {
+        const remoteCount = lkRoom.remoteParticipants ? lkRoom.remoteParticipants.size : 0;
+        el.textContent = remoteCount > 0 ? `HD • ${remoteCount + 1}` : 'HD';
+        el.title = 'LiveKit HD Ses Bağlı (Yenilemek için dokun)';
+        el.style.background = 'rgba(16, 185, 129, 0.22)';
+        el.style.borderColor = 'rgba(52, 211, 153, 0.65)';
+        el.style.color = '#6ee7b7';
+      } else if (lkStatusState === 'connecting') {
+        el.textContent = 'HD...';
+        el.title = 'HD Ses bağlanıyor...';
+        el.style.background = 'rgba(245, 158, 11, 0.22)';
+        el.style.borderColor = 'rgba(251, 191, 36, 0.6)';
+        el.style.color = '#fde68a';
+      } else {
+        el.textContent = 'HD !';
+        el.title = lkLastError ? ('HD Ses Hatası: ' + lkLastError + ' (Yeniden bağlanmak için dokun)') : 'HD Ses bağlı değil — bağlanmak için dokun';
+        el.style.background = 'rgba(244, 63, 94, 0.22)';
+        el.style.borderColor = 'rgba(251, 113, 133, 0.65)';
+        el.style.color = '#fda4af';
+      }
+      if (!el.dataset.lkClickBound) {
+        el.dataset.lkClickBound = '1';
+        el.addEventListener('click', async () => {
+          const target = getActiveVoiceRoomCode();
+          if (lkConnected && lkRoom && lkRoom.state === 'connected') {
+            scheduleAudioResumeBurst();
+            showToast('🟢 HD Ses aktif — tüm katılımcı sesleri yenilendi!', 'success');
+          } else if (target) {
+            showToast(lkLastError ? ('🔄 HD Ses yeniden bağlanıyor... (' + lkLastError + ')') : '🔄 HD Ses sunucusuna bağlanılıyor...', 'info');
+            const ok = await connectLiveKitRoom(target, true);
+            if (ok) {
+              showToast('🟢 HD Ses bağlantısı kuruldu!', 'success');
+              if (micActive) {
+                try { await syncLiveKitMicState(true); } catch {}
+              }
+            } else {
+              showToast('⚠️ HD Ses bağlanamadı: ' + (lkLastError || 'Sunucu/Ağ hatası'), 'warn');
+            }
+          }
+        });
+      }
     }
 
     const VOICE_AUDIO_OPTS = {
       echoCancellation: true,
       noiseSuppression: true,
-      autoGainControl: true
+      autoGainControl: true,
+      channelCount: 1
     };
     let micToggleBusy = false;
     let micAnalyserCtx = null;
@@ -24455,8 +24523,9 @@
       _audioResumeTimers.forEach(t => clearTimeout(t));
       _audioResumeTimers = [];
       resumeLiveKitPlayback();
-      _audioResumeTimers.push(setTimeout(() => resumeLiveKitPlayback(), 180));
-      _audioResumeTimers.push(setTimeout(() => resumeLiveKitPlayback(), 550));
+      _audioResumeTimers.push(setTimeout(() => resumeLiveKitPlayback(), 200));
+      _audioResumeTimers.push(setTimeout(() => resumeLiveKitPlayback(), 600));
+      _audioResumeTimers.push(setTimeout(() => resumeLiveKitPlayback(), 1200));
     }
 
     function resumeLiveKitPlayback() {
@@ -24482,7 +24551,8 @@
                   const existing = lkAudioEls.get(k);
                   const liveTracks = existing && existing.srcObject && typeof existing.srcObject.getAudioTracks === 'function'
                     ? existing.srcObject.getAudioTracks() : [];
-                  const isStale = !existing || !document.body.contains(existing) || (liveTracks.length > 0 && liveTracks.every(t => t.readyState === 'ended'));
+                  const pubTrackLive = pub.track.mediaStreamTrack && pub.track.mediaStreamTrack.readyState === 'live';
+                  const isStale = !existing || !document.body.contains(existing) || (pubTrackLive && (liveTracks.length === 0 || liveTracks.every(t => t.readyState === 'ended')));
                   if (isStale) {
                     attachLiveKitRemoteAudio(pub.track, pub, rp, lkRoom);
                   }
@@ -24504,15 +24574,17 @@
           try { el.play().catch(() => {}); } catch {}
         }
       });
-      document.querySelectorAll('#remote-audio-container audio').forEach((el) => {
-        const peerId = String(el.id || '').replace(/^audio-/, '');
-        const isPeerLocallyMuted = Array.from(locallyDeafenedPeers).some(mk => peerId.toUpperCase().includes(mk.replace(/[^A-Z0-9]/g, '')));
-        el.volume = targetVol;
-        el.muted = Boolean(deafened || isPeerLocallyMuted);
-        if (!el.muted) {
-          try { el.play().catch(() => {}); } catch {}
-        }
-      });
+      if (!isLiveKitHandlingVoice()) {
+        document.querySelectorAll('#remote-audio-container audio').forEach((el) => {
+          const peerId = String(el.id || '').replace(/^audio-/, '');
+          const isPeerLocallyMuted = Array.from(locallyDeafenedPeers).some(mk => peerId.toUpperCase().includes(mk.replace(/[^A-Z0-9]/g, '')));
+          el.volume = targetVol;
+          el.muted = Boolean(deafened || isPeerLocallyMuted);
+          if (!el.muted) {
+            try { el.play().catch(() => {}); } catch {}
+          }
+        });
+      }
     }
 
     if (!window._lkUnlockBound) {
@@ -24526,7 +24598,7 @@
     }
 
     function attachLiveKitRemoteAudio(track, pub, participant, room) {
-      if (!track || track.kind !== window.LivekitClient.Track.Kind.Audio) return;
+      if (!track || !window.LivekitClient || track.kind !== window.LivekitClient.Track.Kind.Audio) return;
       if (participant && (participant.isLocal || (room && room.localParticipant && participant.identity === room.localParticipant.identity))) return;
       const pIdent = String((participant && participant.identity) || (pub && pub.trackSid) || '');
       const key = (pub && pub.trackSid) || pIdent;
@@ -24583,17 +24655,32 @@
       return '';
     }
 
-    async function ensureLiveKitSdkLoaded(timeoutMs = 4500) {
+    function releaseFallbackMicTracks() {
+      stopVoiceRelay();
+      p2pCalls.forEach(c => { try { c.close(); } catch {} });
+      p2pCalls.clear();
+      if (micStream && !micStream._fromLiveKit) {
+        try { micStream.getTracks().forEach(t => { try { t.enabled = false; t.stop(); } catch {} }); } catch {}
+        micStream = null;
+      }
+    }
+
+    async function ensureLiveKitSdkLoaded(timeoutMs = 8000) {
       if (window.LivekitClient) return true;
-      // Inject backup CDN if primary script is missing or slow
-      if (!document.getElementById('zyvora-lk-fallback-sdk')) {
-        try {
-          const sc = document.createElement('script');
-          sc.id = 'zyvora-lk-fallback-sdk';
-          sc.src = 'https://unpkg.com/livekit-client@2/dist/livekit-client.umd.min.js';
-          sc.async = true;
-          document.head.appendChild(sc);
-        } catch {}
+      const cdnList = [
+        { id: 'zyvora-lk-fallback-1', src: 'https://unpkg.com/livekit-client@2/dist/livekit-client.umd.min.js' },
+        { id: 'zyvora-lk-fallback-2', src: 'https://cdn.jsdelivr.net/npm/livekit-client@2.9.1/dist/livekit-client.umd.min.js' }
+      ];
+      for (const item of cdnList) {
+        if (!document.getElementById(item.id)) {
+          try {
+            const sc = document.createElement('script');
+            sc.id = item.id;
+            sc.src = item.src;
+            sc.async = true;
+            document.head.appendChild(sc);
+          } catch {}
+        }
       }
       const start = Date.now();
       while (!window.LivekitClient && (Date.now() - start) < timeoutMs) {
@@ -24609,31 +24696,53 @@
       lkRoom = null;
       lkConnected = false;
       lkRoomName = '';
+      lkStatusState = 'idle';
       lkConnectingPromise = null;
       lkConnectingTarget = '';
       lkAudioEls.forEach(el => { try { el.pause(); el.srcObject = null; el.remove(); } catch {} });
       lkAudioEls.clear();
       document.querySelectorAll('audio[data-lk-participant]').forEach(el => { try { el.pause(); el.srcObject = null; el.remove(); } catch {} });
+      // Release any warm fallback mic stream when completely leaving a room
+      if (!opts || opts.keepFallbackMic !== true) {
+        releaseFallbackMicTracks();
+      }
       updateLiveKitBadge();
       if (prevRoom) {
+        try {
+          if (prevRoom.localParticipant) {
+            prevRoom.localParticipant.audioTrackPublications.forEach((pub) => {
+              try { if (pub && pub.track && pub.track.mediaStreamTrack) pub.track.mediaStreamTrack.stop(); } catch {}
+            });
+          }
+        } catch {}
         try { await prevRoom.disconnect(); } catch {}
       }
     }
 
-    async function connectLiveKitRoom(roomCode) {
+    async function connectLiveKitRoom(roomCode, forceReconnect = false) {
       const targetRoom = normRoom(roomCode || getActiveVoiceRoomCode() || '');
       if (!targetRoom || !isAuthenticated) return false;
-      const sdkReady = await ensureLiveKitSdkLoaded(8000);
-      if (!sdkReady || !window.LivekitClient) return false;
-      if (lkConnected && lkRoom && lkRoom.state === 'connected' && lkRoomName === targetRoom) {
+      if (!forceReconnect && lkConnected && lkRoom && lkRoom.state === 'connected' && lkRoomName === targetRoom) {
         try { await lkRoom.startAudio(); } catch {}
         try { resumeLiveKitPlayback(); } catch {}
+        updateLiveKitBadge();
         return true;
       }
-      if (lkConnectingPromise && lkConnectingTarget === targetRoom) {
+      if (!forceReconnect && lkConnectingPromise && lkConnectingTarget === targetRoom) {
         return lkConnectingPromise;
       }
       if (lkReconnectTimer) { clearTimeout(lkReconnectTimer); lkReconnectTimer = null; }
+
+      lkStatusState = 'connecting';
+      updateLiveKitBadge();
+
+      const sdkReady = await ensureLiveKitSdkLoaded(9000);
+      if (!sdkReady || !window.LivekitClient) {
+        lkStatusState = 'error';
+        lkLastError = 'LiveKit SDK yüklenemedi (CDN/İnternet)';
+        updateLiveKitBadge();
+        return false;
+      }
 
       const mySeq = ++lkSessionSeq;
       lkConnectingTarget = targetRoom;
@@ -24653,7 +24762,8 @@
 
         try {
           const sess = typeof getStoredAuthSession === 'function' ? getStoredAuthSession() : null;
-          const resp = await fetch('/api/livekit/token', {
+          const tokenEndpoint = getVoiceApiBase() + '/api/livekit/token';
+          const resp = await fetch(tokenEndpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -24664,9 +24774,22 @@
               canPublish: true
             })
           });
+          if (!resp.ok) {
+            lkStatusState = 'error';
+            lkLastError = 'Token HTTP ' + resp.status;
+            updateLiveKitBadge();
+            return false;
+          }
           const data = await resp.json();
           if (mySeq !== lkSessionSeq) return false;
           if (!data || !data.ok || !data.enabled || !data.url || !data.token) {
+            lkStatusState = 'error';
+            if (data && Array.isArray(data.missing) && data.missing.length > 0) {
+              lkLastError = 'Railway eksik: ' + data.missing.join(', ');
+            } else {
+              lkLastError = (data && data.error) ? data.error : 'Railway LiveKit kapalı';
+            }
+            updateLiveKitBadge();
             return false;
           }
           const LK = window.LivekitClient;
@@ -24678,12 +24801,14 @@
             publishDefaults: {
               dtx: true,
               red: true,
-              audioPreset: { maxBitrate: 24000 }
+              stopMicTrackOnMute: false,
+              audioPreset: { maxBitrate: 32000 }
             }
           });
           room.on(LK.RoomEvent.TrackSubscribed, (track, pub, participant) => {
             if (mySeq !== lkSessionSeq) return;
             attachLiveKitRemoteAudio(track, pub, participant, room);
+            updateLiveKitBadge();
           });
           room.on(LK.RoomEvent.TrackUnsubscribed, (track, pub, participant) => {
             const key = (pub && pub.trackSid) || (participant && participant.identity) || '';
@@ -24701,7 +24826,14 @@
           if (LK.RoomEvent.ParticipantConnected) {
             room.on(LK.RoomEvent.ParticipantConnected, () => {
               if (mySeq !== lkSessionSeq) return;
+              updateLiveKitBadge();
               setTimeout(() => { if (mySeq === lkSessionSeq) resumeLiveKitPlayback(); }, 300);
+            });
+          }
+          if (LK.RoomEvent.ParticipantDisconnected) {
+            room.on(LK.RoomEvent.ParticipantDisconnected, () => {
+              if (mySeq !== lkSessionSeq) return;
+              updateLiveKitBadge();
             });
           }
           if (LK.RoomEvent.ActiveSpeakersChanged) {
@@ -24721,8 +24853,23 @@
             room.on(LK.RoomEvent.Reconnected, () => {
               if (mySeq !== lkSessionSeq) return;
               lkConnected = true;
+              lkStatusState = 'connected';
+              lkLastError = '';
+              updateLiveKitBadge();
               if (!deafened) scheduleAudioResumeBurst();
               if (micActive) { try { syncLiveKitMicState(true); } catch {} }
+            });
+          }
+          if (LK.RoomEvent.TrackUnmuted) {
+            room.on(LK.RoomEvent.TrackUnmuted, (pub, participant) => {
+              if (mySeq !== lkSessionSeq) return;
+              if (pub && !pub.isSubscribed && typeof pub.setSubscribed === 'function') {
+                try { pub.setSubscribed(true); } catch {}
+              }
+              if (pub && pub.track && participant && !participant.isLocal) {
+                attachLiveKitRemoteAudio(pub.track, pub, participant, room);
+              }
+              if (!deafened) scheduleAudioResumeBurst();
             });
           }
           room.on(LK.RoomEvent.Disconnected, () => {
@@ -24731,10 +24878,10 @@
             lkConnected = false;
             lkRoom = null;
             lkRoomName = '';
+            lkStatusState = 'error';
             lkAudioEls.forEach(el => { try { el.pause(); el.srcObject = null; el.remove(); } catch {} });
             lkAudioEls.clear();
             updateLiveKitBadge();
-            // Auto-reconnect if user is still in a voice-enabled room!
             const stillRoom = getActiveVoiceRoomCode();
             if (stillRoom && (isVoiceEnabledScreen() || activeVoiceRoomCode)) {
               lkReconnectAttempts = Math.min(lkReconnectAttempts + 1, 6);
@@ -24751,20 +24898,12 @@
             }
           });
 
-          if (LK.RoomEvent.TrackUnmuted) {
-            room.on(LK.RoomEvent.TrackUnmuted, (pub, participant) => {
-              if (mySeq !== lkSessionSeq) return;
-              if (pub && !pub.isSubscribed && typeof pub.setSubscribed === 'function') {
-                try { pub.setSubscribed(true); } catch {}
-              }
-              if (pub && pub.track && participant && !participant.isLocal) {
-                attachLiveKitRemoteAudio(pub.track, pub, participant, room);
-              }
-              if (!deafened) scheduleAudioResumeBurst();
-            });
-          }
-
-          await room.connect(data.url, data.token, { autoSubscribe: true });
+          await room.connect(data.url, data.token, {
+            autoSubscribe: true,
+            maxRetries: 5,
+            peerConnectionTimeout: 20000,
+            websocketTimeout: 15000
+          });
           if (mySeq !== lkSessionSeq) {
             try { await room.disconnect(); } catch {}
             return false;
@@ -24772,6 +24911,8 @@
           try { await room.startAudio(); } catch {}
           lkRoom = room;
           lkConnected = true;
+          lkStatusState = 'connected';
+          lkLastError = '';
           lkRoomName = targetRoom;
           lkReconnectAttempts = 0;
 
@@ -24788,10 +24929,8 @@
             });
           } catch {}
 
-          // Tear down duplicate P2P / relay audio once LiveKit is active so there is zero double-audio echo
-          stopVoiceRelay();
-          p2pCalls.forEach(c => { try { c.close(); } catch {} });
-          p2pCalls.clear();
+          // Tear down duplicate P2P / relay audio once LiveKit is active so there is zero double-audio or mic clash
+          releaseFallbackMicTracks();
           const remBox = document.getElementById('remote-audio-container');
           if (remBox) remBox.innerHTML = '';
           updateLiveKitBadge();
@@ -24802,11 +24941,14 @@
           try { scheduleAudioResumeBurst(); } catch {}
           return true;
         } catch (e) {
-          console.warn('[LiveKit] Baglanti kurulamadi:', e.message || e);
+          const msg = (e && e.message) ? String(e.message) : String(e || 'Bilinmeyen hata');
+          console.warn('[LiveKit] Baglanti kurulamadi:', msg);
           if (mySeq === lkSessionSeq) {
             lkConnected = false;
             lkRoom = null;
             lkRoomName = '';
+            lkStatusState = 'error';
+            lkLastError = msg.slice(0, 64);
             updateLiveKitBadge();
           }
           return false;
@@ -24851,6 +24993,8 @@
         try {
           const existingPubs = Array.from(lkRoom.localParticipant.audioTrackPublications.values());
           if (enabled) {
+            // Release any leftover non-LiveKit mic track first so Android NEVER throws "Mikrofon kullanımda"
+            releaseFallbackMicTracks();
             // Remove only truly dead/ended tracks
             let livePub = null;
             for (const pub of existingPubs) {
@@ -24870,7 +25014,7 @@
               } catch {}
               return true;
             }
-            // Stage 1: Standard LiveKit mic publish with safe constraints
+            // Stage 1: Standard LiveKit mic publish with safe mobile constraints
             try {
               await lkRoom.localParticipant.setMicrophoneEnabled(true, VOICE_AUDIO_OPTS);
             } catch (e1) {
@@ -24917,7 +25061,7 @@
             }
             return false;
           } else {
-            // Soft-Mute: keep hardware track warm & muted to prevent Android WebView mic lockout!
+            // Soft-Mute: keep hardware track warm & muted to prevent Android WebView mic lockout & remote audio drop!
             let mutedAny = false;
             for (const pub of existingPubs) {
               if (pub && pub.track && pub.track.mediaStreamTrack && pub.track.mediaStreamTrack.readyState === 'live') {
@@ -24979,7 +25123,7 @@
       }
       if (!micActive) {
         try {
-          // Ensure LiveKit voice is ALWAYS connected to the active room (Mafia, Voice, Nard, Domino, UNO, Dama) before publishing mic!
+          // Ensure LiveKit voice is ALWAYS connected to the active room before publishing mic!
           const activeVoiceTarget = getActiveVoiceRoomCode();
           if (activeVoiceTarget && typeof connectLiveKitRoom === 'function') {
             const lkCurName = lkRoomName ? normRoom(lkRoomName) : '';
@@ -25002,9 +25146,8 @@
             }
           }
           if (!lkOk && activeVoiceTarget && typeof connectLiveKitRoom === 'function') {
-            // One clean LiveKit reconnect + publish retry before ever touching fallback
             try {
-              const reConn = await connectLiveKitRoom(activeVoiceTarget);
+              const reConn = await connectLiveKitRoom(activeVoiceTarget, true);
               if (reConn && lkConnected && lkRoom && lkRoom.localParticipant) {
                 lkOk = await syncLiveKitMicState(true);
                 if (lkOk) {
@@ -25026,20 +25169,15 @@
               showToast('⚠️ Mikrofon ses yayını başlatılamadı. Uygulama mikrofon iznini kontrol edip tekrar dene.', 'warn');
               return;
             }
-            micStream = await navigator.mediaDevices.getUserMedia({
-              audio: true
-            });
-            try {
-              const C = window.AudioContext || window.webkitAudioContext;
-              if (C) {
-                if (!micAnalyserCtx || micAnalyserCtx.state === 'closed') micAnalyserCtx = new C();
-                if (micAnalyserCtx.state === 'suspended') micAnalyserCtx.resume().catch(() => {});
-                const srcNode = micAnalyserCtx.createMediaStreamSource(micStream);
-                analyser = micAnalyserCtx.createAnalyser();
-                analyser.fftSize = 64;
-                srcNode.connect(analyser);
-              }
-            } catch {}
+            // Fallback mode: reuse warm live micStream (soft-unmute) so Android NEVER throws "Mikrofon kullanımda" or kills P2P!
+            const hasLiveFallback = micStream && !micStream._fromLiveKit && micStream.getAudioTracks().some(t => t.readyState === 'live');
+            if (hasLiveFallback) {
+              micStream.getAudioTracks().forEach(t => { t.enabled = true; });
+            } else {
+              releaseFallbackMicTracks();
+              micStream = await navigator.mediaDevices.getUserMedia({ audio: VOICE_AUDIO_OPTS }).catch(() => navigator.mediaDevices.getUserMedia({ audio: true }));
+            }
+            analyser = null;
           } else {
             // When LiveKit is publishing, DO NOT hijack the hardware MediaStreamTrack with AudioContext on Android WebView!
             analyser = null;
@@ -25047,11 +25185,16 @@
           micActive = true;
           scheduleAudioResumeBurst();
           lastVoiceSpeechAt = Date.now();
-          showToast(lkOk ? '🎙️ Mikrofon açıldı — HD ses bağlı!' : '🎙️ Mikrofon açıldı — sesin odaya iletiliyor!', 'success');
+          showToast(lkOk ? '🎙️ Mikrofon açıldı — HD ses bağlı!' : ('🎙️ Mikrofon açıldı (Yedek Mod' + (lkLastError ? ': ' + lkLastError : '') + ')'), lkOk ? 'success' : 'info');
           updateMicLoop();
           if (!lkOk) {
-            p2pConns.forEach((c, pid) => callRemotePeerVoice(pid));
-            startVoiceRelay(micStream);
+            // NEVER run PeerJS AND MediaRecorder simultaneously on the same Android mic!
+            if (p2pPeer && p2pConns && p2pConns.size > 0) {
+              stopVoiceRelay();
+              p2pConns.forEach((c, pid) => callRemotePeerVoice(pid));
+            } else {
+              startVoiceRelay(micStream);
+            }
           }
         } catch {
           micActive = false;
@@ -25064,10 +25207,13 @@
         if (lkConnected) {
           p2pCalls.forEach(c => { try { c.close(); } catch {} });
           p2pCalls.clear();
-        }
-        if (micStream) {
-          if (!micStream._fromLiveKit) micStream.getTracks().forEach(t => { try { t.enabled = false; t.stop(); } catch {} });
-          micStream = null;
+          if (micStream && !micStream._fromLiveKit) {
+            micStream.getTracks().forEach(t => { try { t.enabled = false; t.stop(); } catch {} });
+            micStream = null;
+          }
+        } else if (micStream) {
+          // Soft-mute fallback mic track instead of stopping it (prevents P2P call death & Android audio cutout!)
+          micStream.getAudioTracks().forEach(t => { try { t.enabled = false; } catch {} });
         }
         scheduleAudioResumeBurst();
         if (micAnimId) cancelAnimationFrame(micAnimId);
