@@ -126,9 +126,21 @@
       -webkit-user-select: none;
     }
     #nard-rotator.portrait-rotated {
-      width: 100vw;
-      height: 100dvh;
-      transform: none;
+      position: fixed !important;
+      top: 50% !important;
+      left: 50% !important;
+      width: 100dvh !important;
+      height: 100vw !important;
+      max-width: none !important;
+      max-height: none !important;
+      transform: translate(-50%, -50%) rotate(90deg) !important;
+      transform-origin: center center !important;
+    }
+    #nard-dice-banner {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
     }
 
     .pip-grid {
@@ -2804,7 +2816,11 @@
       padding: 0 !important;
       margin: 0 !important;
       gap: 0 !important;
-      overflow: hidden;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      -webkit-overflow-scrolling: touch !important;
+      touch-action: pan-y !important;
+      overscroll-behavior-y: contain !important;
       background: #060b16;
     }
     body.uno-immersive #screen-uno.hidden {
@@ -2820,14 +2836,19 @@
       flex-shrink: 0;
     }
     body.uno-immersive #uno-lobby-panel {
-      flex: 1;
-      overflow-y: auto;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      -webkit-overflow-scrolling: touch !important;
+      touch-action: pan-y !important;
+      overscroll-behavior-y: contain !important;
       border-radius: 0 !important;
       margin: 0 !important;
-      padding: 14px !important;
+      padding: 14px 14px max(48px, env(safe-area-inset-bottom, 48px)) 14px !important;
     }
     body.uno-immersive #uno-table-stage {
-      flex: 1;
+      flex: 1 1 auto;
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
@@ -2836,12 +2857,13 @@
       border-left: 0 !important;
       border-right: 0 !important;
       border-bottom: 0 !important;
-      padding: 8px 8px max(24px, env(safe-area-inset-bottom, 24px)) 8px !important;
+      padding: 8px 8px max(52px, env(safe-area-inset-bottom, 52px)) 8px !important;
       min-height: 0;
       overflow-y: auto !important;
       overflow-x: hidden !important;
-      -webkit-overflow-scrolling: touch;
-      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch !important;
+      touch-action: pan-y !important;
+      overscroll-behavior-y: contain !important;
     }
 
     /* === V101 MAFIA-STYLE LUXURY ROUND UNO TABLE & COMPACT SEATS === */
@@ -7424,10 +7446,18 @@
     border: 0 !important;
     display: flex !important;
     flex-direction: column !important;
-    justify-content: flex-end !important;
+    justify-content: flex-start !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+    overscroll-behavior-y: contain !important;
     gap: 6px !important;
-    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 100%);
-    mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 100%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 100%);
+  }
+  #screen-voice #voice-chat-messages > :first-child {
+    margin-top: auto !important;
   }
   #screen-voice #voice-chat-messages > div {
     background: rgba(10, 14, 24, 0.74) !important;
@@ -8188,13 +8218,13 @@
             <i data-lucide="mic" class="w-3 h-3"></i><span>Sesli Odaya Dön</span>
           </button>
           <button id="btn-nard-mic" type="button" title="Sesli Oda Mikrofonu Aç/Kapat" class="px-2.5 py-1 rounded-lg bg-[#160f33] hover:bg-violet-600/40 border border-violet-400/45 text-slate-100 text-[11px] font-extrabold flex items-center gap-1 transition shadow">
-            <i data-lucide="mic-off" class="w-3 h-3 text-rose-400"></i><span id="nard-mic-label" class="hidden sm:inline">Mikrofon</span>
+            <i data-lucide="mic-off" class="w-3 h-3 text-rose-400"></i><span id="nard-mic-label">Mikrofon</span>
           </button>
           <button id="btn-nard-exit" class="px-2 py-1 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-amber-100 text-[11px] font-bold flex items-center gap-1 transition">
             <i data-lucide="arrow-left" class="w-3 h-3"></i><span>Lobiye Dön</span>
           </button>
           <button id="btn-nard-leave-room" type="button" title="Oyundan ve Odadan Çık" class="px-2 py-1 rounded-lg bg-rose-600/90 hover:bg-rose-500 text-white text-[11px] font-extrabold flex items-center gap-1 transition">
-            <i data-lucide="log-out" class="w-3 h-3"></i><span class="hidden sm:inline">Çık</span>
+            <i data-lucide="log-out" class="w-3 h-3"></i><span>Çık</span>
           </button>
           <button id="btn-nard-copy-room" class="px-2 py-1 rounded-lg bg-amber-950/90 border border-amber-700/50 text-amber-300 font-mono text-[10px] font-bold flex items-center gap-1">
             <span id="nard-hud-room">—</span>
@@ -8204,7 +8234,7 @@
             <option value="online">Online</option>
           </select>
           <button id="btn-nard-table-cfg" type="button" title="Masa ID, Şifre & Altın Bahis Ayarı" class="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/55 text-amber-200 text-[10px] font-black flex items-center gap-1 transition">
-            <span>🪙</span><span id="nard-stake-badge">100</span><span class="hidden sm:inline">• ⚙️ Masa</span>
+            <span>🪙</span><span id="nard-stake-badge">100</span><span>• ⚙️ Masa</span>
           </button>
         </div>
 
@@ -8228,7 +8258,7 @@
           <button class="nard-emote-btn px-1.5 py-1 rounded-lg bg-stone-800/80 hover:bg-stone-700 text-[11px]" data-emote="🔥" title="Tepki">🔥</button>
           <button class="nard-emote-btn px-1.5 py-1 rounded-lg bg-stone-800/80 hover:bg-stone-700 text-[11px]" data-emote="👏" title="Tepki">👏</button>
           <button id="btn-nard-invite" type="button" title="Arkadaş Davet Et" class="px-2 py-1 rounded-lg bg-purple-600/90 hover:bg-purple-500 text-[11px] font-bold text-white flex items-center gap-1 transition">
-            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Davet</span>
+            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i><span>Davet</span>
           </button>
           <button id="btn-nard-undo" disabled class="px-2 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 disabled:opacity-35 text-amber-100 text-[11px] font-bold transition">Geri</button>
           <button id="btn-nard-new" title="Yeni El" class="hidden p-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-300 transition">
@@ -9685,7 +9715,7 @@
               </div>
               <div class="flex items-center gap-1 flex-wrap max-w-full">
                 <button id="btn-yt-tab-player" type="button" class="px-2.5 py-1.5 rounded-xl bg-red-600/80 hover:bg-red-600 border border-red-300/60 text-[10px] sm:text-[11px] font-black text-white transition">🎬 Oynatıcı</button>
-                <button id="btn-yt-tab-browse" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-red-500/35 border border-white/15 text-[10px] sm:text-[11px] font-black text-red-100 transition">🔍 YouTube Ara</button>
+                <button id="btn-yt-tab-browse" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-300/55 text-[10px] sm:text-[11px] font-black text-amber-200 transition">＋ Video Ekle</button>
                 <button id="btn-voice-yt-queue-toggle" type="button" class="px-2 py-1.5 rounded-xl bg-violet-500/25 hover:bg-violet-500/45 border border-violet-400/45 text-[10px] font-black text-violet-100 transition" title="Video Sırası">📋 <span id="voice-yt-queue-count">0</span></button>
                 <button id="btn-voice-yt-fullscreen" type="button" class="px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[10px] font-bold text-slate-200 transition" title="Tam Ekran">⛶</button>
                 <button id="btn-voice-yt-collapse" type="button" class="px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[10px] font-bold text-slate-200 transition" title="Küçült/Büyüt">🔽</button>
@@ -9702,7 +9732,8 @@
                 <input id="voice-yt-search-input" type="text" autocomplete="off" placeholder="Video, şarkı ara veya YouTube linki yapıştır..." class="flex-1 bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none min-w-0" />
                 <button id="btn-voice-yt-search-clear" type="button" class="hidden text-slate-400 hover:text-white text-xs px-1">✕</button>
               </div>
-              <button type="submit" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:brightness-110 text-white text-xs font-black shadow shrink-0 transition">Ara / Aç</button>
+              <button id="btn-voice-yt-paste-link" type="button" class="px-2.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-[11px] font-black shrink-0 transition" title="Panodan YouTube Linki Yapıştır">📋 Yapıştır</button>
+              <button type="submit" class="px-3 py-2 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:brightness-110 text-white text-xs font-black shadow shrink-0 transition">Ara</button>
             </form>
             <div id="voice-yt-browse-panel" class="hidden bg-[#0a0518] p-3 sm:p-4 space-y-3">
               <div id="voice-yt-cat-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
@@ -9722,10 +9753,11 @@
             <div id="voice-yt-iframe-wrap" class="relative w-full aspect-video bg-black overflow-hidden">
               <div id="voice-yt-player-mount" class="w-full h-full"></div>
               <video id="voice-yt-native-video" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="hidden w-full h-full object-contain bg-black" playsinline autoplay controls controlsList="nodownload"></video>
-              <div id="voice-yt-empty-overlay" class="hidden absolute inset-0 bg-gradient-to-br from-[#120726] via-[#0b0418] to-[#1a0616] flex flex-col items-center justify-center p-5 text-center gap-3">
-                <div class="w-14 h-14 rounded-2xl bg-red-600/25 border border-red-400/50 flex items-center justify-center text-3xl">📺</div>
-                <p class="text-sm font-black text-white">YouTube Oda Sineması Hazır</p>
-                <button id="btn-voice-yt-open-browse-empty" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 text-white text-xs font-black shadow-lg">🔍 Videoları Aç</button>
+              <div id="voice-yt-empty-overlay" class="hidden absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(239,68,68,0.16),rgba(7,4,18,0.97)_70%)] flex flex-col items-center justify-center p-5 text-center gap-2.5">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-red-600 to-rose-600 border border-amber-300/60 flex items-center justify-center text-2xl shadow-[0_0_24px_rgba(239,68,68,0.5)]">▶</div>
+                <p class="text-sm font-black text-white tracking-tight">YouTube Oda Sineması</p>
+                <p class="text-[11px] text-slate-300/85 max-w-[240px]">Video seç veya YouTube linki yapıştır, odadaki herkesle senkronize izle</p>
+                <button id="btn-voice-yt-open-browse-empty" type="button" class="mt-1 px-5 py-2 rounded-full bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:brightness-110 text-slate-950 text-xs font-black shadow-[0_6px_22px_rgba(245,158,11,0.45)] transition active:scale-95">＋ Video Ekle</button>
               </div>
               <div id="voice-yt-loading-overlay" class="hidden absolute inset-0 bg-cover bg-center flex flex-col items-center justify-center p-4 text-center">
                 <div class="absolute inset-0 bg-[#070412]/80 backdrop-blur-[2px]"></div>
@@ -9917,6 +9949,50 @@
         </div>
       </div>
 
+      <!-- V260: ODAYI PAYLAŞ MODAL (Native Share, WhatsApp, Copy Link/ID, In-App Friend Invite) -->
+      <div id="modal-voice-share-room" class="fixed inset-0 z-[92] hidden bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
+        <div class="np-panel rounded-3xl w-full max-w-md p-4 border border-sky-400/45 shadow-2xl space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-9 h-9 rounded-xl bg-sky-500/25 border border-sky-400/50 flex items-center justify-center text-base shrink-0">📤</span>
+              <div class="min-w-0">
+                <h3 class="text-sm font-black text-white truncate">Odayı Paylaş</h3>
+                <p id="voice-share-room-sub" class="text-[11px] text-sky-200/80 truncate">Arkadaşlarını canlı sesli odaya davet et</p>
+              </div>
+            </div>
+            <button id="btn-close-voice-share-room" type="button" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-black shrink-0">✕</button>
+          </div>
+          <div class="p-3 rounded-2xl bg-[#0d0820] border border-violet-500/30 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Oda Davet Linki</span>
+              <span id="voice-share-room-code-badge" class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 font-mono text-[10px] font-black">—</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input id="voice-share-link-input" type="text" readonly class="flex-1 bg-black/50 border border-white/15 rounded-xl px-2.5 py-2 text-[11px] font-mono text-sky-200 focus:outline-none min-w-0" value="" />
+              <button id="btn-voice-share-copy-link" type="button" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-black shrink-0 transition">Kopyala</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="btn-voice-share-native" type="button" class="py-2.5 px-2 rounded-2xl bg-gradient-to-b from-sky-500/40 to-blue-600/40 hover:brightness-125 border border-sky-300/60 text-white flex flex-col items-center gap-1 transition active:scale-95">
+              <span class="text-lg">📲</span>
+              <span class="text-[11px] font-black">Paylaş</span>
+            </button>
+            <button id="btn-voice-share-whatsapp" type="button" class="py-2.5 px-2 rounded-2xl bg-gradient-to-b from-emerald-500/35 to-green-600/35 hover:brightness-125 border border-emerald-400/55 text-emerald-100 flex flex-col items-center gap-1 transition active:scale-95">
+              <span class="text-lg">💬</span>
+              <span class="text-[11px] font-black">WhatsApp</span>
+            </button>
+            <button id="btn-voice-share-copy-code" type="button" class="py-2.5 px-2 rounded-2xl bg-[#140e30] hover:bg-violet-600/30 border border-violet-400/40 text-violet-100 flex flex-col items-center gap-1 transition active:scale-95">
+              <span class="text-lg">🔑</span>
+              <span class="text-[11px] font-black">Kodu Kopyala</span>
+            </button>
+          </div>
+          <div class="space-y-2 pt-1 border-t border-white/10">
+            <p class="text-[10px] font-black uppercase tracking-wider text-violet-300/85">Uygulama İçi Arkadaş Davet Et</p>
+            <div id="voice-share-friends-list" class="max-h-44 overflow-y-auto space-y-1.5 pr-1 custom-scroll"></div>
+          </div>
+        </div>
+      </div>
+
       <!-- V76: "DAHA FAZLA" BOTTOM SHEET DRAWER (Müzik & YouTube ONLY HERE with Strict Owner/Admin/Level 5/Staff Rules!) -->
       <div id="modal-voice-more" class="fixed inset-0 z-[88] hidden bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
         <div class="np-panel rounded-3xl w-full max-w-md p-4 border border-violet-400/45 shadow-2xl space-y-3">
@@ -9961,6 +10037,11 @@
             <button id="btn-edit-room-settings" type="button" class="hidden py-3 px-2 rounded-2xl bg-violet-600/30 hover:bg-violet-500/45 border border-violet-400/45 text-violet-100 flex flex-col items-center justify-center gap-1 transition">
               <i data-lucide="sliders-horizontal" class="w-5 h-5 text-violet-200"></i>
               <span class="text-[11px] font-extrabold">Oda Ayarları</span>
+            </button>
+            <!-- Odayı Paylaş (v260) -->
+            <button id="btn-voice-share-room" type="button" class="py-3 px-2 rounded-2xl bg-gradient-to-b from-sky-500/35 to-indigo-600/35 hover:brightness-125 border border-sky-300/60 text-sky-100 flex flex-col items-center justify-center gap-1 shadow-[0_0_14px_rgba(56,189,248,0.28)] transition active:scale-95">
+              <i data-lucide="share-2" class="w-5 h-5 text-sky-300"></i>
+              <span class="text-[11px] font-black">Odayı Paylaş</span>
             </button>
             <!-- Oda ID Kopyala -->
             <button id="btn-copy-room" type="button" class="py-3 px-2 rounded-2xl bg-[#140e30] hover:bg-amber-500/20 border border-amber-400/35 text-amber-200 flex flex-col items-center justify-center gap-1 transition">
@@ -22357,8 +22438,11 @@
         sendHttpsRelay(ntfyGlobalTopic, pkt);
       } else {
         const targetRoom = (data && data.room) ? data.room : currentRoom;
-        publishMqtt(roomTopic(targetRoom), pkt);
-        sendHttpsRelay(ntfyRoomTopic(targetRoom), pkt);
+        // v260: When Socket.IO is live, skip redundant MQTT/HTTPS fanout for chat to prevent duplicate delivery
+        if (!(type === 'chat' && socket && socket.connected)) {
+          publishMqtt(roomTopic(targetRoom), pkt);
+          sendHttpsRelay(ntfyRoomTopic(targetRoom), pkt);
+        }
       }
     }
     function showGameInviteBanner(inv) {
@@ -22865,6 +22949,16 @@
           const msgRoomNorm = normRoom(msg.room || '');
           const curRoomNorm = normRoom(currentRoom || '');
           if ((!msgRoomNorm || msgRoomNorm === curRoomNorm) && !isUserBlocked(msg.senderId)) {
+            // v260: 4-second content deduplication guard across Socket.IO / PeerJS / MQTT / NTFY
+            if (!window._zyChatDedupMap) window._zyChatDedupMap = new Map();
+            const _cKey = `${curRoomNorm}|${String(msg.senderId || msg._senderSid || msg.sender || '').toUpperCase()}|${String(msg.text || '').trim()}`;
+            const _cNow = Date.now();
+            const _cPrev = window._zyChatDedupMap.get(_cKey) || 0;
+            if (_cNow - _cPrev < 4500) return;
+            window._zyChatDedupMap.set(_cKey, _cNow);
+            if (window._zyChatDedupMap.size > 120) {
+              for (const [k, ts] of window._zyChatDedupMap) { if (_cNow - ts > 10000) window._zyChatDedupMap.delete(k); }
+            }
             const liveSender = findOnlinePeerByIdOrKey(msg._senderSid || msg.senderId);
             const resolvedVip = Number(msg.vipLevel || (liveSender && liveSender.vipLevel) || 0);
             const resolvedColor = msg.nameColor || (liveSender && liveSender.nameColor) || '';
@@ -23050,7 +23144,7 @@
         });
         socket.on('friend-accepted', (d) => handleIncomingNet({ type: 'friend_accept', toId: profile.id, by: d.byProfile }));
         socket.on('game-sync', (d) => handleIncomingNet({ type: d.game === 'nard' ? 'nard_sync' : 'domino_sync', room: (d && d.room) ? d.room : currentRoom, state: d.state, _senderId: d && d._senderId, _senderSid: d && d._senderSid, _mid: d && d._mid }));
-        socket.on('chat-message', (d) => handleIncomingNet({ type: 'chat', room: currentRoom, sender: d.sender, senderId: d.senderId, text: d.text, vipLevel: d.vipLevel || 0 }));
+        socket.on('chat-message', (d) => handleIncomingNet({ type: 'chat', room: (d && d.room) ? d.room : currentRoom, ...d, vipLevel: (d && d.vipLevel) || 0 }));
         socket.on('voice-chunk', (d) => handleIncomingNet({ type: 'voice_chunk', room: currentRoom, ...d }));
       socket.on('music-chunk', (d) => handleIncomingNet({ type: 'music_chunk', room: currentRoom, ...d }));
       socket.on('music-state', (d) => handleIncomingNet({ type: 'music_state', room: currentRoom, ...d }));
@@ -26302,12 +26396,8 @@
       }
       const diceBanner = document.getElementById('nard-dice-banner');
       if (diceBanner) {
-        diceBanner.classList.toggle('hidden', !hasDice || nardState.winner > 0);
-        if (hasDice) {
-          document.getElementById('nard-dice-banner-who').textContent = nardState.turn === 1 ? '⚪ Beyaz' : '⚫ Siyah';
-          document.getElementById('nard-dice-banner-d1').textContent = nardState.dice[0];
-          document.getElementById('nard-dice-banner-d2').textContent = nardState.dice[1];
-        }
+        // v260: Center board dice popup permanently disabled; dice shown cleanly in top HUD (#nard-hud-dice)
+        diceBanner.classList.add('hidden');
       }
       const mySeat = getMySeatNumber();
       const myColorLabel = mySeat === 1 ? '⚪ Beyaz' : '⚫ Siyah';
@@ -26353,21 +26443,27 @@
 
     let _lastNardWinW = 0, _lastNardWinH = 0;
     function resizeNardLandscape(force = false) {
-      if (!force && _lastNardWinW && Math.abs(window.innerWidth - _lastNardWinW) < 22 && Math.abs(window.innerHeight - _lastNardWinH) < 22) return;
+      if (!force && _lastNardWinW && Math.abs(window.innerWidth - _lastNardWinW) < 16 && Math.abs(window.innerHeight - _lastNardWinH) < 16) return;
       _lastNardWinW = window.innerWidth; _lastNardWinH = window.innerHeight;
       const rotator = document.getElementById('nard-rotator');
-      // v239: Never auto-rotate the screen — keep board fixed in the user's current orientation
-      rotator.classList.remove('portrait-rotated');
-      rotator.style.width = window.innerWidth + 'px';
-      rotator.style.height = window.innerHeight + 'px';
-
-      const wrap = document.getElementById('nard-canvas-wrap');
-      const wrapRect = wrap ? wrap.getBoundingClientRect() : null;
-      const availW = Math.max(280, Math.floor((wrapRect && wrapRect.width > 120 ? wrapRect.width : window.innerWidth) - 12));
-      const availH = Math.max(200, Math.floor((wrapRect && wrapRect.height > 120 ? wrapRect.height : (window.innerHeight - 88)) - 12));
       const isPortrait = window.innerHeight > window.innerWidth;
-      // On upright portrait phones use a taller, easy-to-see board aspect so it fills width comfortably without shrinking
-      const targetAspect = isPortrait ? 1.18 : 1.78;
+      // v260: Always render Uzun Nard in true landscape (yatay) mode
+      if (isPortrait) {
+        rotator.classList.add('portrait-rotated');
+        rotator.style.width = window.innerHeight + 'px';
+        rotator.style.height = window.innerWidth + 'px';
+      } else {
+        rotator.classList.remove('portrait-rotated');
+        rotator.style.width = window.innerWidth + 'px';
+        rotator.style.height = window.innerHeight + 'px';
+      }
+      const logicalW = isPortrait ? window.innerHeight : window.innerWidth;
+      const logicalH = isPortrait ? window.innerWidth : window.innerHeight;
+      const hudBar = rotator.firstElementChild;
+      const hudH = hudBar ? Math.max(44, Math.ceil(hudBar.offsetHeight || 68)) : 68;
+      const availW = Math.max(300, Math.floor(logicalW - 14));
+      const availH = Math.max(180, Math.floor(logicalH - hudH - 12));
+      const targetAspect = 1.78;
       let cw = availW, ch = cw / targetAspect;
       if (ch > availH) { ch = availH; cw = ch * targetAspect; }
       cw = Math.max(280, Math.floor(cw));
@@ -26419,8 +26515,10 @@
       const sh = document.getElementById('app-shell'); if (sh) sh.classList.add('hidden');
       document.getElementById('app-bottom-nav').classList.add('hidden');
       document.getElementById('nard-landscape-stage').classList.add('active');
+      try { if (screen.orientation && typeof screen.orientation.lock === 'function') screen.orientation.lock('landscape').catch(() => {}); } catch {}
       try { window.scrollTo(0, 0); document.documentElement.scrollLeft = 0; document.body.scrollLeft = 0; } catch {}
       resizeNardLandscape(true);
+      setTimeout(() => resizeNardLandscape(true), 120);
       updateNardHud();
       if (nardLoopId) cancelAnimationFrame(nardLoopId);
       nardLoopId = requestAnimationFrame(renderNardFrame);
@@ -26432,6 +26530,7 @@
         if (typeof socket !== 'undefined' && socket && socket.connected) socket.emit('game_lobby_leave', { room: currentRoom });
       } catch {}
       if (nardLoopId) { cancelAnimationFrame(nardLoopId); nardLoopId = null; }
+      try { if (screen.orientation && typeof screen.orientation.unlock === 'function') screen.orientation.unlock(); } catch {}
       document.body.classList.remove('nard-landscape-active');
       document.getElementById('nard-landscape-stage').classList.remove('active');
       document.getElementById('app-header').classList.remove('hidden');
@@ -32798,10 +32897,14 @@
           moveToVoiceSeat(-1);
         }
       });
+      let _lastVoiceChatSubmitTxt = '', _lastVoiceChatSubmitAt = 0;
       document.getElementById('voice-chat-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const inp = document.getElementById('voice-chat-input');
         const t = inp.value.trim(); if (!t) return;
+        const _subNow = Date.now();
+        if (t === _lastVoiceChatSubmitTxt && (_subNow - _lastVoiceChatSubmitAt) < 400) return;
+        _lastVoiceChatSubmitTxt = t; _lastVoiceChatSubmitAt = _subNow;
         const myVipLv = Number(profile.vipLevel || 0);
         const myNameCol = myVipLv >= 10 ? (profile.nameColor || '') : '';
         const myBubble = getEffectiveChatBubbleKey(myVipLv, profile.equippedChatBubble);
@@ -32823,6 +32926,124 @@
       document.getElementById('btn-rules').addEventListener('click', () => document.getElementById('modal-rules').classList.remove('hidden'));
       document.getElementById('btn-home-room').addEventListener('click', () => { document.getElementById('room-code-input').value = currentRoom; document.getElementById('modal-room').classList.remove('hidden'); });
       document.getElementById('btn-join-room-modal').addEventListener('click', () => { document.getElementById('room-code-input').value = currentRoom; document.getElementById('modal-room').classList.remove('hidden'); });
+      // === V260: ODAYI PAYLAŞ (SHARE ROOM) CONTROLLER ===
+      (() => {
+        const getShareRoomUrl = () => {
+          const code = String(currentRoom || '').trim().toUpperCase();
+          const base = (window.location && /^https?:/i.test(window.location.origin))
+            ? window.location.origin
+            : 'https://zyvoraplay-server-production.up.railway.app';
+          return code ? `${base}/?room=${encodeURIComponent(code)}` : base;
+        };
+        const getShareRoomText = () => {
+          const code = String(currentRoom || '').trim().toUpperCase();
+          const title = (document.getElementById('voice-room-title')?.textContent || code || 'Zyvora Play').trim();
+          return `🎙️ "${title}" sesli odasına gel! Oda Kodu: ${code}\n${getShareRoomUrl()}`;
+        };
+        const renderShareFriendsList = () => {
+          const box = document.getElementById('voice-share-friends-list');
+          if (!box) return;
+          const seen = new Set();
+          const list = [];
+          const pushUser = (u, isOnline) => {
+            if (!u || !u.id) return;
+            const nid = normRoom(u.id);
+            if (!nid || nid === normRoom(profile.id) || seen.has(nid)) return;
+            seen.add(nid);
+            list.push({ id: u.id, name: u.name || 'Oyuncu', avatar: u.avatar || '🎮', avatarPhoto: u.avatarPhoto || '', online: !!isOnline, inRoom: normRoom(u.room || '') === normRoom(currentRoom || '') });
+          };
+          if (typeof onlinePlayers !== 'undefined') {
+            Array.from(onlinePlayers.values()).forEach(u => pushUser(u, true));
+          }
+          if (profile && Array.isArray(profile.friends)) {
+            profile.friends.forEach(f => pushUser(f, false));
+          }
+          if (list.length === 0) {
+            box.innerHTML = '<p class="text-[11px] text-slate-400 text-center py-3">Şu an davet edilecek çevrimiçi arkadaş yok. Yukarıdaki linki paylaşabilirsin.</p>';
+            return;
+          }
+          box.innerHTML = '';
+          list.slice(0, 25).forEach(u => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#130c29] border border-white/10';
+            row.innerHTML = `
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-7 h-7 rounded-full overflow-hidden bg-black/50 border border-violet-400/40 flex items-center justify-center text-xs shrink-0">${renderAvatarInnerHtml(u.avatar, u.avatarPhoto, 'rounded-full')}</span>
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-white truncate">${escapeHtml(u.name)}</p>
+                  <p class="text-[10px] ${u.inRoom ? 'text-emerald-300' : (u.online ? 'text-sky-300' : 'text-slate-400')}">${u.inRoom ? 'Bu odada' : (u.online ? 'Çevrimiçi' : 'Arkadaş')}</p>
+                </div>
+              </div>
+              <button type="button" class="btn-share-inv-friend px-2.5 py-1.5 rounded-lg ${u.inRoom ? 'bg-white/10 text-slate-400 cursor-default' : 'bg-violet-600 hover:bg-violet-500 text-white'} text-[10px] font-black shrink-0 transition" ${u.inRoom ? 'disabled' : ''}>${u.inRoom ? 'Odada' : 'Davet Et'}</button>
+            `;
+            const btn = row.querySelector('.btn-share-inv-friend');
+            if (btn && !u.inRoom) {
+              btn.addEventListener('click', () => {
+                if (!currentRoom) return;
+                sendNet('room_invite', {
+                  toId: u.id,
+                  room: currentRoom,
+                  game: 'voice',
+                  inviteKind: 'room',
+                  from: { id: profile.id, name: profile.name, avatar: profile.avatar }
+                });
+                btn.textContent = 'Gönderildi ✓';
+                btn.disabled = true;
+                btn.classList.remove('bg-violet-600', 'hover:bg-violet-500');
+                btn.classList.add('bg-emerald-600/70');
+                showToast(`📨 ${u.name} odaya davet edildi!`, 'success');
+              });
+            }
+            box.appendChild(row);
+          });
+        };
+        const openVoiceShareModal = () => {
+          if (!currentRoom) { showToast('Önce bir sesli odaya gir.', 'warn'); return; }
+          document.getElementById('modal-voice-more')?.classList.add('hidden');
+          const code = String(currentRoom || '').trim().toUpperCase();
+          const title = (document.getElementById('voice-room-title')?.textContent || code).trim();
+          const sub = document.getElementById('voice-share-room-sub');
+          const badge = document.getElementById('voice-share-room-code-badge');
+          const inp = document.getElementById('voice-share-link-input');
+          if (sub) sub.textContent = `${title} • Arkadaşlarını davet et`;
+          if (badge) badge.textContent = code;
+          if (inp) inp.value = getShareRoomUrl();
+          renderShareFriendsList();
+          document.getElementById('modal-voice-share-room')?.classList.remove('hidden');
+        };
+        window.openVoiceShareModal = openVoiceShareModal;
+        document.getElementById('btn-voice-share-room')?.addEventListener('click', openVoiceShareModal);
+        document.getElementById('btn-close-voice-share-room')?.addEventListener('click', () => {
+          document.getElementById('modal-voice-share-room')?.classList.add('hidden');
+        });
+        document.getElementById('modal-voice-share-room')?.addEventListener('click', (e) => {
+          if (e.target && e.target.id === 'modal-voice-share-room') e.target.classList.add('hidden');
+        });
+        document.getElementById('btn-voice-share-copy-link')?.addEventListener('click', () => {
+          const url = getShareRoomUrl();
+          navigator.clipboard?.writeText(url).then(() => showToast('🔗 Oda davet linki kopyalandı!', 'success')).catch(() => {
+            const inp = document.getElementById('voice-share-link-input');
+            if (inp) { inp.select(); try { document.execCommand('copy'); showToast('🔗 Oda davet linki kopyalandı!', 'success'); } catch {} }
+          });
+        });
+        document.getElementById('btn-voice-share-copy-code')?.addEventListener('click', () => {
+          const code = String(currentRoom || '').trim().toUpperCase();
+          navigator.clipboard?.writeText(code).then(() => showToast(`🔑 Oda kodu (${code}) kopyalandı!`, 'success')).catch(() => showToast(`Oda Kodu: ${code}`, 'info'));
+        });
+        document.getElementById('btn-voice-share-whatsapp')?.addEventListener('click', () => {
+          const waUrl = `https://wa.me/?text=${encodeURIComponent(getShareRoomText())}`;
+          window.open(waUrl, '_blank', 'noopener,noreferrer');
+        });
+        document.getElementById('btn-voice-share-native')?.addEventListener('click', async () => {
+          const text = getShareRoomText();
+          const url = getShareRoomUrl();
+          const title = (document.getElementById('voice-room-title')?.textContent || 'Zyvora Play Odası').trim();
+          if (navigator.share) {
+            try { await navigator.share({ title: `Zyvora Play • ${title}`, text, url }); return; } catch (err) { if (err && err.name === 'AbortError') return; }
+          }
+          navigator.clipboard?.writeText(text).then(() => showToast('📋 Oda davet mesajı kopyalandı!', 'success')).catch(() => showToast(url, 'info'));
+        });
+      })();
       document.querySelectorAll('.close-modal').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.target).classList.add('hidden')));
       const PROFILE_EDIT_TITLES = {
         photo: 'Profil Fotoğrafı',
@@ -34739,6 +34960,8 @@
         if (localCard) localCard.classList.add('hidden');
         const loadOv = document.getElementById('voice-yt-loading-overlay');
         if (loadOv) loadOv.classList.add('hidden');
+        const emptyOvM = document.getElementById('voice-yt-empty-overlay');
+        if (emptyOvM) emptyOvM.classList.add('hidden');
         const mount = document.getElementById('voice-yt-player-mount');
         if (!mount) return;
         mount.classList.remove('hidden');
@@ -35047,7 +35270,9 @@
         const btnPl = document.getElementById('btn-yt-tab-player');
         const btnBr = document.getElementById('btn-yt-tab-browse');
 
+        const searchBarEl = document.getElementById('voice-yt-inapp-search-bar');
         if (target === 'browse') {
+          if (searchBarEl) searchBarEl.classList.remove('hidden');
           if (browsePanel) browsePanel.classList.remove('hidden');
           if (iframeWrap) iframeWrap.classList.add('hidden');
           if (ctrlBar) ctrlBar.classList.add('hidden');
@@ -35060,6 +35285,7 @@
             btnPl.classList.add('bg-white/10', 'border-white/15', 'text-red-100');
           }
         } else {
+          if (searchBarEl) searchBarEl.classList.add('hidden');
           if (browsePanel) browsePanel.classList.add('hidden');
           if (iframeWrap) iframeWrap.classList.toggle('hidden', roomYoutubeCollapsed);
           if (emptyOv) emptyOv.classList.toggle('hidden', !!activeRoomYoutubeId);
@@ -35476,9 +35702,12 @@
         if (extBtn) extBtn.href = extUrl;
         if (localWatch) localWatch.href = extUrl;
         if (hostLbl) hostLbl.textContent = `📺 Açan: ${msg.byName || 'Yönetici'} • Canlı Oda Sineması`;
+        activeRoomYoutubeId = vid;
         setYoutubeCinemaLayout(true);
         const emptyOv = document.getElementById('voice-yt-empty-overlay');
         if (emptyOv) emptyOv.classList.add('hidden');
+        const loadOv = document.getElementById('voice-yt-loading-overlay');
+        if (loadOv) loadOv.classList.add('hidden');
         if (ytCinemaTab !== 'browse') switchYtCinemaTab('player');
 
         // Start playback immediately with live network-delay compensation!
@@ -35625,6 +35854,28 @@
         ytSearchClear?.addEventListener('click', () => {
           if (ytSearchInput) { ytSearchInput.value = ''; ytSearchInput.focus(); }
           ytSearchClear.classList.add('hidden');
+        });
+        document.getElementById('btn-voice-yt-paste-link')?.addEventListener('click', async () => {
+          if (!isRoomMusicAuthorized()) { showToast('Sadece oda sahibi ve oda yöneticileri video açabilir!', 'warn'); return; }
+          try {
+            const clip = (navigator.clipboard && navigator.clipboard.readText) ? (await navigator.clipboard.readText() || '').trim() : '';
+            if (clip) {
+              if (ytSearchInput) ytSearchInput.value = clip;
+              const directVid = extractYoutubeVideoId(clip);
+              if (directVid) {
+                switchYtCinemaTab('player');
+                document.getElementById('voice-yt-empty-overlay')?.classList.add('hidden');
+                broadcastYoutubeAction({ active: true, videoId: directVid, title: '', author: '', playing: true, time: 0 });
+                showToast('📺 Yapıştırılan YouTube videosu odada açılıyor...', 'success');
+                return;
+              }
+              switchYtCinemaTab('browse');
+              searchInAppYoutube(clip, 'popular', true);
+              return;
+            }
+          } catch {}
+          if (ytSearchInput) { ytSearchInput.focus(); }
+          showToast('📋 YouTube linkini arama kutusuna yapıştırıp Ara\'ya bas.', 'info');
         });
         document.getElementById('voice-yt-inapp-search-bar')?.addEventListener('submit', async (e) => {
           e.preventDefault();
