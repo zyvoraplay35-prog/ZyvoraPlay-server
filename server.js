@@ -5464,7 +5464,7 @@ const activeDamaStates = new Map();
     socket.on('youtube_state', (d) => {
       if (d && d.room) {
         const rc = normId(d.room);
-        if (d.active && (d.videoId || d.cinemaOpen)) roomYoutubes.set(rc, { ...d, room: rc });
+        if (d.active && (d.videoId || d.cinemaOpen)) { const _prevYt = roomYoutubes.get(rc) || {}; roomYoutubes.set(rc, { ..._prevYt, ...d, title: d.title || _prevYt.title || '', author: d.author || _prevYt.author || '', queue: Array.isArray(d.queue) ? d.queue : (_prevYt.queue || []), room: rc }); }
         else roomYoutubes.delete(rc);
         socket.to(d.room).emit('youtube-state', d);
       }
