@@ -1334,8 +1334,8 @@
         gap: 0 2px !important;
         padding: 0 !important;
       }
-      /* V262: Show ONLY 6 seats total (1 host + 5 seats) when YouTube Cinema is open */
-      body.voice-mobile-immersive #voice-studio-grid.yt-cinema-mode #voice-stage-grid > :nth-child(n+6) {
+      /* V265: Show 6 seats (1 host + 5 seats) in YouTube Cinema, while NEVER hiding an occupied seat 7-9 */
+      body.voice-mobile-immersive #voice-studio-grid.yt-cinema-mode #voice-stage-grid > :nth-child(n+6):not(:has(.zy-v228-seat-avatar-frame)):not(:has(.zy-seat-avatar-core)) {
         display: none !important;
       }
       /* V262: Keep chat input dock 100% visible above Android/iOS soft keyboard */
@@ -21843,6 +21843,26 @@
     }
     const urlRoomParam = (() => { try { return new URLSearchParams(window.location.search).get('room'); } catch { return null; } })();
     let currentRoom = (urlRoomParam && urlRoomParam.trim().length >= 2) ? urlRoomParam.trim().toUpperCase().slice(0, 12) : '';
+    // V265: Auto-enter shared ?room=<CODE> voice room once user session is ready
+    if (urlRoomParam && urlRoomParam.trim().length >= 2) {
+      const _pendingShareRoom = urlRoomParam.trim().toUpperCase().slice(0, 12);
+      let _shareJoinAttempts = 0;
+      const _shareJoinTimer = setInterval(() => {
+        _shareJoinAttempts++;
+        if (_shareJoinAttempts > 40) { clearInterval(_shareJoinTimer); return; }
+        const authModal = document.getElementById('modal-auth');
+        const authHidden = !authModal || authModal.classList.contains('hidden');
+        if (authHidden && typeof setRoomCode === 'function' && typeof switchScreen === 'function' && profile && profile.id) {
+          clearInterval(_shareJoinTimer);
+          try {
+            const cleanUrl = window.location.pathname + window.location.hash;
+            window.history.replaceState({}, '', cleanUrl);
+          } catch {}
+          setRoomCode(_pendingShareRoom);
+          switchScreen('voice');
+        }
+      }, 450);
+    }
     let gameMode = 'online'; // Real-time online by default!
     let micActive = false, deafened = false, micStream = null, analyser = null, micAnimId = null, myVoiceSeat = -1; // -1 spectator (default), 0..20 seated
 
@@ -22612,19 +22632,25 @@
       }
       const pkt = { type, ...data, _senderId: profile.id, _senderSid: MY_SESSION_ID, _mid: makeMsgId() };
       if (bc) bc.postMessage(pkt);
-      if (socket && socket.connected) socket.emit(type, { ...data, _senderId: profile.id, _senderSid: MY_SESSION_ID, _mid: pkt._mid });
-      sendP2PPacket(pkt);
+      const _sockLiveNet = !!(socket && socket.connected);
+      if (_sockLiveNet) socket.emit(type, { ...data, _senderId: profile.id, _senderSid: MY_SESSION_ID, _mid: pkt._mid });
+      // V265: Skip redundant P2P/MQTT/HTTPS fanout for high-frequency room events when Socket.IO is connected
+      const _roomStreamTypes = (type === 'chat' || type === 'youtube_state' || type === 'music_state' || type === 'music_chunk' || type === 'voice_chunk' || type === 'seat_reaction' || type === 'nard_sync' || type === 'domino_sync' || type === 'nard_roll' || type === 'domino_hand_ready');
+      if (!(_sockLiveNet && _roomStreamTypes)) {
+        sendP2PPacket(pkt);
+      }
       const isGlobalDirect = (type === 'friend_request' || type === 'friend_accept' || type === 'room_invite' || type === 'presence_leave' || type === 'presence_ping' || type === 'private_dm' || type === 'dm_read' || type === 'support_msg' || type === 'support_reply' || type === 'support_close' || type === 'staff_action' || type === 'room_meta' || type === 'room_xp' || type === 'global_vip_upgrade' || type === 'global_luxury_gift');
       if (type === 'room_mod') {
-        const targetRoom = (data && data.room) ? data.room : currentRoom;
-        publishMqtt(roomTopic(targetRoom), pkt);
-        sendHttpsRelay(ntfyRoomTopic(targetRoom), pkt);
-        publishMqtt(GLOBAL_TOPIC_DIRECT, pkt);
-        sendHttpsRelay(ntfyGlobalTopic, pkt);
+        if (!_sockLiveNet) {
+          const targetRoom = (data && data.room) ? data.room : currentRoom;
+          publishMqtt(roomTopic(targetRoom), pkt);
+          sendHttpsRelay(ntfyRoomTopic(targetRoom), pkt);
+          publishMqtt(GLOBAL_TOPIC_DIRECT, pkt);
+          sendHttpsRelay(ntfyGlobalTopic, pkt);
+        }
       } else if (isGlobalDirect) {
-        publishMqtt(GLOBAL_TOPIC_DIRECT, pkt);
         if (type === 'room_meta' && data && data.room) {
-          publishMqtt(roomMetaTopic(data.room), pkt, { retain: true });
+          if (!_sockLiveNet) publishMqtt(roomMetaTopic(data.room), pkt, { retain: true });
           if (data.meta && (data.action === 'xp_sync' || data.action === 'edit_room' || data.action === 'seat_lock' || data.action === 'admin_update' || data.action === 'member_join' || data.action === 'member_leave' || data.action === 'reset_room_stats' || data.meta.isPrivateVip || data.meta.password || data.meta.isClosed || data.meta.ownerId)) {
             persistRoomToServer(data.room, data.meta, data.action || 'sync');
           }
@@ -22632,14 +22658,14 @@
         if (type === 'staff_action' && data && data.action === 'delete_room' && data.room) {
           deleteRoomOnServer(data.room);
         }
-        sendHttpsRelay(ntfyGlobalTopic, pkt);
-      } else {
-        const targetRoom = (data && data.room) ? data.room : currentRoom;
-        // v260: When Socket.IO is live, skip redundant MQTT/HTTPS fanout for chat to prevent duplicate delivery
-        if (!(type === 'chat' && socket && socket.connected)) {
-          publishMqtt(roomTopic(targetRoom), pkt);
-          sendHttpsRelay(ntfyRoomTopic(targetRoom), pkt);
+        if (!_sockLiveNet) {
+          publishMqtt(GLOBAL_TOPIC_DIRECT, pkt);
+          sendHttpsRelay(ntfyGlobalTopic, pkt);
         }
+      } else if (!_sockLiveNet) {
+        const targetRoom = (data && data.room) ? data.room : currentRoom;
+        publishMqtt(roomTopic(targetRoom), pkt);
+        sendHttpsRelay(ntfyRoomTopic(targetRoom), pkt);
       }
     }
     function showGameInviteBanner(inv) {
@@ -23355,6 +23381,7 @@
         socket.on('presence-ping', (d) => handleIncomingNet({ type: 'presence_ping', ...d }));
         socket.on('room-invite', (d) => handleIncomingNet({ type: 'room_invite', toId: profile.id, ...d }));
         socket.on('private-dm', (d) => handleIncomingNet({ type: 'private_dm', toId: profile.id, ...d }));
+        socket.on('dm_read', (d) => handleIncomingNet({ type: 'dm_read', ...d }));
         socket.on('support-msg', (d) => handleIncomingNet({ type: 'support_msg', ...d }));
         socket.on('support-reply', (d) => handleIncomingNet({ type: 'support_reply', ...d }));
         socket.on('support-close', (d) => handleIncomingNet({ type: 'support_close', ...d }));
@@ -28730,8 +28757,11 @@
           ? `<span>• ${safeHtml}</span>`
           : `<div class="flex items-center justify-between gap-2 mb-0.5 relative z-10"><strong class="text-violet-100 text-[11px] font-black flex items-center flex-wrap min-w-0" style="text-shadow:0 1px 4px rgba(0,0,0,0.95);">${chatAvatarHtml}${vipTag}${formatVipNameSpan(sender, vt ? vt.level : 0, senderNameColor)}</strong><span class="text-[9px] text-slate-200/80 font-mono shrink-0" style="text-shadow:0 1px 3px rgba(0,0,0,0.95);">${nowStr}</span></div><div class="relative z-10">${renderVipChatBubbleHtml(effBubbleKey, safeHtml, { vipIcon: effBubbleIconVar })}</div>`;
         box.appendChild(div);
-        while (box.children.length > 80) box.removeChild(box.firstElementChild);
-        box.scrollTop = box.scrollHeight;
+        const _wasNearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 95;
+        while (box.children.length > 100) box.removeChild(box.firstElementChild);
+        if (_wasNearBottom || (profile && sender === profile.name)) {
+          box.scrollTop = box.scrollHeight;
+        }
       });
     }
 
@@ -29065,6 +29095,10 @@
     // YETKİLİ MODU (Kod: Leo-Wolf2235-FM), YETKİLİ PANEL & DESTEK
     // =========================================================
     const STAFF_SECRET_CODE = 'Leo-Wolf2235-FM';
+    function isAllowedStaffPanelId(pid) {
+      const raw = String(pid || '').trim().toUpperCase();
+      return raw === 'AZ-1' || raw === 'AZ-2' || raw === '1' || raw === '2';
+    }
     let isStaffMode = safeLoad('nerd_staff_mode', false) === true;
     let isStaffInvisible = isStaffMode && (safeLoad('nerd_staff_invisible', false) === true);
     let isFounderBadgeActive = isStaffMode && (safeLoad('nerd_staff_founder_badge', false) === true);
@@ -29172,6 +29206,14 @@
     }
 
     function applyStaffModeUI() {
+      if (typeof profile !== 'undefined' && profile && profile.id && !isAllowedStaffPanelId(profile.id) && isStaffMode) {
+        isStaffMode = false;
+        isStaffInvisible = false;
+        isFounderBadgeActive = false;
+        safeSave('nerd_staff_mode', false);
+        safeSave('nerd_staff_invisible', false);
+        safeSave('nerd_staff_founder_badge', false);
+      }
       const topBtn = document.getElementById('btn-top-staff-panel');
       if (topBtn) topBtn.classList.toggle('hidden', !isStaffMode);
       const mobStaffBtn = document.getElementById('btn-mob-staff-panel');
@@ -29312,6 +29354,19 @@
     }
 
     function toggleStaffModeByCode() {
+      if (!isAllowedStaffPanelId(profile && profile.id)) {
+        if (isStaffMode) {
+          isStaffMode = false;
+          isStaffInvisible = false;
+          isFounderBadgeActive = false;
+          safeSave('nerd_staff_mode', false);
+          safeSave('nerd_staff_invisible', false);
+          safeSave('nerd_staff_founder_badge', false);
+          applyStaffModeUI();
+          document.getElementById('modal-staff-panel')?.classList.add('hidden');
+        }
+        return;
+      }
       isStaffMode = !isStaffMode;
       safeSave('nerd_staff_mode', isStaffMode);
       applyStaffModeUI();
@@ -29334,6 +29389,12 @@
     }
 
     function openStaffPanelModal() {
+      if (!isAllowedStaffPanelId(profile && profile.id)) {
+        isStaffMode = false;
+        safeSave('nerd_staff_mode', false);
+        applyStaffModeUI();
+        return;
+      }
       if (!isStaffMode) { showToast('Bu panele yalnızca yetkililer erişebilir.', 'warn'); return; }
       const chips = document.getElementById('staff-online-chips');
       if (chips) {
@@ -32686,6 +32747,13 @@
       });
       const mobSearch = document.getElementById('live-user-search-mobile');
       if (mobSearch) mobSearch.addEventListener('input', (e) => {
+        if (e.target.value.trim() === STAFF_SECRET_CODE) {
+          e.target.value = '';
+          document.getElementById('live-user-search').value = '';
+          document.getElementById('live-search-panel')?.classList.add('hidden');
+          toggleStaffModeByCode();
+          return;
+        }
         document.getElementById('live-user-search').value = e.target.value;
         renderLiveSearch(e.target.value);
       });
@@ -35816,6 +35884,7 @@
         ytActiveEngine = 'none';
         if (ytProgressTimer) { clearInterval(ytProgressTimer); ytProgressTimer = null; }
         if (ytHostKeepaliveTimer) { clearInterval(ytHostKeepaliveTimer); ytHostKeepaliveTimer = null; }
+        if (ytHostSyncTimer) { clearInterval(ytHostSyncTimer); ytHostSyncTimer = null; }
         if (ytPlayer) {
           try { ytPlayer.destroy(); } catch {}
           ytPlayer = null;
