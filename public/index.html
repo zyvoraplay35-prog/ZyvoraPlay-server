@@ -22314,14 +22314,17 @@
         ? { id: profile.id, netId: MY_SESSION_ID, name: profile.name, avatar: profile.avatar, bio: profile.bio, wins: profile.wins || 0, losses: profile.losses || 0, xp: profile.xp || 0, receivedGifts: profile.receivedGifts || {}, room: '', listenRoom: currentRoom, mic: false, voiceSeat: -1, invisible: true, lastSeen: now }
         : { id: profile.id, netId: MY_SESSION_ID, name: profile.name, avatar: profile.avatar, avatarPhoto: profile.avatarPhoto || '', coverPhoto: (profile.vipLevel >= 8 ? (profile.coverPhoto || '') : ''), nameColor: (profile.vipLevel >= 10 ? (profile.nameColor || '') : ''), bio: profile.bio, wins: profile.wins || 0, losses: profile.losses || 0, xp: profile.xp || 0, vipLevel: profile.vipLevel || 0, equippedVipFrame: (profile.equippedVipFrame !== undefined ? profile.equippedVipFrame : (profile.vipLevel || 0)), equippedVipIcon: getEffectiveVipIcon(profile.vipLevel || 0, profile.equippedVipIcon), equippedChatBubble: getEffectiveChatBubbleKey(profile.vipLevel || 0, profile.equippedChatBubble), specialFrames: Array.isArray(profile.specialFrames) ? profile.specialFrames : [], founderBadgeActive: !!(typeof isStaffMode !== 'undefined' && isStaffMode && typeof isFounderBadgeActive !== 'undefined' && isFounderBadgeActive), cpPartnerId: (profile.cpBond && profile.cpBond.partnerId) ? profile.cpBond.partnerId : '', cpLevel: (profile.cpBond ? calcBondLevelClient(profile.cpBond.xp).level : 0), cpFrameSelection: (profile.cpFrameSelection ?? 'auto'), friendFrameSelection: (profile.friendFrameSelection ?? 'auto'), closeFriendIds: Array.isArray(profile.closeFriends) ? profile.closeFriends.map(x => x.partnerId) : [], closeFriendLevels: Array.isArray(profile.closeFriends) ? Object.fromEntries(profile.closeFriends.map(x => [normRoom(x.partnerId), calcBondLevelClient(x.xp).level])) : {}, receivedGifts: profile.receivedGifts || {}, giftLastSenders: profile.giftLastSenders || {}, giftSenders: profile.giftSenders || {}, room: currentRoom, listenRoom: currentRoom, mic: micActive, voiceSeat: myVoiceSeat, invisible: false, lastSeen: now };
       const pkt = { type: 'presence', user: payload, room: stealth ? '' : currentRoom, _senderId: profile.id, _senderSid: MY_SESSION_ID, _mid: makeMsgId() };
-      if (socket && socket.connected) socket.emit('register-user', payload);
+      const _sockLive = !!(socket && socket.connected);
+      if (_sockLive) socket.emit('register-user', payload);
       if (!stealth) {
         if (bc) bc.postMessage(pkt);
-        sendP2PPacket(pkt);
-        publishMqtt(GLOBAL_TOPIC_PRESENCE, pkt);
-        if (forceHttps || (now - lastHttpsPresenceSent >= 10000)) {
-          lastHttpsPresenceSent = now;
-          sendHttpsRelay(ntfyGlobalTopic, pkt);
+        if (!_sockLive) {
+          sendP2PPacket(pkt);
+          publishMqtt(GLOBAL_TOPIC_PRESENCE, pkt);
+          if (forceHttps || (now - lastHttpsPresenceSent >= 10000)) {
+            lastHttpsPresenceSent = now;
+            sendHttpsRelay(ntfyGlobalTopic, pkt);
+          }
         }
       }
     }
@@ -22482,8 +22485,14 @@
           updateOnlineUI();
           return;
         }
+        const _existingPeer = onlinePlayers.get(pKey);
+        const _incTs = Number(msg.user.lastSeen || 0);
+        const _prevOrigTs = Number((_existingPeer && _existingPeer._origLastSeen) || 0);
+        if (_existingPeer && _existingPeer._fromSocket && (Date.now() - (_existingPeer.lastSeen || 0) < 12000)) {
+          if (!_incTs || _incTs < _prevOrigTs) return;
+        }
         const wasEmpty = getRoomPeers().length === 0;
-        onlinePlayers.set(pKey, { ...msg.user, lastSeen: Date.now() });
+        onlinePlayers.set(pKey, { ...msg.user, _origLastSeen: _incTs || Date.now(), lastSeen: Date.now() });
         if (wasEmpty && normRoom(msg.user.room) === normRoom(currentRoom)) {
           gameMode = 'online';
           const ns = document.getElementById('nard-mode-select');
@@ -23030,7 +23039,7 @@
         socket.on('connect', () => broadcastPresence());
         socket.on('online-directory', (list) => {
           onlinePlayers.clear();
-          list.forEach(u => { if (!isSelfUser(u) && !u.invisible) onlinePlayers.set(getPlayerNetKey(u), { ...u, lastSeen: Date.now() }); });
+          list.forEach(u => { if (!isSelfUser(u) && !u.invisible) onlinePlayers.set(getPlayerNetKey(u), { ...u, _fromSocket: true, _origLastSeen: Number(u.lastSeen || Date.now()), lastSeen: Date.now() }); });
           updateOnlineUI();
         });
         socket.on('friend-request', (d) => {
@@ -24964,7 +24973,47 @@
     window.connectLiveKitRoom = connectLiveKitRoom;
     window.connectLiveKitVoice = connectLiveKitRoom;
 
-    // Periodic Voice Health Watchdog (keeps LiveKit connected, mic live, and remote audio playing)
+    function lkWithTimeout(promise, ms = 2500) {
+      if (!promise || typeof promise.then !== 'function') return Promise.resolve(promise);
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error('LK_TIMEOUT')), ms))
+      ]);
+    }
+
+    function updateAllMicButtonsUI() {
+      const btn = document.getElementById('btn-mic-toggle');
+      const nbtn = document.getElementById('btn-nard-mic');
+      const dbtn = document.getElementById('btn-domino-mic');
+      const ubtn = document.getElementById('btn-uno-mic');
+      const dmbtn = document.getElementById('btn-dama-mic');
+      const mbtn = document.getElementById('btn-mafia-mic');
+      if (mbtn) {
+        mbtn.className = micActive
+          ? 'px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 border border-emerald-200/75 text-slate-950 text-xs font-black flex items-center gap-1 shadow-[0_0_16px_rgba(34,197,94,0.6)] transition'
+          : 'px-2.5 py-1.5 rounded-xl bg-[#160f33] hover:bg-violet-600/40 border border-violet-400/45 text-slate-100 text-xs font-extrabold flex items-center gap-1 transition';
+        mbtn.innerHTML = micActive
+          ? '<i data-lucide="mic" class="w-3.5 h-3.5 text-slate-950"></i><span id="mafia-mic-label" class="hidden sm:inline">Mikrofon Açık</span>'
+          : '<i data-lucide="mic-off" class="w-3.5 h-3.5 text-rose-400"></i><span id="mafia-mic-label" class="hidden sm:inline">Mikrofon</span>';
+      }
+      try { if (currentScreen === 'mafia' && typeof syncMafiaNightVoiceIsolation === 'function') syncMafiaNightVoiceIsolation(); } catch {}
+      if (btn) {
+        btn.className = micActive
+          ? 'w-12 h-12 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center shrink-0 shadow-[0_0_22px_rgba(34,197,94,0.65)] border-2 border-emerald-200/70 transition active:scale-95'
+          : 'w-12 h-12 rounded-full bg-rose-500/90 hover:bg-rose-500 text-white flex items-center justify-center shrink-0 shadow-[0_0_18px_rgba(244,63,94,0.5)] border-2 border-white/20 transition active:scale-95';
+        btn.innerHTML = micActive ? '<i data-lucide="mic" class="w-5 h-5"></i>' : '<i data-lucide="mic-off" class="w-5 h-5"></i>';
+      }
+      if (nbtn) nbtn.innerHTML = micActive ? '<i data-lucide="mic" class="w-3.5 h-3.5 text-emerald-400"></i><span class="hidden sm:inline">Açık</span>' : '<i data-lucide="mic-off" class="w-3.5 h-3.5 text-rose-400"></i><span class="hidden sm:inline">Ses</span>';
+      if (dbtn) dbtn.innerHTML = micActive ? '<i data-lucide="mic" class="w-3.5 h-3.5 text-emerald-400"></i>' : '<i data-lucide="mic-off" class="w-3.5 h-3.5 text-rose-400"></i>';
+      if (ubtn) ubtn.innerHTML = micActive ? '<i data-lucide="mic" class="w-3.5 h-3.5 text-emerald-400"></i>' : '<i data-lucide="mic-off" class="w-3.5 h-3.5 text-rose-400"></i>';
+      if (dmbtn) dmbtn.innerHTML = micActive ? '<i data-lucide="mic" class="w-3.5 h-3.5 text-emerald-400"></i>' : '<i data-lucide="mic-off" class="w-3.5 h-3.5 text-rose-400"></i>';
+      if (window.lucide) try { lucide.createIcons(); } catch {}
+      try { renderVoiceStage(); } catch {}
+      try { updateFloatingVoiceBubble(); } catch {}
+      try { broadcastPresence(true); } catch {}
+    }
+
+    // Periodic Voice Health Watchdog (keeps LiveKit connected, mic state strictly synced, and remote audio playing)
     if (!window._zyvoraVoiceWatchdog) {
       window._zyvoraVoiceWatchdog = setInterval(() => {
         try {
@@ -24977,11 +25026,21 @@
             return;
           }
           if (!deafened) resumeLiveKitPlayback();
-          if (micActive && lkRoom.localParticipant) {
+          if (lkRoom.localParticipant && !micToggleBusy) {
             const pubs = Array.from(lkRoom.localParticipant.audioTrackPublications.values());
-            const livePub = pubs.find(p => p && p.track && p.track.mediaStreamTrack && p.track.mediaStreamTrack.readyState === 'live' && !p.isMuted);
-            if (!livePub) {
-              syncLiveKitMicState(true);
+            if (micActive) {
+              const livePub = pubs.find(p => p && p.track && p.track.mediaStreamTrack && p.track.mediaStreamTrack.readyState === 'live' && p.track.mediaStreamTrack.enabled && !p.isMuted);
+              if (!livePub) {
+                syncLiveKitMicState(true);
+              }
+            } else {
+              // Strictly enforce silence when button is RED so audio NEVER leaks while muted!
+              pubs.forEach(p => {
+                if (p && p.track && p.track.mediaStreamTrack && p.track.mediaStreamTrack.enabled) {
+                  try { p.track.mediaStreamTrack.enabled = false; } catch {}
+                  try { if (typeof p.track.mute === 'function') p.track.mute().catch(() => {}); } catch {}
+                }
+              });
             }
           }
         } catch {}
@@ -24993,35 +25052,33 @@
         try {
           const existingPubs = Array.from(lkRoom.localParticipant.audioTrackPublications.values());
           if (enabled) {
-            // Release any leftover non-LiveKit mic track first so Android NEVER throws "Mikrofon kullanımda"
             releaseFallbackMicTracks();
-            // Remove only truly dead/ended tracks
             let livePub = null;
             for (const pub of existingPubs) {
               const mst = pub && pub.track && pub.track.mediaStreamTrack;
               if (pub && pub.track && mst && mst.readyState === 'live') {
                 livePub = pub;
               } else if (pub && pub.track) {
-                try { await lkRoom.localParticipant.unpublishTrack(pub.track, true); } catch {}
+                try { await lkWithTimeout(lkRoom.localParticipant.unpublishTrack(pub.track, true), 1500); } catch {}
               }
             }
-            // Fast Soft-Unmute: reuse live track without re-acquiring Android hardware mic!
+            // Fast Soft-Unmute: instant & non-blocking with strict 2s timeout!
             if (livePub) {
               try {
                 livePub.track.mediaStreamTrack.enabled = true;
-                if (livePub.isMuted && typeof livePub.unmute === 'function') await livePub.unmute();
-                if (typeof livePub.track.unmute === 'function') await livePub.track.unmute();
+                if (typeof livePub.track.unmute === 'function') {
+                  await lkWithTimeout(livePub.track.unmute(), 2000).catch(() => {});
+                }
               } catch {}
               return true;
             }
             // Stage 1: Standard LiveKit mic publish with safe mobile constraints
             try {
-              await lkRoom.localParticipant.setMicrophoneEnabled(true, VOICE_AUDIO_OPTS);
+              await lkWithTimeout(lkRoom.localParticipant.setMicrophoneEnabled(true, VOICE_AUDIO_OPTS), 4000);
             } catch (e1) {
               console.warn('[LiveKit] Stage 1 mic failed, retrying default:', e1 && e1.message);
-              // Stage 2: Plain default constraints (for strict Android WebViews)
               try {
-                await lkRoom.localParticipant.setMicrophoneEnabled(true);
+                await lkWithTimeout(lkRoom.localParticipant.setMicrophoneEnabled(true), 4000);
               } catch (e2) {
                 console.warn('[LiveKit] Stage 2 mic failed, trying manual publishTrack:', e2 && e2.message);
               }
@@ -25038,12 +25095,12 @@
                   const lkLocalTrack = (typeof LK.LocalAudioTrack === 'function')
                     ? new LK.LocalAudioTrack(rawTrack, undefined, false)
                     : rawTrack;
-                  await lkRoom.localParticipant.publishTrack(lkLocalTrack, {
+                  await lkWithTimeout(lkRoom.localParticipant.publishTrack(lkLocalTrack, {
                     name: 'microphone',
                     source: LK.Track && LK.Track.Source ? LK.Track.Source.Microphone : undefined,
                     dtx: true,
                     red: true
-                  });
+                  }), 4000);
                   pubs = Array.from(lkRoom.localParticipant.audioTrackPublications.values());
                   activePub = pubs.find(p => p && p.track && p.track.mediaStreamTrack && p.track.mediaStreamTrack.readyState === 'live');
                 }
@@ -25054,27 +25111,29 @@
             if (activePub) {
               try {
                 activePub.track.mediaStreamTrack.enabled = true;
-                if (activePub.isMuted && typeof activePub.unmute === 'function') await activePub.unmute();
-                if (typeof activePub.track.unmute === 'function') await activePub.track.unmute();
+                if (typeof activePub.track.unmute === 'function') {
+                  await lkWithTimeout(activePub.track.unmute(), 2000).catch(() => {});
+                }
               } catch {}
               return true;
             }
             return false;
           } else {
-            // Soft-Mute: keep hardware track warm & muted to prevent Android WebView mic lockout & remote audio drop!
+            // Instant Soft-Mute: disable track immediately first, then signal LiveKit with 2s timeout!
             let mutedAny = false;
             for (const pub of existingPubs) {
               if (pub && pub.track && pub.track.mediaStreamTrack && pub.track.mediaStreamTrack.readyState === 'live') {
                 try {
-                  if (!pub.isMuted && typeof pub.mute === 'function') await pub.mute();
-                  if (typeof pub.track.mute === 'function') await pub.track.mute();
                   pub.track.mediaStreamTrack.enabled = false;
+                  if (typeof pub.track.mute === 'function') {
+                    await lkWithTimeout(pub.track.mute(), 2000).catch(() => {});
+                  }
                   mutedAny = true;
                 } catch {}
               }
             }
             if (!mutedAny) {
-              try { await lkRoom.localParticipant.setMicrophoneEnabled(false); } catch {}
+              try { await lkWithTimeout(lkRoom.localParticipant.setMicrophoneEnabled(false), 2000); } catch {}
             }
             return true;
           }
@@ -25085,17 +25144,18 @@
       return false;
     }
 
+    let micToggleBusySince = 0;
     async function toggleMic() {
-      if (micToggleBusy) return;
+      if (micToggleBusy && (Date.now() - micToggleBusySince < 4500)) return;
       micToggleBusy = true;
-      try { return await _toggleMicInner(); } finally { micToggleBusy = false; }
+      micToggleBusySince = Date.now();
+      try { return await _toggleMicInner(); } finally {
+        micToggleBusy = false;
+        micToggleBusySince = 0;
+        updateAllMicButtonsUI();
+      }
     }
     async function _toggleMicInner() {
-      const btn = document.getElementById('btn-mic-toggle');
-      const nbtn = document.getElementById('btn-nard-mic');
-      const dbtn = document.getElementById('btn-domino-mic');
-      const ubtn = document.getElementById('btn-uno-mic');
-      const dmbtn = document.getElementById('btn-dama-mic');
       ensureVoicePlayCtx();
       if (typeof mafiaState !== 'undefined' && mafiaState && currentScreen === 'mafia' && mafiaState.phase !== 'lobby' && mafiaState.phase !== 'gameover') {
         const _mMe = mafiaState.players.find(p => p.id === formatAzPlayerId(profile.id));
@@ -25123,19 +25183,18 @@
       }
       if (!micActive) {
         try {
-          // Ensure LiveKit voice is ALWAYS connected to the active room before publishing mic!
           const activeVoiceTarget = getActiveVoiceRoomCode();
           if (activeVoiceTarget && typeof connectLiveKitRoom === 'function') {
             const lkCurName = lkRoomName ? normRoom(lkRoomName) : '';
             if (!lkConnected || !lkRoom || lkCurName !== normRoom(activeVoiceTarget)) {
-              try { await connectLiveKitRoom(activeVoiceTarget); } catch {}
+              try { await lkWithTimeout(connectLiveKitRoom(activeVoiceTarget), 6000); } catch {}
             }
           }
           let lkOk = false;
           if (lkConnected && lkRoom && lkRoom.localParticipant) {
             lkOk = await syncLiveKitMicState(true);
             if (lkOk) {
-              try { await lkRoom.startAudio(); } catch {}
+              try { await lkWithTimeout(lkRoom.startAudio(), 1500); } catch {}
               const audioPubs = Array.from(lkRoom.localParticipant.audioTrackPublications.values());
               const activePub = audioPubs.find(p => p && p.track && p.track.mediaStreamTrack && p.track.mediaStreamTrack.readyState === 'live') || audioPubs[0];
               const lkTrack = activePub && activePub.track && activePub.track.mediaStreamTrack;
@@ -25147,11 +25206,11 @@
           }
           if (!lkOk && activeVoiceTarget && typeof connectLiveKitRoom === 'function') {
             try {
-              const reConn = await connectLiveKitRoom(activeVoiceTarget, true);
+              const reConn = await lkWithTimeout(connectLiveKitRoom(activeVoiceTarget, true), 6000);
               if (reConn && lkConnected && lkRoom && lkRoom.localParticipant) {
                 lkOk = await syncLiveKitMicState(true);
                 if (lkOk) {
-                  try { await lkRoom.startAudio(); } catch {}
+                  try { await lkWithTimeout(lkRoom.startAudio(), 1500); } catch {}
                   const audioPubs2 = Array.from(lkRoom.localParticipant.audioTrackPublications.values());
                   const activePub2 = audioPubs2.find(p => p && p.track && p.track.mediaStreamTrack && p.track.mediaStreamTrack.readyState === 'live') || audioPubs2[0];
                   const lkTrack2 = activePub2 && activePub2.track && activePub2.track.mediaStreamTrack;
@@ -25169,7 +25228,6 @@
               showToast('⚠️ Mikrofon ses yayını başlatılamadı. Uygulama mikrofon iznini kontrol edip tekrar dene.', 'warn');
               return;
             }
-            // Fallback mode: reuse warm live micStream (soft-unmute) so Android NEVER throws "Mikrofon kullanımda" or kills P2P!
             const hasLiveFallback = micStream && !micStream._fromLiveKit && micStream.getAudioTracks().some(t => t.readyState === 'live');
             if (hasLiveFallback) {
               micStream.getAudioTracks().forEach(t => { t.enabled = true; });
@@ -25179,7 +25237,6 @@
             }
             analyser = null;
           } else {
-            // When LiveKit is publishing, DO NOT hijack the hardware MediaStreamTrack with AudioContext on Android WebView!
             analyser = null;
           }
           micActive = true;
@@ -25188,7 +25245,6 @@
           showToast(lkOk ? '🎙️ Mikrofon açıldı — HD ses bağlı!' : ('🎙️ Mikrofon açıldı (Yedek Mod' + (lkLastError ? ': ' + lkLastError : '') + ')'), lkOk ? 'success' : 'info');
           updateMicLoop();
           if (!lkOk) {
-            // NEVER run PeerJS AND MediaRecorder simultaneously on the same Android mic!
             if (p2pPeer && p2pConns && p2pConns.size > 0) {
               stopVoiceRelay();
               p2pConns.forEach((c, pid) => callRemotePeerVoice(pid));
@@ -25212,7 +25268,6 @@
             micStream = null;
           }
         } else if (micStream) {
-          // Soft-mute fallback mic track instead of stopping it (prevents P2P call death & Android audio cutout!)
           micStream.getAudioTracks().forEach(t => { try { t.enabled = false; } catch {} });
         }
         scheduleAudioResumeBurst();
@@ -25221,26 +25276,6 @@
         if (bar) bar.style.width = '0%';
         showToast('Mikrofon kapatıldı.', 'info');
       }
-      const mbtn = document.getElementById('btn-mafia-mic');
-      if (mbtn) {
-        mbtn.className = micActive
-          ? 'px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 border border-emerald-200/75 text-slate-950 text-xs font-black flex items-center gap-1 shadow-[0_0_16px_rgba(34,197,94,0.6)] transition'
-          : 'px-2.5 py-1.5 rounded-xl bg-[#160f33] hover:bg-violet-600/40 border border-violet-400/45 text-slate-100 text-xs font-extrabold flex items-center gap-1 transition';
-        mbtn.innerHTML = micActive
-          ? '<i data-lucide="mic" class="w-3.5 h-3.5 text-slate-950"></i><span id="mafia-mic-label" class="hidden sm:inline">Mikrofon Açık</span>'
-          : '<i data-lucide="mic-off" class="w-3.5 h-3.5 text-rose-400"></i><span id="mafia-mic-label" class="hidden sm:inline">Mikrofon</span>';
-        try { if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons(); } catch {}
-      }
-      try { if (currentScreen === 'mafia' && typeof syncMafiaNightVoiceIsolation === 'function') syncMafiaNightVoiceIsolation(); } catch {}
-      if (btn) {
-        btn.className = micActive
-          ? 'w-12 h-12 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center shrink-0 shadow-[0_0_22px_rgba(34,197,94,0.65)] border-2 border-emerald-200/70 transition active:scale-95'
-          : 'w-12 h-12 rounded-full bg-rose-500/90 hover:bg-rose-500 text-white flex items-center justify-center shrink-0 shadow-[0_0_18px_rgba(244,63,94,0.5)] border-2 border-white/20 transition active:scale-95';
-        btn.innerHTML = micActive ? '<i data-lucide="mic" class="w-5 h-5"></i>' : '<i data-lucide="mic-off" class="w-5 h-5"></i>';
-      }
-      if (nbtn) nbtn.innerHTML = micActive ? '<i data-lucide="mic" class="w-3.5 h-3.5 text-emerald-400"></i><span class="hidden sm:inline">Açık</span>' : '<i data-lucide="mic-off" class="w-3.5 h-3.5 text-rose-400"></i><span class="hidden sm:inline">Ses</span>';
-      if (dbtn) dbtn.innerHTML = micActive ? '<i data-lucide="mic" class="w-3.5 h-3.5 text-emerald-400"></i>' : '<i data-lucide="mic-off" class="w-3.5 h-3.5 text-rose-400"></i>';
-      if (window.lucide) try { lucide.createIcons(); } catch {} renderVoiceStage(); updateFloatingVoiceBubble(); broadcastPresence(true);
     }
 
     function updateMicLoop() {
