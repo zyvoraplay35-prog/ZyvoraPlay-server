@@ -597,6 +597,13 @@ let globalSocketIoRef = null;
 // V87: Staff Live Activity Tracker & Permanent Account Deletion
 // =========================================================
 const STAFF_PANEL_SECRET_CODE = 'Leo-Wolf2235-FM';
+function isAllowedStaffPanelIdServer(pid) {
+  const raw = String(pid || '').trim().toUpperCase();
+  if (!raw) return false;
+  let fmt = raw;
+  try { if (typeof formatAzPlayerId === 'function') fmt = String(formatAzPlayerId(raw) || raw).trim().toUpperCase(); } catch {}
+  return raw === 'AZ-1' || raw === 'AZ-2' || raw === '1' || raw === '2' || fmt === 'AZ-1' || fmt === 'AZ-2';
+}
 const STAFF_ACTIVATIONS_FILE = path.join(DATA_DIR, 'staff_activations.json');
 const DELETED_ACCOUNTS_FILE = path.join(DATA_DIR, 'deleted_accounts.json');
 const activeStaffLive = new Map(); // key: normPlayerId -> { playerId, playerName, avatar, date, time, ts, socketId }
@@ -931,8 +938,8 @@ async function handleStaffToolsApi(req, res, pathname) {
   try { body = await readJsonBody(req, 128 * 1024); } catch { return sendJson(res, 400, { ok: false, error: 'Geçersiz istek.' }); }
 
   if (cleanPath === '/api/staff/activate') {
-    if (String(body.staffCode || '').trim() !== STAFF_PANEL_SECRET_CODE) {
-      return sendJson(res, 403, { ok: false, error: 'Yetkisiz istek.' });
+    if (String(body.staffCode || '').trim() !== STAFF_PANEL_SECRET_CODE || !isAllowedStaffPanelIdServer(body.playerId)) {
+      return sendJson(res, 403, { ok: false, error: 'Yetkili panel yalnızca AZ-1 ve AZ-2 hesapları için aktiftir.' });
     }
     const payload = recordStaffActivation(body, '', Boolean(body.liveOnly));
     return sendJson(res, 200, { ok: true, ...payload });
@@ -5461,9 +5468,44 @@ const activeDamaStates = new Map();
     socket.on('voice_chunk', (d) => { if (d && d.room) socket.to(d.room).emit('voice-chunk', d); });
     socket.on('music_chunk', (d) => { if (d && d.room) socket.to(d.room).emit('music-chunk', d); });
     socket.on('music_state', (d) => { if (d && d.room) socket.to(d.room).emit('music-state', d); });
+    // V265: Server-side authorization helpers (prevent spoofed staff/mod/youtube/xp exploits)
+    const isSocketStaffOrFounder = (d) => {
+      try {
+        const _uReg = onlineUsers.get(socket.id);
+        const _pidCheck = (_uReg && _uReg.id) || (d && (d._senderId || d.byId || d.staffId || d.senderId || d.playerId)) || '';
+        if (d && d.staffCode === STAFF_PANEL_SECRET_CODE && isAllowedStaffPanelIdServer(_pidCheck)) return true;
+        const u = onlineUsers.get(socket.id);
+        if (u && u.founderBadgeActive) return true;
+        const pid = normId((u && u.id) || (d && (d._senderId || d.byId || d.staffId || d.senderId)) || '');
+        if (pid && activeStaffLive.has(pid)) return true;
+        for (const st of activeStaffLive.values()) {
+          if (st && st.socketId === socket.id) return true;
+        }
+        if (pid && typeof loadStaffAssistants === 'function') {
+          const asst = loadStaffAssistants();
+          if (Array.isArray(asst) && asst.some(a => a && normId(a.playerId || a.id) === pid)) return true;
+        }
+      } catch {}
+      return false;
+    };
+    const isSocketRoomPrivileged = (rc, d) => {
+      if (isSocketStaffOrFounder(d)) return true;
+      try {
+        const u = onlineUsers.get(socket.id);
+        const pid = normId((u && u.id) || (d && (d._senderId || d.senderId || d.byId)) || '');
+        const rm = roomMetas.get(rc);
+        const meta = rm && rm.meta;
+        if (!meta || !meta.ownerId) return !!u; // ad-hoc/unowned room allows registered user
+        if (pid && normId(meta.ownerId) === pid) return true;
+        if (pid && Array.isArray(meta.admins) && meta.admins.some(a => normId(a) === pid)) return true;
+      } catch {}
+      return false;
+    };
+
     socket.on('youtube_state', (d) => {
       if (d && d.room) {
         const rc = normId(d.room);
+        if (!isSocketRoomPrivileged(rc, d)) return;
         if (d.active && (d.videoId || d.cinemaOpen)) { const _prevYt = roomYoutubes.get(rc) || {}; roomYoutubes.set(rc, { ..._prevYt, ...d, title: d.title || _prevYt.title || '', author: d.author || _prevYt.author || '', queue: Array.isArray(d.queue) ? d.queue : (_prevYt.queue || []), room: rc }); }
         else roomYoutubes.delete(rc);
         socket.to(d.room).emit('youtube-state', d);
@@ -5555,8 +5597,17 @@ const activeDamaStates = new Map();
     };
     socket.on('room_xp', (d) => {
       if (!d || !d.room) return;
+      if (!onlineUsers.has(socket.id) && !isSocketStaffOrFounder(d)) return;
       const rc = normId(d.room);
-      applyServerRoomXp(rc, d.amount, d.totalXp, d.giftEventId || '', d);
+      const rawAmt = Number(d.amount || 0);
+      if (!Number.isFinite(rawAmt) || rawAmt < 0) return;
+      const safeAmt = isSocketStaffOrFounder(d) ? rawAmt : Math.min(rawAmt, 50000);
+      const curRm = roomMetas.get(rc);
+      const curXp = Number((curRm && curRm.meta && curRm.meta.xp) || 0);
+      const safeTotal = (typeof d.totalXp === 'number' && Number.isFinite(d.totalXp))
+        ? (isSocketStaffOrFounder(d) ? d.totalXp : Math.min(d.totalXp, curXp + 50000))
+        : undefined;
+      applyServerRoomXp(rc, safeAmt, safeTotal, d.giftEventId || '', d);
     });
     socket.on('close_private_game_room', (d) => {
       const rc = normId(d && d.room);
@@ -5651,8 +5702,18 @@ const activeDamaStates = new Map();
       const pid = d && d.playerId ? normPlayerIdUpper(d.playerId) : '';
       if (pid && typeof flushMgGoldNow === 'function') flushMgGoldNow(pid);
     });
-    socket.on('global_vip_upgrade', (d) => { if (d) io.emit('global-vip-upgrade', d); });
-    socket.on('global_luxury_gift', (d) => { if (d) io.emit('global-luxury-gift', d); });
+    let _lastVipAnnounceTs = 0;
+    socket.on('global_vip_upgrade', (d) => {
+      if (!d || !onlineUsers.has(socket.id)) return;
+      const now = Date.now();
+      if (now - _lastVipAnnounceTs < 4000) return;
+      _lastVipAnnounceTs = now;
+      io.emit('global-vip-upgrade', d);
+    });
+    socket.on('global_luxury_gift', (d) => {
+      if (!d || !onlineUsers.has(socket.id)) return;
+      io.emit('global-luxury-gift', d);
+    });
     socket.on('support_msg', (d) => {
       if (!d || !d.ticket || !d.ticket.id) return;
       const tk = d.ticket;
@@ -5694,6 +5755,7 @@ const activeDamaStates = new Map();
       io.emit('support-close', d);
     });
     socket.on('staff_action', (d) => {
+      if (!isSocketStaffOrFounder(d)) return;
       if (d && d.action === 'global_wipe_all') {
         onlineUsers.clear(); bannedUsers.clear(); unbannedUsers.clear(); mutedUsers.clear(); roomMetas.clear(); roomYoutubes.clear();
         serverRoomsDb = { rooms: {}, deleted: [] }; saveRoomsDb(serverRoomsDb);
@@ -5739,12 +5801,15 @@ const activeDamaStates = new Map();
       }
       io.emit('staff-action', d);
     });
-    socket.on('room_mod', (d) => { if (d && d.room) socket.to(d.room).emit('room-mod', d); if (d && d.targetId) { findSocketsByUserId(d.targetId, socket.id, d.targetNetId).forEach(sid => io.to(sid).emit('room-mod', d)); } });
+    socket.on('room_mod', (d) => { if (!d || !d.room || !isSocketRoomPrivileged(normId(d.room), d)) return; socket.to(d.room).emit('room-mod', d); if (d.targetId) { findSocketsByUserId(d.targetId, socket.id, d.targetNetId).forEach(sid => io.to(sid).emit('room-mod', d)); } });
     socket.on('webrtc-offer', ({ to, offer }) => io.to(to).emit('webrtc-offer', { from: socket.id, offer }));
     socket.on('webrtc-answer', ({ to, answer }) => io.to(to).emit('webrtc-answer', { from: socket.id, answer }));
     socket.on('webrtc-ice', ({ to, candidate }) => io.to(to).emit('webrtc-ice', { from: socket.id, candidate }));
     socket.on('staff_activate', (d) => {
       if (!d || d.staffCode !== STAFF_PANEL_SECRET_CODE) return;
+      const u = onlineUsers.get(socket.id);
+      const pid = (u && u.id) || d.playerId || '';
+      if (!isAllowedStaffPanelIdServer(pid)) return;
       recordStaffActivation(d, socket.id, Boolean(d.liveOnly));
     });
     socket.on('staff_deactivate', (d) => {
