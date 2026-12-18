@@ -4995,7 +4995,7 @@ const activeDamaStates = new Map();
         }
       }
       // V162 Performance: Broadcast online-directory immediately on state change, otherwise throttle heartbeats
-      const _uSig = `${user.id}|${user.name}|${user.room}|${user.voiceSeat}|${user.mic?1:0}|${user.vipLevel||0}|${user.invisible?1:0}|${user.cpPartnerId||''}|${user.cpLevel||0}|${(user.closeFriendIds||[]).join(',')}`;
+      const _uSig = `${user.id}|${user.name}|${user.room}|${user.voiceSeat}|${user.mic?1:0}|${user.vipLevel||0}|${user.equippedVipFrame||''}|${(user.specialFrames||[]).join(',')}|${user.invisible?1:0}|${user.cpPartnerId||''}|${user.cpLevel||0}|${(user.closeFriendIds||[]).join(',')}`;
       const _sigChanged = (socket._lastPresSig !== _uSig);
       socket._lastPresSig = _uSig;
       const _nowDir = Date.now();
