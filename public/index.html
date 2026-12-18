@@ -19758,7 +19758,7 @@
         }
       }
       if (Array.isArray(incoming.lockedSeats) && (msg.action === 'seat_lock' || (isNewer && incomingHasOwner))) {
-        local.lockedSeats = Array.from(new Set(incoming.lockedSeats.map(n => Number(n)).filter(n => n >= 0 && n < 8)));
+        local.lockedSeats = Array.from(new Set(incoming.lockedSeats.map(n => Number(n)).filter(n => n >= 0 && n < 21)));
       }
       local.members = Array.from(memberSet);
       if (!isStatsReset) {
@@ -34223,26 +34223,7 @@
       // Direct playable MP4/WebM stream resolver for file:// local playback (Zero Error 153!)
       async function resolveDirectYoutubeStream(vid) {
         if (ytStreamCache.has(vid)) return ytStreamCache.get(vid);
-        // Priority #1: Local Node.js Server /api/yt-stream (Zero CORS, bypasses Error 101/150 embed restrictions!)
-        const localStreamEps = isHttpProtocol()
-          ? [`/api/yt-stream?id=${encodeURIComponent(vid)}`]
-          : [`http://localhost:3000/api/yt-stream?id=${encodeURIComponent(vid)}`];
-        for (const ep of localStreamEps) {
-          try {
-            const ctrl = new AbortController();
-            const t = setTimeout(() => ctrl.abort(), 5500);
-            const r = await fetch(ep, { signal: ctrl.signal });
-            clearTimeout(t);
-            if (r.ok) {
-              const d = await r.json();
-              if (d && d.url) {
-                const resObj = { url: d.url, source: 'server_' + (d.source || 'yt') };
-                ytStreamCache.set(vid, resObj);
-                return resObj;
-              }
-            }
-          } catch {}
-        }
+        // Direct stream resolver via Piped & Invidious nodes (zero 404 console probes)
         const pipedNodes = [
           'https://api.piped.private.coffee',
           'https://pipedapi.kavin.rocks',
