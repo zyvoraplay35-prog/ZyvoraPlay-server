@@ -8030,7 +8030,7 @@
 </style>
 
 <style id="zy-v268-styles">
-  /* ===== V268: YENİ AÇILIŞ / YÜKLEME EKRANI ===== */
+  /* ===== V269: YENİ AÇILIŞ / YÜKLEME EKRANI ===== */
   #zy-boot-splash-v268 {
     position: fixed;
     inset: 0;
@@ -8040,11 +8040,11 @@
     align-items: center;
     justify-content: center;
     background:
-      radial-gradient(circle at 50% 38%, rgba(250, 204, 21, 0.16) 0%, rgba(124, 58, 237, 0.18) 28%, rgba(8, 5, 20, 0.98) 70%),
+      radial-gradient(circle at 50% 38%, rgba(250, 204, 21, 0.18) 0%, rgba(124, 58, 237, 0.20) 28%, rgba(8, 5, 20, 0.99) 70%),
       linear-gradient(180deg, #080514 0%, #140b2a 50%, #070412 100%);
     color: #fff;
     padding: 24px;
-    transition: opacity 0.42s ease, visibility 0.42s ease;
+    transition: opacity 0.45s ease, visibility 0.45s ease;
     overflow: hidden;
     user-select: none;
     -webkit-user-select: none;
@@ -8056,8 +8056,8 @@
   }
   .zy-splash-logo-stage {
     position: relative;
-    width: 176px;
-    height: 176px;
+    width: 178px;
+    height: 178px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -8067,23 +8067,23 @@
     position: absolute;
     inset: -6px;
     border-radius: 9999px;
-    border: 2.5px solid rgba(250, 204, 21, 0.72);
-    animation: zyV268SplashPulse 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    border: 2.5px solid rgba(250, 204, 21, 0.78);
+    animation: zyV268SplashPulse 2.0s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     pointer-events: none;
   }
   .zy-splash-ring.r2 {
-    animation-delay: 1.05s;
-    border-color: rgba(253, 224, 71, 0.45);
+    animation-delay: 1.0s;
+    border-color: rgba(253, 224, 71, 0.48);
   }
   .zy-splash-logo-wrap {
     position: relative;
-    width: 158px;
-    height: 158px;
+    width: 160px;
+    height: 160px;
     border-radius: 9999px;
     padding: 4px;
     background: linear-gradient(135deg, #fde047, #f59e0b, #fef08a);
-    box-shadow: 0 0 36px rgba(250, 204, 21, 0.42), 0 0 70px rgba(124, 58, 237, 0.32);
-    animation: zyV268LogoPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    box-shadow: 0 0 38px rgba(250, 204, 21, 0.45), 0 0 72px rgba(124, 58, 237, 0.35);
+    animation: zyV268LogoPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   .zy-splash-logo-img {
     width: 100%;
@@ -8106,30 +8106,30 @@
   .zy-splash-sub {
     font-size: 12.5px;
     font-weight: 600;
-    color: rgba(196, 181, 253, 0.88);
+    color: rgba(196, 181, 253, 0.9);
     margin: 6px 0 28px;
     letter-spacing: 0.3px;
   }
   .zy-splash-bar-box {
-    width: min(310px, 84vw);
+    width: min(312px, 84vw);
   }
   .zy-splash-track {
     position: relative;
     width: 100%;
     height: 12px;
     border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.10);
-    border: 1px solid rgba(250, 204, 21, 0.38);
+    background: rgba(255, 255, 255, 0.11);
+    border: 1px solid rgba(250, 204, 21, 0.42);
     overflow: hidden;
     box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.55);
   }
   .zy-splash-fill {
     position: relative;
     height: 100%;
-    width: 6%;
+    width: 8%;
     border-radius: 9999px;
     background: linear-gradient(90deg, #eab308 0%, #fde047 85%, #fffbeb 100%);
-    transition: width 0.22s ease-out, background 0.3s ease;
+    transition: width 0.18s ease-out, background 0.3s ease;
     overflow: hidden;
   }
   .zy-splash-fill.is-ready {
@@ -8139,9 +8139,9 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.65) 50%, transparent 100%);
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.7) 50%, transparent 100%);
     transform: translateX(-100%);
-    animation: zyV268Shimmer 1.25s linear infinite;
+    animation: zyV268Shimmer 1.15s linear infinite;
   }
   .zy-splash-meta {
     display: flex;
@@ -8151,27 +8151,19 @@
     font-size: 12px;
     font-weight: 600;
   }
-  #zy-splash-status {
-    color: rgba(226, 232, 240, 0.92);
-  }
-  #zy-splash-pct {
-    color: #fde047;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-  }
-  #zy-splash-pct.is-ready {
-    color: #4ade80;
-  }
+  #zy-splash-status { color: rgba(226, 232, 240, 0.94); }
+  #zy-splash-pct { color: #fde047; font-weight: 800; font-variant-numeric: tabular-nums; }
+  #zy-splash-pct.is-ready { color: #4ade80; }
   .zy-splash-foot {
     position: absolute;
     bottom: max(22px, env(safe-area-inset-bottom, 22px));
     font-size: 11px;
     font-weight: 600;
-    color: rgba(148, 163, 184, 0.65);
+    color: rgba(148, 163, 184, 0.68);
     letter-spacing: 0.4px;
   }
   @keyframes zyV268SplashPulse {
-    0% { transform: scale(0.95); opacity: 0.85; }
+    0% { transform: scale(0.95); opacity: 0.88; }
     100% { transform: scale(1.38); opacity: 0; }
   }
   @keyframes zyV268LogoPop {
@@ -8183,36 +8175,35 @@
     100% { transform: translateX(220%); }
   }
 
-  /* ===== V268: SESLİ ODADA CANLI KONUŞMA EFEKTİ ===== */
-  #zy-voice-speaking-bar-wrap {
-    display: flex;
+  /* ===== V269: SESLİ ODADA CANLI KONUŞMA EFEKTİ (YÜKSEK ÖNCELİK) ===== */
+  #screen-voice #zy-voice-speaking-bar-wrap {
+    display: flex !important;
     justify-content: center;
     align-items: center;
     min-height: 0;
-    margin: 0 auto 2px;
+    margin: 0 auto 4px;
     pointer-events: none;
     position: relative;
-    z-index: 35;
+    z-index: 40;
   }
-  #zy-voice-speaking-pill {
+  #screen-voice #zy-voice-speaking-pill {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     padding: 5px 14px;
     border-radius: 9999px;
-    background: rgba(6, 46, 38, 0.92);
+    background: rgba(6, 46, 38, 0.94);
     border: 1.5px solid #34d399;
-    box-shadow: 0 0 18px rgba(16, 185, 129, 0.48), 0 4px 14px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 0 18px rgba(16, 185, 129, 0.55), 0 4px 14px rgba(0, 0, 0, 0.5);
     color: #ffffff;
     font-size: 12px;
     font-weight: 800;
     letter-spacing: 0.2px;
     max-width: 92%;
-    transition: opacity 0.2s ease, transform 0.2s ease;
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
   }
-  #zy-voice-speaking-pill.zy-pill-hidden {
+  #screen-voice #zy-voice-speaking-pill.zy-pill-hidden {
     display: none !important;
   }
   .zy-v268-live-dot {
@@ -8222,7 +8213,7 @@
     background: #4ade80;
     box-shadow: 0 0 8px #4ade80;
     flex-shrink: 0;
-    animation: zyV268DotPulse 0.9s ease-in-out infinite;
+    animation: zyV268DotPulse 0.85s ease-in-out infinite;
   }
   #zy-voice-speaking-text {
     white-space: nowrap;
@@ -8230,7 +8221,7 @@
     text-overflow: ellipsis;
   }
 
-  /* Live 3-bar Equalizer (Name Pill & Top Pill) */
+  /* Live 3-bar Equalizer */
   .zy-v268-eq {
     display: none;
     align-items: center;
@@ -8240,8 +8231,8 @@
     vertical-align: middle;
     flex-shrink: 0;
   }
-  #zy-voice-speaking-pill .zy-v268-eq,
-  .zy-seat-speaking .zy-v268-eq {
+  #screen-voice #zy-voice-speaking-pill .zy-v268-eq,
+  #screen-voice .zy-seat-speaking .zy-v268-eq {
     display: inline-flex !important;
   }
   .zy-v268-eq i {
@@ -8250,92 +8241,94 @@
     height: 4px;
     border-radius: 2px;
     background: #fde047;
-    animation: zyV268EqBounce 0.55s ease-in-out infinite alternate;
+    animation: zyV268EqBounce 0.5s ease-in-out infinite alternate;
   }
   .zy-v268-eq i:nth-child(1) { animation-delay: 0.00s; }
-  .zy-v268-eq i:nth-child(2) { animation-delay: 0.16s; background: #4ade80; }
-  .zy-v268-eq i:nth-child(3) { animation-delay: 0.32s; }
+  .zy-v268-eq i:nth-child(2) { animation-delay: 0.15s; background: #4ade80; }
+  .zy-v268-eq i:nth-child(3) { animation-delay: 0.30s; }
 
   /* Expanding Soundwave Rings OUTSIDE Large VIP / Yetkili Frames */
-  .zy-seat-speaking .zy-seat-throne-box,
-  .zy-seat-speaking .zy-v228-seat-ring,
-  .zy-seat-speaking .zy-v228-host-ring-outer {
+  #screen-voice .zy-seat-speaking,
+  #screen-voice .zy-seat-speaking .zy-seat-throne-box,
+  #screen-voice .zy-seat-speaking .zy-v228-seat-ring,
+  #screen-voice .zy-seat-speaking .zy-v228-host-ring-outer {
     position: relative;
     overflow: visible !important;
   }
-  .zy-seat-speaking .zy-seat-throne-box::before,
-  .zy-seat-speaking .zy-seat-throne-box::after,
-  .zy-seat-speaking .zy-v228-seat-ring::before,
-  .zy-seat-speaking .zy-v228-seat-ring::after,
-  .zy-seat-speaking .zy-v228-host-ring-outer::before,
-  .zy-seat-speaking .zy-v228-host-ring-outer::after {
+  #screen-voice .zy-seat-speaking .zy-seat-throne-box::before,
+  #screen-voice .zy-seat-speaking .zy-seat-throne-box::after,
+  #screen-voice .zy-seat-speaking .zy-v228-seat-ring::before,
+  #screen-voice .zy-seat-speaking .zy-v228-seat-ring::after,
+  #screen-voice .zy-seat-speaking .zy-v228-host-ring-outer::before,
+  #screen-voice .zy-seat-speaking .zy-v228-host-ring-outer::after {
     content: "";
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 92px;
-    height: 92px;
-    margin-left: -46px;
-    margin-top: -46px;
+    width: 88px;
+    height: 88px;
+    margin-left: -44px;
+    margin-top: -44px;
     border-radius: 9999px;
-    border: 2.5px solid #34d399;
-    box-shadow: 0 0 14px rgba(52, 211, 153, 0.72), inset 0 0 10px rgba(250, 204, 21, 0.35);
+    border: 3px solid #34d399;
+    box-shadow: 0 0 16px rgba(52, 211, 153, 0.85), inset 0 0 10px rgba(250, 204, 21, 0.4);
     pointer-events: none;
-    z-index: 22;
-    animation: zyV268WavePulse 1.35s cubic-bezier(0.18, 0.89, 0.32, 1) infinite;
+    z-index: 26;
+    animation: zyV268WavePulse 1.25s cubic-bezier(0.18, 0.89, 0.32, 1) infinite;
   }
-  .zy-seat-speaking .zy-seat-throne-box::after,
-  .zy-seat-speaking .zy-v228-seat-ring::after,
-  .zy-seat-speaking .zy-v228-host-ring-outer::after {
+  #screen-voice .zy-seat-speaking .zy-seat-throne-box::after,
+  #screen-voice .zy-seat-speaking .zy-v228-seat-ring::after,
+  #screen-voice .zy-seat-speaking .zy-v228-host-ring-outer::after {
     border-color: #facc15;
-    box-shadow: 0 0 14px rgba(250, 204, 21, 0.65);
-    animation-delay: 0.67s;
+    box-shadow: 0 0 16px rgba(250, 204, 21, 0.78);
+    animation-delay: 0.62s;
   }
-  .zy-seat-speaking .zy-seat-throne-box.is-host::before,
-  .zy-seat-speaking .zy-seat-throne-box.is-host::after,
-  .zy-seat-speaking .zy-v228-host-ring-outer::before,
-  .zy-seat-speaking .zy-v228-host-ring-outer::after {
-    width: 104px;
-    height: 104px;
-    margin-left: -52px;
-    margin-top: -52px;
+  #screen-voice .zy-seat-speaking .zy-seat-throne-box.is-host::before,
+  #screen-voice .zy-seat-speaking .zy-seat-throne-box.is-host::after,
+  #screen-voice .zy-seat-speaking .zy-v228-host-ring-outer::before,
+  #screen-voice .zy-seat-speaking .zy-v228-host-ring-outer::after {
+    width: 102px;
+    height: 102px;
+    margin-left: -51px;
+    margin-top: -51px;
   }
-  /* Radiant halo around avatar core */
-  .zy-seat-speaking .zy-seat-circle-anchor {
-    box-shadow: 0 0 0 2.5px #34d399, 0 0 22px rgba(16, 185, 129, 0.88), 0 0 36px rgba(250, 204, 21, 0.45) !important;
+  #screen-voice .zy-seat-speaking .zy-seat-circle-anchor {
+    box-shadow: 0 0 0 3px #34d399, 0 0 24px rgba(16, 185, 129, 0.95), 0 0 38px rgba(250, 204, 21, 0.55) !important;
   }
-  /* Glowing active mic badge on speaker */
-  .zy-seat-speaking .zy-seat-mic-badge {
-    filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.95));
-    transform: scale(1.12);
-    transition: transform 0.18s ease, filter 0.18s ease;
+  #screen-voice .zy-seat-speaking .zy-seat-mic-badge {
+    filter: drop-shadow(0 0 9px rgba(52, 211, 153, 1));
+    transform: scale(1.15);
+    transition: transform 0.16s ease, filter 0.16s ease;
   }
-  /* Glowing Emerald-Gold Speaker Name Pill (Always Visible Above Frames) */
-  .zy-seat-speaking .zy-v228-seat-label,
-  .zy-seat-speaking .zy-v228-seat-name {
+  /* Glowing Emerald-Gold Speaker Name Pill (Overrides max-width:78px so EQ never clips!) */
+  #screen-voice .zy-seat-speaking .zy-v228-seat-label,
+  #screen-voice .zy-seat-speaking .zy-v228-seat-name,
+  body.voice-mobile-immersive #screen-voice .zy-seat-speaking .zy-v228-seat-label,
+  body.voice-mobile-immersive #screen-voice .zy-seat-speaking .zy-v228-seat-name {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    background: linear-gradient(135deg, rgba(6, 78, 59, 0.96), rgba(4, 120, 87, 0.92)) !important;
+    max-width: 120px !important;
+    overflow: visible !important;
+    background: linear-gradient(135deg, rgba(6, 78, 59, 0.97), rgba(4, 120, 87, 0.95)) !important;
     border: 1.5px solid #34d399 !important;
-    box-shadow: 0 0 14px rgba(16, 185, 129, 0.65), 0 2px 8px rgba(0, 0, 0, 0.65) !important;
+    box-shadow: 0 0 16px rgba(16, 185, 129, 0.78), 0 2px 8px rgba(0, 0, 0, 0.72) !important;
     color: #ffffff !important;
     padding: 2px 9px !important;
     border-radius: 9999px !important;
-    position: relative;
-    z-index: 28 !important;
+    position: relative !important;
+    z-index: 30 !important;
   }
-  /* Active mic button pulse at bottom dock */
   #btn-mic-toggle.zy-mic-live-speaking {
     background: linear-gradient(135deg, #10b981, #059669) !important;
     border-color: #a7f3d0 !important;
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.35), 0 0 18px rgba(16, 185, 129, 0.85) !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.4), 0 0 20px rgba(16, 185, 129, 0.92) !important;
     color: #ffffff !important;
   }
   @keyframes zyV268WavePulse {
-    0% { transform: scale(0.86); opacity: 0.95; }
-    70% { opacity: 0.48; }
-    100% { transform: scale(1.42); opacity: 0; }
+    0% { transform: scale(0.84); opacity: 0.98; }
+    68% { opacity: 0.55; }
+    100% { transform: scale(1.46); opacity: 0; }
   }
   @keyframes zyV268EqBounce {
     0% { height: 3px; }
@@ -8344,19 +8337,19 @@
   }
   @keyframes zyV268DotPulse {
     0%, 100% { transform: scale(0.9); opacity: 0.85; }
-    50% { transform: scale(1.25); opacity: 1; }
+    50% { transform: scale(1.28); opacity: 1; }
   }
 </style>
 
 </head>
 <body class="min-h-screen flex flex-col">
-  <!-- V268: Zyvora Play Yeni Açılış / Yükleme Ekranı -->
+  <!-- V269: Zyvora Play Yeni Açılış / Yükleme Ekranı (Anında Inline Logo + Yükleme Barı) -->
   <div id="zy-boot-splash-v268" role="status" aria-live="polite">
     <div class="zy-splash-logo-stage">
       <span class="zy-splash-ring"></span>
       <span class="zy-splash-ring r2"></span>
       <div class="zy-splash-logo-wrap">
-        <img class="zy-splash-logo-img" src="/zyvora-icon.png" alt="Zyvora Play" onerror="this.onerror=null;this.src='/zyvora-icon-192.png';" />
+        <img class="zy-splash-logo-img" src="data:image/webp;base64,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" alt="Zyvora Play" />
       </div>
     </div>
     <h1 class="zy-splash-title">ZYVORA PLAY</h1>
@@ -8367,7 +8360,7 @@
       </div>
       <div class="zy-splash-meta">
         <span id="zy-splash-status">Sunucuya bağlanılıyor...</span>
-        <span id="zy-splash-pct">%6</span>
+        <span id="zy-splash-pct">%8</span>
       </div>
     </div>
     <p class="zy-splash-foot">Güvenli HD Bağlantı • Zyvora Play</p>
@@ -8379,9 +8372,11 @@
       var statusEl = document.getElementById('zy-splash-status');
       var pctEl = document.getElementById('zy-splash-pct');
       if (!splash || !fill || !statusEl || !pctEl) return;
-      var pct = 6;
+      var pct = 8;
       var finished = false;
+      var pageLoaded = false;
       var startedAt = Date.now();
+      var MIN_SHOW_MS = 1850;
       function setProgress(v) {
         pct = Math.max(pct, Math.min(100, Math.round(v)));
         fill.style.width = pct + '%';
@@ -8404,24 +8399,20 @@
           splash.classList.add('zy-splash-done');
           setTimeout(function () {
             try { splash.style.display = 'none'; } catch (e) {}
-          }, 450);
-        }, 280);
+          }, 480);
+        }, 320);
       }
       var tickTimer = setInterval(function () {
         if (finished) return;
         var elapsed = Date.now() - startedAt;
-        if (pct < 88) {
-          var step = pct < 40 ? 7 : (pct < 72 ? 5 : 2.5);
-          setProgress(Math.min(88, pct + step));
-        }
-        var sockReady = false;
-        try { sockReady = !!(window.socket && window.socket.connected); } catch (e) {}
-        if ((document.readyState === 'complete' && elapsed >= 950) || (sockReady && elapsed >= 750) || elapsed >= 3000) {
+        var target = Math.min(92, Math.round(8 + (elapsed / MIN_SHOW_MS) * 84));
+        if (target > pct) setProgress(target);
+        if ((pageLoaded && elapsed >= MIN_SHOW_MS) || elapsed >= 3200) {
           finishSplash();
         }
-      }, 120);
+      }, 90);
       window.addEventListener('load', function () {
-        setTimeout(finishSplash, 320);
+        pageLoaded = true;
       }, { once: true });
       window.zyFinishBootSplash = finishSplash;
     })();
@@ -23596,6 +23587,12 @@
               showToast(`🔔 ${msg.sender} seni oda sohbetinde etiketledi!`, 'info');
             }
           }
+        } else if (msg.type === 'voice_speaking' && msg.data && msg.data.id) {
+          try {
+            if (window.ZyvoraVoiceSpeakers && (!msg.data.room || normRoom(msg.data.room) === normRoom(currentRoom))) {
+              window.ZyvoraVoiceSpeakers.setNetSpeaker(msg.data.id, msg.data.name || '', !!msg.data.speaking);
+            }
+          } catch {}
         } else if (msg.type === 'voice_chunk' && !isPacketFromMe(msg) && (msg._senderSid ? true : msg.senderId !== profile.id)) {
           if (!lkConnected && !isUserBlocked(msg.senderId) && !isPeerDeafenedByMe(msg.senderId)) playIncomingVoiceChunk(msg.data, msg.mime, msg.senderId);
         } else if (msg.type === 'music_chunk' && !isPacketFromMe(msg) && (msg._senderSid ? true : msg.senderId !== profile.id)) {
@@ -50358,10 +50355,20 @@ ${shareUrl}`;
 
   <script id="zy-v268-voice-speakers-script">
     (function () {
-      var remoteIds = new Set();
+      var lkRemoteIds = new Set();
+      var netSpeakers = new Map(); // id -> { name, expiresAt }
       var localSpeaking = false;
       var localHoldTimer = null;
+      var lastNetSentState = false;
+      var lastNetSentAt = 0;
       var lastRenderedKey = '';
+
+      // Dedicated lightweight local Web Audio AnalyserNode so LiveKit's `analyser = null` never breaks local detection
+      var localCtx = null;
+      var localAnalyser = null;
+      var localSrcStream = null;
+      var localSrcNode = null;
+      var localDataBuf = null;
 
       function normId(id) {
         if (!id) return '';
@@ -50373,21 +50380,120 @@ ${shareUrl}`;
 
       function getMyId() {
         try {
-          if (typeof currentUser !== 'undefined' && currentUser && currentUser.id) return normId(currentUser.id);
-          if (window.currentUser && window.currentUser.id) return normId(window.currentUser.id);
+          if (typeof profile !== 'undefined' && profile && profile.id) return normId(profile.id);
+          if (window.profile && window.profile.id) return normId(window.profile.id);
+        } catch (e) {}
+        try {
+          var selfCard = document.querySelector('#screen-voice [data-self-voice="true"]');
+          if (selfCard && selfCard.dataset.seatPlayerId) return normId(selfCard.dataset.seatPlayerId);
         } catch (e) {}
         return '';
       }
 
+      function getMyName() {
+        try {
+          if (typeof profile !== 'undefined' && profile && profile.name) return String(profile.name).trim();
+          if (window.profile && window.profile.name) return String(window.profile.name).trim();
+        } catch (e) {}
+        return '';
+      }
+
+      function isMicOn() {
+        try { return (typeof micActive !== 'undefined' && !!micActive); } catch (e) { return false; }
+      }
+
+      function ensureLocalAnalyser() {
+        try {
+          if (!isMicOn()) return null;
+          var stream = (typeof micStream !== 'undefined' && micStream) ? micStream : null;
+          if (!stream) return null;
+          var tracks = stream.getAudioTracks ? stream.getAudioTracks() : [];
+          if (!tracks.length || tracks[0].readyState !== 'live') return null;
+          if (localAnalyser && localSrcStream === stream) {
+            if (localCtx && localCtx.state === 'suspended') {
+              try { localCtx.resume(); } catch (e) {}
+            }
+            return localAnalyser;
+          }
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!localCtx) localCtx = new AC();
+          if (localCtx.state === 'suspended') {
+            try { localCtx.resume(); } catch (e) {}
+          }
+          if (localSrcNode) {
+            try { localSrcNode.disconnect(); } catch (e) {}
+          }
+          localSrcStream = stream;
+          localSrcNode = localCtx.createMediaStreamSource(stream);
+          localAnalyser = localCtx.createAnalyser();
+          localAnalyser.fftSize = 256;
+          localAnalyser.smoothingTimeConstant = 0.5;
+          localSrcNode.connect(localAnalyser);
+          localDataBuf = new Uint8Array(localAnalyser.frequencyBinCount);
+          return localAnalyser;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function readLocalAudioSpeaking() {
+        if (!isMicOn()) return false;
+        try {
+          var an = ensureLocalAnalyser();
+          if (an && localDataBuf) {
+            an.getByteTimeDomainData(localDataBuf);
+            var sumSq = 0;
+            for (var i = 0; i < localDataBuf.length; i++) {
+              var v = (localDataBuf[i] - 128) / 128;
+              sumSq += v * v;
+            }
+            var rms = Math.sqrt(sumSq / localDataBuf.length);
+            if (rms > 0.018) return true;
+          }
+        } catch (e) {}
+        try {
+          if (typeof lkConnected !== 'undefined' && lkConnected && typeof lkRoom !== 'undefined' && lkRoom && lkRoom.localParticipant) {
+            var lp = lkRoom.localParticipant;
+            if (lp.isSpeaking || Number(lp.audioLevel || 0) > 0.015) return true;
+          }
+        } catch (e) {}
+        return false;
+      }
+
+      function broadcastLocalSpeaking(state) {
+        var now = Date.now();
+        // Send immediately on state change, or heartbeat every 1.4s while speaking
+        if (state === lastNetSentState && (!state || (now - lastNetSentAt < 1400))) return;
+        lastNetSentState = state;
+        lastNetSentAt = now;
+        try {
+          if (typeof sendNet === 'function' && typeof currentRoom !== 'undefined' && currentRoom) {
+            var myId = getMyId();
+            if (myId) {
+              sendNet('voice_speaking', {
+                room: currentRoom,
+                id: myId,
+                name: getMyName(),
+                speaking: !!state
+              });
+            }
+          }
+        } catch (e) {}
+      }
+
       function getActiveSet() {
+        var now = Date.now();
         var set = new Set();
-        remoteIds.forEach(function (id) { if (id) set.add(id); });
+        lkRemoteIds.forEach(function (id) { if (id) set.add(id); });
+        netSpeakers.forEach(function (info, id) {
+          if (info && info.expiresAt > now) set.add(id);
+          else netSpeakers.delete(id);
+        });
         var myId = getMyId();
-        var micOn = false;
-        try { micOn = (typeof micActive !== 'undefined' && !!micActive); } catch (e) {}
-        if (localSpeaking && micOn && myId) {
+        if (localSpeaking && isMicOn() && myId) {
           set.add(myId);
-        } else if (!micOn && myId) {
+        } else if (!isMicOn() && myId) {
           set.delete(myId);
         }
         return set;
@@ -50395,12 +50501,12 @@ ${shareUrl}`;
 
       function syncDOM() {
         var active = getActiveSet();
-        var voiceScreen = document.getElementById('screen-voice');
-        var micBtn = document.getElementById('btn-mic-toggle');
         var myId = getMyId();
+        var micBtn = document.getElementById('btn-mic-toggle');
         if (micBtn) {
           micBtn.classList.toggle('zy-mic-live-speaking', !!(myId && active.has(myId)));
         }
+        var voiceScreen = document.getElementById('screen-voice');
         if (!voiceScreen) return;
 
         var cards = voiceScreen.querySelectorAll('[data-seat-player-id]');
@@ -50408,7 +50514,8 @@ ${shareUrl}`;
         var seenNames = new Set();
         cards.forEach(function (card) {
           var pid = normId(card.dataset.seatPlayerId || '');
-          var isSpk = !!(pid && active.has(pid));
+          var isSelfCard = card.getAttribute('data-self-voice') === 'true';
+          var isSpk = !!(pid && active.has(pid)) || (isSelfCard && localSpeaking && isMicOn());
           card.classList.toggle('zy-seat-speaking', isSpk);
           if (isSpk) {
             var nm = String(card.dataset.seatPlayerName || '').trim();
@@ -50427,11 +50534,12 @@ ${shareUrl}`;
         var txt = document.getElementById('zy-voice-speaking-text');
         if (!pill || !txt) return;
         var key = speakingNames.join('|');
-        if (key === lastRenderedKey && !pill.classList.contains('zy-pill-hidden') === (speakingNames.length > 0)) {
+        var shouldShow = speakingNames.length > 0;
+        if (key === lastRenderedKey && (!pill.classList.contains('zy-pill-hidden') === shouldShow)) {
           return;
         }
         lastRenderedKey = key;
-        if (speakingNames.length === 0) {
+        if (!shouldShow) {
           pill.classList.add('zy-pill-hidden');
         } else {
           var label = speakingNames.length <= 2
@@ -50442,65 +50550,97 @@ ${shareUrl}`;
         }
       }
 
-      // Lightweight LiveKit remote participant fallback poller (ensures zero missed remote speaker states)
+      function setLocalSpeakingState(isSpk) {
+        if (isSpk && isMicOn()) {
+          if (localHoldTimer) { clearTimeout(localHoldTimer); localHoldTimer = null; }
+          if (!localSpeaking) {
+            localSpeaking = true;
+            syncDOM();
+          }
+          broadcastLocalSpeaking(true);
+        } else {
+          if (!isMicOn()) {
+            if (localHoldTimer) { clearTimeout(localHoldTimer); localHoldTimer = null; }
+            if (localSpeaking || lastNetSentState) {
+              localSpeaking = false;
+              broadcastLocalSpeaking(false);
+              syncDOM();
+            }
+          } else if (localSpeaking && !localHoldTimer) {
+            localHoldTimer = setTimeout(function () {
+              localHoldTimer = null;
+              localSpeaking = false;
+              broadcastLocalSpeaking(false);
+              syncDOM();
+            }, 520);
+          }
+        }
+      }
+
+      // Fast 120ms master sync loop: monitors local Web Audio RMS + LiveKit remoteParticipants + net expirations
       setInterval(function () {
         try {
           var voiceScreen = document.getElementById('screen-voice');
           if (!voiceScreen || voiceScreen.classList.contains('hidden')) return;
+
+          // 1. Local mic RMS detection (works 100% on Android WebView + Chrome + LiveKit)
+          if (isMicOn()) {
+            var localNow = readLocalAudioSpeaking();
+            setLocalSpeakingState(localNow);
+          } else if (localSpeaking || lastNetSentState) {
+            setLocalSpeakingState(false);
+          }
+
+          // 2. LiveKit remoteParticipants backup sync
           if (typeof lkConnected !== 'undefined' && lkConnected && typeof lkRoom !== 'undefined' && lkRoom && lkRoom.remoteParticipants) {
             var polled = new Set();
             lkRoom.remoteParticipants.forEach(function (part) {
-              if (part && (part.isSpeaking || Number(part.audioLevel || 0) > 0.04)) {
+              if (part && (part.isSpeaking || Number(part.audioLevel || 0) > 0.015)) {
                 var pid = normId(part.identity || '');
                 if (pid) polled.add(pid);
               }
             });
-            if (lkRoom.localParticipant && (lkRoom.localParticipant.isSpeaking || Number(lkRoom.localParticipant.audioLevel || 0) > 0.04)) {
-              var lpId = normId(lkRoom.localParticipant.identity || getMyId());
-              if (lpId && typeof micActive !== 'undefined' && micActive) polled.add(lpId);
-            }
-            var changed = polled.size !== remoteIds.size;
+            var changed = polled.size !== lkRemoteIds.size;
             if (!changed) {
-              polled.forEach(function (id) { if (!remoteIds.has(id)) changed = true; });
+              polled.forEach(function (id) { if (!lkRemoteIds.has(id)) changed = true; });
             }
             if (changed) {
-              remoteIds = polled;
-              syncDOM();
+              lkRemoteIds = polled;
             }
           }
+
+          syncDOM();
         } catch (e) {}
-      }, 260);
+      }, 120);
 
       window.ZyvoraVoiceSpeakers = {
         setRemoteSpeakers: function (ids) {
-          remoteIds = new Set((Array.isArray(ids) ? ids : []).map(normId).filter(Boolean));
+          lkRemoteIds = new Set((Array.isArray(ids) ? ids : []).map(normId).filter(Boolean));
+          syncDOM();
+        },
+        setNetSpeaker: function (id, name, speaking) {
+          var pid = normId(id);
+          if (!pid || pid === getMyId()) return;
+          if (speaking) {
+            netSpeakers.set(pid, { name: String(name || '').trim(), expiresAt: Date.now() + 2600 });
+          } else {
+            netSpeakers.delete(pid);
+          }
           syncDOM();
         },
         setLocalSpeaking: function (isSpk) {
-          if (isSpk) {
-            if (localHoldTimer) { clearTimeout(localHoldTimer); localHoldTimer = null; }
-            if (!localSpeaking) {
-              localSpeaking = true;
-              syncDOM();
-            }
-          } else {
-            if (localSpeaking && !localHoldTimer) {
-              localHoldTimer = setTimeout(function () {
-                localHoldTimer = null;
-                localSpeaking = false;
-                syncDOM();
-              }, 420);
-            }
-          }
+          setLocalSpeakingState(!!isSpk);
         },
         isSpeaking: function (pid) {
           var id = normId(pid);
           return !!(id && getActiveSet().has(id));
         },
         clearAll: function () {
-          remoteIds.clear();
+          lkRemoteIds.clear();
+          netSpeakers.clear();
           localSpeaking = false;
           if (localHoldTimer) { clearTimeout(localHoldTimer); localHoldTimer = null; }
+          broadcastLocalSpeaking(false);
           syncDOM();
         },
         sync: syncDOM
