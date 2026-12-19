@@ -8254,23 +8254,37 @@
     transform: scale(1.15);
     transition: transform 0.16s ease, filter 0.16s ease;
   }
-  /* Glowing Emerald-Gold Speaker Name Pill (Overrides max-width:78px so EQ never clips!) */
+  /* V271: ZERO-SHIFT Seat Name Pill — Identical box height/padding/border in silent & speaking states! */
+  #screen-voice .zy-v228-seat-label,
+  #screen-voice .zy-v228-seat-name,
+  body.voice-mobile-immersive #screen-voice .zy-v228-seat-label,
+  body.voice-mobile-immersive #screen-voice .zy-v228-seat-name {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 20px !important;
+    min-height: 20px !important;
+    max-height: 20px !important;
+    line-height: 1 !important;
+    box-sizing: border-box !important;
+    padding: 0 7px !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: 9999px !important;
+    max-width: 108px !important;
+    white-space: nowrap !important;
+    position: relative !important;
+    z-index: 25 !important;
+    transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  /* Speaking State: ONLY color/glow/eq changes — ZERO height/margin/padding change -> 0.0px seat shift! */
   #screen-voice .zy-seat-speaking .zy-v228-seat-label,
   #screen-voice .zy-seat-speaking .zy-v228-seat-name,
   body.voice-mobile-immersive #screen-voice .zy-seat-speaking .zy-v228-seat-label,
   body.voice-mobile-immersive #screen-voice .zy-seat-speaking .zy-v228-seat-name {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    max-width: 120px !important;
-    overflow: visible !important;
     background: linear-gradient(135deg, rgba(6, 78, 59, 0.97), rgba(4, 120, 87, 0.95)) !important;
-    border: 1.5px solid #34d399 !important;
+    border-color: #34d399 !important;
     box-shadow: 0 0 16px rgba(16, 185, 129, 0.78), 0 2px 8px rgba(0, 0, 0, 0.72) !important;
     color: #ffffff !important;
-    padding: 2px 9px !important;
-    border-radius: 9999px !important;
-    position: relative !important;
     z-index: 30 !important;
   }
   #btn-mic-toggle.zy-mic-live-speaking {
@@ -8326,21 +8340,51 @@
       var statusEl = document.getElementById('zy-splash-status');
       var pctEl = document.getElementById('zy-splash-pct');
       if (!splash || !fill || !statusEl || !pctEl) return;
+
       var pct = 8;
       var finished = false;
       var animStarted = false;
       var animStartAt = 0;
-      var tickTimer = null;
-      var DURATION_MS = 2200;
+      var rafId = null;
+      var DURATION_MS = 1900;
 
-      function setProgress(v) {
+      function hasSavedSession() {
+        try {
+          if (localStorage.getItem('zyvora_auth') || localStorage.getItem('auth_token')) return true;
+          for (var i = 0; i < localStorage.length; i++) {
+            var k = String(localStorage.key(i) || '').toLowerCase();
+            if ((k.indexOf('zyvora') !== -1 || k.indexOf('auth') !== -1) && localStorage.getItem(k)) {
+              if (k.indexOf('token') !== -1 || k.indexOf('auth') !== -1 || k.indexOf('email') !== -1 || k.indexOf('session') !== -1) return true;
+            }
+          }
+        } catch (e) {}
+        return false;
+      }
+
+      function isAuthStillFlashing() {
+        try {
+          var m = document.getElementById('modal-auth');
+          if (!m) return false;
+          if (m.classList.contains('hidden')) return false;
+          return hasSavedSession();
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function setProgress(v, customStatus) {
         pct = Math.max(pct, Math.min(100, Math.round(v)));
         fill.style.width = pct + '%';
         pctEl.textContent = '%' + pct;
-        if (pct < 35) statusEl.textContent = 'Sunucuya bağlanılıyor...';
-        else if (pct < 70) statusEl.textContent = 'Profil & odalar yükleniyor...';
-        else if (pct < 98) statusEl.textContent = 'HD ses motoru hazırlanıyor...';
-        else {
+        if (customStatus) {
+          statusEl.textContent = customStatus;
+        } else if (pct < 35) {
+          statusEl.textContent = 'Sunucuya bağlanılıyor...';
+        } else if (pct < 70) {
+          statusEl.textContent = 'Profil & odalar yükleniyor...';
+        } else if (pct < 98) {
+          statusEl.textContent = 'HD ses motoru hazırlanıyor...';
+        } else {
           statusEl.textContent = 'Bağlantı hazır! ✓';
           fill.classList.add('is-ready');
           pctEl.classList.add('is-ready');
@@ -8350,43 +8394,54 @@
       function finishSplash() {
         if (finished) return;
         finished = true;
-        if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
         setProgress(100);
         setTimeout(function () {
           splash.classList.add('zy-splash-done');
           setTimeout(function () {
             try { splash.style.display = 'none'; } catch (e) {}
-          }, 480);
-        }, 360);
+          }, 460);
+        }, 300);
+      }
+
+      function stepFrame() {
+        if (finished) return;
+        var elapsed = Date.now() - animStartAt;
+        var ratio = Math.min(1, elapsed / DURATION_MS);
+        var eased = ratio * ratio * (3 - 2 * ratio);
+        var target = 8 + eased * 88; // smoothly %8 -> %96
+
+        if (elapsed < DURATION_MS) {
+          setProgress(target);
+          rafId = requestAnimationFrame(stepFrame);
+          return;
+        }
+        // Wait up to +2.4s if saved auto-login is still hiding #modal-auth (prevents login screen flash!)
+        if (isAuthStillFlashing() && elapsed < (DURATION_MS + 2400)) {
+          setProgress(96, 'Oturum doğrulanıyor...');
+          rafId = requestAnimationFrame(stepFrame);
+          return;
+        }
+        finishSplash();
       }
 
       function startVisibleAnimation() {
         if (animStarted || finished) return;
         animStarted = true;
-        requestAnimationFrame(function () {
-          requestAnimationFrame(function () {
-            animStartAt = Date.now();
-            tickTimer = setInterval(function () {
-              if (finished) return;
-              var elapsed = Date.now() - animStartAt;
-              var ratio = Math.min(1, elapsed / DURATION_MS);
-              var eased = ratio * ratio * (3 - 2 * ratio);
-              setProgress(8 + eased * 92);
-              if (elapsed >= DURATION_MS) {
-                finishSplash();
-              }
-            }, 60);
-          });
-        });
+        // Wait 80ms after 'load' so main thread finishes initial script execution & animation runs silky-smooth
+        setTimeout(function () {
+          if (finished) return;
+          animStartAt = Date.now();
+          rafId = requestAnimationFrame(stepFrame);
+        }, 80);
       }
 
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', startVisibleAnimation, { once: true });
-      } else {
+      if (document.readyState === 'complete') {
         startVisibleAnimation();
+      } else {
+        window.addEventListener('load', startVisibleAnimation, { once: true });
       }
-      // Hard safety fallback in case DOMContentLoaded is somehow delayed
-      window.addEventListener('load', startVisibleAnimation, { once: true });
+      // Hard safety fallback so splash can NEVER get stuck
       setTimeout(function () { if (!finished) finishSplash(); }, 7500);
       window.zyFinishBootSplash = finishSplash;
     })();
