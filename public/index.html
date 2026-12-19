@@ -8350,12 +8350,10 @@
 
       function hasSavedSession() {
         try {
-          if (localStorage.getItem('zyvora_auth') || localStorage.getItem('auth_token')) return true;
-          for (var i = 0; i < localStorage.length; i++) {
-            var k = String(localStorage.key(i) || '').toLowerCase();
-            if ((k.indexOf('zyvora') !== -1 || k.indexOf('auth') !== -1) && localStorage.getItem(k)) {
-              if (k.indexOf('token') !== -1 || k.indexOf('auth') !== -1 || k.indexOf('email') !== -1 || k.indexOf('session') !== -1) return true;
-            }
+          var keys = ['nerd_auth_session_v41', 'nerd_auth_session', 'nerd_real_profile', 'zyvora_auth_session', 'zyvora_auth_token', 'zyvora_auth', 'auth_token'];
+          for (var j = 0; j < keys.length; j++) {
+            var val = localStorage.getItem(keys[j]);
+            if (val && val !== 'null' && val !== '{}' && val !== '""') return true;
           }
         } catch (e) {}
         return false;
@@ -8363,10 +8361,13 @@
 
       function isAuthStillFlashing() {
         try {
+          if (!hasSavedSession()) return false;
           var m = document.getElementById('modal-auth');
           if (!m) return false;
           if (m.classList.contains('hidden')) return false;
-          return hasSavedSession();
+          var cs = window.getComputedStyle ? window.getComputedStyle(m) : null;
+          if (cs && cs.display === 'none') return false;
+          return true;
         } catch (e) {
           return false;
         }
