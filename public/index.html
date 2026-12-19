@@ -5864,59 +5864,219 @@
 
 
   <style id="v217-staff-panel-css">
-    /* V217: Yeni Yetkili Kontrol Merkezi (1-to-1 Video Tasarımı) */
+    /* V276: ZYVORA COMMAND OS — AAA 3D Obsidian & Liquid-Gold Staff Center */
+    #modal-staff-panel {
+      background: rgba(3, 4, 9, 0.88) !important;
+      backdrop-filter: blur(14px);
+    }
     #modal-staff-panel .sp-shell {
-      background: linear-gradient(180deg, rgba(16, 11, 38, 0.98) 0%, rgba(10, 6, 24, 0.99) 100%);
-      border: 1px solid rgba(168, 85, 247, 0.35);
-      box-shadow: 0 28px 80px rgba(4, 2, 16, 0.92), 0 0 0 1px rgba(255,255,255,0.06) inset;
+      position: relative;
+      background:
+        radial-gradient(ellipse 95% 36% at 50% -6%, rgba(234, 185, 92, 0.16), transparent 62%),
+        radial-gradient(ellipse 60% 28% at 15% 18%, rgba(16, 185, 129, 0.12), transparent 58%),
+        linear-gradient(180deg, rgba(13, 16, 28, 0.98) 0%, rgba(7, 9, 16, 0.99) 100%) !important;
+      border: 1px solid rgba(234, 185, 92, 0.30) !important;
+      border-radius: 28px !important;
+      box-shadow:
+        0 32px 84px rgba(0, 0, 0, 0.92),
+        0 0 0 1px rgba(255, 240, 194, 0.08) inset,
+        0 0 42px rgba(234, 185, 92, 0.09) !important;
+      overflow: hidden !important;
     }
-    #modal-staff-panel .sp-tab-btn {
-      padding: 8px 4px;
-      border-radius: 11px;
-      font-size: 11px;
-      font-weight: 800;
-      color: #94a3b8;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      transition: all .18s ease;
-      cursor: pointer;
+    #modal-staff-panel .sp-shell::before {
+      content: '';
+      position: absolute; top: 0; left: 10%; right: 10%; height: 2px; z-index: 30;
+      background: linear-gradient(90deg, transparent, #eab95c, #6ee7b7, #eab95c, transparent);
+      pointer-events: none;
     }
-    #modal-staff-panel .sp-tab-btn:hover { color: #e2e8f0; }
-    #modal-staff-panel .sp-tab-btn.active {
-      background: linear-gradient(135deg, #6d5dfc 0%, #8b5cf6 60%, #a855f7 100%);
-      color: #fff;
-      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.5);
+
+    /* 3D Hero Header */
+    #modal-staff-panel .zy-sp-hero {
+      position: relative;
+      padding: 14px 14px 11px 14px;
+      background:
+        radial-gradient(circle at 14% 40%, rgba(16, 185, 129, 0.16), transparent 48%),
+        radial-gradient(circle at 86% 18%, rgba(234, 185, 92, 0.18), transparent 52%),
+        linear-gradient(180deg, rgba(22, 27, 46, 0.88) 0%, rgba(11, 14, 24, 0.72) 100%);
+      border-bottom: 1px solid rgba(234, 185, 92, 0.18);
+      flex-shrink: 0;
     }
+    #modal-staff-panel .zy-sp-crest-wrap {
+      position: relative; width: 48px; height: 48px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #modal-staff-panel .zy-sp-crest-aura {
+      position: absolute; inset: -4px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(16,185,129,0.34), rgba(234,185,92,0.18) 52%, transparent 72%);
+      animation: zySpBreathe 2.8s ease-in-out infinite;
+    }
+    @keyframes zySpBreathe {
+      0%, 100% { transform: scale(0.95); opacity: 0.78; }
+      50% { transform: scale(1.1); opacity: 1; }
+    }
+    #modal-staff-panel .zy-sp-crest-img {
+      position: relative; z-index: 2; width: 46px; height: 46px; object-fit: contain;
+      filter: drop-shadow(0 5px 12px rgba(0,0,0,0.75)) drop-shadow(0 0 8px rgba(234,185,92,0.32));
+    }
+    #modal-staff-panel .zy-sp-title {
+      background: linear-gradient(90deg, #ffffff 0%, #fff0c2 58%, #eab95c 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    /* Live Telemetry Strip */
+    #modal-staff-panel .zy-sp-tele-grid {
+      margin-top: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    }
+    #modal-staff-panel .zy-sp-tele-box {
+      padding: 6px 8px; border-radius: 12px;
+      background: rgba(5, 7, 14, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    /* Fixed Compact Quick Switches & Target Dossier (ZERO overflow / ZERO truncation) */
+    #modal-staff-panel .zy-sp-sw-card {
+      padding: 8px 9px; border-radius: 15px;
+      background: linear-gradient(160deg, rgba(22, 27, 46, 0.88), rgba(11, 14, 24, 0.94));
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      min-width: 0;
+    }
+    #modal-staff-panel .zy-sp-sw-card.gold-sw {
+      border-color: rgba(234, 185, 92, 0.28);
+      background: linear-gradient(160deg, rgba(38, 30, 18, 0.82), rgba(14, 12, 18, 0.94));
+    }
+    #modal-staff-panel .zy-sp-seg-track {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      padding: 3px; border-radius: 10px;
+      background: rgba(4, 6, 12, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    #modal-staff-panel .zy-sp-seg-track button {
+      height: 26px !important; padding: 0 4px !important; border-radius: 8px !important;
+      font-size: 10px !important; font-weight: 800 !important;
+      white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Target Dossier Card */
+    #modal-staff-panel .zy-sp-dossier {
+      padding: 9px 10px; border-radius: 16px;
+      background:
+        radial-gradient(circle at 92% 8%, rgba(234, 185, 92, 0.14), transparent 52%),
+        linear-gradient(160deg, rgba(20, 25, 42, 0.92), rgba(10, 13, 22, 0.96));
+      border: 1px solid rgba(234, 185, 92, 0.26);
+      box-shadow: inset 0 1px 0 rgba(255, 240, 194, 0.12);
+    }
+    #modal-staff-panel #staff-target-id {
+      min-width: 0 !important;
+      background: rgba(4, 6, 12, 0.88) !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      border-radius: 11px !important;
+      height: 36px !important;
+    }
+    #modal-staff-panel #btn-staff-fill-self {
+      height: 36px !important; flex-shrink: 0 !important;
+      background: linear-gradient(180deg, rgba(234,185,92,0.24), rgba(156,107,28,0.16)) !important;
+      border: 1px solid rgba(234,185,92,0.50) !important;
+      color: #fff0c2 !important;
+      border-radius: 11px !important;
+    }
+
+    /* Scrollable Body with bottom clearance for Floating Glass Dock */
+    #modal-staff-panel .zy-sp-scroll-area {
+      padding-bottom: 84px !important;
+      overflow-x: hidden !important;
+    }
+
+    /* AAA Luxury Cards inside Panes */
     #modal-staff-panel .sp-card {
-      background: linear-gradient(180deg, rgba(24, 18, 54, 0.92) 0%, rgba(16, 12, 38, 0.96) 100%);
-      border: 1px solid rgba(139, 92, 246, 0.24);
-      border-radius: 18px;
-      padding: 12px 13px;
+      background: linear-gradient(165deg, rgba(20, 25, 42, 0.90) 0%, rgba(10, 13, 22, 0.96) 100%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.09) !important;
+      border-radius: 18px !important;
+      padding: 13px !important;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
     }
-    #modal-staff-panel .sp-card.gold { border-color: rgba(251, 191, 36, 0.38); }
+    #modal-staff-panel .sp-card.gold {
+      border-color: rgba(234, 185, 92, 0.32) !important;
+    }
     #modal-staff-panel .sp-card.danger {
-      border-color: rgba(244, 63, 94, 0.38);
-      background: linear-gradient(180deg, rgba(42, 14, 34, 0.85), rgba(22, 10, 26, 0.95));
+      border-color: rgba(244, 63, 94, 0.34) !important;
+      background: linear-gradient(165deg, rgba(38, 14, 28, 0.86), rgba(16, 8, 18, 0.96)) !important;
+    }
+    #modal-staff-panel .sp-card input,
+    #modal-staff-panel .sp-card select {
+      background: rgba(4, 6, 12, 0.88) !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
+      border-radius: 12px !important;
     }
     #modal-staff-panel .sp-reason-chip {
-      padding: 5px 6px;
-      border-radius: 9px;
-      text-align: center;
-      background: rgba(139, 92, 246, 0.14);
-      border: 1px solid rgba(139, 92, 246, 0.28);
-      font-size: 10px;
-      font-weight: 800;
-      color: #ddd6fe;
-      transition: all .15s ease;
-      cursor: pointer;
+      padding: 6px 6px; border-radius: 10px; text-align: center;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      font-size: 10px; font-weight: 800; color: #cbd5e1;
+      transition: all .18s ease; cursor: pointer;
     }
-    #modal-staff-panel .sp-reason-chip:hover,
-    #modal-staff-panel .sp-reason-chip.active {
-      background: rgba(245, 158, 11, 0.28);
-      border-color: #fbbf24;
-      color: #fef3c7;
+    #modal-staff-panel .sp-reason-chip.active,
+    #modal-staff-panel .sp-reason-chip:hover {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: rgba(251, 113, 133, 0.55);
+      color: #ffe4e6;
+    }
+
+    /* Floating Frosted-Glass Bottom Navigation Dock */
+    #modal-staff-panel .zy-sp-float-dock {
+      position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 35;
+      height: 58px; padding: 5px; border-radius: 20px;
+      background: rgba(10, 13, 23, 0.90);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(234, 185, 92, 0.30);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.80), inset 0 1px 0 rgba(255, 240, 194, 0.16);
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+    }
+    #modal-staff-panel .sp-tab-btn {
+      padding: 4px 2px !important;
+      border-radius: 14px !important;
+      border: 1px solid transparent !important;
+      background: transparent !important;
+      font-size: 10px !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.015em;
+      color: #94a3b8 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 3px !important;
+      transition: all .22s cubic-bezier(.22,1,.36,1) !important;
+      cursor: pointer;
+      box-shadow: none !important;
+    }
+    #modal-staff-panel .sp-tab-btn:hover { color: #e2e8f0 !important; }
+    #modal-staff-panel .sp-tab-btn.active {
+      background: linear-gradient(180deg, rgba(234,185,92,0.24), rgba(156,107,28,0.14)) !important;
+      border-color: rgba(234,185,92,0.55) !important;
+      color: #fff0c2 !important;
+      box-shadow: 0 4px 16px rgba(234,185,92,0.22), inset 0 1px 0 rgba(255,240,194,0.28) !important;
+    }
+    #modal-staff-panel .sp-tab-btn[data-sp-tab="mod"].active {
+      background: linear-gradient(180deg, rgba(244,63,94,0.26), rgba(159,18,57,0.14)) !important;
+      border-color: rgba(251,113,133,0.55) !important;
+      color: #ffe4e6 !important;
+      box-shadow: 0 4px 16px rgba(244,63,94,0.24), inset 0 1px 0 rgba(254,205,211,0.25) !important;
+    }
+    #modal-staff-panel .sp-tab-btn[data-sp-tab="rooms"].active {
+      background: linear-gradient(180deg, rgba(56,189,248,0.24), rgba(2,132,199,0.14)) !important;
+      border-color: rgba(125,211,252,0.55) !important;
+      color: #e0f2fe !important;
+      box-shadow: 0 4px 16px rgba(56,189,248,0.22), inset 0 1px 0 rgba(186,230,253,0.25) !important;
+    }
+    #modal-staff-panel .sp-tab-btn[data-sp-tab="quick"].active {
+      background: linear-gradient(180deg, rgba(16,185,129,0.24), rgba(5,150,105,0.14)) !important;
+      border-color: rgba(110,231,183,0.55) !important;
+      color: #d1fae5 !important;
+      box-shadow: 0 4px 16px rgba(16,185,129,0.22), inset 0 1px 0 rgba(167,243,208,0.25) !important;
     }
   </style>
 
@@ -13524,78 +13684,99 @@
 
   <!-- MODAL: YETKİLİ PANEL (Sadece AZ-1 ve AZ-2 yetkili hesaplarına otomatik açılır!) -->
   <div id="modal-staff-panel" class="fixed inset-0 z-[92] hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
-    <div class="sp-shell rounded-3xl max-w-xl w-full flex flex-col max-h-[92dvh] overflow-hidden">
-      <!-- Sabit Üst Başlık -->
-      <div class="px-4 py-3 flex items-center justify-between gap-2 border-b border-violet-500/20 bg-[#120c2a]/95 shrink-0">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-amber-500 flex items-center justify-center text-lg shadow-[0_4px_16px_rgba(168,85,247,0.45)] shrink-0">🛡️</span>
-          <div class="min-w-0">
-            <h3 class="text-sm sm:text-base font-black text-white truncate">Yetkili Kontrol Merkezi</h3>
-            <p class="text-[10px] font-bold text-violet-300 flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
-              <span>Kurucu Modu • Hızlı Yönetim</span>
-            </p>
+    <div class="sp-shell rounded-3xl max-w-xl w-full flex flex-col max-h-[93dvh] overflow-hidden">
+      <!-- V276: 3B Hero Command Banner & Canlı Telemetri -->
+      <div class="zy-sp-hero">
+        <div class="flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="zy-sp-crest-wrap">
+              <div class="zy-sp-crest-aura"></div>
+              <img class="zy-sp-crest-img" src="/assets/zy_cache/zyvora_founder_crest_3d.webp" alt="Zyvora Command" />
+            </div>
+            <div class="min-w-0">
+              <div class="text-[9px] font-black tracking-[0.16em] uppercase text-amber-300/90">ZYVORA COMMAND OS</div>
+              <h3 class="zy-sp-title text-base sm:text-lg font-black leading-tight truncate">Yetkili Kontrol Merkezi</h3>
+              <p class="text-[10px] font-bold text-emerald-300/95 flex items-center gap-1.5 mt-0.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+                <span id="zy-sp-founder-id-label">Kurucu Oturumu Doğrulandı</span>
+              </p>
+            </div>
+          </div>
+          <button id="btn-close-staff-panel" type="button" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-200 flex items-center justify-center transition shrink-0 cursor-pointer" aria-label="Kapat">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <div class="zy-sp-tele-grid">
+          <div class="zy-sp-tele-box">
+            <div id="zy-sp-tele-online" class="text-xs sm:text-sm font-black text-emerald-300 tabular-nums">—</div>
+            <div class="text-[9px] font-bold text-slate-400 truncate">Çevrimiçi Oyuncu</div>
+          </div>
+          <div class="zy-sp-tele-box">
+            <div id="zy-sp-tele-rooms" class="text-xs sm:text-sm font-black text-amber-200 tabular-nums">—</div>
+            <div class="text-[9px] font-bold text-slate-400 truncate">Aktif Oda</div>
+          </div>
+          <div class="zy-sp-tele-box">
+            <div class="text-xs sm:text-sm font-black text-sky-300 truncate">KODSUZ</div>
+            <div class="text-[9px] font-bold text-slate-400 truncate">Oturum Korumalı</div>
           </div>
         </div>
-        <button id="btn-close-staff-panel" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-black flex items-center justify-center transition cursor-pointer shrink-0">✕</button>
       </div>
 
-      <!-- Sabit Hızlı Anahtarlar: Görünmezlik & Altın Kurucu -->
-      <div class="px-3.5 pt-2.5 pb-2 grid grid-cols-2 gap-2 bg-[#0e0922]/90 shrink-0">
-        <div class="rounded-2xl p-2.5 bg-[#191338]/90 border border-violet-400/30 space-y-1.5">
+      <!-- V276: Sabit Hızlı Anahtarlar (Sıfır Kesilme) -->
+      <div class="px-3.5 pt-2.5 pb-1.5 grid grid-cols-2 gap-2 shrink-0">
+        <div class="zy-sp-sw-card space-y-1.5">
           <div class="flex items-center justify-between gap-1">
-            <span class="text-[11px] font-black text-indigo-200 truncate">👻 Görünmezlik</span>
-            <span id="staff-panel-vis-pill" class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[9px] font-black shrink-0">👁️ Görünür</span>
+            <span class="text-[10.5px] font-black text-slate-100 flex items-center gap-1 whitespace-nowrap">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2.2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              Görünmezlik
+            </span>
+            <span id="staff-panel-vis-pill" class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[8.5px] font-black shrink-0">Görünür</span>
           </div>
-          <div class="flex gap-1">
-            <button type="button" id="btn-staff-invisible-on" class="flex-1 py-1 rounded-lg bg-indigo-600/45 hover:bg-indigo-500/65 border border-indigo-400/50 text-indigo-100 text-[10px] font-black transition cursor-pointer">Aç</button>
-            <button type="button" id="btn-staff-invisible-off" class="flex-1 py-1 rounded-lg bg-white/10 hover:bg-emerald-500/30 border border-white/15 text-slate-200 text-[10px] font-bold transition cursor-pointer">Kapat</button>
+          <div class="zy-sp-seg-track">
+            <button type="button" id="btn-staff-invisible-on" class="bg-indigo-600/40 hover:bg-indigo-500/60 border border-indigo-400/45 text-indigo-100 transition cursor-pointer">Gizlen</button>
+            <button type="button" id="btn-staff-invisible-off" class="bg-white/10 hover:bg-emerald-500/30 border border-white/15 text-slate-200 transition cursor-pointer">Görünür</button>
           </div>
         </div>
 
-        <div class="rounded-2xl p-2.5 bg-gradient-to-r from-amber-950/45 to-[#1b1236] border border-amber-400/40 space-y-1.5">
+        <div class="zy-sp-sw-card gold-sw space-y-1.5">
           <div class="flex items-center justify-between gap-1">
-            <span class="text-[11px] font-black text-amber-200 truncate">👑 Altın Kurucu</span>
-            <span id="staff-founder-pill" class="px-1.5 py-0.5 rounded-full bg-slate-800 border border-white/15 text-slate-300 text-[9px] font-black shrink-0">Pasif</span>
+            <span class="text-[10.5px] font-black text-amber-100 flex items-center gap-1 whitespace-nowrap">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="#eab95c"><path d="M4 17h16l1-9-5 3-4-6-4 6-5-3 1 9z"/></svg>
+              Altın Kurucu
+            </span>
+            <span id="staff-founder-pill" class="px-1.5 py-0.5 rounded-full bg-slate-800 border border-white/15 text-slate-300 text-[8.5px] font-black shrink-0">Pasif</span>
           </div>
-          <div class="flex gap-1">
-            <button type="button" id="btn-staff-founder-on" class="flex-1 py-1 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-400 hover:brightness-110 text-slate-950 text-[10px] font-black transition cursor-pointer">Aktif</button>
-            <button type="button" id="btn-staff-founder-off" class="flex-1 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-[10px] font-bold transition cursor-pointer">Gizle</button>
+          <div class="zy-sp-seg-track">
+            <button type="button" id="btn-staff-founder-on" class="bg-gradient-to-r from-amber-500 to-yellow-400 hover:brightness-110 text-slate-950 transition cursor-pointer">Aktif Et</button>
+            <button type="button" id="btn-staff-founder-off" class="bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 transition cursor-pointer">Gizle</button>
           </div>
         </div>
       </div>
 
-      <!-- Sabit Hedef Oyuncu Seçici -->
-      <div class="mx-3.5 mb-2 p-2.5 rounded-2xl bg-gradient-to-br from-[#1e1642]/95 to-[#130e2e]/95 border border-violet-400/35 space-y-2 shrink-0">
-        <div class="flex items-center gap-1.5">
-          <input id="staff-target-id" type="text" placeholder="🎯 Hedef Oyuncu ID (Örn: AZ-12345)" class="flex-1 h-8 bg-[#0a061a]/90 border border-violet-400/35 rounded-xl px-2.5 text-xs font-mono uppercase text-white placeholder-slate-400 focus:outline-none focus:border-amber-300" />
-          <button type="button" id="btn-staff-fill-self" class="h-8 px-3 rounded-xl bg-violet-600/35 hover:bg-violet-500/55 border border-violet-400/45 text-violet-100 text-[11px] font-black shrink-0 cursor-pointer transition">Kendim</button>
+      <!-- V276: Holografik Hedef Oyuncu Kartı (Sıfır Taşma) -->
+      <div class="mx-3.5 mb-1 zy-sp-dossier space-y-2 shrink-0">
+        <div class="flex items-center gap-1.5 w-full">
+          <input id="staff-target-id" type="text" placeholder="Hedef Oyuncu ID (Örn: AZ-10005)" class="flex-1 min-w-0 px-3 text-xs font-mono uppercase text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400/60" />
+          <button type="button" id="btn-staff-fill-self" class="px-3 text-[11px] font-black transition shrink-0 cursor-pointer">Kendim</button>
         </div>
-        <div id="staff-target-preview" class="hidden rounded-xl px-2.5 py-1.5 bg-[#120b2c] border border-emerald-400/35 flex flex-wrap items-center justify-between gap-1.5 text-xs">
-          <div class="flex items-center gap-2 min-w-0">
-            <span id="staff-preview-avatar" class="w-6 h-6 rounded-lg bg-violet-500/25 flex items-center justify-center text-xs shrink-0">🦁</span>
+        <div id="staff-target-preview" class="hidden rounded-xl px-2.5 py-2 bg-[#080b16]/90 border border-emerald-400/35 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="staff-preview-avatar" class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-sm shrink-0">🐺</span>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span id="staff-preview-id-name" class="text-[11px] font-black text-white truncate">AZ-1 — Oyuncu</span>
-                <span id="staff-preview-status" class="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">🟢 Çevrimiçi</span>
+                <span id="staff-preview-id-name" class="text-[11.5px] font-black text-white truncate">AZ-1 — Oyuncu</span>
+                <span id="staff-preview-status" class="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">● Çevrimiçi</span>
               </div>
-              <p id="staff-preview-stats" class="text-[9.5px] text-amber-200/90 font-semibold">💎 0 • 🪙 0 • ⭐ 0 XP • VIP 0</p>
+              <p id="staff-preview-stats" class="text-[10px] text-amber-200/90 font-bold mt-0.5">💎 0 • 🪙 0 • ⭐ 0 XP • VIP 0</p>
             </div>
           </div>
         </div>
         <div id="staff-online-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
       </div>
 
-      <!-- 4 Temiz Sekme Çubuğu -->
-      <div class="mx-3.5 mb-2 p-1 rounded-2xl bg-[#100c26] border border-violet-500/25 grid grid-cols-4 gap-1 shrink-0">
-        <button type="button" data-sp-tab="rewards" class="sp-tab-btn active">💎 Ödüller</button>
-        <button type="button" data-sp-tab="mod" class="sp-tab-btn">🛡️ Ceza</button>
-        <button type="button" data-sp-tab="rooms" class="sp-tab-btn">🎙️ Odalar</button>
-        <button type="button" data-sp-tab="quick" class="sp-tab-btn">⚡ Hızlı</button>
-      </div>
-
       <!-- Kaydırılabilir Sekme İçeriği -->
-      <div class="flex-1 overflow-y-auto custom-scroll px-3.5 pb-4 space-y-2.5">
+      <div class="zy-sp-scroll-area flex-1 overflow-y-auto custom-scroll px-3.5 pt-2.5 space-y-2.5">
 
         <!-- SEKME 1: ÖDÜLLER -->
         <div data-sp-pane="rewards" class="sp-pane space-y-2.5">
@@ -13903,6 +14084,26 @@
           </div>
         </div>
 
+      </div>
+    
+      <!-- V276: Yüzen Buzlu Cam Alt Navigasyon Dock'u -->
+      <div class="zy-sp-float-dock">
+        <button type="button" data-sp-tab="rewards" class="sp-tab-btn active">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M6 3h12l4 6-10 12L2 9l4-6z"/></svg>
+          <span>Ödüller</span>
+        </button>
+        <button type="button" data-sp-tab="mod" class="sp-tab-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 3l7 3v6c0 5-3.2 8.2-7 9-3.8-.8-7-4-7-9V6l7-3z"/></svg>
+          <span>Ceza</span>
+        </button>
+        <button type="button" data-sp-tab="rooms" class="sp-tab-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/></svg>
+          <span>Odalar</span>
+        </button>
+        <button type="button" data-sp-tab="quick" class="sp-tab-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>Sistem</span>
+        </button>
       </div>
     </div>
   </div>
@@ -49838,6 +50039,32 @@ ${shareUrl}`;
       const dangerBtn = document.getElementById('btn-sp-toggle-danger');
       const dangerBody = document.getElementById('sp-danger-body');
       const dangerArrow = document.getElementById('sp-danger-arrow');
+      function syncCommandOsTelemetry() {
+        try {
+          const onEl = document.getElementById('zy-sp-tele-online');
+          const rmEl = document.getElementById('zy-sp-tele-rooms');
+          const fidEl = document.getElementById('zy-sp-founder-id-label');
+          if (onEl) {
+            const cnt = (typeof onlinePlayers !== 'undefined' && onlinePlayers && typeof onlinePlayers.size === 'number')
+              ? Math.max(1, onlinePlayers.size) : 1;
+            onEl.textContent = String(cnt);
+          }
+          if (rmEl) {
+            const rList = document.getElementById('staff-rooms-list');
+            const rc = rList ? rList.children.length : 0;
+            rmEl.textContent = rc > 0 ? String(rc) : 'Canlı';
+          }
+          if (fidEl && typeof profile !== 'undefined' && profile && profile.id) {
+            fidEl.textContent = String(profile.id).toUpperCase() + ' • Kurucu Oturumu';
+          }
+        } catch {}
+      }
+      setInterval(() => {
+        if (!panel.classList.contains('hidden')) syncCommandOsTelemetry();
+      }, 2500);
+      new MutationObserver(() => {
+        if (!panel.classList.contains('hidden')) syncCommandOsTelemetry();
+      }).observe(panel, { attributes: true, attributeFilter: ['class'] });
       if (dangerBtn && dangerBody) {
         dangerBtn.addEventListener('click', () => {
           const isHidden = dangerBody.classList.toggle('hidden');
