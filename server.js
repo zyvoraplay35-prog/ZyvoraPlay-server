@@ -633,17 +633,11 @@ async function verifyAuthorizedStaffHttp(req, body) {
   try {
     let parsed = null;
     try { parsed = new URL(req.url || '/', `http://localhost:${PORT}`); } catch {}
-    const hCode = String((req.headers && req.headers['x-zyvora-staff-code']) || '').trim();
-    const bCode = body && typeof body === 'object' ? String(body.staffCode || body.code || '').trim() : '';
-    const qCode = parsed ? String(parsed.searchParams.get('code') || '').trim() : '';
-    const code = hCode || bCode || qCode;
-    if (code !== STAFF_PANEL_SECRET_CODE) return { ok: false, error: 'Sadece yetkililer erişebilir.' };
-
     const hTok = String((req.headers && (req.headers['x-zyvora-token'] || req.headers['authorization'])) || '').replace(/^Bearer\s+/i, '').trim();
     const bTok = body && typeof body === 'object' ? String(body.token || '').trim() : '';
     const qTok = parsed ? String(parsed.searchParams.get('token') || '').trim() : '';
     const tok = hTok || bTok || qTok;
-    if (!tok) return { ok: false, error: 'Yetkili oturumu doğrulanamadı.' };
+    if (!tok) return { ok: false, error: 'Yetkili oturumu doğrulanamadı. Lütfen yeniden giriş yapın.' };
 
     const user = await storeGetUserByToken(tok);
     const pid = user && user.profile ? String(user.profile.id || '').trim().toUpperCase() : '';
@@ -903,12 +897,8 @@ async function handleStaffToolsApi(req, res, pathname) {
   }
 
   if (req.method === 'GET' && cleanPath === '/api/staff/assistants') {
-    let parsed;
-    try { parsed = new URL(req.url, `http://localhost:${PORT}`); } catch { parsed = null; }
-    const code = parsed ? String(parsed.searchParams.get('code') || '').trim() : '';
-    if (code !== STAFF_PANEL_SECRET_CODE) {
-      return sendJson(res, 403, { ok: false, error: 'Sadece yetkililer erişebilir.' });
-    }
+    const authAsst = await verifyAuthorizedStaffHttp(req, null);
+    if (!authAsst.ok) return sendJson(res, 403, { ok: false, error: authAsst.error });
     const map = new Map();
     const aDb = loadAssistantsDb();
     Object.values(aDb.list || {}).forEach((item) => {
@@ -991,10 +981,9 @@ async function handleStaffToolsApi(req, res, pathname) {
   try { body = await readJsonBody(req, 128 * 1024); } catch { return sendJson(res, 400, { ok: false, error: 'Geçersiz istek.' }); }
 
   if (cleanPath === '/api/staff/activate') {
-    if (String(body.staffCode || '').trim() !== STAFF_PANEL_SECRET_CODE || !isAllowedStaffPanelIdServer(body.playerId)) {
-      return sendJson(res, 403, { ok: false, error: 'Yetkili panel yalnızca AZ-1 ve AZ-2 hesapları için aktiftir.' });
-    }
-    const payload = recordStaffActivation(body, '', Boolean(body.liveOnly));
+    const authAct = await verifyAuthorizedStaffHttp(req, body);
+    if (!authAct.ok) return sendJson(res, 403, { ok: false, error: authAct.error });
+    const payload = recordStaffActivation({ ...body, playerId: authAct.playerId }, '', Boolean(body.liveOnly));
     return sendJson(res, 200, { ok: true, ...payload });
   }
   if (cleanPath === '/api/staff/deactivate') {
@@ -1002,16 +991,14 @@ async function handleStaffToolsApi(req, res, pathname) {
     return sendJson(res, 200, { ok: true });
   }
   if (cleanPath === '/api/staff/delete-account') {
-    if (String(body.staffCode || '').trim() !== STAFF_PANEL_SECRET_CODE) {
-      return sendJson(res, 403, { ok: false, error: 'Hesap silme yetkisi yalnızca yetkililere aittir.' });
-    }
+    const authDel = await verifyAuthorizedStaffHttp(req, body);
+    if (!authDel.ok) return sendJson(res, 403, { ok: false, error: authDel.error });
     const result = await permanentlyDeletePlayerAccountById(body.targetId);
     return sendJson(res, result.ok ? 200 : 400, result);
   }
   if (cleanPath === '/api/staff/adjust-balance') {
-    if (String(body.staffCode || '').trim() !== STAFF_PANEL_SECRET_CODE) {
-      return sendJson(res, 403, { ok: false, error: 'Bu işlem yalnızca yetkililere aittir.' });
-    }
+    const authAdj = await verifyAuthorizedStaffHttp(req, body);
+    if (!authAdj.ok) return sendJson(res, 403, { ok: false, error: authAdj.error });
     const targetId = formatAzPlayerId(body.targetId);
     const action = String(body.action || '').trim();
     const amount = Math.max(0, Math.floor(Number(body.amount) || 0));
@@ -5557,7 +5544,7 @@ const activeDamaStates = new Map();
       try {
         const _uReg = onlineUsers.get(socket.id);
         const _pidCheck = (_uReg && _uReg.id) || (d && (d._senderId || d.byId || d.staffId || d.senderId || d.playerId)) || '';
-        if (d && d.staffCode === STAFF_PANEL_SECRET_CODE && isAllowedStaffPanelIdServer(_pidCheck)) return true;
+        if (_uReg && isAllowedStaffPanelIdServer(_uReg.id)) return true;
         const u = onlineUsers.get(socket.id);
         if (u && u.founderBadgeActive) return true;
         const pid = normId((u && u.id) || (d && (d._senderId || d.byId || d.staffId || d.senderId)) || '');
@@ -5889,12 +5876,21 @@ const activeDamaStates = new Map();
     socket.on('webrtc-offer', ({ to, offer }) => io.to(to).emit('webrtc-offer', { from: socket.id, offer }));
     socket.on('webrtc-answer', ({ to, answer }) => io.to(to).emit('webrtc-answer', { from: socket.id, answer }));
     socket.on('webrtc-ice', ({ to, candidate }) => io.to(to).emit('webrtc-ice', { from: socket.id, candidate }));
-    socket.on('staff_activate', (d) => {
-      if (!d || d.staffCode !== STAFF_PANEL_SECRET_CODE) return;
-      const u = onlineUsers.get(socket.id);
-      const pid = (u && u.id) || d.playerId || '';
+    socket.on('staff_activate', async (d) => {
+      if (!d) return;
+      let pid = '';
+      if (d.token) {
+        try {
+          const usr = await storeGetUserByToken(String(d.token).trim());
+          if (usr && usr.profile && usr.profile.id) pid = String(usr.profile.id).trim().toUpperCase();
+        } catch {}
+      }
+      if (!pid) {
+        const u = onlineUsers.get(socket.id);
+        if (u && u.id) pid = String(u.id).trim().toUpperCase();
+      }
       if (!isAllowedStaffPanelIdServer(pid)) return;
-      recordStaffActivation(d, socket.id, Boolean(d.liveOnly));
+      recordStaffActivation({ ...d, playerId: pid }, socket.id, Boolean(d.liveOnly));
     });
     socket.on('staff_deactivate', (d) => {
       recordStaffDeactivation(d && d.playerId ? d.playerId : '', socket.id);
