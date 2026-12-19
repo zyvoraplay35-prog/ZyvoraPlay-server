@@ -5934,6 +5934,79 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
 
+    /* V277: Ana ekrandaki gereksiz yetkili görünmezlik şeridini kaldır */
+    #staff-visibility-banner { display: none !important; }
+
+    /* V277: 1-to-1 Video Tasarımı — Donanım Tipi Kaydırmalı Anahtar Kartları */
+    #modal-staff-panel .zy-cmd-tile {
+      padding: 11px 12px;
+      border-radius: 18px;
+      background: linear-gradient(160deg, rgba(22, 27, 46, 0.88), rgba(11, 14, 24, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.28s cubic-bezier(.22, 1, .36, 1);
+      text-align: left;
+    }
+    #modal-staff-panel .zy-cmd-tile:active { transform: scale(0.97); }
+    #modal-staff-panel .zy-cmd-tile.lit-indigo {
+      background: radial-gradient(circle at 82% 8%, rgba(99, 102, 241, 0.30), transparent 65%), linear-gradient(160deg, rgba(28, 32, 64, 0.94), rgba(12, 15, 32, 0.97));
+      border-color: rgba(129, 140, 248, 0.58);
+      box-shadow: 0 10px 28px rgba(99, 102, 241, 0.25), inset 0 1px 0 rgba(199, 210, 254, 0.24);
+    }
+    #modal-staff-panel .zy-cmd-tile.lit-gold {
+      background: radial-gradient(circle at 82% 8%, rgba(234, 185, 92, 0.30), transparent 65%), linear-gradient(160deg, rgba(44, 34, 16, 0.94), rgba(16, 13, 9, 0.97));
+      border-color: rgba(234, 185, 92, 0.62);
+      box-shadow: 0 10px 28px rgba(234, 185, 92, 0.25), inset 0 1px 0 rgba(255, 240, 194, 0.26);
+    }
+    #modal-staff-panel .zy-ct-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    #modal-staff-panel .zy-ct-ico {
+      width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      display: flex; align-items: center; justify-content: center;
+    }
+    #modal-staff-panel .zy-ct-title {
+      font-size: 12px; font-weight: 800; color: #ffffff; line-height: 1.2;
+    }
+    #modal-staff-panel .zy-ct-sub {
+      font-size: 9.5px; font-weight: 700; color: #94a3b8; margin-top: 2px; line-height: 1.2;
+    }
+    #modal-staff-panel .zy-cmd-tile.lit-indigo .zy-ct-sub { color: #c7d2fe; }
+    #modal-staff-panel .zy-cmd-tile.lit-gold .zy-ct-sub { color: #fde68a; }
+    #modal-staff-panel .zy-sw {
+      width: 40px; height: 22px; border-radius: 999px; padding: 2px; flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      transition: all 0.25s ease;
+    }
+    #modal-staff-panel .zy-sw-k {
+      width: 16px; height: 16px; border-radius: 50%;
+      background: #94a3b8;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+      transition: transform 0.25s cubic-bezier(.22, 1, .36, 1), background 0.25s ease;
+    }
+    #modal-staff-panel .zy-cmd-tile.lit-indigo .zy-sw {
+      background: linear-gradient(90deg, #6366f1, #818cf8);
+      border-color: rgba(199, 210, 254, 0.65);
+    }
+    #modal-staff-panel .zy-cmd-tile.lit-indigo .zy-sw-k {
+      transform: translateX(18px); background: #ffffff;
+    }
+    #modal-staff-panel .zy-cmd-tile.lit-gold .zy-sw {
+      background: linear-gradient(90deg, #c7902a, #fde68a);
+      border-color: rgba(255, 240, 194, 0.85);
+    }
+    #modal-staff-panel .zy-cmd-tile.lit-gold .zy-sw-k {
+      transform: translateX(18px); background: #140e04;
+    }
+
     /* Fixed Compact Quick Switches & Target Dossier (ZERO overflow / ZERO truncation) */
     #modal-staff-panel .zy-sp-sw-card {
       padding: 8px 9px; border-radius: 15px;
@@ -13723,34 +13796,42 @@
         </div>
       </div>
 
-      <!-- V276: Sabit Hızlı Anahtarlar (Sıfır Kesilme) -->
-      <div class="px-3.5 pt-2.5 pb-1.5 grid grid-cols-2 gap-2 shrink-0">
-        <div class="zy-sp-sw-card space-y-1.5">
-          <div class="flex items-center justify-between gap-1">
-            <span class="text-[10.5px] font-black text-slate-100 flex items-center gap-1 whitespace-nowrap">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2.2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
-              Görünmezlik
-            </span>
-            <span id="staff-panel-vis-pill" class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[8.5px] font-black shrink-0">Görünür</span>
+      <!-- V277: 1-to-1 Donanım Tipi Kaydırmalı Hızlı Anahtarlar -->
+      <div class="px-3.5 pt-2.5 pb-1.5 grid grid-cols-2 gap-2.5 shrink-0">
+        <button type="button" id="zy-sp-tile-vis" class="zy-cmd-tile">
+          <div class="zy-ct-top">
+            <div class="zy-ct-ico">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2.1"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+            <div class="zy-sw"><div class="zy-sw-k"></div></div>
           </div>
-          <div class="zy-sp-seg-track">
-            <button type="button" id="btn-staff-invisible-on" class="bg-indigo-600/40 hover:bg-indigo-500/60 border border-indigo-400/45 text-indigo-100 transition cursor-pointer">Gizlen</button>
-            <button type="button" id="btn-staff-invisible-off" class="bg-white/10 hover:bg-emerald-500/30 border border-white/15 text-slate-200 transition cursor-pointer">Görünür</button>
+          <div>
+            <div class="zy-ct-title">Görünmezlik</div>
+            <div id="zy-sp-sub-vis" class="zy-ct-sub">Şu an Görünür</div>
           </div>
-        </div>
+        </button>
 
-        <div class="zy-sp-sw-card gold-sw space-y-1.5">
-          <div class="flex items-center justify-between gap-1">
-            <span class="text-[10.5px] font-black text-amber-100 flex items-center gap-1 whitespace-nowrap">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="#eab95c"><path d="M4 17h16l1-9-5 3-4-6-4 6-5-3 1 9z"/></svg>
-              Altın Kurucu
-            </span>
-            <span id="staff-founder-pill" class="px-1.5 py-0.5 rounded-full bg-slate-800 border border-white/15 text-slate-300 text-[8.5px] font-black shrink-0">Pasif</span>
+        <button type="button" id="zy-sp-tile-founder" class="zy-cmd-tile">
+          <div class="zy-ct-top">
+            <div class="zy-ct-ico">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#eab95c"><path d="M4 17h16l1-9-5 3-4-6-4 6-5-3 1 9zm0 2h16v1.8H4V19z"/></svg>
+            </div>
+            <div class="zy-sw"><div class="zy-sw-k"></div></div>
           </div>
-          <div class="zy-sp-seg-track">
-            <button type="button" id="btn-staff-founder-on" class="bg-gradient-to-r from-amber-500 to-yellow-400 hover:brightness-110 text-slate-950 transition cursor-pointer">Aktif Et</button>
-            <button type="button" id="btn-staff-founder-off" class="bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 transition cursor-pointer">Gizle</button>
+          <div>
+            <div class="zy-ct-title">Altın Kurucu</div>
+            <div id="zy-sp-sub-founder" class="zy-ct-sub">Rozet Gizli</div>
           </div>
+        </button>
+
+        <!-- Legacy IDs preserved hidden for 100% backward compatibility with existing handlers -->
+        <div class="hidden" aria-hidden="true">
+          <span id="staff-panel-vis-pill">Görünür</span>
+          <button type="button" id="btn-staff-invisible-on">Gizlen</button>
+          <button type="button" id="btn-staff-invisible-off">Görünür</button>
+          <span id="staff-founder-pill">Pasif</span>
+          <button type="button" id="btn-staff-founder-on">Aktif Et</button>
+          <button type="button" id="btn-staff-founder-off">Gizle</button>
         </div>
       </div>
 
@@ -50057,6 +50138,20 @@ ${shareUrl}`;
           if (fidEl && typeof profile !== 'undefined' && profile && profile.id) {
             fidEl.textContent = String(profile.id).toUpperCase() + ' • Kurucu Oturumu';
           }
+          const tVis = document.getElementById('zy-sp-tile-vis');
+          const sVis = document.getElementById('zy-sp-sub-vis');
+          if (tVis) {
+            const invOn = (typeof isStaffInvisible !== 'undefined') && !!isStaffInvisible;
+            tVis.classList.toggle('lit-indigo', invOn);
+            if (sVis) sVis.textContent = invOn ? 'Gizli Mod Aktif' : 'Şu an Görünür';
+          }
+          const tFnd = document.getElementById('zy-sp-tile-founder');
+          const sFnd = document.getElementById('zy-sp-sub-founder');
+          if (tFnd) {
+            const fndOn = (typeof isFounderBadgeActive !== 'undefined') && !!isFounderBadgeActive;
+            tFnd.classList.toggle('lit-gold', fndOn);
+            if (sFnd) sFnd.textContent = fndOn ? 'Altın Kurucu Aktif' : 'Rozet Gizli';
+          }
         } catch {}
       }
       setInterval(() => {
@@ -50065,6 +50160,24 @@ ${shareUrl}`;
       new MutationObserver(() => {
         if (!panel.classList.contains('hidden')) syncCommandOsTelemetry();
       }).observe(panel, { attributes: true, attributeFilter: ['class'] });
+      const _zyTileVis = document.getElementById('zy-sp-tile-vis');
+      if (_zyTileVis) {
+        _zyTileVis.addEventListener('click', () => {
+          const invOn = (typeof isStaffInvisible !== 'undefined') && !!isStaffInvisible;
+          const targetBtn = document.getElementById(invOn ? 'btn-staff-invisible-off' : 'btn-staff-invisible-on');
+          if (targetBtn) targetBtn.click();
+          setTimeout(syncCommandOsTelemetry, 30);
+        });
+      }
+      const _zyTileFnd = document.getElementById('zy-sp-tile-founder');
+      if (_zyTileFnd) {
+        _zyTileFnd.addEventListener('click', () => {
+          const fndOn = (typeof isFounderBadgeActive !== 'undefined') && !!isFounderBadgeActive;
+          const targetBtn = document.getElementById(fndOn ? 'btn-staff-founder-off' : 'btn-staff-founder-on');
+          if (targetBtn) targetBtn.click();
+          setTimeout(syncCommandOsTelemetry, 30);
+        });
+      }
       if (dangerBtn && dangerBody) {
         dangerBtn.addEventListener('click', () => {
           const isHidden = dangerBody.classList.toggle('hidden');
