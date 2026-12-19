@@ -8028,8 +8028,405 @@
     box-shadow: 0 0 14px rgba(245, 196, 81, 0.28) !important;
   }
 </style>
+
+<style id="zy-v268-styles">
+  /* ===== V268: YENİ AÇILIŞ / YÜKLEME EKRANI ===== */
+  #zy-boot-splash-v268 {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(circle at 50% 38%, rgba(250, 204, 21, 0.16) 0%, rgba(124, 58, 237, 0.18) 28%, rgba(8, 5, 20, 0.98) 70%),
+      linear-gradient(180deg, #080514 0%, #140b2a 50%, #070412 100%);
+    color: #fff;
+    padding: 24px;
+    transition: opacity 0.42s ease, visibility 0.42s ease;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #zy-boot-splash-v268.zy-splash-done {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .zy-splash-logo-stage {
+    position: relative;
+    width: 176px;
+    height: 176px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+  .zy-splash-ring {
+    position: absolute;
+    inset: -6px;
+    border-radius: 9999px;
+    border: 2.5px solid rgba(250, 204, 21, 0.72);
+    animation: zyV268SplashPulse 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    pointer-events: none;
+  }
+  .zy-splash-ring.r2 {
+    animation-delay: 1.05s;
+    border-color: rgba(253, 224, 71, 0.45);
+  }
+  .zy-splash-logo-wrap {
+    position: relative;
+    width: 158px;
+    height: 158px;
+    border-radius: 9999px;
+    padding: 4px;
+    background: linear-gradient(135deg, #fde047, #f59e0b, #fef08a);
+    box-shadow: 0 0 36px rgba(250, 204, 21, 0.42), 0 0 70px rgba(124, 58, 237, 0.32);
+    animation: zyV268LogoPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .zy-splash-logo-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 9999px;
+    object-fit: cover;
+    display: block;
+    background: #0b0618;
+  }
+  .zy-splash-title {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 2.5px;
+    background: linear-gradient(180deg, #fef08a 0%, #facc15 55%, #d97706 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 12px rgba(250, 204, 21, 0.35));
+    margin: 0;
+  }
+  .zy-splash-sub {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: rgba(196, 181, 253, 0.88);
+    margin: 6px 0 28px;
+    letter-spacing: 0.3px;
+  }
+  .zy-splash-bar-box {
+    width: min(310px, 84vw);
+  }
+  .zy-splash-track {
+    position: relative;
+    width: 100%;
+    height: 12px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(250, 204, 21, 0.38);
+    overflow: hidden;
+    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.55);
+  }
+  .zy-splash-fill {
+    position: relative;
+    height: 100%;
+    width: 6%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #eab308 0%, #fde047 85%, #fffbeb 100%);
+    transition: width 0.22s ease-out, background 0.3s ease;
+    overflow: hidden;
+  }
+  .zy-splash-fill.is-ready {
+    background: linear-gradient(90deg, #f59e0b 0%, #22c55e 100%);
+  }
+  .zy-splash-fill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.65) 50%, transparent 100%);
+    transform: translateX(-100%);
+    animation: zyV268Shimmer 1.25s linear infinite;
+  }
+  .zy-splash-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  #zy-splash-status {
+    color: rgba(226, 232, 240, 0.92);
+  }
+  #zy-splash-pct {
+    color: #fde047;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  #zy-splash-pct.is-ready {
+    color: #4ade80;
+  }
+  .zy-splash-foot {
+    position: absolute;
+    bottom: max(22px, env(safe-area-inset-bottom, 22px));
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(148, 163, 184, 0.65);
+    letter-spacing: 0.4px;
+  }
+  @keyframes zyV268SplashPulse {
+    0% { transform: scale(0.95); opacity: 0.85; }
+    100% { transform: scale(1.38); opacity: 0; }
+  }
+  @keyframes zyV268LogoPop {
+    0% { transform: scale(0.84); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes zyV268Shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(220%); }
+  }
+
+  /* ===== V268: SESLİ ODADA CANLI KONUŞMA EFEKTİ ===== */
+  #zy-voice-speaking-bar-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 0;
+    margin: 0 auto 2px;
+    pointer-events: none;
+    position: relative;
+    z-index: 35;
+  }
+  #zy-voice-speaking-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px;
+    border-radius: 9999px;
+    background: rgba(6, 46, 38, 0.92);
+    border: 1.5px solid #34d399;
+    box-shadow: 0 0 18px rgba(16, 185, 129, 0.48), 0 4px 14px rgba(0, 0, 0, 0.45);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    max-width: 92%;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  #zy-voice-speaking-pill.zy-pill-hidden {
+    display: none !important;
+  }
+  .zy-v268-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: #4ade80;
+    box-shadow: 0 0 8px #4ade80;
+    flex-shrink: 0;
+    animation: zyV268DotPulse 0.9s ease-in-out infinite;
+  }
+  #zy-voice-speaking-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Live 3-bar Equalizer (Name Pill & Top Pill) */
+  .zy-v268-eq {
+    display: none;
+    align-items: center;
+    gap: 2px;
+    height: 12px;
+    margin-left: 5px;
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+  #zy-voice-speaking-pill .zy-v268-eq,
+  .zy-seat-speaking .zy-v268-eq {
+    display: inline-flex !important;
+  }
+  .zy-v268-eq i {
+    display: block;
+    width: 2.5px;
+    height: 4px;
+    border-radius: 2px;
+    background: #fde047;
+    animation: zyV268EqBounce 0.55s ease-in-out infinite alternate;
+  }
+  .zy-v268-eq i:nth-child(1) { animation-delay: 0.00s; }
+  .zy-v268-eq i:nth-child(2) { animation-delay: 0.16s; background: #4ade80; }
+  .zy-v268-eq i:nth-child(3) { animation-delay: 0.32s; }
+
+  /* Expanding Soundwave Rings OUTSIDE Large VIP / Yetkili Frames */
+  .zy-seat-speaking .zy-seat-throne-box,
+  .zy-seat-speaking .zy-v228-seat-ring,
+  .zy-seat-speaking .zy-v228-host-ring-outer {
+    position: relative;
+    overflow: visible !important;
+  }
+  .zy-seat-speaking .zy-seat-throne-box::before,
+  .zy-seat-speaking .zy-seat-throne-box::after,
+  .zy-seat-speaking .zy-v228-seat-ring::before,
+  .zy-seat-speaking .zy-v228-seat-ring::after,
+  .zy-seat-speaking .zy-v228-host-ring-outer::before,
+  .zy-seat-speaking .zy-v228-host-ring-outer::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 92px;
+    height: 92px;
+    margin-left: -46px;
+    margin-top: -46px;
+    border-radius: 9999px;
+    border: 2.5px solid #34d399;
+    box-shadow: 0 0 14px rgba(52, 211, 153, 0.72), inset 0 0 10px rgba(250, 204, 21, 0.35);
+    pointer-events: none;
+    z-index: 22;
+    animation: zyV268WavePulse 1.35s cubic-bezier(0.18, 0.89, 0.32, 1) infinite;
+  }
+  .zy-seat-speaking .zy-seat-throne-box::after,
+  .zy-seat-speaking .zy-v228-seat-ring::after,
+  .zy-seat-speaking .zy-v228-host-ring-outer::after {
+    border-color: #facc15;
+    box-shadow: 0 0 14px rgba(250, 204, 21, 0.65);
+    animation-delay: 0.67s;
+  }
+  .zy-seat-speaking .zy-seat-throne-box.is-host::before,
+  .zy-seat-speaking .zy-seat-throne-box.is-host::after,
+  .zy-seat-speaking .zy-v228-host-ring-outer::before,
+  .zy-seat-speaking .zy-v228-host-ring-outer::after {
+    width: 104px;
+    height: 104px;
+    margin-left: -52px;
+    margin-top: -52px;
+  }
+  /* Radiant halo around avatar core */
+  .zy-seat-speaking .zy-seat-circle-anchor {
+    box-shadow: 0 0 0 2.5px #34d399, 0 0 22px rgba(16, 185, 129, 0.88), 0 0 36px rgba(250, 204, 21, 0.45) !important;
+  }
+  /* Glowing active mic badge on speaker */
+  .zy-seat-speaking .zy-seat-mic-badge {
+    filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.95));
+    transform: scale(1.12);
+    transition: transform 0.18s ease, filter 0.18s ease;
+  }
+  /* Glowing Emerald-Gold Speaker Name Pill (Always Visible Above Frames) */
+  .zy-seat-speaking .zy-v228-seat-label,
+  .zy-seat-speaking .zy-v228-seat-name {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: linear-gradient(135deg, rgba(6, 78, 59, 0.96), rgba(4, 120, 87, 0.92)) !important;
+    border: 1.5px solid #34d399 !important;
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.65), 0 2px 8px rgba(0, 0, 0, 0.65) !important;
+    color: #ffffff !important;
+    padding: 2px 9px !important;
+    border-radius: 9999px !important;
+    position: relative;
+    z-index: 28 !important;
+  }
+  /* Active mic button pulse at bottom dock */
+  #btn-mic-toggle.zy-mic-live-speaking {
+    background: linear-gradient(135deg, #10b981, #059669) !important;
+    border-color: #a7f3d0 !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.35), 0 0 18px rgba(16, 185, 129, 0.85) !important;
+    color: #ffffff !important;
+  }
+  @keyframes zyV268WavePulse {
+    0% { transform: scale(0.86); opacity: 0.95; }
+    70% { opacity: 0.48; }
+    100% { transform: scale(1.42); opacity: 0; }
+  }
+  @keyframes zyV268EqBounce {
+    0% { height: 3px; }
+    50% { height: 11px; }
+    100% { height: 5px; }
+  }
+  @keyframes zyV268DotPulse {
+    0%, 100% { transform: scale(0.9); opacity: 0.85; }
+    50% { transform: scale(1.25); opacity: 1; }
+  }
+</style>
+
 </head>
 <body class="min-h-screen flex flex-col">
+  <!-- V268: Zyvora Play Yeni Açılış / Yükleme Ekranı -->
+  <div id="zy-boot-splash-v268" role="status" aria-live="polite">
+    <div class="zy-splash-logo-stage">
+      <span class="zy-splash-ring"></span>
+      <span class="zy-splash-ring r2"></span>
+      <div class="zy-splash-logo-wrap">
+        <img class="zy-splash-logo-img" src="/zyvora-icon.png" alt="Zyvora Play" onerror="this.onerror=null;this.src='/zyvora-icon-192.png';" />
+      </div>
+    </div>
+    <h1 class="zy-splash-title">ZYVORA PLAY</h1>
+    <p class="zy-splash-sub">HD Sesli Sohbet &amp; Oyun Platformu</p>
+    <div class="zy-splash-bar-box">
+      <div class="zy-splash-track">
+        <div id="zy-splash-fill" class="zy-splash-fill"></div>
+      </div>
+      <div class="zy-splash-meta">
+        <span id="zy-splash-status">Sunucuya bağlanılıyor...</span>
+        <span id="zy-splash-pct">%6</span>
+      </div>
+    </div>
+    <p class="zy-splash-foot">Güvenli HD Bağlantı • Zyvora Play</p>
+  </div>
+  <script>
+    (function () {
+      var splash = document.getElementById('zy-boot-splash-v268');
+      var fill = document.getElementById('zy-splash-fill');
+      var statusEl = document.getElementById('zy-splash-status');
+      var pctEl = document.getElementById('zy-splash-pct');
+      if (!splash || !fill || !statusEl || !pctEl) return;
+      var pct = 6;
+      var finished = false;
+      var startedAt = Date.now();
+      function setProgress(v) {
+        pct = Math.max(pct, Math.min(100, Math.round(v)));
+        fill.style.width = pct + '%';
+        pctEl.textContent = '%' + pct;
+        if (pct < 35) statusEl.textContent = 'Sunucuya bağlanılıyor...';
+        else if (pct < 70) statusEl.textContent = 'Profil & odalar yükleniyor...';
+        else if (pct < 98) statusEl.textContent = 'HD ses motoru hazırlanıyor...';
+        else {
+          statusEl.textContent = 'Bağlantı hazır! ✓';
+          fill.classList.add('is-ready');
+          pctEl.classList.add('is-ready');
+        }
+      }
+      function finishSplash() {
+        if (finished) return;
+        finished = true;
+        clearInterval(tickTimer);
+        setProgress(100);
+        setTimeout(function () {
+          splash.classList.add('zy-splash-done');
+          setTimeout(function () {
+            try { splash.style.display = 'none'; } catch (e) {}
+          }, 450);
+        }, 280);
+      }
+      var tickTimer = setInterval(function () {
+        if (finished) return;
+        var elapsed = Date.now() - startedAt;
+        if (pct < 88) {
+          var step = pct < 40 ? 7 : (pct < 72 ? 5 : 2.5);
+          setProgress(Math.min(88, pct + step));
+        }
+        var sockReady = false;
+        try { sockReady = !!(window.socket && window.socket.connected); } catch (e) {}
+        if ((document.readyState === 'complete' && elapsed >= 950) || (sockReady && elapsed >= 750) || elapsed >= 3000) {
+          finishSplash();
+        }
+      }, 120);
+      window.addEventListener('load', function () {
+        setTimeout(finishSplash, 320);
+      }, { once: true });
+      window.zyFinishBootSplash = finishSplash;
+    })();
+  </script>
+
   <!-- Preloaded Zero-Latency Audio for Bakü Alev Kuleleri Gift -->
   <audio id="sfx-baku-flame-towers" src="/sfx/baku_alev_kuleleri.mp3" preload="auto" playsinline></audio>
 
@@ -9880,7 +10277,15 @@
 
         <!-- VOICE STAGE SHELL (Top Royal Host Seat + 2x4 Circular Seats) -->
         <div id="voice-left-stage-shell" class="lg:col-span-7 vc-studio-shell vc-ref-backdrop rounded-2xl sm:rounded-3xl p-2 sm:p-4 space-y-2.5 sm:space-y-3">
-<!-- In-App YouTube Cinema Stage (V261: 1-to-1 WePlay-Style Cinema Card + Slide-Up Picker Sheet) -->
+<!-- V268: Canlı Konuşan Kişi Üst Göstergesi -->
+          <div id="zy-voice-speaking-bar-wrap">
+            <div id="zy-voice-speaking-pill" class="zy-pill-hidden">
+              <span class="zy-v268-live-dot"></span>
+              <span id="zy-voice-speaking-text">Konuşuyor</span>
+              <span class="zy-v268-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+            </div>
+          </div>
+          <!-- In-App YouTube Cinema Stage (V261: 1-to-1 WePlay-Style Cinema Card + Slide-Up Picker Sheet) -->
           <div id="voice-youtube-stage" class="hidden rounded-2xl overflow-hidden bg-[#0c061d] border border-amber-400/50 shadow-[0_10px_32px_rgba(0,0,0,0.78)]">
             <!-- Slim Integrated Cinema Header (Matches Preview Video 1-to-1) -->
             <div class="px-2.5 py-1.5 bg-[#120926]/95 border-b border-amber-400/20 flex items-center justify-between gap-2">
@@ -24502,6 +24907,7 @@
           const _seatBondBadge = '';
 
           card.dataset.seatPlayerId = String(p.id || '').trim().toUpperCase();
+          card.dataset.seatPlayerName = String(p.name || p.id || '').trim();
           card.dataset.seatIdx = String(i);
           if (isHostSeat) {
             card.className = `zy-v228-host-throne-wrap transition hover:scale-[1.03] cursor-pointer`;
@@ -24523,7 +24929,7 @@
               </div>
               <div class="zy-v228-host-meta">
                 <div class="zy-v228-host-name-row">
-                  <span class="zy-v228-seat-name">${_seatNameHtml}</span>
+                  <span class="zy-v228-seat-name">${_seatNameHtml}<span class="zy-v268-eq" aria-hidden="true"><i></i><i></i><i></i></span></span>
                 </div>
                 ${pFounder ? '<span class="founder-gold-badge mt-0.5"><span class="founder-gold-orn">✦ 👑</span><span class="founder-gold-text">𝒦𝒰𝑅𝒰𝒞𝒰</span><span class="founder-gold-orn">✦</span></span>' : ''}
               </div>`
@@ -24539,7 +24945,7 @@
                 </div>
                 <div class="zy-v228-host-meta">
                   <div class="zy-v228-host-name-row">
-                    <span class="zy-v228-seat-name">${_seatNameHtml}</span>
+                    <span class="zy-v228-seat-name">${_seatNameHtml}<span class="zy-v268-eq" aria-hidden="true"><i></i><i></i><i></i></span></span>
                   </div>
                   ${pFounder ? '<span class="founder-gold-badge mt-0.5"><span class="founder-gold-orn">✦ 👑</span><span class="founder-gold-text">𝒦𝒰𝑅𝒰𝒞𝒰</span><span class="founder-gold-orn">✦</span></span>' : ''}
                 </div>
@@ -24559,7 +24965,7 @@
                   ${micBadgeHtml}
                 </div>
               </div>
-              <p class="zy-v228-seat-label">${_seatNameHtml}</p>${_seatBondBadge}${pFounder ? '<span class="founder-gold-badge" style="font-size:7.5px;padding:1px 5px;"><span class="founder-gold-orn">✦ 👑</span><span class="founder-gold-text">𝒦𝒰𝑅𝒰𝒞𝒰</span></span>' : ''}`
+              <p class="zy-v228-seat-label">${_seatNameHtml}<span class="zy-v268-eq" aria-hidden="true"><i></i><i></i><i></i></span></p>${_seatBondBadge}${pFounder ? '<span class="founder-gold-badge" style="font-size:7.5px;padding:1px 5px;"><span class="founder-gold-orn">✦ 👑</span><span class="founder-gold-text">𝒦𝒰𝑅𝒰𝒞𝒰</span></span>' : ''}`
             : `
               <div class="zy-seat-throne-box">
                 ${buildLuxuryThroneSvg(_activeSeatStyle, 'g_' + i)}
@@ -24570,8 +24976,13 @@
                 </div>
                 <div class="zy-seat-mic-badge">${micBadgeHtml}</div>
               </div>
-              <p class="zy-v228-seat-label">${_seatNameHtml}</p>${_seatBondBadge}${pFounder ? '<span class="founder-gold-badge" style="font-size:7.5px;padding:1px 5px;"><span class="founder-gold-orn">✦ 👑</span><span class="founder-gold-text">𝒦𝒰𝑅𝒰𝒞𝒰</span></span>' : ''}`;
+              <p class="zy-v228-seat-label">${_seatNameHtml}<span class="zy-v268-eq" aria-hidden="true"><i></i><i></i><i></i></span></p>${_seatBondBadge}${pFounder ? '<span class="founder-gold-badge" style="font-size:7.5px;padding:1px 5px;"><span class="founder-gold-orn">✦ 👑</span><span class="founder-gold-text">𝒦𝒰𝑅𝒰𝒞𝒰</span></span>' : ''}`;
           }
+          try {
+            if (window.ZyvoraVoiceSpeakers && window.ZyvoraVoiceSpeakers.isSpeaking(card.dataset.seatPlayerId)) {
+              card.classList.add('zy-seat-speaking');
+            }
+          } catch {}
           if (p.isSelf) {
             card.title = `${p.name} (Sen) — Koltuk İşlemleri`;
             card.addEventListener('click', () => {
@@ -25175,6 +25586,7 @@
               try {
                 const ids = (Array.isArray(speakers) ? speakers : []).map(sp => formatAzPlayerId(sp && sp.identity ? sp.identity : '')).filter(Boolean);
                 if (window.ZyvoraMafiaStage) window.ZyvoraMafiaStage.setActiveSpeakers(ids);
+                if (window.ZyvoraVoiceSpeakers) window.ZyvoraVoiceSpeakers.setRemoteSpeakers(ids);
               } catch {}
             });
           }
@@ -25209,6 +25621,7 @@
           room.on(LK.RoomEvent.Disconnected, () => {
             if (mySeq !== lkSessionSeq) return;
             try { if (window.ZyvoraMafiaStage) window.ZyvoraMafiaStage.setActiveSpeakers([]); } catch {}
+            try { if (window.ZyvoraVoiceSpeakers) window.ZyvoraVoiceSpeakers.clearAll(); } catch {}
             lkConnected = false;
             lkRoom = null;
             lkRoomName = '';
@@ -25599,6 +26012,7 @@
         if (micAnimId) cancelAnimationFrame(micAnimId);
         const bar = document.getElementById('mic-level-bar');
         if (bar) bar.style.width = '0%';
+        try { if (window.ZyvoraVoiceSpeakers) window.ZyvoraVoiceSpeakers.setLocalSpeaking(false); } catch {}
         showToast('Mikrofon kapatıldı.', 'info');
       }
     }
@@ -25623,6 +26037,7 @@
       if (bar) bar.style.width = pct + '%';
       const _fvb = document.getElementById('floating-voice-bubble');
       if (_fvb && !_fvb.classList.contains('hidden')) _fvb.classList.toggle('is-speaking', speaking);
+      try { if (window.ZyvoraVoiceSpeakers) window.ZyvoraVoiceSpeakers.setLocalSpeaking(speaking); } catch {}
       micAnimId = requestAnimationFrame(updateMicLoop);
     }
     function updateMicSimLoop() {
@@ -49940,5 +50355,158 @@ ${shareUrl}`;
     });
   })();
   </script>
+
+  <script id="zy-v268-voice-speakers-script">
+    (function () {
+      var remoteIds = new Set();
+      var localSpeaking = false;
+      var localHoldTimer = null;
+      var lastRenderedKey = '';
+
+      function normId(id) {
+        if (!id) return '';
+        if (typeof formatAzPlayerId === 'function') {
+          try { return String(formatAzPlayerId(id) || '').trim().toUpperCase(); } catch (e) {}
+        }
+        return String(id).trim().toUpperCase();
+      }
+
+      function getMyId() {
+        try {
+          if (typeof currentUser !== 'undefined' && currentUser && currentUser.id) return normId(currentUser.id);
+          if (window.currentUser && window.currentUser.id) return normId(window.currentUser.id);
+        } catch (e) {}
+        return '';
+      }
+
+      function getActiveSet() {
+        var set = new Set();
+        remoteIds.forEach(function (id) { if (id) set.add(id); });
+        var myId = getMyId();
+        var micOn = false;
+        try { micOn = (typeof micActive !== 'undefined' && !!micActive); } catch (e) {}
+        if (localSpeaking && micOn && myId) {
+          set.add(myId);
+        } else if (!micOn && myId) {
+          set.delete(myId);
+        }
+        return set;
+      }
+
+      function syncDOM() {
+        var active = getActiveSet();
+        var voiceScreen = document.getElementById('screen-voice');
+        var micBtn = document.getElementById('btn-mic-toggle');
+        var myId = getMyId();
+        if (micBtn) {
+          micBtn.classList.toggle('zy-mic-live-speaking', !!(myId && active.has(myId)));
+        }
+        if (!voiceScreen) return;
+
+        var cards = voiceScreen.querySelectorAll('[data-seat-player-id]');
+        var speakingNames = [];
+        var seenNames = new Set();
+        cards.forEach(function (card) {
+          var pid = normId(card.dataset.seatPlayerId || '');
+          var isSpk = !!(pid && active.has(pid));
+          card.classList.toggle('zy-seat-speaking', isSpk);
+          if (isSpk) {
+            var nm = String(card.dataset.seatPlayerName || '').trim();
+            if (!nm) {
+              var lbl = card.querySelector('.zy-v228-seat-label, .zy-v228-seat-name');
+              if (lbl) nm = String(lbl.textContent || '').trim();
+            }
+            if (nm && !seenNames.has(nm)) {
+              seenNames.add(nm);
+              speakingNames.push(nm);
+            }
+          }
+        });
+
+        var pill = document.getElementById('zy-voice-speaking-pill');
+        var txt = document.getElementById('zy-voice-speaking-text');
+        if (!pill || !txt) return;
+        var key = speakingNames.join('|');
+        if (key === lastRenderedKey && !pill.classList.contains('zy-pill-hidden') === (speakingNames.length > 0)) {
+          return;
+        }
+        lastRenderedKey = key;
+        if (speakingNames.length === 0) {
+          pill.classList.add('zy-pill-hidden');
+        } else {
+          var label = speakingNames.length <= 2
+            ? ('Konuşuyor: ' + speakingNames.join(', '))
+            : ('Konuşuyor: ' + speakingNames.slice(0, 2).join(', ') + ' +' + (speakingNames.length - 2));
+          txt.textContent = label;
+          pill.classList.remove('zy-pill-hidden');
+        }
+      }
+
+      // Lightweight LiveKit remote participant fallback poller (ensures zero missed remote speaker states)
+      setInterval(function () {
+        try {
+          var voiceScreen = document.getElementById('screen-voice');
+          if (!voiceScreen || voiceScreen.classList.contains('hidden')) return;
+          if (typeof lkConnected !== 'undefined' && lkConnected && typeof lkRoom !== 'undefined' && lkRoom && lkRoom.remoteParticipants) {
+            var polled = new Set();
+            lkRoom.remoteParticipants.forEach(function (part) {
+              if (part && (part.isSpeaking || Number(part.audioLevel || 0) > 0.04)) {
+                var pid = normId(part.identity || '');
+                if (pid) polled.add(pid);
+              }
+            });
+            if (lkRoom.localParticipant && (lkRoom.localParticipant.isSpeaking || Number(lkRoom.localParticipant.audioLevel || 0) > 0.04)) {
+              var lpId = normId(lkRoom.localParticipant.identity || getMyId());
+              if (lpId && typeof micActive !== 'undefined' && micActive) polled.add(lpId);
+            }
+            var changed = polled.size !== remoteIds.size;
+            if (!changed) {
+              polled.forEach(function (id) { if (!remoteIds.has(id)) changed = true; });
+            }
+            if (changed) {
+              remoteIds = polled;
+              syncDOM();
+            }
+          }
+        } catch (e) {}
+      }, 260);
+
+      window.ZyvoraVoiceSpeakers = {
+        setRemoteSpeakers: function (ids) {
+          remoteIds = new Set((Array.isArray(ids) ? ids : []).map(normId).filter(Boolean));
+          syncDOM();
+        },
+        setLocalSpeaking: function (isSpk) {
+          if (isSpk) {
+            if (localHoldTimer) { clearTimeout(localHoldTimer); localHoldTimer = null; }
+            if (!localSpeaking) {
+              localSpeaking = true;
+              syncDOM();
+            }
+          } else {
+            if (localSpeaking && !localHoldTimer) {
+              localHoldTimer = setTimeout(function () {
+                localHoldTimer = null;
+                localSpeaking = false;
+                syncDOM();
+              }, 420);
+            }
+          }
+        },
+        isSpeaking: function (pid) {
+          var id = normId(pid);
+          return !!(id && getActiveSet().has(id));
+        },
+        clearAll: function () {
+          remoteIds.clear();
+          localSpeaking = false;
+          if (localHoldTimer) { clearTimeout(localHoldTimer); localHoldTimer = null; }
+          syncDOM();
+        },
+        sync: syncDOM
+      };
+    })();
+  </script>
+
 </body>
 </html>
