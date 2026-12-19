@@ -597,6 +597,65 @@ let globalSocketIoRef = null;
 // V87: Staff Live Activity Tracker & Permanent Account Deletion
 // =========================================================
 const STAFF_PANEL_SECRET_CODE = 'Leo-Wolf2235-FM';
+
+// ===== V273: SECURITY HELPERS (STAFF HTTP AUTH + RATE LIMITING) =====
+const _httpRateLimitMap = new Map();
+function getClientIpSafe(req) {
+  try {
+    const xff = String((req && req.headers && req.headers['x-forwarded-for']) || '').split(',')[0].trim();
+    if (xff) return xff.slice(0, 64);
+    return String((req && req.socket && req.socket.remoteAddress) || 'unknown').slice(0, 64);
+  } catch { return 'unknown'; }
+}
+function checkHttpRateLimit(req, bucket, maxHits, windowMs) {
+  const now = Date.now();
+  const key = String(bucket) + '|' + getClientIpSafe(req);
+  let rec = _httpRateLimitMap.get(key);
+  if (!rec || now >= rec.resetAt) {
+    rec = { count: 1, resetAt: now + windowMs };
+    _httpRateLimitMap.set(key, rec);
+    return { allowed: true, remaining: maxHits - 1 };
+  }
+  rec.count += 1;
+  if (rec.count > maxHits) {
+    return { allowed: false, retryAfterSec: Math.max(1, Math.ceil((rec.resetAt - now) / 1000)) };
+  }
+  return { allowed: true, remaining: Math.max(0, maxHits - rec.count) };
+}
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, v] of _httpRateLimitMap.entries()) {
+    if (!v || now >= v.resetAt) _httpRateLimitMap.delete(k);
+  }
+}, 5 * 60 * 1000).unref();
+
+async function verifyAuthorizedStaffHttp(req, body) {
+  try {
+    let parsed = null;
+    try { parsed = new URL(req.url || '/', `http://localhost:${PORT}`); } catch {}
+    const hCode = String((req.headers && req.headers['x-zyvora-staff-code']) || '').trim();
+    const bCode = body && typeof body === 'object' ? String(body.staffCode || body.code || '').trim() : '';
+    const qCode = parsed ? String(parsed.searchParams.get('code') || '').trim() : '';
+    const code = hCode || bCode || qCode;
+    if (code !== STAFF_PANEL_SECRET_CODE) return { ok: false, error: 'Sadece yetkililer erişebilir.' };
+
+    const hTok = String((req.headers && (req.headers['x-zyvora-token'] || req.headers['authorization'])) || '').replace(/^Bearer\s+/i, '').trim();
+    const bTok = body && typeof body === 'object' ? String(body.token || '').trim() : '';
+    const qTok = parsed ? String(parsed.searchParams.get('token') || '').trim() : '';
+    const tok = hTok || bTok || qTok;
+    if (!tok) return { ok: false, error: 'Yetkili oturumu doğrulanamadı.' };
+
+    const user = await storeGetUserByToken(tok);
+    const pid = user && user.profile ? String(user.profile.id || '').trim().toUpperCase() : '';
+    if (!pid || !isAllowedStaffPanelIdServer(pid)) {
+      return { ok: false, error: 'Bu işlem sadece AZ-1 ve AZ-2 yetkili hesaplarına açıktır.' };
+    }
+    return { ok: true, user, playerId: pid };
+  } catch {
+    return { ok: false, error: 'Yetki doğrulaması başarısız.' };
+  }
+}
+
 function isAllowedStaffPanelIdServer(pid) {
   const raw = String(pid || '').trim().toUpperCase();
   if (!raw) return false;
@@ -791,27 +850,21 @@ async function permanentlyDeletePlayerAccountById(rawTargetId) {
 async function handleStaffToolsApi(req, res, pathname) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-zyvora-token, x-zyvora-staff-code');
   if (req.method === 'OPTIONS') { res.statusCode = 204; res.end(); return; }
 
   const cleanPath = String(pathname || '').replace(/\/+$/, '');
   if (req.method === 'GET' && cleanPath === '/api/staff/activity') {
-    let parsed;
-    try { parsed = new URL(req.url, `http://localhost:${PORT}`); } catch { parsed = null; }
-    const code = parsed ? String(parsed.searchParams.get('code') || '').trim() : '';
-    if (code !== STAFF_PANEL_SECRET_CODE) {
-      return sendJson(res, 403, { ok: false, error: 'Sadece yetkililer erişebilir.' });
-    }
+    const authRes = await verifyAuthorizedStaffHttp(req, null);
+    if (!authRes.ok) return sendJson(res, 403, { ok: false, error: authRes.error });
     return sendJson(res, 200, { ok: true, ...getStaffActivityPayload() });
   }
 
   if (req.method === 'GET' && cleanPath === '/api/staff/lookup-player') {
     let parsed;
     try { parsed = new URL(req.url, `http://localhost:${PORT}`); } catch { parsed = null; }
-    const code = parsed ? String(parsed.searchParams.get('code') || '').trim() : '';
-    if (code !== STAFF_PANEL_SECRET_CODE) {
-      return sendJson(res, 403, { ok: false, error: 'Sadece yetkililer erişebilir.' });
-    }
+    const authRes = await verifyAuthorizedStaffHttp(req, null);
+    if (!authRes.ok) return sendJson(res, 403, { ok: false, error: authRes.error });
     const rawId = parsed ? String(parsed.searchParams.get('id') || '').trim() : '';
     const targetId = formatAzPlayerId(rawId);
     if (!targetId) return sendJson(res, 200, { ok: true, found: false, targetId: '' });
@@ -1649,9 +1702,12 @@ function pruneAndFormatModeration(mdb) {
 }
 
 async function handleStaffModerationApi(req, res) {
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-zyvora-token, x-zyvora-staff-code');
   if (req.method === 'OPTIONS') return sendJson(res, 200, { ok: true });
   const mdb = loadModerationDb();
   if (req.method === 'GET') {
+    const authGet = await verifyAuthorizedStaffHttp(req, null);
+    if (!authGet.ok) return sendJson(res, 403, { ok: false, error: authGet.error });
     const data = pruneAndFormatModeration(mdb);
     return sendJson(res, 200, { ok: true, ...data });
   }
@@ -1659,6 +1715,8 @@ async function handleStaffModerationApi(req, res) {
   let body;
   try { body = await readJsonBody(req); }
   catch { return sendJson(res, 400, { ok: false, error: 'Geçersiz istek.' }); }
+  const authPost = await verifyAuthorizedStaffHttp(req, body);
+  if (!authPost.ok) return sendJson(res, 403, { ok: false, error: authPost.error });
 
   const action = String(body.action || '').trim();
   const targetId = String(body.targetId || '').trim().toUpperCase();
@@ -1754,8 +1812,13 @@ async function handleLiveKitTokenApi(req, res) {
   try { body = await readJsonBody(req); }
   catch { return sendJson(res, 400, { ok: false, error: 'Geçersiz istek.' }); }
 
+  const _rlLk = checkHttpRateLimit(req, 'livekit_token', 35, 5 * 60 * 1000);
+  if (!_rlLk.allowed) return sendJson(res, 429, { ok: false, error: 'Çok fazla ses bağlantısı isteği. Biraz bekleyin.' });
   const roomName = String(body.room || 'AZER-101').trim().toUpperCase().slice(0, 40);
   const sessionToken = String(body.token || '').trim();
+  if (!sessionToken) return sendJson(res, 401, { ok: false, error: 'HD ses için oturum girişi gerekli.' });
+  const _lkAuthUser = await storeGetUserByToken(sessionToken).catch(() => null);
+  if (!_lkAuthUser || !_lkAuthUser.profile) return sendJson(res, 401, { ok: false, error: 'Geçersiz oturum. Lütfen yeniden giriş yapın.' });
   const canPublish = body.canPublish !== false;
   let identity = String(body.playerId || '').trim();
   let displayName = String(body.playerName || 'Oyuncu').trim().slice(0, 30);
@@ -2888,6 +2951,8 @@ async function handleAuthApi(pathname, req, res) {
   }
 
   if (req.method === 'GET' && pathname === '/api/auth/logs') {
+    const authLogs = await verifyAuthorizedStaffHttp(req, null);
+    if (!authLogs.ok) return sendJson(res, 403, { ok: false, error: authLogs.error });
     const logs = await storeGetLoginLogs();
     return sendJson(res, 200, { ok: true, logs, storage: getSupabaseConfig().enabled ? 'supabase' : 'local', logFile: 'data/gmail_giris_kayitlari.txt' });
   }
@@ -2902,6 +2967,8 @@ async function handleAuthApi(pathname, req, res) {
   }
 
   if (pathname === '/api/auth/request-code') {
+    const _rl = checkHttpRateLimit(req, 'auth_req_code', 6, 600000);
+    if (!_rl.allowed) return sendJson(res, 429, { ok: false, error: 'Çok fazla doğrulama kodu istendi. Lütfen birkaç dakika bekleyin.' });
     const rawEmail = String(body.email || '').trim().toLowerCase();
     const pass = String(body.password || '');
     const displayName = String(body.name || '').trim().slice(0, 20);
@@ -2984,6 +3051,8 @@ async function handleAuthApi(pathname, req, res) {
   }
 
   if (pathname === '/api/auth/verify-register') {
+    const _rl = checkHttpRateLimit(req, 'auth_ver_reg', 12, 600000);
+    if (!_rl.allowed) return sendJson(res, 429, { ok: false, error: 'Çok fazla deneme yapıldı. Lütfen biraz bekleyin.' });
     const rawEmail = String(body.email || '').trim().toLowerCase();
     const code = String(body.code || '').trim();
     const pending = pendingRegistrations.get(rawEmail);
@@ -3042,6 +3111,8 @@ async function handleAuthApi(pathname, req, res) {
   }
 
   if (pathname === '/api/auth/login') {
+    const _rl = checkHttpRateLimit(req, 'auth_login', 15, 300000);
+    if (!_rl.allowed) return sendJson(res, 429, { ok: false, error: 'Çok fazla giriş denemesi yapıldı. Lütfen birkaç dakika bekleyin.' });
     const rawEmail = String(body.email || '').trim().toLowerCase();
     const pass = String(body.password || '');
     if (!isValidGmail(rawEmail) || !pass) {
@@ -3066,6 +3137,8 @@ async function handleAuthApi(pathname, req, res) {
   }
 
   if (pathname === '/api/auth/forgot/request-code') {
+    const _rl = checkHttpRateLimit(req, 'auth_forgot_req', 6, 600000);
+    if (!_rl.allowed) return sendJson(res, 429, { ok: false, error: 'Çok fazla şifre sıfırlama kodu istendi. Lütfen biraz bekleyin.' });
     const rawEmail = String(body.email || '').trim().toLowerCase();
     if (!isValidGmail(rawEmail)) {
       return sendJson(res, 400, { ok: false, error: 'Lütfen geçerli bir @gmail.com adresi girin!' });
@@ -3114,6 +3187,8 @@ async function handleAuthApi(pathname, req, res) {
   }
 
   if (pathname === '/api/auth/forgot/verify-code') {
+    const _rl = checkHttpRateLimit(req, 'auth_forgot_ver', 12, 600000);
+    if (!_rl.allowed) return sendJson(res, 429, { ok: false, error: 'Çok fazla kod denemesi yapıldı. Lütfen biraz bekleyin.' });
     const rawEmail = String(body.email || '').trim().toLowerCase();
     const code = String(body.code || '').replace(/\D/g, '').trim();
     const entry = pendingPasswordResets.get(rawEmail);
@@ -4742,8 +4817,17 @@ if (express && SocketIOServer) {
     });
   });
 
+  // V273: Safe global security headers (preserves microphone & LiveKit WebRTC)
+  app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-zyvora-token, x-zyvora-staff-code');
+    next();
+  });
+
   app.get('/api/supabase/test', async (req, res) => {
-    res.setHeader('Access-Control-Allow-Origin', '*');
+    const authSb = await verifyAuthorizedStaffHttp(req, null);
+    if (!authSb.ok) return sendJson(res, 403, { ok: false, error: authSb.error });
     const report = await runSupabaseSelfTest();
     res.json(report);
   });
