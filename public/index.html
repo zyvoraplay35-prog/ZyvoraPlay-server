@@ -8764,7 +8764,7 @@
         </button>
       </div>
 
-      <!-- Center Search Bar (Visible on BOTH Mobile & Desktop so Leo-Wolf2235-FM & live search work everywhere!) -->
+      <!-- Center Search Bar (Visible on BOTH Mobile & Desktop for live player & room search!) -->
       <div class="relative order-3 md:order-2 w-full md:w-auto md:flex-1 md:max-w-md">
         <i data-lucide="search" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-violet-300/70 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
         <input id="live-user-search" type="text" placeholder="Sunucu, kullanıcı veya ID (AZ-...) ara..." class="w-full bg-[#120d29]/95 border border-violet-500/30 focus:border-violet-400 rounded-full pl-9 pr-3.5 py-1.5 sm:py-2 text-xs text-white placeholder-violet-300/50 focus:outline-none transition shadow-inner" />
@@ -13522,7 +13522,7 @@
     </div>
   </div>
 
-  <!-- MODAL: YETKİLİ PANEL (Sadece Leo-Wolf2235-FM yetkili modunda açılır!) -->
+  <!-- MODAL: YETKİLİ PANEL (Sadece AZ-1 ve AZ-2 yetkili hesaplarına otomatik açılır!) -->
   <div id="modal-staff-panel" class="fixed inset-0 z-[92] hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
     <div class="sp-shell rounded-3xl max-w-xl w-full flex flex-col max-h-[92dvh] overflow-hidden">
       <!-- Sabit Üst Başlık -->
@@ -29533,9 +29533,15 @@
 
 
     // =========================================================
-    // YETKİLİ MODU (Kod: Leo-Wolf2235-FM), YETKİLİ PANEL & DESTEK
+    // YETKİLİ MODU (AZ-1 & AZ-2 Otomatik Oturum Doğrulamalı), YETKİLİ PANEL & DESTEK
     // =========================================================
-    const STAFF_SECRET_CODE = 'Leo-Wolf2235-FM';
+    const STAFF_SECRET_CODE = '';
+    function getStaffAuthHeaders(extraHeaders) {
+      const sess = typeof getStoredAuthSession === 'function' ? getStoredAuthSession() : null;
+      return Object.assign({
+        'x-zyvora-token': (sess && sess.token) ? sess.token : ''
+      }, extraHeaders || {});
+    }
     function isAllowedStaffPanelId(pid) {
       const raw = String(pid || '').trim().toUpperCase();
       return raw === 'AZ-1' || raw === 'AZ-2' || raw === '1' || raw === '2';
@@ -29647,13 +29653,24 @@
     }
 
     function applyStaffModeUI() {
-      if (typeof profile !== 'undefined' && profile && profile.id && !isAllowedStaffPanelId(profile.id) && isStaffMode) {
-        isStaffMode = false;
-        isStaffInvisible = false;
-        isFounderBadgeActive = false;
-        safeSave('nerd_staff_mode', false);
-        safeSave('nerd_staff_invisible', false);
-        safeSave('nerd_staff_founder_badge', false);
+      if (typeof profile !== 'undefined' && profile && profile.id) {
+        if (isAllowedStaffPanelId(profile.id)) {
+          if (!isStaffMode) {
+            isStaffMode = true;
+            safeSave('nerd_staff_mode', true);
+          }
+          if (!window.__zyStaffAutoActivatedForId || window.__zyStaffAutoActivatedForId !== String(profile.id).toUpperCase()) {
+            window.__zyStaffAutoActivatedForId = String(profile.id).toUpperCase();
+            setTimeout(() => { try { reportStaffActivation(true, true); } catch {} }, 400);
+          }
+        } else if (isStaffMode) {
+          isStaffMode = false;
+          isStaffInvisible = false;
+          isFounderBadgeActive = false;
+          safeSave('nerd_staff_mode', false);
+          safeSave('nerd_staff_invisible', false);
+          safeSave('nerd_staff_founder_badge', false);
+        }
       }
       const topBtn = document.getElementById('btn-top-staff-panel');
       if (topBtn) topBtn.classList.toggle('hidden', !isStaffMode);
@@ -29675,8 +29692,9 @@
 
     function reportStaffActivation(active, liveOnly = false) {
       try {
+        const _repSess = typeof getStoredAuthSession === 'function' ? getStoredAuthSession() : null;
         const payload = {
-          staffCode: STAFF_SECRET_CODE,
+          token: (_repSess && _repSess.token) ? _repSess.token : '',
           playerId: profile.id,
           playerName: profile.name || 'Yetkili',
           avatar: profile.avatar || '🛡️',
@@ -29688,7 +29706,7 @@
           }
           fetch('/api/staff/activate', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: getStaffAuthHeaders({ 'Content-Type': 'application/json' }),
             body: JSON.stringify(payload)
           }).then(r => r.json()).then(d => {
             if (d && d.ok) renderStaffActivityData(d);
@@ -29786,8 +29804,8 @@
       try {
         const resp = await fetch('/api/staff/delete-account', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ staffCode: STAFF_SECRET_CODE, targetId })
+          headers: getStaffAuthHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ targetId })
         });
         const data = await resp.json();
         if (!data || !data.ok) {
@@ -29872,7 +29890,7 @@
       if (!box) return;
       if (!isStaffMode) { box.innerHTML = ''; return; }
       try {
-        const resp = await fetch(`/api/staff/assistants?code=${encodeURIComponent(STAFF_SECRET_CODE)}`, { cache: 'no-store' });
+        const resp = await fetch('/api/staff/assistants', { cache: 'no-store', headers: getStaffAuthHeaders() });
         const data = await resp.json();
         const items = (data && data.ok && Array.isArray(data.assistants)) ? data.assistants : [];
         if (cntEl) cntEl.textContent = String(items.length);
@@ -30188,9 +30206,8 @@
       if (offlineBalanceActions.includes(action)) {
         fetch('/api/staff/adjust-balance', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: getStaffAuthHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({
-            staffCode: STAFF_SECRET_CODE,
             targetId,
             action,
             amount: extra.amount || 0,
@@ -32836,8 +32853,8 @@
         try {
           const resp = await fetch('/api/staff/adjust-balance', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ staffCode: STAFF_SECRET_CODE, targetId, action: 'reset_profile_gifts' })
+            headers: getStaffAuthHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ targetId, action: 'reset_profile_gifts' })
           });
           const data = await resp.json();
           if (!data || !data.ok) {
@@ -33195,7 +33212,7 @@
       document.getElementById('btn-copy-room').addEventListener('click', () => copyText(currentRoom, 'Oda Kodu'));
       const _topSearch = document.getElementById('live-user-search');
       _topSearch.addEventListener('input', (e) => {
-        if (e.target.value.trim() === STAFF_SECRET_CODE) {
+        if (STAFF_SECRET_CODE && e.target.value.trim() === STAFF_SECRET_CODE) {
           e.target.value = '';
           document.getElementById('live-search-panel')?.classList.add('hidden');
           toggleStaffModeByCode();
@@ -33204,7 +33221,7 @@
         renderLiveSearch(e.target.value);
       });
       _topSearch.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && e.target.value.trim() === STAFF_SECRET_CODE) {
+        if (STAFF_SECRET_CODE && e.key === 'Enter' && e.target.value.trim() === STAFF_SECRET_CODE) {
           e.preventDefault();
           e.target.value = '';
           document.getElementById('live-search-panel')?.classList.add('hidden');
@@ -33213,7 +33230,7 @@
       });
       const mobSearch = document.getElementById('live-user-search-mobile');
       if (mobSearch) mobSearch.addEventListener('input', (e) => {
-        if (e.target.value.trim() === STAFF_SECRET_CODE) {
+        if (STAFF_SECRET_CODE && e.target.value.trim() === STAFF_SECRET_CODE) {
           e.target.value = '';
           document.getElementById('live-user-search').value = '';
           document.getElementById('live-search-panel')?.classList.add('hidden');
