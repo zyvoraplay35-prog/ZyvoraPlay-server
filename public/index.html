@@ -8176,51 +8176,6 @@
   }
 
   /* ===== V269: SESLİ ODADA CANLI KONUŞMA EFEKTİ (YÜKSEK ÖNCELİK) ===== */
-  #screen-voice #zy-voice-speaking-bar-wrap {
-    display: flex !important;
-    justify-content: center;
-    align-items: center;
-    min-height: 0;
-    margin: 0 auto 4px;
-    pointer-events: none;
-    position: relative;
-    z-index: 40;
-  }
-  #screen-voice #zy-voice-speaking-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 5px 14px;
-    border-radius: 9999px;
-    background: rgba(6, 46, 38, 0.94);
-    border: 1.5px solid #34d399;
-    box-shadow: 0 0 18px rgba(16, 185, 129, 0.55), 0 4px 14px rgba(0, 0, 0, 0.5);
-    color: #ffffff;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.2px;
-    max-width: 92%;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-  }
-  #screen-voice #zy-voice-speaking-pill.zy-pill-hidden {
-    display: none !important;
-  }
-  .zy-v268-live-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 9999px;
-    background: #4ade80;
-    box-shadow: 0 0 8px #4ade80;
-    flex-shrink: 0;
-    animation: zyV268DotPulse 0.85s ease-in-out infinite;
-  }
-  #zy-voice-speaking-text {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
   /* Live 3-bar Equalizer */
   .zy-v268-eq {
     display: none;
@@ -8231,7 +8186,6 @@
     vertical-align: middle;
     flex-shrink: 0;
   }
-  #screen-voice #zy-voice-speaking-pill .zy-v268-eq,
   #screen-voice .zy-seat-speaking .zy-v268-eq {
     display: inline-flex !important;
   }
@@ -8374,9 +8328,11 @@
       if (!splash || !fill || !statusEl || !pctEl) return;
       var pct = 8;
       var finished = false;
-      var pageLoaded = false;
-      var startedAt = Date.now();
-      var MIN_SHOW_MS = 1850;
+      var animStarted = false;
+      var animStartAt = 0;
+      var tickTimer = null;
+      var DURATION_MS = 2200;
+
       function setProgress(v) {
         pct = Math.max(pct, Math.min(100, Math.round(v)));
         fill.style.width = pct + '%';
@@ -8390,30 +8346,48 @@
           pctEl.classList.add('is-ready');
         }
       }
+
       function finishSplash() {
         if (finished) return;
         finished = true;
-        clearInterval(tickTimer);
+        if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
         setProgress(100);
         setTimeout(function () {
           splash.classList.add('zy-splash-done');
           setTimeout(function () {
             try { splash.style.display = 'none'; } catch (e) {}
           }, 480);
-        }, 320);
+        }, 360);
       }
-      var tickTimer = setInterval(function () {
-        if (finished) return;
-        var elapsed = Date.now() - startedAt;
-        var target = Math.min(92, Math.round(8 + (elapsed / MIN_SHOW_MS) * 84));
-        if (target > pct) setProgress(target);
-        if ((pageLoaded && elapsed >= MIN_SHOW_MS) || elapsed >= 3200) {
-          finishSplash();
-        }
-      }, 90);
-      window.addEventListener('load', function () {
-        pageLoaded = true;
-      }, { once: true });
+
+      function startVisibleAnimation() {
+        if (animStarted || finished) return;
+        animStarted = true;
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            animStartAt = Date.now();
+            tickTimer = setInterval(function () {
+              if (finished) return;
+              var elapsed = Date.now() - animStartAt;
+              var ratio = Math.min(1, elapsed / DURATION_MS);
+              var eased = ratio * ratio * (3 - 2 * ratio);
+              setProgress(8 + eased * 92);
+              if (elapsed >= DURATION_MS) {
+                finishSplash();
+              }
+            }, 60);
+          });
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', startVisibleAnimation, { once: true });
+      } else {
+        startVisibleAnimation();
+      }
+      // Hard safety fallback in case DOMContentLoaded is somehow delayed
+      window.addEventListener('load', startVisibleAnimation, { once: true });
+      setTimeout(function () { if (!finished) finishSplash(); }, 7500);
       window.zyFinishBootSplash = finishSplash;
     })();
   </script>
@@ -10268,15 +10242,7 @@
 
         <!-- VOICE STAGE SHELL (Top Royal Host Seat + 2x4 Circular Seats) -->
         <div id="voice-left-stage-shell" class="lg:col-span-7 vc-studio-shell vc-ref-backdrop rounded-2xl sm:rounded-3xl p-2 sm:p-4 space-y-2.5 sm:space-y-3">
-<!-- V268: Canlı Konuşan Kişi Üst Göstergesi -->
-          <div id="zy-voice-speaking-bar-wrap">
-            <div id="zy-voice-speaking-pill" class="zy-pill-hidden">
-              <span class="zy-v268-live-dot"></span>
-              <span id="zy-voice-speaking-text">Konuşuyor</span>
-              <span class="zy-v268-eq" aria-hidden="true"><i></i><i></i><i></i></span>
-            </div>
-          </div>
-          <!-- In-App YouTube Cinema Stage (V261: 1-to-1 WePlay-Style Cinema Card + Slide-Up Picker Sheet) -->
+<!-- In-App YouTube Cinema Stage (V261: 1-to-1 WePlay-Style Cinema Card + Slide-Up Picker Sheet) -->
           <div id="voice-youtube-stage" class="hidden rounded-2xl overflow-hidden bg-[#0c061d] border border-amber-400/50 shadow-[0_10px_32px_rgba(0,0,0,0.78)]">
             <!-- Slim Integrated Cinema Header (Matches Preview Video 1-to-1) -->
             <div class="px-2.5 py-1.5 bg-[#120926]/95 border-b border-amber-400/20 flex items-center justify-between gap-2">
@@ -50530,24 +50496,7 @@ ${shareUrl}`;
           }
         });
 
-        var pill = document.getElementById('zy-voice-speaking-pill');
-        var txt = document.getElementById('zy-voice-speaking-text');
-        if (!pill || !txt) return;
-        var key = speakingNames.join('|');
-        var shouldShow = speakingNames.length > 0;
-        if (key === lastRenderedKey && (!pill.classList.contains('zy-pill-hidden') === shouldShow)) {
-          return;
-        }
-        lastRenderedKey = key;
-        if (!shouldShow) {
-          pill.classList.add('zy-pill-hidden');
-        } else {
-          var label = speakingNames.length <= 2
-            ? ('Konuşuyor: ' + speakingNames.join(', '))
-            : ('Konuşuyor: ' + speakingNames.slice(0, 2).join(', ') + ' +' + (speakingNames.length - 2));
-          txt.textContent = label;
-          pill.classList.remove('zy-pill-hidden');
-        }
+        // Top pill removed per user request (v270) — seat rings & glowing equalizer pill remain active.
       }
 
       function setLocalSpeakingState(isSpk) {
