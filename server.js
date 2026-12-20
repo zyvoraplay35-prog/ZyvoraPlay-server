@@ -4913,6 +4913,8 @@ const supportTicketStates = new Map();
 
   const openGameTables = new Map();
 const activeUnoStates = new Map();
+const activeNardStates = new Map();
+const activeDominoStates = new Map();
 const activeDamaStates = new Map();
   // Authoritative Server-Side Quick Match Queue (uno, dama, nard, domino)
   const quickMatchQueue = []; // [{ socketId, game, ruleMode, stake, player: {id, name, avatar}, ts }]
@@ -5097,7 +5099,26 @@ const activeDamaStates = new Map();
     socket.on('dm_read', (d) => { socket.broadcast.emit('dm_read', d); });
   socket.on('private_dm', ({ toId, toNetId, from, text, gift, replyTo, ts, _senderSid, _mid }) => { findSocketsByUserId(toId, socket.id, toNetId).forEach(sid => io.to(sid).emit('private-dm', { from, text, gift, replyTo, ts, _senderSid, _mid })); });
     socket.on('room_invite', ({ toId, toNetId, room, game, from, _senderSid }) => { findSocketsByUserId(toId, socket.id, toNetId).forEach(sid => io.to(sid).emit('room-invite', { room, game, from, _senderSid })); });
-    socket.on('nard_sync', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('game-sync', { game: 'nard', room: d.room, state: d.state, _senderId: d._senderId, _senderSid: d._senderSid, _mid: d._mid }); } });
+    socket.on('nard_sync', (d) => {
+      if (!d || !d.room || !d.state || d.isSpectator) return;
+      const room = String(d.room).trim().toUpperCase();
+      const rc = normId(room);
+      socket.join(room);
+      const cached = activeNardStates.get(rc);
+      const st = d.state;
+      const incProgress = Number(st.rollSeq || 0) > 0 || Number(st.stateSeq || 0) > 0 || (st.turnCount && (Number(st.turnCount[1] || 0) > 0 || Number(st.turnCount[2] || 0) > 0));
+      if (cached && cached.state && !cached.state.winner && !d.forceRematch && !st.isRematch) {
+        const cSt = cached.state;
+        const cProgress = Number(cSt.rollSeq || 0) > 0 || Number(cSt.stateSeq || 0) > 0 || (cSt.turnCount && (Number(cSt.turnCount[1] || 0) > 0 || Number(cSt.turnCount[2] || 0) > 0));
+        if (cProgress && !incProgress && (!cSt.matchId || !st.matchId || cSt.matchId !== st.matchId)) {
+          socket.emit('game-sync', { game: 'nard', room, state: cSt, _senderId: cached._senderId, _senderSid: cached._senderSid, _mid: 'srv_snap_' + Date.now() });
+          return;
+        }
+      }
+      activeNardStates.set(rc, { room, state: st, _senderId: d._senderId, _senderSid: d._senderSid, updatedAt: Date.now() });
+      if (activeNardStates.size > 250) { const k = activeNardStates.keys().next().value; if (k) activeNardStates.delete(k); }
+      socket.to(room).emit('game-sync', { game: 'nard', room, state: st, _senderId: d._senderId, _senderSid: d._senderSid, _mid: d._mid });
+    });
     socket.on('mafia_join', (d) => {
       if (!d || !d.room) return;
       socket.join(d.room);
@@ -5139,6 +5160,8 @@ const activeDamaStates = new Map();
       openGameTables.delete(rc);
       activeUnoStates.delete(rc);
       activeDamaStates.delete(rc);
+      activeNardStates.delete(rc);
+      activeDominoStates.delete(rc);
       io.to(room).emit('room-live-game-closed', { room });
       broadcastOpenGameTables();
     });
@@ -5171,6 +5194,8 @@ const activeDamaStates = new Map();
       roomYoutubes.delete(rc);
       activeUnoStates.delete(rc);
       activeDamaStates.delete(rc);
+      activeNardStates.delete(rc);
+      activeDominoStates.delete(rc);
       roomLiveGamesServer.delete(rc);
       openGameTables.delete(rc);
       delete serverRoomsDb.rooms[rc];
@@ -5192,9 +5217,32 @@ const activeDamaStates = new Map();
       if (!rc) return;
       purgeClosedGameRoomEverywhere(rc);
     });
-    socket.on('domino_sync', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('game-sync', { game: 'domino', room: d.room, state: d.state, _senderId: d._senderId, _senderSid: d._senderSid, _mid: d._mid }); } });
+    socket.on('domino_sync', (d) => {
+      if (!d || !d.room || !d.state || d.isSpectator) return;
+      const room = String(d.room).trim().toUpperCase();
+      const rc = normId(room);
+      socket.join(room);
+      const cached = activeDominoStates.get(rc);
+      const st = d.state;
+      const incHands = st.hands ? ((st.hands[1]?.length || 0) + (st.hands[2]?.length || 0)) : 0;
+      const incScore = st.score ? (Number(st.score[1] || 0) + Number(st.score[2] || 0)) : 0;
+      const incBlank = st.phase === 'picking' && incHands === 0 && incScore === 0;
+      if (cached && cached.state && !cached.state.matchWinner && !cached.state.roundWinner && !d.forceRematch && !st.isRematch) {
+        const cSt = cached.state;
+        const cHands = cSt.hands ? ((cSt.hands[1]?.length || 0) + (cSt.hands[2]?.length || 0)) : 0;
+        const cScore = cSt.score ? (Number(cSt.score[1] || 0) + Number(cSt.score[2] || 0)) : 0;
+        const cActive = cSt.phase === 'playing' || cHands > 0 || cScore > 0;
+        if (cActive && incBlank && (!cSt.matchId || !st.matchId || cSt.matchId !== st.matchId)) {
+          socket.emit('game-sync', { game: 'domino', room, state: cSt, _senderId: cached._senderId, _senderSid: cached._senderSid, _mid: 'srv_snap_' + Date.now() });
+          return;
+        }
+      }
+      activeDominoStates.set(rc, { room, state: st, _senderId: d._senderId, _senderSid: d._senderSid, updatedAt: Date.now() });
+      if (activeDominoStates.size > 250) { const k = activeDominoStates.keys().next().value; if (k) activeDominoStates.delete(k); }
+      socket.to(room).emit('game-sync', { game: 'domino', room, state: st, _senderId: d._senderId, _senderSid: d._senderSid, _mid: d._mid });
+    });
     const relaySyncedGamePacket = (emitEvt, d, cacheMap) => {
-      if (!d || !d.room) return;
+      if (!d || !d.room || d.isSpectator) return;
       const room = String(d.room).trim().toUpperCase();
       const rc = normId(room);
       const packet = { ...d, room, _serverTs: Date.now() };
@@ -5316,6 +5364,8 @@ const activeDamaStates = new Map();
       const rc = normId(d.room);
       activeUnoStates.delete(rc);
       activeDamaStates.delete(rc);
+      activeNardStates.delete(rc);
+      activeDominoStates.delete(rc);
       roomLiveGamesServer.delete(rc);
       if (openGameTables.delete(rc)) broadcastOpenGameTables();
     });
@@ -5584,15 +5634,29 @@ const activeDamaStates = new Map();
         socket.to(d.room).emit('youtube-state', d);
       }
     });
-    socket.on('nard_roll', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('nard-roll', d); } });
-    socket.on('domino_hand_ready', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('domino-hand-ready', d); } });
+    socket.on('nard_roll', (d) => { if (d && d.room && !d.isSpectator) { socket.join(d.room); socket.to(d.room).emit('nard-roll', d); } });
+    socket.on('domino_hand_ready', (d) => { if (d && d.room && !d.isSpectator) { socket.join(d.room); socket.to(d.room).emit('domino-hand-ready', d); } });
     socket.on('game_invite', (d) => { if (d && d.room) socket.to(d.room).emit('game-invite', d); });
     socket.on('game_forfeit', (d) => { if (d && d.room) socket.to(d.room).emit('game-forfeit', d); });
     socket.on('spectate_request', (d) => {
       if (!d || !d.room) return;
       const room = String(d.room).trim().toUpperCase();
+      const rc = normId(room);
       socket.join(room);
       socket.to(room).emit('spectate-request', { ...d, room });
+      const g = String(d.game || '').toLowerCase();
+      const cNard = activeNardStates.get(rc);
+      const cDom = activeDominoStates.get(rc);
+      const cUno = activeUnoStates.get(rc);
+      const cDama = activeDamaStates.get(rc);
+      if ((g === 'nard' || (!g && cNard)) && cNard && cNard.state) {
+        socket.emit('game-sync', { game: 'nard', room, state: cNard.state, _senderId: cNard._senderId, _senderSid: cNard._senderSid, _mid: 'srv_spec_n_' + Date.now() });
+      }
+      if ((g === 'domino' || (!g && cDom)) && cDom && cDom.state) {
+        socket.emit('game-sync', { game: 'domino', room, state: cDom.state, _senderId: cDom._senderId, _senderSid: cDom._senderSid, _mid: 'srv_spec_d_' + Date.now() });
+      }
+      if ((g === 'uno' || (!g && cUno)) && cUno) socket.emit('uno-sync', cUno);
+      if ((g === 'dama' || (!g && cDama)) && cDama) socket.emit('dama-sync', cDama);
     });
     socket.on('presence_leave', (d) => {
       onlineUsers.delete(socket.id);
