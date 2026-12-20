@@ -2795,7 +2795,7 @@ function sanitizeIncomingProfile(p, fallbackName, fallbackAvatar, fallbackBio, e
   const bio = String(base.bio !== undefined ? base.bio : (fallbackBio || 'Uzun Nərd & Domino oynuyorum')).trim().slice(0, 60);
   const city = String(base.city || '').trim().slice(0, 30);
   const genderRaw = String(base.gender || '').trim();
-  const gender = (genderRaw === 'Erkek' || genderRaw === 'Kadın') ? genderRaw : '';
+  const gender = (genderRaw === 'Kadın' || genderRaw === 'Kadin') ? 'Kadın' : 'Erkek';
   const favGame = String(base.favGame || 'Uzun Nərd').trim().slice(0, 30);
   const vipLevel = Math.max(0, Math.min(15, Math.floor(Number(base.vipLevel) || 0)));
   const sanitized = {
@@ -2964,6 +2964,8 @@ async function handleAuthApi(pathname, req, res) {
     const bio = String(body.bio || 'Uzun Nərd & Domino oynuyorum').trim().slice(0, 60);
     const city = String(body.city || 'Bakü').trim().slice(0, 30);
     const favGame = String(body.favGame || 'Uzun Nərd').trim().slice(0, 30);
+    const genderRawReg = String(body.gender || '').trim();
+    const gender = (genderRawReg === 'Kadın' || genderRawReg === 'Kadin') ? 'Kadın' : 'Erkek';
 
     if (!isValidGmail(rawEmail)) {
       return sendJson(res, 400, { ok: false, error: 'Lütfen geçerli bir @gmail.com adresi girin! (Örn: adiniz@gmail.com)' });
@@ -2998,7 +3000,7 @@ async function handleAuthApi(pathname, req, res) {
       }
     }
     const draftProfile = sanitizeIncomingProfile(
-      { name: displayName, avatar, avatarPhoto, bio, city, favGame, gold: NEW_PLAYER_STARTING_GOLD, starterPackClaimed: false, vipExpiresAt: 0, referredBy: validInviterId, referredByCode: validInviterCode },
+      { name: displayName, avatar, avatarPhoto, bio, city, gender, favGame, gold: NEW_PLAYER_STARTING_GOLD, starterPackClaimed: false, vipExpiresAt: 0, referredBy: validInviterId, referredByCode: validInviterCode },
       displayName, avatar, bio, '', rawEmail
     );
     pendingRegistrations.set(rawEmail, {
