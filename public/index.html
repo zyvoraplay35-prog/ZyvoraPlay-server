@@ -20490,6 +20490,7 @@
           giftId: gift.id,
           giftName: gift.name + qtyTag,
           giftIcon: gift.icon || '🎁',
+          giftImg: (typeof getGiftImageSrc === 'function' ? getGiftImageSrc(gift) : '') || (typeof GIFT_ART_MAP !== 'undefined' && GIFT_ART_MAP[gift.id] ? GIFT_ART_MAP[gift.id] : ''),
           price: totalPrice
         };
         try {
@@ -24927,6 +24928,7 @@
           giftId: gift.id,
           giftName: gift.name,
           giftIcon: gift.icon || '🎁',
+          giftImg: (typeof getGiftImageSrc === 'function' ? getGiftImageSrc(gift) : '') || (typeof GIFT_ART_MAP !== 'undefined' && GIFT_ART_MAP[gift.id] ? GIFT_ART_MAP[gift.id] : ''),
           price: Number(gift.price) || 0
         };
         try {
@@ -51283,6 +51285,11 @@ ${shareUrl}`;
     font-size: 24px;
     z-index: 1;
   }
+  .zy-gb-gift .zy-gb-emblem {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+  }
   .zy-gb-emblem img {
     width: 100%;
     height: 100%;
@@ -51428,13 +51435,29 @@ ${shareUrl}`;
       const giftName = escHtml(item.giftName || 'Lüks Hediye');
       const giftIcon = escHtml(item.giftIcon || '🎁');
       const priceText = Number(item.price || 0).toLocaleString('tr-TR') + ' ALTIN';
+      let resolvedImg = item.giftImg || '';
+      if (!resolvedImg && item.giftId) {
+        try {
+          if (typeof GIFT_CATALOG !== 'undefined' && Array.isArray(GIFT_CATALOG)) {
+            const gObj = GIFT_CATALOG.find(g => g && g.id === item.giftId);
+            if (gObj && typeof getGiftImageSrc === 'function') resolvedImg = getGiftImageSrc(gObj);
+          }
+          if (!resolvedImg && typeof GIFT_ART_MAP !== 'undefined' && GIFT_ART_MAP[item.giftId]) {
+            resolvedImg = GIFT_ART_MAP[item.giftId];
+          }
+          if (!resolvedImg) resolvedImg = '/gifts/' + encodeURIComponent(item.giftId) + '.webp';
+        } catch {}
+      }
+      const emblemHtml = resolvedImg
+        ? '<img src="' + escHtml(resolvedImg) + '" alt="' + giftName + '" onerror="this.remove();this.parentNode.textContent=\x27' + giftIcon + '\x27;">'
+        : giftIcon;
       card.innerHTML =
         '<div class="zy-gb-shimmer"></div>' +
-        '<div class="zy-gb-emblem">' + giftIcon + '</div>' +
+        '<div class="zy-gb-emblem">' + emblemHtml + '</div>' +
         '<div class="zy-gb-body">' +
           '<div class="zy-gb-pill">💎 BÜYÜK HEDİYE DUYURUSU • ZYVORA</div>' +
           '<div class="zy-gb-names"><span>' + fromName + '</span><span class="zy-gb-arrow">➔</span><span>' + toName + '</span></div>' +
-          '<div class="zy-gb-gift-line"><span>' + giftIcon + ' ' + giftName + '</span><span>•</span><span>🪙 ' + priceText + '</span></div>' +
+          '<div class="zy-gb-gift-line"><span>' + giftName + '</span><span>•</span><span>🪙 ' + priceText + '</span></div>' +
         '</div>' +
         '<div class="zy-gb-progress-track"><div class="zy-gb-progress-fill"></div></div>';
     } else {
