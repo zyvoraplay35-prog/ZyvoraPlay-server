@@ -5849,6 +5849,7 @@ const activeDamaStates = new Map();
     });
     socket.on('global_luxury_gift', (d) => {
       if (!d || !onlineUsers.has(socket.id)) return;
+      if (Number(d.price || 0) < 100000) return;
       io.emit('global-luxury-gift', d);
     });
     socket.on('support_msg', (d) => {
