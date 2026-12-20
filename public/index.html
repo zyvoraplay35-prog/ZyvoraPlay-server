@@ -20478,8 +20478,9 @@
 
       const bannerQty = isAll ? (qty * targets.length) : qty;
       try { showVoiceGiftBanner(profile.name, displayToName, gift, totalBonusAll, anyMaxBonus, bannerQty); } catch {}
-      if (totalPrice >= 10000) {
+      if (totalPrice >= 100000) {
         const luxGift = {
+          bannerId: 'glg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
           senderId: profile.id,
           fromName: profile.name,
           avatar: profile.avatar || '🎁',
@@ -20491,7 +20492,11 @@
           giftIcon: gift.icon || '🎁',
           price: totalPrice
         };
-        try { enqueueLuxuryGlobalBanner({ kind: 'gift', ...luxGift }); } catch {}
+        try {
+          if (typeof window.zyShowGlobalBanner === 'function') {
+            window.zyShowGlobalBanner({ kind: 'gift100k', id: luxGift.bannerId, ...luxGift, duration: 5000 });
+          }
+        } catch {}
         sendNet('global_luxury_gift', luxGift);
       }
 
@@ -23792,8 +23797,10 @@
         mergeIncomingRoomMeta(normRoom(msg.room), msg);
       } else if (msg.type === 'global_vip_upgrade' && !isPacketFromMe(msg) && Number(msg.vipLevel) >= 10) {
         enqueueLuxuryGlobalBanner({ kind: 'vip_upgrade', name: msg.name, avatar: msg.avatar, avatarPhoto: msg.avatarPhoto || '', vipLevel: Number(msg.vipLevel) });
-      } else if (msg.type === 'global_luxury_gift' && !isPacketFromMe(msg) && Number(msg.price) >= 10000) {
-        enqueueLuxuryGlobalBanner({ kind: 'gift', ...msg });
+      } else if (msg.type === 'global_luxury_gift' && !isPacketFromMe(msg) && Number(msg.price) >= 100000) {
+        if (typeof window.zyShowGlobalBanner === 'function') {
+          window.zyShowGlobalBanner({ kind: 'gift100k', id: String(msg.bannerId || msg._mid || Date.now()), ...msg, duration: 5000 });
+        }
       } else if (normRoom(msg.room) === normRoom(currentRoom)) {
         if (msg.type === 'seat_reaction' && !isPacketFromMe(msg) && (msg._senderSid ? true : normRoom(msg.senderId) !== normRoom(profile.id))) {
         if (normRoom(msg.room) === normRoom(currentRoom) && typeof playSeatReactionOnAvatar === 'function') {
@@ -24908,6 +24915,27 @@
         gift: giftPayload,
         ts
       });
+      if ((Number(gift.price) || 0) >= 100000) {
+        const dmLuxGift = {
+          bannerId: 'glg_dm_' + ts + '_' + Math.random().toString(36).slice(2, 7),
+          senderId: profile.id,
+          fromName: profile.name,
+          avatar: profile.avatar || '🎁',
+          avatarPhoto: profile.avatarPhoto || '',
+          vipLevel: profile.vipLevel || 0,
+          toName: activeDmTarget.name || activeDmTarget.id,
+          giftId: gift.id,
+          giftName: gift.name,
+          giftIcon: gift.icon || '🎁',
+          price: Number(gift.price) || 0
+        };
+        try {
+          if (typeof window.zyShowGlobalBanner === 'function') {
+            window.zyShowGlobalBanner({ kind: 'gift100k', id: dmLuxGift.bannerId, ...dmLuxGift, duration: 5000 });
+          }
+        } catch {}
+        sendNet('global_luxury_gift', dmLuxGift);
+      }
 
       showToast(`🎁 ${activeDmTarget.name} oyuncusuna ${gift.name} gönderildi! (Alıcı: +${receiverXp.toLocaleString('tr-TR')} XP • +🪙 ${receiverGold.toLocaleString('tr-TR')} Altın)`, 'success');
       try { if (typeof reportBondXp === 'function' && activeDmTarget && isBondedWith(activeDmTarget.id)) reportBondXp(activeDmTarget.id, { giftRawXp: Number(gift.xp || 0) }); } catch {}
@@ -30836,8 +30864,15 @@
         return;
       }
       if (msg.action === 'announce' && msg.text) {
-        showToast(`📢 YETKİLİ DUYURUSU: ${msg.text}`, 'success');
-        if (window.SoundFX && SoundFX.ping) SoundFX.ping();
+        if (typeof window.zyShowGlobalBanner === 'function') {
+          window.zyShowGlobalBanner({
+            kind: 'staff',
+            id: String(msg.actionId || msg._mid || msg.ts || (msg.text + '_' + Math.floor(Date.now() / 3000))),
+            text: String(msg.text),
+            byName: (msg.by && msg.by.name) ? String(msg.by.name) : 'Yetkili',
+            duration: 10000
+          });
+        }
         return;
       }
       if (normRoom(msg.targetId) !== normRoom(profile.id)) return;
@@ -51170,6 +51205,290 @@ ${shareUrl}`;
       };
     })();
   </script>
+
+
+<style id="zy-v280-global-banner-styles">
+  #zy-global-broadcast-stage {
+    position: fixed;
+    top: max(10px, env(safe-area-inset-top, 10px));
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(calc(100vw - 16px), 520px);
+    z-index: 2147483000;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .zy-gb-card {
+    position: relative;
+    width: 100%;
+    border-radius: 18px;
+    overflow: hidden;
+    padding: 12px 14px 15px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    opacity: 0;
+    transform: translateY(-28px) scale(0.96);
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
+  .zy-gb-card.zy-gb-show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .zy-gb-card.zy-gb-hide {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.97);
+  }
+  .zy-gb-card.zy-gb-staff {
+    background: linear-gradient(135deg, rgba(16, 13, 28, 0.96) 0%, rgba(44, 30, 8, 0.95) 52%, rgba(14, 12, 26, 0.96) 100%);
+    border: 1.5px solid rgba(251, 191, 36, 0.78);
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.72), 0 0 24px rgba(245, 158, 11, 0.32), inset 0 1px 0 rgba(254, 240, 138, 0.25);
+  }
+  .zy-gb-card.zy-gb-gift {
+    background: linear-gradient(135deg, rgba(24, 9, 38, 0.96) 0%, rgba(74, 15, 48, 0.95) 50%, rgba(28, 14, 36, 0.96) 100%);
+    border: 1.5px solid rgba(251, 191, 36, 0.85);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.75), 0 0 28px rgba(236, 72, 153, 0.36), 0 0 16px rgba(245, 158, 11, 0.3), inset 0 1px 0 rgba(253, 224, 71, 0.3);
+  }
+  .zy-gb-shimmer {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 20%, rgba(254, 240, 138, 0.22) 48%, transparent 72%);
+    transform: translateX(-120%);
+    animation: zyGbSweep 2.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes zyGbSweep {
+    0% { transform: translateX(-120%); }
+    55% { transform: translateX(130%); }
+    100% { transform: translateX(130%); }
+  }
+  .zy-gb-emblem {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle, rgba(251, 191, 36, 0.34) 0%, rgba(15, 23, 42, 0.92) 72%);
+    border: 2px solid rgba(251, 191, 36, 0.85);
+    box-shadow: 0 0 16px rgba(245, 158, 11, 0.55);
+    overflow: hidden;
+    font-size: 24px;
+    z-index: 1;
+  }
+  .zy-gb-emblem img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .zy-gb-body {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .zy-gb-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: 0.75px;
+    text-transform: uppercase;
+    color: #fde68a;
+    text-shadow: 0 1px 6px rgba(245, 158, 11, 0.6);
+  }
+  .zy-gb-msg {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.32;
+    word-break: break-word;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+  }
+  .zy-gb-names {
+    font-size: 15px;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.25;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.75);
+  }
+  .zy-gb-arrow {
+    color: #fbbf24;
+    font-weight: 900;
+  }
+  .zy-gb-gift-line {
+    font-size: 12.8px;
+    font-weight: 800;
+    color: #fde047;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    text-shadow: 0 1px 6px rgba(245, 158, 11, 0.5);
+  }
+  .zy-gb-progress-track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+  .zy-gb-progress-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 0 999px 999px 0;
+  }
+  .zy-gb-staff .zy-gb-progress-fill {
+    background: linear-gradient(90deg, #f59e0b 0%, #fde047 55%, #10b981 100%);
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.85);
+  }
+  .zy-gb-gift .zy-gb-progress-fill {
+    background: linear-gradient(90deg, #f43f5e 0%, #f59e0b 55%, #fde047 100%);
+    box-shadow: 0 0 10px rgba(244, 63, 94, 0.85);
+  }
+</style>
+<div id="zy-global-broadcast-stage" aria-live="polite"></div>
+<script id="zy-v280-global-banner-engine">
+(function() {
+  const _queue = [];
+  const _seenIds = new Map();
+  let _active = false;
+
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function playBannerChime(isGift) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) {
+        if (window.SoundFX && typeof SoundFX.ping === 'function') SoundFX.ping();
+        return;
+      }
+      const ctx = window._zyGbAudioCtx || (window._zyGbAudioCtx = new AC());
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const now = ctx.currentTime;
+      const notes = isGift ? [659.25, 880, 1174.66, 1318.51] : [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = isGift ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.075);
+        gain.gain.setValueAtTime(0.0001, now + idx * 0.075);
+        gain.gain.exponentialRampToValueAtTime(0.09, now + idx * 0.075 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.075 + 0.42);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.075);
+        osc.stop(now + idx * 0.075 + 0.45);
+      });
+    } catch {
+      try { if (window.SoundFX && typeof SoundFX.ping === 'function') SoundFX.ping(); } catch {}
+    }
+  }
+
+  function processNext() {
+    if (_active || _queue.length === 0) return;
+    const item = _queue.shift();
+    const stage = document.getElementById('zy-global-broadcast-stage');
+    if (!stage) return;
+    _active = true;
+
+    const isGift = item.kind === 'gift100k';
+    const durationMs = isGift ? 5000 : (Number(item.duration) || 10000);
+    const card = document.createElement('div');
+    card.className = 'zy-gb-card ' + (isGift ? 'zy-gb-gift' : 'zy-gb-staff');
+
+    if (isGift) {
+      const fromName = escHtml(item.fromName || 'Oyuncu');
+      const toName = escHtml(item.toName || 'Oyuncu');
+      const giftName = escHtml(item.giftName || 'Lüks Hediye');
+      const giftIcon = escHtml(item.giftIcon || '🎁');
+      const priceText = Number(item.price || 0).toLocaleString('tr-TR') + ' ALTIN';
+      card.innerHTML =
+        '<div class="zy-gb-shimmer"></div>' +
+        '<div class="zy-gb-emblem">' + giftIcon + '</div>' +
+        '<div class="zy-gb-body">' +
+          '<div class="zy-gb-pill">💎 BÜYÜK HEDİYE DUYURUSU • ZYVORA</div>' +
+          '<div class="zy-gb-names"><span>' + fromName + '</span><span class="zy-gb-arrow">➔</span><span>' + toName + '</span></div>' +
+          '<div class="zy-gb-gift-line"><span>' + giftIcon + ' ' + giftName + '</span><span>•</span><span>🪙 ' + priceText + '</span></div>' +
+        '</div>' +
+        '<div class="zy-gb-progress-track"><div class="zy-gb-progress-fill"></div></div>';
+    } else {
+      const text = escHtml(item.text || '');
+      card.innerHTML =
+        '<div class="zy-gb-shimmer"></div>' +
+        '<div class="zy-gb-emblem"><img src="/assets/zy_cache/zyvora_founder_crest_3d.webp" alt="Yetkili" onerror="this.remove();this.parentNode.textContent=\x27🛡️\x27;"></div>' +
+        '<div class="zy-gb-body">' +
+          '<div class="zy-gb-pill">👑 YETKİLİ DUYURUSU • ZYVORA PLAY</div>' +
+          '<div class="zy-gb-msg">' + text + '</div>' +
+        '</div>' +
+        '<div class="zy-gb-progress-track"><div class="zy-gb-progress-fill"></div></div>';
+    }
+
+    stage.innerHTML = '';
+    stage.appendChild(card);
+    playBannerChime(isGift);
+
+    requestAnimationFrame(() => {
+      card.classList.add('zy-gb-show');
+      const fill = card.querySelector('.zy-gb-progress-fill');
+      if (fill) {
+        fill.style.transition = 'width ' + (durationMs / 1000) + 's linear';
+        requestAnimationFrame(() => { fill.style.width = '0%'; });
+      }
+    });
+
+    setTimeout(() => {
+      card.classList.remove('zy-gb-show');
+      card.classList.add('zy-gb-hide');
+      setTimeout(() => {
+        try { card.remove(); } catch {}
+        _active = false;
+        processNext();
+      }, 380);
+    }, durationMs);
+  }
+
+  window.zyShowGlobalBanner = function(cfg) {
+    if (!cfg || !cfg.kind) return;
+    const now = Date.now();
+    for (const [k, ts] of _seenIds.entries()) {
+      if (now - ts > 30000) _seenIds.delete(k);
+    }
+    const dedupKey = cfg.id ? (cfg.kind + ':' + cfg.id) : '';
+    if (dedupKey) {
+      if (_seenIds.has(dedupKey)) return;
+      _seenIds.set(dedupKey, now);
+    }
+    _queue.push(cfg);
+    processNext();
+  };
+})();
+</script>
 
 </body>
 </html>
