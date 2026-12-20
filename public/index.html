@@ -23372,7 +23372,8 @@
         : { id: profile.id, netId: MY_SESSION_ID, name: profile.name, avatar: profile.avatar, avatarPhoto: profile.avatarPhoto || '', gender: (profile.gender === 'Kadın' ? 'Kadın' : 'Erkek'), coverPhoto: (profile.vipLevel >= 8 ? (profile.coverPhoto || '') : ''), nameColor: (profile.vipLevel >= 10 ? (profile.nameColor || '') : ''), bio: profile.bio, wins: profile.wins || 0, losses: profile.losses || 0, xp: profile.xp || 0, vipLevel: profile.vipLevel || 0, equippedVipFrame: (profile.equippedVipFrame !== undefined ? profile.equippedVipFrame : (profile.vipLevel || 0)), equippedVipIcon: getEffectiveVipIcon(profile.vipLevel || 0, profile.equippedVipIcon), equippedChatBubble: getEffectiveChatBubbleKey(profile.vipLevel || 0, profile.equippedChatBubble), specialFrames: Array.isArray(profile.specialFrames) ? profile.specialFrames : [], founderBadgeActive: !!(typeof isStaffMode !== 'undefined' && isStaffMode && typeof isFounderBadgeActive !== 'undefined' && isFounderBadgeActive), cpPartnerId: (profile.cpBond && profile.cpBond.partnerId) ? profile.cpBond.partnerId : '', cpLevel: (profile.cpBond ? calcBondLevelClient(profile.cpBond.xp).level : 0), cpFrameSelection: (profile.cpFrameSelection ?? 'auto'), friendFrameSelection: (profile.friendFrameSelection ?? 'auto'), closeFriendIds: Array.isArray(profile.closeFriends) ? profile.closeFriends.map(x => x.partnerId) : [], closeFriendLevels: Array.isArray(profile.closeFriends) ? Object.fromEntries(profile.closeFriends.map(x => [normRoom(x.partnerId), calcBondLevelClient(x.xp).level])) : {}, receivedGifts: profile.receivedGifts || {}, giftLastSenders: profile.giftLastSenders || {}, giftSenders: profile.giftSenders || {}, room: currentRoom, listenRoom: currentRoom, mic: micActive, voiceSeat: myVoiceSeat, isSpectating: !!(typeof isSpectatingLiveGame !== 'undefined' && isSpectatingLiveGame), activeScreen: (typeof currentScreen !== 'undefined' ? currentScreen : ''), invisible: false, lastSeen: now };
       const pkt = { type: 'presence', user: payload, room: stealth ? '' : currentRoom, _senderId: profile.id, _senderSid: MY_SESSION_ID, _mid: makeMsgId() };
       const _sockLive = !!(socket && socket.connected);
-      if (_sockLive) socket.emit('register-user', payload);
+      const _zySessTok = (typeof getStoredAuthSession === 'function' && getStoredAuthSession() && getStoredAuthSession().token) || '';
+      if (_sockLive) socket.emit('register-user', _zySessTok ? { ...payload, authToken: _zySessTok } : payload);
       if (!stealth) {
         if (bc) bc.postMessage(pkt);
         if (!_sockLive) {
@@ -24205,6 +24206,7 @@
         });
         socket.on('global-vip-upgrade', (d) => handleIncomingNet({ type: 'global_vip_upgrade', ...d }));
         socket.on('global-luxury-gift', (d) => handleIncomingNet({ type: 'global_luxury_gift', ...d }));
+        socket.on('voice-speaking', (d) => handleIncomingNet({ type: 'voice_speaking', ...d }));
         socket.on('mafia-join', (d) => handleIncomingNet({ type: 'mafia_join', ...d }));
         socket.on('mafia-roster', (d) => handleIncomingNet({ type: 'mafia_roster', ...d }));
         socket.on('room-live-game', (d) => {
@@ -30151,7 +30153,7 @@
           }
           fetch('/api/staff/deactivate', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'x-zyvora-token': (typeof getStoredAuthSession === 'function' && getStoredAuthSession() && getStoredAuthSession().token) || '' },
             keepalive: true,
             body: JSON.stringify({ playerId: profile.id })
           }).catch(() => {});
