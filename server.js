@@ -987,7 +987,9 @@ async function handleStaffToolsApi(req, res, pathname) {
     return sendJson(res, 200, { ok: true, ...payload });
   }
   if (cleanPath === '/api/staff/deactivate') {
-    recordStaffDeactivation(body.playerId || '', '');
+    const authDeact = await verifyAuthorizedStaffHttp(req, body);
+    if (!authDeact.ok) return sendJson(res, 403, { ok: false, error: authDeact.error });
+    recordStaffDeactivation(authDeact.playerId || body.playerId || '', '');
     return sendJson(res, 200, { ok: true });
   }
   if (cleanPath === '/api/staff/delete-account') {
@@ -4915,6 +4917,8 @@ const supportTicketStates = new Map();
 const activeUnoStates = new Map();
 const activeNardStates = new Map();
 const activeDominoStates = new Map();
+const socketVerifiedIds = new Map();
+const socketStaffVerified = new Map();
 const activeDamaStates = new Map();
   // Authoritative Server-Side Quick Match Queue (uno, dama, nard, domino)
   const quickMatchQueue = []; // [{ socketId, game, ruleMode, stake, player: {id, name, avatar}, ts }]
@@ -5017,7 +5021,34 @@ const activeDamaStates = new Map();
 
 
   io.on('connection', (socket) => {
-    socket.on('register-user', (user) => {
+    socket.on('register-user', async (user) => {
+      if (!user || typeof user !== 'object') return;
+      const incomingToken = String(user.authToken || '').trim();
+      const safeUser = { ...user };
+      delete safeUser.authToken;
+      if (incomingToken) {
+        try {
+          const authRec = await storeGetUserByToken(incomingToken);
+          const verifiedPid = authRec && authRec.profile ? formatAzPlayerId(authRec.profile.id || '') : '';
+          if (verifiedPid) {
+            socketVerifiedIds.set(socket.id, verifiedPid);
+            socketStaffVerified.set(socket.id, isAllowedStaffPanelIdServer(verifiedPid));
+          }
+        } catch {}
+      }
+      const isVerifiedStaff = socketStaffVerified.get(socket.id) === true;
+      const verifiedSocketPid = socketVerifiedIds.get(socket.id) || '';
+      if (verifiedSocketPid) {
+        safeUser.id = verifiedSocketPid;
+      } else if (safeUser.id && isAllowedStaffPanelIdServer(formatAzPlayerId(safeUser.id))) {
+        // Block unauthenticated impersonation of AZ-1 / AZ-2 staff IDs
+        safeUser.founderBadgeActive = false;
+        return;
+      }
+      if (!isVerifiedStaff) {
+        safeUser.founderBadgeActive = false;
+      }
+      user = safeUser;
       const prev = onlineUsers.get(socket.id);
       const prevTargetRoom = prev ? (prev.listenRoom || prev.room) : '';
       const nextTargetRoom = user ? (user.listenRoom || user.room) : '';
@@ -5215,6 +5246,12 @@ const activeDamaStates = new Map();
     socket.on('close_private_game_room', (d) => {
       const rc = normId(d && d.room);
       if (!rc) return;
+      const rm = roomMetas.get(rc);
+      if (!isTemporaryGameRoomServer(rc, (rm && rm.meta) || d)) return;
+      const callerPid = socketVerifiedIds.get(socket.id) || normId((onlineUsers.get(socket.id) || {}).id || '');
+      const ownerPid = rm && rm.meta && rm.meta.ownerId ? normId(rm.meta.ownerId) : '';
+      const othersInRoom = Array.from(onlineUsers.entries()).some(([sid, u]) => sid !== socket.id && u && normId(u.room) === rc);
+      if (!isSocketStaffOrFounder(d) && !(ownerPid && callerPid && ownerPid === callerPid) && othersInRoom) return;
       purgeClosedGameRoomEverywhere(rc);
     });
     socket.on('domino_sync', (d) => {
@@ -5594,19 +5631,15 @@ const activeDamaStates = new Map();
     // V265: Server-side authorization helpers (prevent spoofed staff/mod/youtube/xp exploits)
     const isSocketStaffOrFounder = (d) => {
       try {
-        const _uReg = onlineUsers.get(socket.id);
-        const _pidCheck = (_uReg && _uReg.id) || (d && (d._senderId || d.byId || d.staffId || d.senderId || d.playerId)) || '';
-        if (_uReg && isAllowedStaffPanelIdServer(_uReg.id)) return true;
-        const u = onlineUsers.get(socket.id);
-        if (u && u.founderBadgeActive) return true;
-        const pid = normId((u && u.id) || (d && (d._senderId || d.byId || d.staffId || d.senderId)) || '');
-        if (pid && activeStaffLive.has(pid)) return true;
+        if (socketStaffVerified.get(socket.id) === true) return true;
+        const verifiedPid = socketVerifiedIds.get(socket.id) || '';
+        if (verifiedPid && isAllowedStaffPanelIdServer(verifiedPid)) return true;
         for (const st of activeStaffLive.values()) {
           if (st && st.socketId === socket.id) return true;
         }
-        if (pid && typeof loadStaffAssistants === 'function') {
+        if (verifiedPid && typeof loadStaffAssistants === 'function') {
           const asst = loadStaffAssistants();
-          if (Array.isArray(asst) && asst.some(a => a && normId(a.playerId || a.id) === pid)) return true;
+          if (Array.isArray(asst) && asst.some(a => a && normId(a.playerId || a.id) === normId(verifiedPid))) return true;
         }
       } catch {}
       return false;
@@ -5746,19 +5779,7 @@ const activeDamaStates = new Map();
         : undefined;
       applyServerRoomXp(rc, safeAmt, safeTotal, d.giftEventId || '', d);
     });
-    socket.on('close_private_game_room', (d) => {
-      const rc = normId(d && d.room);
-      if (!rc) return;
-      if (isTemporaryGameRoomServer(rc, (roomMetas.get(rc) && roomMetas.get(rc).meta) || d)) {
-        roomMetas.delete(rc);
-        roomYoutubes.delete(rc);
-        if (serverRoomsDb.rooms && serverRoomsDb.rooms[rc]) {
-          delete serverRoomsDb.rooms[rc];
-          saveRoomsDb(serverRoomsDb);
-        }
-        io.emit('private-room-closed', { room: rc, ts: Date.now() });
-      }
-    });
+    // V282: Duplicate close_private_game_room removed (handled securely above)
     socket.on('cp_room_entrance', (d) => {
       if (!d || !d.room) return;
       const rm = String(d.room || '').trim().toUpperCase();
@@ -5847,10 +5868,28 @@ const activeDamaStates = new Map();
       _lastVipAnnounceTs = now;
       io.emit('global-vip-upgrade', d);
     });
+    let _lastLuxuryGiftTs = 0;
     socket.on('global_luxury_gift', (d) => {
       if (!d || !onlineUsers.has(socket.id)) return;
-      if (Number(d.price || 0) < 100000) return;
-      io.emit('global-luxury-gift', d);
+      if (!socketVerifiedIds.has(socket.id) && !isSocketStaffOrFounder(d)) return;
+      const priceVal = Math.floor(Number(d.price || 0));
+      if (!Number.isFinite(priceVal) || priceVal < 100000 || priceVal > 500000000) return;
+      const now = Date.now();
+      if (now - _lastLuxuryGiftTs < 3500) return;
+      _lastLuxuryGiftTs = now;
+      const cleanGift = {
+        ...d,
+        price: priceVal,
+        fromName: String(d.fromName || 'Oyuncu').slice(0, 40),
+        toName: String(d.toName || 'Oyuncu').slice(0, 40),
+        giftName: String(d.giftName || 'Lüks Hediye').slice(0, 60)
+      };
+      io.emit('global-luxury-gift', cleanGift);
+    });
+    socket.on('voice_speaking', (d) => {
+      if (!d || !d.room || !onlineUsers.has(socket.id)) return;
+      const room = String(d.room).trim().toUpperCase();
+      if (room) socket.to(room).emit('voice-speaking', { ...d, room });
     });
     socket.on('support_msg', (d) => {
       if (!d || !d.ticket || !d.ticket.id) return;
@@ -5940,9 +5979,7 @@ const activeDamaStates = new Map();
       io.emit('staff-action', d);
     });
     socket.on('room_mod', (d) => { if (!d || !d.room || !isSocketRoomPrivileged(normId(d.room), d)) return; socket.to(d.room).emit('room-mod', d); if (d.targetId) { findSocketsByUserId(d.targetId, socket.id, d.targetNetId).forEach(sid => io.to(sid).emit('room-mod', d)); } });
-    socket.on('webrtc-offer', ({ to, offer }) => io.to(to).emit('webrtc-offer', { from: socket.id, offer }));
-    socket.on('webrtc-answer', ({ to, answer }) => io.to(to).emit('webrtc-answer', { from: socket.id, answer }));
-    socket.on('webrtc-ice', ({ to, candidate }) => io.to(to).emit('webrtc-ice', { from: socket.id, candidate }));
+    // V282: Legacy WebRTC signaling listeners removed (LiveKit handles all voice)
     socket.on('staff_activate', async (d) => {
       if (!d) return;
       let pid = '';
@@ -5964,6 +6001,8 @@ const activeDamaStates = new Map();
     });
 
     socket.on('disconnect', () => {
+      socketVerifiedIds.delete(socket.id);
+      socketStaffVerified.delete(socket.id);
       if (typeof handleMiniGameDisconnectFlush === 'function') handleMiniGameDisconnectFlush(socket.id);
       removeSocketFromGameTables(socket.id);
       removeFromQuickMatchQueue(socket.id);
@@ -6045,7 +6084,10 @@ const activeDamaStates = new Map();
       return;
     }
     if (parsedUrl.pathname === '/api/supabase/test') {
-      runSupabaseSelfTest().then((report) => sendJson(res, 200, report)).catch((e) => sendJson(res, 500, { ok: false, error: e.message }));
+      verifyAuthorizedStaffHttp(req, null).then((authRes) => {
+        if (!authRes.ok) return sendJson(res, 403, { ok: false, error: authRes.error });
+        return runSupabaseSelfTest().then((report) => sendJson(res, 200, report));
+      }).catch((e) => sendJson(res, 500, { ok: false, error: e.message }));
       return;
     }
     if (parsedUrl.pathname.startsWith('/api/billing/google-play') || parsedUrl.pathname.startsWith('/api/billing/revenuecat')) {
