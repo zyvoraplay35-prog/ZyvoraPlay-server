@@ -23363,7 +23363,7 @@
       const stealth = (typeof isStaffMode !== 'undefined' && isStaffMode && typeof isStaffInvisible !== 'undefined' && isStaffInvisible);
       const payload = stealth
         ? { id: profile.id, netId: MY_SESSION_ID, name: profile.name, avatar: profile.avatar, bio: profile.bio, gender: (profile.gender === 'Kadın' ? 'Kadın' : 'Erkek'), wins: profile.wins || 0, losses: profile.losses || 0, xp: profile.xp || 0, receivedGifts: profile.receivedGifts || {}, room: '', listenRoom: currentRoom, mic: false, voiceSeat: -1, invisible: true, lastSeen: now }
-        : { id: profile.id, netId: MY_SESSION_ID, name: profile.name, avatar: profile.avatar, avatarPhoto: profile.avatarPhoto || '', gender: (profile.gender === 'Kadın' ? 'Kadın' : 'Erkek'), coverPhoto: (profile.vipLevel >= 8 ? (profile.coverPhoto || '') : ''), nameColor: (profile.vipLevel >= 10 ? (profile.nameColor || '') : ''), bio: profile.bio, wins: profile.wins || 0, losses: profile.losses || 0, xp: profile.xp || 0, vipLevel: profile.vipLevel || 0, equippedVipFrame: (profile.equippedVipFrame !== undefined ? profile.equippedVipFrame : (profile.vipLevel || 0)), equippedVipIcon: getEffectiveVipIcon(profile.vipLevel || 0, profile.equippedVipIcon), equippedChatBubble: getEffectiveChatBubbleKey(profile.vipLevel || 0, profile.equippedChatBubble), specialFrames: Array.isArray(profile.specialFrames) ? profile.specialFrames : [], founderBadgeActive: !!(typeof isStaffMode !== 'undefined' && isStaffMode && typeof isFounderBadgeActive !== 'undefined' && isFounderBadgeActive), cpPartnerId: (profile.cpBond && profile.cpBond.partnerId) ? profile.cpBond.partnerId : '', cpLevel: (profile.cpBond ? calcBondLevelClient(profile.cpBond.xp).level : 0), cpFrameSelection: (profile.cpFrameSelection ?? 'auto'), friendFrameSelection: (profile.friendFrameSelection ?? 'auto'), closeFriendIds: Array.isArray(profile.closeFriends) ? profile.closeFriends.map(x => x.partnerId) : [], closeFriendLevels: Array.isArray(profile.closeFriends) ? Object.fromEntries(profile.closeFriends.map(x => [normRoom(x.partnerId), calcBondLevelClient(x.xp).level])) : {}, receivedGifts: profile.receivedGifts || {}, giftLastSenders: profile.giftLastSenders || {}, giftSenders: profile.giftSenders || {}, room: currentRoom, listenRoom: currentRoom, mic: micActive, voiceSeat: myVoiceSeat, invisible: false, lastSeen: now };
+        : { id: profile.id, netId: MY_SESSION_ID, name: profile.name, avatar: profile.avatar, avatarPhoto: profile.avatarPhoto || '', gender: (profile.gender === 'Kadın' ? 'Kadın' : 'Erkek'), coverPhoto: (profile.vipLevel >= 8 ? (profile.coverPhoto || '') : ''), nameColor: (profile.vipLevel >= 10 ? (profile.nameColor || '') : ''), bio: profile.bio, wins: profile.wins || 0, losses: profile.losses || 0, xp: profile.xp || 0, vipLevel: profile.vipLevel || 0, equippedVipFrame: (profile.equippedVipFrame !== undefined ? profile.equippedVipFrame : (profile.vipLevel || 0)), equippedVipIcon: getEffectiveVipIcon(profile.vipLevel || 0, profile.equippedVipIcon), equippedChatBubble: getEffectiveChatBubbleKey(profile.vipLevel || 0, profile.equippedChatBubble), specialFrames: Array.isArray(profile.specialFrames) ? profile.specialFrames : [], founderBadgeActive: !!(typeof isStaffMode !== 'undefined' && isStaffMode && typeof isFounderBadgeActive !== 'undefined' && isFounderBadgeActive), cpPartnerId: (profile.cpBond && profile.cpBond.partnerId) ? profile.cpBond.partnerId : '', cpLevel: (profile.cpBond ? calcBondLevelClient(profile.cpBond.xp).level : 0), cpFrameSelection: (profile.cpFrameSelection ?? 'auto'), friendFrameSelection: (profile.friendFrameSelection ?? 'auto'), closeFriendIds: Array.isArray(profile.closeFriends) ? profile.closeFriends.map(x => x.partnerId) : [], closeFriendLevels: Array.isArray(profile.closeFriends) ? Object.fromEntries(profile.closeFriends.map(x => [normRoom(x.partnerId), calcBondLevelClient(x.xp).level])) : {}, receivedGifts: profile.receivedGifts || {}, giftLastSenders: profile.giftLastSenders || {}, giftSenders: profile.giftSenders || {}, room: currentRoom, listenRoom: currentRoom, mic: micActive, voiceSeat: myVoiceSeat, isSpectating: !!(typeof isSpectatingLiveGame !== 'undefined' && isSpectatingLiveGame), activeScreen: (typeof currentScreen !== 'undefined' ? currentScreen : ''), invisible: false, lastSeen: now };
       const pkt = { type: 'presence', user: payload, room: stealth ? '' : currentRoom, _senderId: profile.id, _senderSid: MY_SESSION_ID, _mid: makeMsgId() };
       const _sockLive = !!(socket && socket.connected);
       if (_sockLive) socket.emit('register-user', payload);
@@ -23380,6 +23380,10 @@
       }
     }
     function sendNet(type, data) {
+      if (typeof isSpectatingLiveGame !== 'undefined' && isSpectatingLiveGame) {
+        const _blockedSpecTypes = new Set(['nard_sync', 'domino_sync', 'nard_roll', 'domino_hand_ready', 'uno_sync', 'uno_action', 'dama_sync', 'mafia_sync', 'mafia_night_action', 'mafia_vote', 'mafia_hunter_shot', 'game_invite', 'game_forfeit']);
+        if (_blockedSpecTypes.has(type)) return;
+      }
       if (type === 'domino_sync' && data && data.state && typeof data.state === 'object') {
         data.state.stateSeq = Number(data.state.stateSeq || 0) + 1;
       }
@@ -23996,9 +24000,10 @@
             showToast(`🎲 ${rollerLabel} zar attı: ${msg.d1} - ${msg.d2}`, 'info');
           }
         } else if (msg.type === 'nard_sync' && msg.state) {
+          if (msg.isSpectator) return;
           if (isPacketFromMe(msg)) return;
           if (msg.room && normRoom(msg.room) !== normRoom(currentRoom)) return;
-          if (gameMode !== 'online' && getRoomPeers().length > 0) {
+          if (gameMode !== 'online' && (isSpectatingLiveGame || getRoomPeers().length > 0)) {
             gameMode = 'online';
             const ns = document.getElementById('nard-mode-select');
             if (ns) ns.value = 'online';
@@ -24069,29 +24074,43 @@
             renderDomino();
           }
         } else if (msg.type === 'domino_sync' && msg.state) {
+          if (msg.isSpectator) return;
           if (isPacketFromMe(msg)) return;
           if (msg.room && normRoom(msg.room) !== normRoom(currentRoom)) return;
-          if (gameMode !== 'online' && getRoomPeers().length > 0) {
+          if (gameMode !== 'online' && (isSpectatingLiveGame || getRoomPeers().length > 0)) {
             gameMode = 'online';
             const ds = document.getElementById('domino-mode-select');
             if (ds) ds.value = 'online';
           }
           if (gameMode === 'online') {
-            const sameDomMatch = (!dominoState || !dominoState.matchId || !msg.state.matchId || dominoState.matchId === msg.state.matchId);
-            if (!sameDomMatch && dominoState && !dominoState.matchWinner && !dominoState.roundWinner && Number(msg.state.createdAt || 0) < Number(dominoState.createdAt || 0)) {
-              return;
-            }
-            if (sameDomMatch && dominoState && dominoState.phase === 'playing' && msg.state.phase === 'playing') {
-              const curDSeq = Number(dominoState.stateSeq || 0);
-              const incDSeq = Number(msg.state.stateSeq || 0);
-              if (incDSeq > 0 && curDSeq > 0 && incDSeq <= curDSeq) return;
-            }
-            if (dominoState && dominoState.phase === 'picking' && msg.state.phase === 'picking') {
-              mergeDominoPickingHands(dominoState, msg.state);
-              if (Number(msg.state.stateSeq || 0) > Number(dominoState.stateSeq || 0)) dominoState.stateSeq = Number(msg.state.stateSeq || 0);
-            } else {
+            if (isSpectatingLiveGame) {
               dominoState = msg.state;
               if (dominoState && dominoState.ruleMode) domRuleMode = dominoState.ruleMode;
+              document.getElementById('domino-picker-overlay')?.classList.add('hidden');
+            } else {
+              const sameDomMatch = (!dominoState || !dominoState.matchId || !msg.state.matchId || dominoState.matchId === msg.state.matchId);
+              if (!sameDomMatch && dominoState && !dominoState.matchWinner && !dominoState.roundWinner && !msg.forceRematch && !msg.state.isRematch) {
+                const curHands = dominoState.hands ? ((dominoState.hands[1]?.length || 0) + (dominoState.hands[2]?.length || 0)) : 0;
+                const curScore = dominoState.score ? (Number(dominoState.score[1] || 0) + Number(dominoState.score[2] || 0)) : 0;
+                const curActive = dominoState.phase === 'playing' || curHands > 0 || curScore > 0;
+                const incHands = msg.state.hands ? ((msg.state.hands[1]?.length || 0) + (msg.state.hands[2]?.length || 0)) : 0;
+                const incScore = msg.state.score ? (Number(msg.state.score[1] || 0) + Number(msg.state.score[2] || 0)) : 0;
+                const incBlank = msg.state.phase === 'picking' && incHands === 0 && incScore === 0;
+                if (curActive && incBlank) return;
+                if (Number(msg.state.createdAt || 0) < Number(dominoState.createdAt || 0)) return;
+              }
+              if (sameDomMatch && dominoState && dominoState.phase === 'playing' && msg.state.phase === 'playing') {
+                const curDSeq = Number(dominoState.stateSeq || 0);
+                const incDSeq = Number(msg.state.stateSeq || 0);
+                if (incDSeq > 0 && curDSeq > 0 && incDSeq <= curDSeq) return;
+              }
+              if (dominoState && dominoState.phase === 'picking' && msg.state.phase === 'picking') {
+                mergeDominoPickingHands(dominoState, msg.state);
+                if (Number(msg.state.stateSeq || 0) > Number(dominoState.stateSeq || 0)) dominoState.stateSeq = Number(msg.state.stateSeq || 0);
+              } else {
+                dominoState = msg.state;
+                if (dominoState && dominoState.ruleMode) domRuleMode = dominoState.ruleMode;
+              }
             }
             domSelectedIdx = null;
             if (dominoState && dominoState.matchWinner) {
@@ -24214,7 +24233,8 @@
       return Array.from(seen.values());
     }
     function getMySeatNumber() {
-      const peers = getRoomPeers();
+      if (typeof isSpectatingLiveGame !== 'undefined' && isSpectatingLiveGame) return 0;
+      const peers = getRoomPeers().filter(p => p && !p.isSpectating);
       if (peers.length === 0) return 1;
       const myKey = getPlayerNetKey(profile) || MY_SESSION_ID;
       const allKeys = Array.from(new Set([myKey, ...peers.map(p => getPlayerNetKey(p)).filter(Boolean)])).sort();
@@ -24227,7 +24247,7 @@
       const totalOnline = onlinePlayers.size + 1;
       document.getElementById('online-count-label').textContent = `${totalOnline} Çevrimiçi`;
       document.getElementById('lobby-online-pill').textContent = `${onlinePlayers.size} Rakip`;
-      if (typeof currentScreen !== 'undefined' && currentScreen === 'domino' && typeof dominoState !== 'undefined' && dominoState && dominoState.phase === 'picking') {
+      if (typeof currentScreen !== 'undefined' && currentScreen === 'domino' && !(typeof isSpectatingLiveGame !== 'undefined' && isSpectatingLiveGame) && typeof dominoState !== 'undefined' && dominoState && dominoState.phase === 'picking') {
         try {
           const _ms = getMySeatNumber();
           if (gameMode === 'online' && dominoState.hands[_ms] && dominoState.hands[_ms].length === 7 && getRoomPeers().length > 0) {
@@ -26439,12 +26459,16 @@
     }
     function shouldAcceptIncomingNardState(cur, inc) {
       if (!inc || !Array.isArray(inc.board)) return false;
+      if (typeof isSpectatingLiveGame !== 'undefined' && isSpectatingLiveGame) return true;
       if (!cur) return true;
       const sameMatch = (!cur.matchId || !inc.matchId || cur.matchId === inc.matchId);
       if (!sameMatch) {
         const curCreated = Number(cur.createdAt || 0);
         const incCreated = Number(inc.createdAt || 0);
-        if (cur.winner > 0 || (cur.stateSeq || 0) === 0) return true;
+        const curProgress = Number(cur.rollSeq || 0) > 0 || Number(cur.stateSeq || 0) > 0 || (cur.turnCount && (Number(cur.turnCount[1] || 0) > 0 || Number(cur.turnCount[2] || 0) > 0));
+        const incProgress = Number(inc.rollSeq || 0) > 0 || Number(inc.stateSeq || 0) > 0 || (inc.turnCount && (Number(inc.turnCount[1] || 0) > 0 || Number(inc.turnCount[2] || 0) > 0));
+        if (curProgress && !cur.winner && !incProgress && !inc.isRematch) return false;
+        if (cur.winner > 0 || !curProgress) return true;
         return incCreated >= curCreated;
       }
       const curStateSeq = Number(cur.stateSeq || 0);
@@ -27525,6 +27549,7 @@
       if (nardLoopId) cancelAnimationFrame(nardLoopId);
       nardLoopId = requestAnimationFrame(renderNardFrame);
       updateFloatingVoiceBubble();
+      try { if (currentRoom && typeof connectLiveKitRoom === 'function') connectLiveKitRoom(currentRoom); } catch {}
     }
 
     function exitNardFullscreen(targetScreen = 'home') {
@@ -27779,6 +27804,7 @@
 
     // ---- Gather & Shuffle Table Animation ----
     function runDominoGatherAndShuffle(nextScore = { 1: 0, 2: 0 }, ruleMode = domRuleMode, forceReset = true, prevWinner = 0) {
+      if (typeof isSpectatingLiveGame !== 'undefined' && isSpectatingLiveGame) return;
       if (domTransitionAnim) return;
       domSelectedIdx = null;
       domBazarOpen = false;
@@ -29301,7 +29327,7 @@
       setTimeout(() => inp?.focus(), 60);
     }
 
-    function openGameRoomDirectly(rawCode, metaObj = null) {
+    function openGameRoomDirectly(rawCode, metaObj = null, opts = {}) {
       const c = normRoom(rawCode);
       if (!c) return false;
       const m = metaObj || roomDirectory[c] || {};
@@ -29311,7 +29337,48 @@
       const isDomino = (gType === 'domino') || /^(D101|P101|D365|P365)-/.test(c);
       const isUno = (gType === 'uno') || /^UNO-/.test(c);
       const isDama = (gType === 'dama') || /^DAMA-/.test(c);
+      const activePlayersInRoom = Array.from(onlinePlayers.values()).filter(u => u && !isSelfUser(u) && !u.isSpectating && normRoom(u.room) === c);
+      const liveEntry = (typeof roomLiveGames !== 'undefined' && roomLiveGames) ? roomLiveGames[c] : null;
+      const shouldSpectate = !!(opts && opts.spectate) || activePlayersInRoom.length >= 2 || (liveEntry && Array.isArray(liveEntry.players) && liveEntry.players.length >= 2);
       const doJoin = (pwd = '') => {
+        if (shouldSpectate && (isNard || isDomino || isUno || isDama)) {
+          isSpectatingLiveGame = true;
+          spectatingGameType = isNard ? 'nard' : (isDomino ? 'domino' : (isUno ? 'uno' : 'dama'));
+          gameMode = 'online';
+          if (isDomino) {
+            if (/^(D365|P365)-/.test(c) || (m && m.gameRuleMode === '365')) domRuleMode = '365';
+            domHasShownIntroShuffle = true;
+          }
+          setRoomCode(c, { bypassPassword: true, keepVoiceAlive: !!activeVoiceRoomCode });
+          try { if (typeof micActive !== 'undefined' && micActive && typeof toggleMic === 'function') toggleMic(); } catch {}
+          const sb = document.getElementById('live-spectator-banner');
+          const st = document.getElementById('live-spectator-title');
+          const gLabel = isNard ? 'Uzun Nərd' : (isDomino ? ('Domino ' + (domRuleMode || '101')) : (isUno ? 'UNO' : 'Türk Daması'));
+          if (st) st.textContent = `👁️ Canlı İzleyici Modu — ${gLabel} • 🔊 Ses Aktif`;
+          if (sb) sb.classList.remove('hidden');
+          if (isNard) {
+            enterNardFullscreen();
+          } else if (isDomino) {
+            showScreen('domino');
+          } else if (isUno) {
+            if (typeof unoLobbyConfig !== 'undefined') unoLobbyConfig.room = c;
+            showScreen('uno');
+            try { if (typeof socket !== 'undefined' && socket && socket.connected) socket.emit('uno_state_request', { room: c }); } catch {}
+          } else if (isDama) {
+            if (typeof damaLobbyConfig !== 'undefined') damaLobbyConfig.room = c;
+            showScreen('dama');
+            try { if (typeof socket !== 'undefined' && socket && socket.connected) socket.emit('dama_state_request', { room: c }); } catch {}
+          }
+          try { if (typeof connectLiveKitRoom === 'function') connectLiveKitRoom(c); } catch {}
+          try { broadcastPresence(true); } catch {}
+          const reqSnap = () => { try { sendNet('spectate_request', { room: c, game: spectatingGameType, fromId: profile.id }); } catch {} };
+          reqSnap();
+          setTimeout(reqSnap, 550);
+          setTimeout(reqSnap, 1500);
+          showToast(`👁️ ${gLabel} maçına canlı izleyici olarak katıldın! Oyuncuların sesini duyabilirsin.`, 'success');
+          return;
+        }
+        isSpectatingLiveGame = false;
         if (isUno && typeof openUnoScreen === 'function') {
           openUnoScreen(c);
         } else if (isDama && typeof openDamaScreen === 'function') {
@@ -29341,7 +29408,7 @@
       const _chkCode = normRoom(code);
       const _chkMeta = roomDirectory[_chkCode];
       if (typeof isTemporaryGameRoom === 'function' && isTemporaryGameRoom(_chkMeta || _chkCode)) {
-        return openGameRoomDirectly(_chkCode, _chkMeta);
+        return openGameRoomDirectly(_chkCode, _chkMeta, opts);
       }
       if (isUserBannedNow()) { enforceBanScreen(); return false; }
       if (isUserMutedNow()) {
@@ -32209,14 +32276,15 @@
         }
       }
       if (name === 'nard') {
-        if (gameMode === 'online' && getRoomPeers().length > 0) {
+        if (!isSpectatingLiveGame && gameMode === 'online' && getRoomPeers().length > 0) {
           sendNet('game_invite', { room: currentRoom, game: 'nard', from: { id: profile.id, name: profile.name } });
           if (nardState && (nardState.rollSeq > 0 || nardState.turnCount[1] > 0 || nardState.turnCount[2] > 0)) {
             sendNet('nard_sync', { room: currentRoom, game: 'nard', state: { ...nardState, history: [] } });
           }
         }
-        if (typeof trackDailyQuest === 'function') trackDailyQuest('play_nard', 1);
+        if (!isSpectatingLiveGame && typeof trackDailyQuest === 'function') trackDailyQuest('play_nard', 1);
         if (!isSpectatingLiveGame && typeof broadcastRoomGameActivity === 'function') broadcastRoomGameActivity('nard', '101');
+        if (currentRoom && typeof connectLiveKitRoom === 'function') connectLiveKitRoom(currentRoom);
         enterNardFullscreen();
         return;
       }
@@ -32261,11 +32329,11 @@
         btn.classList.toggle('active', active);
       });
       if (name === 'domino') {
-        if (gameMode === 'online' && getRoomPeers().length > 0) {
+        if (!isSpectatingLiveGame && gameMode === 'online' && getRoomPeers().length > 0) {
           sendNet('game_invite', { room: currentRoom, game: 'domino', ruleMode: domRuleMode, from: { id: profile.id, name: profile.name } });
         }
         renderDomino();
-        if (!domHasShownIntroShuffle && dominoState && dominoState.phase === 'picking' && dominoState.hands[1].length === 0 && dominoState.hands[2].length === 0) {
+        if (!isSpectatingLiveGame && !domHasShownIntroShuffle && dominoState && dominoState.phase === 'picking' && dominoState.hands[1].length === 0 && dominoState.hands[2].length === 0) {
           domHasShownIntroShuffle = true;
           runDominoGatherAndShuffle(dominoState.score, domRuleMode, false);
         }
@@ -33129,7 +33197,8 @@
         if (!activeDmTarget) return;
         const live = onlinePlayers.get(activeDmTarget.id);
         if (live && live.room) {
-          tryEnterVoiceRoom(live.room);
+          const _isGameRm = (typeof isTemporaryGameRoom === 'function') && isTemporaryGameRoom(live.room);
+          tryEnterVoiceRoom(live.room, _isGameRm ? { spectate: true } : {});
         } else {
           if (!window.isMeInVoiceRoom || !window.isMeInVoiceRoom()) {
             showToast('🎙️ Arkadaşını davet etmek için önce bir sesli odaya girmelisin!', 'warn');
@@ -33172,7 +33241,7 @@
       if (_idJoin) _idJoin.addEventListener('click', () => {
         if (!activeDmTarget) return;
         const live = onlinePlayers.get(activeDmTarget.id);
-        if (live && live.room) { tryEnterVoiceRoom(live.room); }
+        if (live && live.room) { const _isGameRm = (typeof isTemporaryGameRoom === 'function') && isTemporaryGameRoom(live.room); tryEnterVoiceRoom(live.room, _isGameRm ? { spectate: true } : {}); }
       });
 
       applyStaffModeUI();
@@ -35166,9 +35235,10 @@
         });
       });
       document.getElementById('btn-victory-rematch').addEventListener('click', () => {
+        if (typeof isSpectatingLiveGame !== 'undefined' && isSpectatingLiveGame) return;
         document.getElementById('nard-victory-overlay').classList.add('hidden');
-        nardState = createNardState(); updateNardHud();
-        if (gameMode === 'online') sendNet('nard_sync', { room: currentRoom, game: 'nard', state: nardState });
+        nardState = createNardState(); nardState.isRematch = true; updateNardHud();
+        if (gameMode === 'online') sendNet('nard_sync', { room: currentRoom, game: 'nard', forceRematch: true, state: nardState });
       });
       document.getElementById('btn-victory-lobby').addEventListener('click', () => {
         document.getElementById('nard-victory-overlay').classList.add('hidden');
@@ -37458,29 +37528,35 @@
       if (!rc) return;
       isSpectatingLiveGame = true;
       spectatingGameType = gameType;
+      gameMode = 'online';
+      domHasShownIntroShuffle = true;
       const sb = document.getElementById('live-spectator-banner');
       const st = document.getElementById('live-spectator-title');
-      if (st) st.textContent = `👁️ Canlı İzleyici Modu — ${gameType === 'nard' ? 'Uzun Nərd' : 'Domino ' + ruleMode}`;
+      if (st) st.textContent = `👁️ Canlı İzleyici Modu — ${gameType === 'nard' ? 'Uzun Nərd' : 'Domino ' + ruleMode} • 🔊 Ses Aktif`;
       if (sb) sb.classList.remove('hidden');
-      try {
-        sendNet('spectate_request', { room: rc, game: gameType, fromId: profile.id });
-      } catch {}
+      try { if (typeof connectLiveKitRoom === 'function') connectLiveKitRoom(rc); } catch {}
+      try { broadcastPresence(true); } catch {}
+      const reqSnap = () => { try { sendNet('spectate_request', { room: rc, game: gameType, fromId: profile.id }); } catch {} };
+      reqSnap();
+      setTimeout(reqSnap, 600);
       if (gameType === 'nard') {
         enterNardFullscreen();
       } else {
         domRuleMode = ruleMode === '365' ? '365' : '101';
         showScreen('domino');
       }
-      showToast('👁️ Canlı izleyici moduna geçildi! Sesli oda bağlantın aktif kalmaya devam ediyor.', 'success');
+      showToast('👁️ Canlı izleyici moduna geçildi! Oyuncuların sesini duyabilirsin.', 'success');
     }
 
     function exitLiveGameSpectator(goToVoice = true) {
       isSpectatingLiveGame = false;
       spectatingGameType = '';
       document.getElementById('live-spectator-banner')?.classList.add('hidden');
+      try { broadcastPresence(true); } catch {}
       if (goToVoice) {
-        if (currentScreen === 'nard') exitNardFullscreen('voice');
-        else showScreen('voice');
+        const dest = activeVoiceRoomCode ? 'voice' : 'home';
+        if (currentScreen === 'nard') exitNardFullscreen(dest);
+        else showScreen(dest);
       }
     }
 
@@ -50440,7 +50516,8 @@ ${shareUrl}`;
             if (joinBtn) {
               joinBtn.onclick = () => {
                 document.getElementById('modal-user-profile')?.classList.add('hidden');
-                if (typeof tryEnterVoiceRoom === 'function') tryEnterVoiceRoom(roomCode);
+                const _isGameRm = (typeof isTemporaryGameRoom === 'function') && isTemporaryGameRoom(roomCode);
+                if (typeof tryEnterVoiceRoom === 'function') tryEnterVoiceRoom(roomCode, _isGameRm ? { spectate: true } : {});
               };
             }
           } else {
