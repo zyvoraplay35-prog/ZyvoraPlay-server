@@ -8542,6 +8542,55 @@
   }
 </style>
 
+
+  <style id="v278-gender-badge-css">
+    .zy-gender-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 24px;
+      padding: 0 9px 0 6px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 0.015em;
+      line-height: 1;
+      vertical-align: middle;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .zy-gender-badge.male {
+      background: linear-gradient(145deg, rgba(14, 165, 233, 0.28), rgba(29, 78, 216, 0.24));
+      border: 1px solid rgba(56, 189, 248, 0.72);
+      color: #e0f2fe;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .zy-gender-badge.female {
+      background: linear-gradient(145deg, rgba(236, 72, 153, 0.28), rgba(190, 24, 93, 0.24));
+      border: 1px solid rgba(244, 114, 182, 0.75);
+      color: #fce7f3;
+      box-shadow: 0 0 14px rgba(244, 114, 182, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .zy-gender-badge .zy-g-ico {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .zy-gender-badge.male .zy-g-ico {
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.55);
+    }
+    .zy-gender-badge.female .zy-g-ico {
+      background: linear-gradient(135deg, #f472b6, #db2777);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(219, 39, 119, 0.55);
+    }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- V269: Zyvora Play Yeni Açılış / Yükleme Ekranı (Anında Inline Logo + Yükleme Barı) -->
@@ -11447,6 +11496,7 @@
               <span id="profile-vip-badge" class="hidden px-2.5 py-0.5 rounded-full text-[10px] font-black shadow">👑 VIP 1</span>
               <span id="profile-vip-remaining" class="hidden px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 text-[10px] font-black">⏳ 30 gün</span>
               <span id="profile-level-badge" class="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/15 text-slate-100 text-[10px] font-black">⭐ Lv. 1</span>
+              <span id="zy-profile-gender-hero" class="hidden"></span>
               <span id="profile-assistant-badge" class="hidden px-2.5 py-0.5 rounded-full bg-sky-500/25 border border-sky-400/60 text-sky-100 text-[10px] font-black">🎧 Asistan</span>
             </div>
 
@@ -12530,6 +12580,7 @@
           <div class="mt-1.5 flex items-center justify-center gap-1.5 flex-wrap">
             <span id="up-vip-chip" class="hidden px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[10px] font-black">👑 VIP</span>
             <span id="up-level-badge" class="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/15 text-slate-100 text-[10px] font-black">⭐ Lv. 1</span>
+            <span id="zy-up-gender-hero" class="hidden"></span>
             <span id="up-role-badge" class="hidden px-2.5 py-0.5 rounded-full bg-violet-500/25 border border-violet-400/45 text-violet-200 text-[10px] font-black">👑 Oda Sahibi</span>
           </div>
           <div class="mt-2 w-full flex items-center justify-between gap-2 px-1">
@@ -21429,6 +21480,10 @@
       document.getElementById('up-id').textContent = live.id || '';
       document.getElementById('up-bio').textContent = live.bio || 'Uzun Nərd & Domino';
       const upLvEl = document.getElementById('up-level-badge'); if (upLvEl) { upLvEl.className = 'inline-flex items-center'; upLvEl.innerHTML = renderLevelBadgeHtml(lv.level); }
+      const upGenEl = document.getElementById('zy-up-gender-hero');
+      if (upGenEl && typeof window.renderZyvoraGenderBadge === 'function') {
+        window.renderZyvoraGenderBadge(upGenEl, live.gender || (playerObj && playerObj.gender) || '', live.id || (playerObj && playerObj.id) || '');
+      }
       const roleLbl = getRoomRoleLabel(currentRoom, live.id);
       const roleEl = document.getElementById('up-role-badge');
       if (roleEl) {
@@ -22973,7 +23028,7 @@
         // Immediately exchange presence so both friends see each other in <1s!
         const _isStealth = (typeof isStaffMode !== 'undefined' && isStaffMode && typeof isStaffInvisible !== 'undefined' && isStaffInvisible);
         if (!_isStealth) {
-          const payload = { id: profile.id, name: profile.name, avatar: profile.avatar, bio: profile.bio, room: currentRoom, mic: micActive, voiceSeat: myVoiceSeat, invisible: false, lastSeen: Date.now() };
+          const payload = { id: profile.id, name: profile.name, avatar: profile.avatar, bio: profile.bio, gender: (profile.gender === 'Kadın' ? 'Kadın' : 'Erkek'), room: currentRoom, mic: micActive, voiceSeat: myVoiceSeat, invisible: false, lastSeen: Date.now() };
           try { conn.send({ type: 'presence', user: payload, room: currentRoom }); } catch {}
         }
         // If host already knows other peers in this room, introduce them (skip invisible staff!)
@@ -23307,8 +23362,8 @@
       const now = Date.now();
       const stealth = (typeof isStaffMode !== 'undefined' && isStaffMode && typeof isStaffInvisible !== 'undefined' && isStaffInvisible);
       const payload = stealth
-        ? { id: profile.id, netId: MY_SESSION_ID, name: profile.name, avatar: profile.avatar, bio: profile.bio, wins: profile.wins || 0, losses: profile.losses || 0, xp: profile.xp || 0, receivedGifts: profile.receivedGifts || {}, room: '', listenRoom: currentRoom, mic: false, voiceSeat: -1, invisible: true, lastSeen: now }
-        : { id: profile.id, netId: MY_SESSION_ID, name: profile.name, avatar: profile.avatar, avatarPhoto: profile.avatarPhoto || '', coverPhoto: (profile.vipLevel >= 8 ? (profile.coverPhoto || '') : ''), nameColor: (profile.vipLevel >= 10 ? (profile.nameColor || '') : ''), bio: profile.bio, wins: profile.wins || 0, losses: profile.losses || 0, xp: profile.xp || 0, vipLevel: profile.vipLevel || 0, equippedVipFrame: (profile.equippedVipFrame !== undefined ? profile.equippedVipFrame : (profile.vipLevel || 0)), equippedVipIcon: getEffectiveVipIcon(profile.vipLevel || 0, profile.equippedVipIcon), equippedChatBubble: getEffectiveChatBubbleKey(profile.vipLevel || 0, profile.equippedChatBubble), specialFrames: Array.isArray(profile.specialFrames) ? profile.specialFrames : [], founderBadgeActive: !!(typeof isStaffMode !== 'undefined' && isStaffMode && typeof isFounderBadgeActive !== 'undefined' && isFounderBadgeActive), cpPartnerId: (profile.cpBond && profile.cpBond.partnerId) ? profile.cpBond.partnerId : '', cpLevel: (profile.cpBond ? calcBondLevelClient(profile.cpBond.xp).level : 0), cpFrameSelection: (profile.cpFrameSelection ?? 'auto'), friendFrameSelection: (profile.friendFrameSelection ?? 'auto'), closeFriendIds: Array.isArray(profile.closeFriends) ? profile.closeFriends.map(x => x.partnerId) : [], closeFriendLevels: Array.isArray(profile.closeFriends) ? Object.fromEntries(profile.closeFriends.map(x => [normRoom(x.partnerId), calcBondLevelClient(x.xp).level])) : {}, receivedGifts: profile.receivedGifts || {}, giftLastSenders: profile.giftLastSenders || {}, giftSenders: profile.giftSenders || {}, room: currentRoom, listenRoom: currentRoom, mic: micActive, voiceSeat: myVoiceSeat, invisible: false, lastSeen: now };
+        ? { id: profile.id, netId: MY_SESSION_ID, name: profile.name, avatar: profile.avatar, bio: profile.bio, gender: (profile.gender === 'Kadın' ? 'Kadın' : 'Erkek'), wins: profile.wins || 0, losses: profile.losses || 0, xp: profile.xp || 0, receivedGifts: profile.receivedGifts || {}, room: '', listenRoom: currentRoom, mic: false, voiceSeat: -1, invisible: true, lastSeen: now }
+        : { id: profile.id, netId: MY_SESSION_ID, name: profile.name, avatar: profile.avatar, avatarPhoto: profile.avatarPhoto || '', gender: (profile.gender === 'Kadın' ? 'Kadın' : 'Erkek'), coverPhoto: (profile.vipLevel >= 8 ? (profile.coverPhoto || '') : ''), nameColor: (profile.vipLevel >= 10 ? (profile.nameColor || '') : ''), bio: profile.bio, wins: profile.wins || 0, losses: profile.losses || 0, xp: profile.xp || 0, vipLevel: profile.vipLevel || 0, equippedVipFrame: (profile.equippedVipFrame !== undefined ? profile.equippedVipFrame : (profile.vipLevel || 0)), equippedVipIcon: getEffectiveVipIcon(profile.vipLevel || 0, profile.equippedVipIcon), equippedChatBubble: getEffectiveChatBubbleKey(profile.vipLevel || 0, profile.equippedChatBubble), specialFrames: Array.isArray(profile.specialFrames) ? profile.specialFrames : [], founderBadgeActive: !!(typeof isStaffMode !== 'undefined' && isStaffMode && typeof isFounderBadgeActive !== 'undefined' && isFounderBadgeActive), cpPartnerId: (profile.cpBond && profile.cpBond.partnerId) ? profile.cpBond.partnerId : '', cpLevel: (profile.cpBond ? calcBondLevelClient(profile.cpBond.xp).level : 0), cpFrameSelection: (profile.cpFrameSelection ?? 'auto'), friendFrameSelection: (profile.friendFrameSelection ?? 'auto'), closeFriendIds: Array.isArray(profile.closeFriends) ? profile.closeFriends.map(x => x.partnerId) : [], closeFriendLevels: Array.isArray(profile.closeFriends) ? Object.fromEntries(profile.closeFriends.map(x => [normRoom(x.partnerId), calcBondLevelClient(x.xp).level])) : {}, receivedGifts: profile.receivedGifts || {}, giftLastSenders: profile.giftLastSenders || {}, giftSenders: profile.giftSenders || {}, room: currentRoom, listenRoom: currentRoom, mic: micActive, voiceSeat: myVoiceSeat, invisible: false, lastSeen: now };
       const pkt = { type: 'presence', user: payload, room: stealth ? '' : currentRoom, _senderId: profile.id, _senderSid: MY_SESSION_ID, _mid: makeMsgId() };
       const _sockLive = !!(socket && socket.connected);
       if (_sockLive) socket.emit('register-user', payload);
@@ -37161,19 +37216,28 @@
       const rankEl = document.getElementById('profile-rank-pill');
       if (rankEl) rankEl.textContent = getPlayerRankTitle(lv.level);
 
-      const gEl = document.getElementById('profile-gender-pill');
-      if (gEl) {
-        const g = String(profile.gender || '').trim();
-        if (g === 'Erkek' || g === 'Kadın') {
-          gEl.classList.remove('hidden');
-          gEl.textContent = g === 'Kadın' ? '♀ Kadın' : '♂ Erkek';
-          gEl.className = g === 'Kadın'
-            ? 'px-2.5 py-1 rounded-xl bg-pink-500/20 border border-pink-400/50 text-pink-200 text-[10px] font-black'
-            : 'px-2.5 py-1 rounded-xl bg-sky-500/20 border border-sky-400/50 text-sky-200 text-[10px] font-black';
-        } else {
-          gEl.classList.add('hidden');
-        }
+      function isGenderHiddenFounderId(pid) {
+        const raw = String(pid || '').trim().toUpperCase();
+        return raw === 'AZ-1' || raw === 'AZ-2' || raw === '1' || raw === '2';
       }
+      window.renderZyvoraGenderBadge = function(el, genderVal, pid) {
+        if (!el) return;
+        if (isGenderHiddenFounderId(pid)) {
+          el.className = 'hidden';
+          el.innerHTML = '';
+          return;
+        }
+        const gRaw = String(genderVal || '').trim();
+        const isFemale = (gRaw === 'Kadın' || gRaw === 'Kadin');
+        el.className = 'zy-gender-badge ' + (isFemale ? 'female' : 'male');
+        el.innerHTML = isFemale
+          ? '<span class="zy-g-ico"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9.5" r="5.5"/><path d="M12 15v6M9.2 18.5h5.6"/></svg></span><span>Kadın</span>'
+          : '<span class="zy-g-ico"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="5.5"/><path d="M19 5l-5.1 5.1M19 5h-5M19 5v5"/></svg></span><span>Erkek</span>';
+      };
+      const gHeroEl = document.getElementById('zy-profile-gender-hero');
+      if (gHeroEl) window.renderZyvoraGenderBadge(gHeroEl, profile.gender, profile.id);
+      const gEl = document.getElementById('profile-gender-pill');
+      if (gEl) window.renderZyvoraGenderBadge(gEl, profile.gender, profile.id);
 
       const cityEl = document.getElementById('profile-city-pill');
       if (cityEl) cityEl.textContent = `📍 ${profile.city || 'Bakü'}`;
@@ -37232,17 +37296,8 @@
           const rankEl = document.getElementById('pa-rank-pill');
           if (rankEl) rankEl.textContent = getPlayerRankTitle(lv.level);
           const gEl = document.getElementById('pa-gender-pill');
-          if (gEl) {
-            const g = String(livePeer.gender || '').trim();
-            if (g === 'Erkek' || g === 'Kadın') {
-              gEl.classList.remove('hidden');
-              gEl.textContent = g === 'Kadın' ? '♀ Kadın' : '♂ Erkek';
-              gEl.className = g === 'Kadın'
-                ? 'px-2 py-0.5 rounded-full bg-pink-500/20 border border-pink-400/50 text-pink-200 text-[9px] font-black'
-                : 'px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-200 text-[9px] font-black';
-            } else {
-              gEl.classList.add('hidden');
-            }
+          if (gEl && typeof window.renderZyvoraGenderBadge === 'function') {
+            window.renderZyvoraGenderBadge(gEl, livePeer.gender, livePeer.id);
           }
           const w = Number(livePeer.wins || 0);
           const l = Number(livePeer.losses || 0);
