@@ -4885,18 +4885,34 @@ if (express && SocketIOServer) {
   // V284: Direct HTTP Range-Streaming Room Music Store (Zero Drift / Zero Stutter)
   const roomMusicFiles = new Map(); // key: `${room}:${sessionId}` -> { buf, mime, updatedAt }
   const roomMusicStates = new Map(); // key: room -> { playing, sessionId, streamUrl, trackName, djName, senderId, offsetSec, sentAt }
-  const MAX_ROOM_MUSIC_BYTES = 16 * 1024 * 1024;
+  const MAX_ROOM_MUSIC_BYTES = 12 * 1024 * 1024;
+  const ROOM_MUSIC_TTL_MS = 45 * 60 * 1000;
+  const ALLOWED_MUSIC_MIMES = new Set([
+    'audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a', 'audio/m4a',
+    'audio/ogg', 'audio/wav', 'audio/x-wav', 'audio/webm', 'audio/aac', 'audio/flac'
+  ]);
+  function pruneExpiredRoomMusic() {
+    const now = Date.now();
+    for (const [k, v] of roomMusicFiles.entries()) {
+      if (!v || (now - (v.updatedAt || 0)) > ROOM_MUSIC_TTL_MS) roomMusicFiles.delete(k);
+    }
+  }
   function handleRoomMusicUploadHttp(req, res) {
     try {
       res.setHeader('Access-Control-Allow-Origin', '*');
       res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
       res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
       if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
+      const _rl = checkHttpRateLimit(req, 'room_music_upload', 15, 60000);
+      if (!_rl.allowed) return sendJson(res, 429, { ok: false, error: 'Çok hızlı şarkı yüklüyorsunuz. Lütfen biraz bekleyin.' });
+      pruneExpiredRoomMusic();
       const u = new URL(req.originalUrl || req.url, 'http://localhost');
       const room = String(u.searchParams.get('room') || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32);
       const sid = String(u.searchParams.get('sessionId') || Date.now()).replace(/[^0-9A-Za-z_-]/g, '').slice(0, 32);
       if (!room || !sid) return sendJson(res, 400, { ok: false, error: 'Eksik oda veya oturum bilgisi.' });
-      const mime = String(req.headers['content-type'] || 'audio/mpeg').split(';')[0].trim() || 'audio/mpeg';
+      const rawMime = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+      const mime = ALLOWED_MUSIC_MIMES.has(rawMime) ? rawMime : 'audio/mpeg';
       const chunks = [];
       let total = 0;
       let aborted = false;
@@ -4905,7 +4921,7 @@ if (express && SocketIOServer) {
         total += c.length;
         if (total > MAX_ROOM_MUSIC_BYTES) {
           aborted = true;
-          sendJson(res, 413, { ok: false, error: 'Şarkı dosyası en fazla 16 MB olabilir.' });
+          sendJson(res, 413, { ok: false, error: 'Şarkı dosyası en fazla 12 MB olabilir.' });
           try { req.destroy(); } catch {}
           return;
         }
@@ -4914,14 +4930,13 @@ if (express && SocketIOServer) {
       req.on('end', () => {
         if (aborted) return;
         const buf = Buffer.concat(chunks);
-        if (!buf || buf.length < 128) return sendJson(res, 400, { ok: false, error: 'Boş ses dosyası.' });
-        // Evict previous track(s) for this same room so RAM stays lean
+        if (!buf || buf.length < 128) return sendJson(res, 400, { ok: false, error: 'Boş veya geçersiz ses dosyası.' });
         for (const k of Array.from(roomMusicFiles.keys())) {
           if (k.startsWith(room + ':')) roomMusicFiles.delete(k);
         }
         const key = room + ':' + sid;
         roomMusicFiles.set(key, { buf, mime, updatedAt: Date.now() });
-        while (roomMusicFiles.size > 16) {
+        while (roomMusicFiles.size > 10) {
           const oldest = roomMusicFiles.keys().next().value;
           if (!oldest) break;
           roomMusicFiles.delete(oldest);
@@ -4936,17 +4951,20 @@ if (express && SocketIOServer) {
   function handleRoomMusicStreamHttp(req, res, pathname) {
     try {
       res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Content-Disposition', 'inline');
+      pruneExpiredRoomMusic();
       const parts = String(pathname || '').split('/').filter(Boolean);
-      // /api/room-music/stream/:room/:sid
-      const room = decodeURIComponent(parts[3] || '').trim().toUpperCase();
-      const sid = decodeURIComponent(parts[4] || '').trim();
+      const room = decodeURIComponent(parts[3] || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      const sid = decodeURIComponent(parts[4] || '').trim().replace(/[^0-9A-Za-z_-]/g, '');
       const item = roomMusicFiles.get(room + ':' + sid);
       if (!item || !item.buf) { res.writeHead(404); res.end('Not found'); return; }
+      const safeMime = ALLOWED_MUSIC_MIMES.has(item.mime) ? item.mime : 'audio/mpeg';
       const total = item.buf.length;
       const range = req.headers.range;
-      res.setHeader('Content-Type', item.mime || 'audio/mpeg');
+      res.setHeader('Content-Type', safeMime);
       res.setHeader('Accept-Ranges', 'bytes');
-      res.setHeader('Cache-Control', 'public, max-age=3600');
+      res.setHeader('Cache-Control', 'public, max-age=1800');
       if (range) {
         const m = /bytes=(\d*)-(\d*)/.exec(range);
         const start = m && m[1] ? parseInt(m[1], 10) : 0;
@@ -5721,21 +5739,59 @@ const activeDamaStates = new Map();
       });
       socket.emit('quick-match-queued', { game, ruleMode, stake, room: newRoom, queueSize: quickMatchQueue.length });
     });
-    socket.on('chat', ({ room, sender, senderId, senderAvatar, text, vipLevel, nameColor, chatBubble, vipIcon, _senderId, _senderSid, _mid }) => socket.to(room).emit('chat-message', { room, sender, senderId, senderAvatar: senderAvatar || '', text, vipLevel: vipLevel || 0, nameColor: nameColor || '', chatBubble: chatBubble !== undefined ? chatBubble : undefined, vipIcon: vipIcon || '', _senderId: _senderId || senderId || '', _senderSid, _mid: _mid || '' }));
+    let _lastChatMsgTs = 0;
+    socket.on('chat', (d) => {
+      if (!d || !d.room || !onlineUsers.has(socket.id)) return;
+      const cleanText = String(d.text || '').trim().slice(0, 500);
+      if (!cleanText) return;
+      const now = Date.now();
+      if (now - _lastChatMsgTs < 250) return;
+      _lastChatMsgTs = now;
+      const cleanRoom = String(d.room).trim().toUpperCase().slice(0, 40);
+      socket.to(cleanRoom).emit('chat-message', {
+        room: cleanRoom,
+        sender: String(d.sender || 'Oyuncu').slice(0, 40),
+        senderId: String(d.senderId || '').slice(0, 40),
+        senderAvatar: String(d.senderAvatar || '').slice(0, 240),
+        text: cleanText,
+        vipLevel: Math.min(15, Math.max(0, Number(d.vipLevel) || 0)),
+        nameColor: String(d.nameColor || '').slice(0, 32),
+        chatBubble: d.chatBubble !== undefined ? d.chatBubble : undefined,
+        vipIcon: String(d.vipIcon || '').slice(0, 40),
+        _senderId: String(d._senderId || d.senderId || '').slice(0, 40),
+        _senderSid: d._senderSid,
+        _mid: String(d._mid || '').slice(0, 64)
+      });
+    });
     socket.on('voice_chunk', (d) => { if (d && d.room) socket.to(d.room).emit('voice-chunk', d); });
     socket.on('music_chunk', (d) => {
       if (!d || !d.room || !d.data || String(d.data).length > 260000) return;
+      if (!onlineUsers.has(socket.id)) return;
+      const rKey = normId(d.room);
+      if (typeof isSocketRoomPrivileged === 'function' && !isSocketRoomPrivileged(rKey, d)) return;
       socket.to(d.room).emit('music-chunk', d);
     });
     socket.on('music_state', (d) => {
-      if (!d || !d.room) return;
+      if (!d || !d.room || !onlineUsers.has(socket.id)) return;
       const rKey = String(d.room).trim().toUpperCase();
-      if (d.playing && d.streamUrl) {
-        roomMusicStates.set(rKey, { ...d, room: rKey, sentAt: d.sentAt || Date.now() });
-      } else if (!d.playing) {
+      const rc = normId(rKey);
+      if (typeof isSocketRoomPrivileged === 'function' && !isSocketRoomPrivileged(rc, d)) return;
+      const safeStream = (typeof d.streamUrl === 'string' && d.streamUrl.startsWith('/api/room-music/stream/')) ? d.streamUrl.slice(0, 200) : '';
+      const cleanState = {
+        ...d,
+        room: rKey,
+        streamUrl: safeStream,
+        trackName: String(d.trackName || 'Müzik').slice(0, 80),
+        djName: String(d.djName || 'Yönetici').slice(0, 40),
+        offsetSec: Math.max(0, Number(d.offsetSec) || 0),
+        sentAt: Date.now()
+      };
+      if (cleanState.playing && cleanState.streamUrl) {
+        roomMusicStates.set(rKey, cleanState);
+      } else if (!cleanState.playing) {
         roomMusicStates.delete(rKey);
       }
-      socket.to(d.room).emit('music-state', d);
+      socket.to(d.room).emit('music-state', cleanState);
     });
     // V265: Server-side authorization helpers (prevent spoofed staff/mod/youtube/xp exploits)
     const isSocketStaffOrFounder = (d) => {
@@ -5972,10 +6028,15 @@ const activeDamaStates = new Map();
     let _lastVipAnnounceTs = 0;
     socket.on('global_vip_upgrade', (d) => {
       if (!d || !onlineUsers.has(socket.id)) return;
+      if (!socketVerifiedIds.has(socket.id) && !isSocketStaffOrFounder(d)) return;
       const now = Date.now();
       if (now - _lastVipAnnounceTs < 4000) return;
       _lastVipAnnounceTs = now;
-      io.emit('global-vip-upgrade', d);
+      io.emit('global-vip-upgrade', {
+        ...d,
+        vipLevel: Math.min(15, Math.max(1, Math.floor(Number(d.vipLevel) || 1))),
+        name: String(d.name || 'Oyuncu').slice(0, 40)
+      });
     });
     let _lastLuxuryGiftTs = 0;
     socket.on('global_luxury_gift', (d) => {
@@ -6001,7 +6062,7 @@ const activeDamaStates = new Map();
       if (room) socket.to(room).emit('voice-speaking', { ...d, room });
     });
     socket.on('support_msg', (d) => {
-      if (!d || !d.ticket || !d.ticket.id) return;
+      if (!d || !d.ticket || !d.ticket.id || !onlineUsers.has(socket.id)) return;
       const tk = d.ticket;
       const fromKey = normId(tk.fromId || '');
       if (!tk.staffOnly && fromKey) {
@@ -6021,9 +6082,11 @@ const activeDamaStates = new Map();
       io.emit('support-msg', d);
     });
     socket.on('support_reply', (d) => {
-      if (!d || !d.ticketId || !d.reply) return;
+      if (!d || !d.ticketId || !d.reply || !onlineUsers.has(socket.id)) return;
       const st = supportTicketStates.get(d.ticketId);
-      const role = (d.reply.byRole === 'staff' || d.reply.byRole === 'assistant') ? 'staff' : 'player';
+      const claimsStaff = (d.reply.byRole === 'staff' || d.reply.byRole === 'assistant');
+      const role = (claimsStaff && isSocketStaffOrFounder(d)) ? 'staff' : 'player';
+      if (claimsStaff && role !== 'staff') return;
       if (st) {
         if (st.status === 'closed') return;
         if (role === 'player' && st.lastRole === 'player') return;
@@ -6034,7 +6097,7 @@ const activeDamaStates = new Map();
       io.emit('support-reply', d);
     });
     socket.on('support_close', (d) => {
-      if (!d || !d.ticketId) return;
+      if (!d || !d.ticketId || !isSocketStaffOrFounder(d)) return;
       if (d.closedRole !== 'Yetkili' && d.closedRole !== 'Asistan') return;
       const st = supportTicketStates.get(d.ticketId);
       if (st) st.status = 'closed';
@@ -6217,6 +6280,14 @@ const activeDamaStates = new Map();
       return;
     }
 
+    if (parsedUrl.pathname === '/api/room-music/upload') {
+      handleRoomMusicUploadHttp(req, res);
+      return;
+    }
+    if (parsedUrl.pathname.startsWith('/api/room-music/stream/')) {
+      handleRoomMusicStreamHttp(req, res, parsedUrl.pathname);
+      return;
+    }
     if (parsedUrl.pathname === '/api/yt-search') {
       const q = String(parsedUrl.searchParams.get('q') || '').trim();
       handleYtSearchApi(q, res);
