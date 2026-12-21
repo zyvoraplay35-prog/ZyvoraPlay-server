@@ -4808,10 +4808,12 @@ if (express && SocketIOServer) {
     });
   });
 
-  // V273: Safe global security headers (preserves microphone & LiveKit WebRTC)
+  // V286: Safe global security headers (preserves microphone & LiveKit WebRTC)
   app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), geolocation=()');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-zyvora-token, x-zyvora-staff-code');
     next();
   });
@@ -5240,11 +5242,31 @@ const activeDamaStates = new Map();
       }
     });
 
-    socket.on('friend_request', ({ toId, toNetId, from, _senderSid }) => { findSocketsByUserId(toId, socket.id, toNetId).forEach(sid => io.to(sid).emit('friend-request', { fromProfile: from, _senderSid })); });
-    socket.on('friend_accept', ({ toId, toNetId, by, _senderSid }) => { findSocketsByUserId(toId, socket.id, toNetId).forEach(sid => io.to(sid).emit('friend-accepted', { byProfile: by, _senderSid })); });
-    socket.on('dm_read', (d) => { socket.broadcast.emit('dm_read', d); });
-  socket.on('private_dm', ({ toId, toNetId, from, text, gift, replyTo, ts, _senderSid, _mid }) => { findSocketsByUserId(toId, socket.id, toNetId).forEach(sid => io.to(sid).emit('private-dm', { from, text, gift, replyTo, ts, _senderSid, _mid })); });
-    socket.on('room_invite', ({ toId, toNetId, room, game, from, _senderSid }) => { findSocketsByUserId(toId, socket.id, toNetId).forEach(sid => io.to(sid).emit('room-invite', { room, game, from, _senderSid })); });
+    socket.on('friend_request', (d) => {
+      if (!d || !onlineUsers.has(socket.id) || !d.toId) return;
+      findSocketsByUserId(d.toId, socket.id, d.toNetId).forEach(sid => io.to(sid).emit('friend-request', { fromProfile: d.from, _senderSid: d._senderSid }));
+    });
+    socket.on('friend_accept', (d) => {
+      if (!d || !onlineUsers.has(socket.id) || !d.toId) return;
+      findSocketsByUserId(d.toId, socket.id, d.toNetId).forEach(sid => io.to(sid).emit('friend-accepted', { byProfile: d.by, _senderSid: d._senderSid }));
+    });
+    socket.on('dm_read', (d) => {
+      if (!d || !onlineUsers.has(socket.id)) return;
+      socket.broadcast.emit('dm_read', d);
+    });
+    socket.on('private_dm', (d) => {
+      if (!d || !onlineUsers.has(socket.id) || !d.toId) return;
+      const safeText = typeof d.text === 'string' ? d.text.slice(0, 1000) : '';
+      findSocketsByUserId(d.toId, socket.id, d.toNetId).forEach(sid => io.to(sid).emit('private-dm', {
+        from: d.from, text: safeText, gift: d.gift, replyTo: d.replyTo, ts: d.ts || Date.now(), _senderSid: d._senderSid, _mid: d._mid
+      }));
+    });
+    socket.on('room_invite', (d) => {
+      if (!d || !onlineUsers.has(socket.id) || !d.toId || !d.room) return;
+      findSocketsByUserId(d.toId, socket.id, d.toNetId).forEach(sid => io.to(sid).emit('room-invite', {
+        room: String(d.room).slice(0, 40), game: String(d.game || '').slice(0, 32), from: d.from, _senderSid: d._senderSid
+      }));
+    });
     socket.on('nard_sync', (d) => {
       if (!d || !d.room || !d.state || d.isSpectator) return;
       const room = String(d.room).trim().toUpperCase();
@@ -5299,9 +5321,10 @@ const activeDamaStates = new Map();
       }
     });
     socket.on('room_live_game_close', (d) => {
-      if (!d || !d.room) return;
+      if (!d || !d.room || !onlineUsers.has(socket.id)) return;
       const room = String(d.room).trim().toUpperCase();
       const rc = normId(room);
+      if (typeof isSocketRoomPrivileged === 'function' && !isSocketRoomPrivileged(rc, d)) return;
       roomLiveGamesServer.delete(rc);
       openGameTables.delete(rc);
       activeUnoStates.delete(rc);
@@ -5312,7 +5335,7 @@ const activeDamaStates = new Map();
       broadcastOpenGameTables();
     });
     socket.on('room_game_update', (d) => {
-      if (!d || !d.room || !d.game) return;
+      if (!d || !d.room || !d.game || !onlineUsers.has(socket.id)) return;
       const rc = normId(d.room);
       let entry = roomLiveGamesServer.get(rc);
       if (!entry || entry.game !== d.game || (Date.now() - (entry.updatedAt || 0) > 180000)) {
@@ -5946,7 +5969,7 @@ const activeDamaStates = new Map();
     });
     // V282: Duplicate close_private_game_room removed (handled securely above)
     socket.on('cp_room_entrance', (d) => {
-      if (!d || !d.room) return;
+      if (!d || !d.room || !onlineUsers.has(socket.id)) return;
       const rm = String(d.room || '').trim().toUpperCase();
       const pairKey = rm + '|' + String(d.bondType || 'cp') + '|' + [String(d.name1 || '').trim().toLowerCase(), String(d.name2 || '').trim().toLowerCase()].sort().join(':');
       if (!global.__zyCpEntranceDedup) global.__zyCpEntranceDedup = new Map();
@@ -5954,6 +5977,11 @@ const activeDamaStates = new Map();
       const nowMs = Date.now();
       if (nowMs - lastAt < 10000) return;
       global.__zyCpEntranceDedup.set(pairKey, nowMs);
+      while (global.__zyCpEntranceDedup.size > 200) {
+        const oldK = global.__zyCpEntranceDedup.keys().next().value;
+        if (!oldK) break;
+        global.__zyCpEntranceDedup.delete(oldK);
+      }
       for (const [sid, u] of onlineUsers.entries()) {
         if (sid === socket.id) continue;
         if (String(u.room || '').trim().toUpperCase() === rm || String(u.listenRoom || '').trim().toUpperCase() === rm) {
@@ -5961,20 +5989,24 @@ const activeDamaStates = new Map();
         }
       }
     });
+    let _lastRoomGiftTs = 0;
     socket.on('room_gift', (d) => {
-      if (!d || !d.room) return;
+      if (!d || !d.room || !onlineUsers.has(socket.id)) return;
+      const nowGift = Date.now();
+      if (nowGift - _lastRoomGiftTs < 180) return;
+      _lastRoomGiftTs = nowGift;
       const rc = normId(d.room);
       const giftRoomXp = Number(d.roomXpGain) > 0
-        ? Math.floor(Number(d.roomXpGain))
-        : (!d.silentBanner && Number(d.rawGiftXp) > 0 ? Math.max(1, Math.round(Number(d.rawGiftXp) * 0.50)) : 0);
+        ? Math.min(500000, Math.floor(Number(d.roomXpGain)))
+        : (!d.silentBanner && Number(d.rawGiftXp) > 0 ? Math.min(500000, Math.max(1, Math.round(Number(d.rawGiftXp) * 0.50))) : 0);
       if (giftRoomXp > 0) {
         applyServerRoomXp(rc, giftRoomXp, 0, d.batchGiftXpId || d.id || '', d);
       }
       socket.to(d.room).emit('room-gift', d);
     });
-    socket.on('room_entrance', (d) => { if (d && d.room) socket.to(d.room).emit('room-entrance', d); });
-    socket.on('vip_room_entry', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('vip-room-entry', d); } });
-    socket.on('seat_reaction', (d) => { if (d && d.room) { socket.join(d.room); socket.to(d.room).emit('seat-reaction', d); } });
+    socket.on('room_entrance', (d) => { if (d && d.room && onlineUsers.has(socket.id)) socket.to(d.room).emit('room-entrance', d); });
+    socket.on('vip_room_entry', (d) => { if (d && d.room && onlineUsers.has(socket.id)) { socket.join(d.room); socket.to(d.room).emit('vip-room-entry', d); } });
+    socket.on('seat_reaction', (d) => { if (d && d.room && onlineUsers.has(socket.id)) { socket.join(d.room); socket.to(d.room).emit('seat-reaction', d); } });
 
     // =========================================================
     // V195: MINI OYUNLAR (ROKET CRASH & AVRUPA RULETI)
