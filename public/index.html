@@ -11186,6 +11186,7 @@
                 <button type="button" id="btn-inline-dm-clear" class="w-full px-3 py-2 rounded-xl hover:bg-rose-500/20 text-left text-xs font-bold text-rose-200 flex items-center gap-2 transition cursor-pointer"><span>🗑️</span><span>Sohbeti Temizle</span></button>
                 <button type="button" id="btn-inline-dm-remove-friend" class="w-full px-3 py-2 rounded-xl hover:bg-white/10 text-left text-xs font-bold text-slate-300 flex items-center gap-2 transition cursor-pointer"><span>➖</span><span>Arkadaşlıktan Çıkar</span></button>
                 <button type="button" id="btn-inline-dm-block-friend" class="w-full px-3 py-2 rounded-xl hover:bg-rose-500/25 text-left text-xs font-bold text-rose-300 flex items-center gap-2 transition cursor-pointer"><span>🚫</span><span>Engelle</span></button>
+                <button type="button" id="btn-inline-dm-report-friend" class="w-full px-3 py-2 rounded-xl hover:bg-amber-500/25 text-left text-xs font-bold text-amber-300 flex items-center gap-2 transition cursor-pointer"><span>🚩</span><span>Şikayet Et</span></button>
               </div>
             </div>
           </div>
@@ -11720,6 +11721,25 @@
                 <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
                 <span>Hesaptan Çıkış Yap</span>
               </button>
+            </div>
+            <!-- V288: Google Play Hesap Silme & Yasal Bağlantılar -->
+            <div class="mt-3 pt-3 border-t border-white/10 flex flex-col gap-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[10px] font-bold text-slate-400">Yasal &amp; Güvenlik</span>
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                  <a href="/privacy" target="_blank" rel="noopener noreferrer" class="text-violet-300 hover:text-white underline decoration-violet-400/40">Gizlilik Politikası</a>
+                  <span class="text-slate-600">•</span>
+                  <a href="/terms" target="_blank" rel="noopener noreferrer" class="text-violet-300 hover:text-white underline decoration-violet-400/40">Hizmet Şartları</a>
+                  <span class="text-slate-600">•</span>
+                  <a href="/child-safety" target="_blank" rel="noopener noreferrer" class="text-violet-300 hover:text-white underline decoration-violet-400/40">Çocuk Güvenliği</a>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] text-slate-400">Hesabını ve verilerini kalıcı olarak kaldırabilirsin.</span>
+                <button id="btn-account-delete-open" type="button" class="px-3 py-1.5 rounded-xl bg-rose-950/70 hover:bg-rose-900/80 border border-rose-500/40 text-rose-300 text-[11px] font-extrabold transition cursor-pointer shrink-0">
+                  🗑️ Hesabımı Sil
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -12473,6 +12493,9 @@
 
         <button id="btn-pa-block" type="button" class="w-full py-2 px-3 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-xs font-bold flex items-center justify-center gap-2 transition">
           <i data-lucide="ban" class="w-4 h-4"></i><span>Oyuncuyu Engelle</span>
+        </button>
+        <button id="btn-pa-report" type="button" class="w-full py-2 px-3 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-200 text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer">
+          <span>🚩</span><span>Oyuncuyu Şikayet Et</span>
         </button>
       </div>
     </div>
@@ -51806,5 +51829,229 @@ ${shareUrl}`;
 })();
 </script>
 
+
+  <!-- V288: Self-Service Account Deletion Modal (Google Play Compliance) -->
+  <div id="modal-delete-account" class="fixed inset-0 z-[120] hidden bg-black/80 flex items-center justify-center p-4">
+    <div class="np-panel rounded-3xl max-w-sm w-full p-5 border border-rose-500/50 shadow-2xl space-y-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-sm font-black text-rose-300">🗑️ Hesabımı Kalıcı Olarak Sil</h3>
+        <button id="btn-close-delete-account" type="button" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Bu işlem <strong>geri alınamaz</strong>. Hesabın, Gmail kaydın, profilin, kalan Altın/Elmas bakiyen, VIP ayrıcalıkların ve arkadaş kayıtların kalıcı olarak silinir.
+      </p>
+      <div class="space-y-1.5">
+        <label for="input-delete-confirm" class="block text-[11px] font-bold text-rose-200">Onaylamak için aşağıya <strong>SİL</strong> yaz:</label>
+        <input id="input-delete-confirm" type="text" autocomplete="off" placeholder="SİL" class="w-full px-3 py-2 rounded-xl bg-[#090617] border border-rose-500/40 text-white text-xs font-bold outline-none focus:border-rose-400" />
+      </div>
+      <p id="delete-account-error" class="hidden text-[11px] font-bold text-rose-300"></p>
+      <div class="flex items-center gap-2 pt-1">
+        <button id="btn-cancel-delete-account" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">Vazgeç</button>
+        <button id="btn-confirm-delete-account" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black cursor-pointer">Kalıcı Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- V288: In-App UGC & Child Safety (CSAE) Report Modal -->
+  <div id="modal-ugc-report" class="fixed inset-0 z-[120] hidden bg-black/80 flex items-center justify-center p-4">
+    <div class="np-panel rounded-3xl max-w-sm w-full p-5 border border-amber-400/50 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-sm font-black text-amber-200">🚩 Oyuncuyu Şikayet Et</h3>
+        <button id="btn-close-ugc-report" type="button" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-slate-300">Şikayet edilen: <strong id="ugc-report-target-label" class="text-white">-</strong></p>
+      <div class="space-y-1.5">
+        <label for="ugc-report-category" class="block text-[11px] font-bold text-slate-300">Şikayet Nedeni</label>
+        <select id="ugc-report-category" class="w-full px-3 py-2 rounded-xl bg-[#090617] border border-violet-500/40 text-white text-xs font-bold outline-none">
+          <option value="hakaret">Hakaret / Küfür</option>
+          <option value="taciz">Taciz / Rahatsız Etme</option>
+          <option value="spam">Spam / Dolandırıcılık</option>
+          <option value="uygunsuz_icerik">Uygunsuz Profil veya Ses</option>
+          <option value="cocuk_guvenligi">Çocuk Güvenliği İhlali (CSAE - Acil)</option>
+          <option value="diger">Diğer Kural İhlali</option>
+        </select>
+      </div>
+      <div class="space-y-1.5">
+        <label for="ugc-report-details" class="block text-[11px] font-bold text-slate-300">Kısa Açıklama (İsteğe Bağlı)</label>
+        <textarea id="ugc-report-details" rows="3" maxlength="500" placeholder="Olayı kısaca yazabilirsin..." class="w-full px-3 py-2 rounded-xl bg-[#090617] border border-violet-500/40 text-white text-xs outline-none resize-none"></textarea>
+      </div>
+      <label class="flex items-center gap-2 text-[11px] text-rose-200 font-bold cursor-pointer">
+        <input id="ugc-report-also-block" type="checkbox" checked class="w-4 h-4 rounded" />
+        <span>Bu oyuncuyu aynı anda engelle</span>
+      </label>
+      <p id="ugc-report-error" class="hidden text-[11px] font-bold text-rose-300"></p>
+      <div class="flex items-center gap-2 pt-1">
+        <button id="btn-cancel-ugc-report" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">İptal</button>
+        <button id="btn-submit-ugc-report" type="button" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black cursor-pointer">Şikayeti Gönder</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function initZyvoraV288Compliance() {
+    let pendingReportTarget = null;
+    let pendingReportContext = 'app';
+
+    function getActiveSessionToken() {
+      try {
+        if (typeof getStoredAuthSession === 'function') {
+          const s = getStoredAuthSession();
+          if (s && s.token) return s.token;
+        }
+      } catch {}
+      try {
+        const raw = localStorage.getItem('zyvora_auth_session_v1') || sessionStorage.getItem('zyvora_auth_session_v1');
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && p.token) return p.token;
+        }
+      } catch {}
+      return '';
+    }
+
+    // --- Self-Service Account Deletion ---
+    const delModal = document.getElementById('modal-delete-account');
+    const delInput = document.getElementById('input-delete-confirm');
+    const delErr = document.getElementById('delete-account-error');
+    const delConfirmBtn = document.getElementById('btn-confirm-delete-account');
+
+    function closeDelModal() {
+      if (delModal) delModal.classList.add('hidden');
+      if (delInput) delInput.value = '';
+      if (delErr) { delErr.textContent = ''; delErr.classList.add('hidden'); }
+    }
+
+    document.getElementById('btn-account-delete-open')?.addEventListener('click', () => {
+      if (delInput) delInput.value = '';
+      if (delErr) { delErr.textContent = ''; delErr.classList.add('hidden'); }
+      if (delModal) delModal.classList.remove('hidden');
+    });
+    document.getElementById('btn-close-delete-account')?.addEventListener('click', closeDelModal);
+    document.getElementById('btn-cancel-delete-account')?.addEventListener('click', closeDelModal);
+    delModal?.addEventListener('click', (e) => { if (e.target === delModal) closeDelModal(); });
+
+    delConfirmBtn?.addEventListener('click', async () => {
+      const txt = String(delInput?.value || '').trim().toUpperCase();
+      if (txt !== 'SİL' && txt !== 'SIL') {
+        if (delErr) { delErr.textContent = 'Devam etmek için kutuya SİL yazmalısın.'; delErr.classList.remove('hidden'); }
+        return;
+      }
+      const token = getActiveSessionToken();
+      if (!token) {
+        if (delErr) { delErr.textContent = 'Aktif oturum bulunamadı. Tekrar giriş yapıp dene.'; delErr.classList.remove('hidden'); }
+        return;
+      }
+      delConfirmBtn.disabled = true;
+      delConfirmBtn.textContent = 'Siliniyor...';
+      if (delErr) delErr.classList.add('hidden');
+      try {
+        const resp = await fetch('/api/auth/delete-account', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token, confirmText: txt, confirm: true })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (resp.ok && data.ok) {
+          closeDelModal();
+          try { if (typeof showToast === 'function') showToast('Hesabın kalıcı olarak silindi.', 'info'); } catch {}
+          try { if (typeof logoutCurrentAccount === 'function') logoutCurrentAccount(); } catch {}
+          setTimeout(() => { try { window.location.reload(); } catch {} }, 800);
+        } else {
+          if (delErr) { delErr.textContent = (data && data.error) || 'Hesap silinemedi.'; delErr.classList.remove('hidden'); }
+        }
+      } catch {
+        if (delErr) { delErr.textContent = 'Sunucuya ulaşılamadı.'; delErr.classList.remove('hidden'); }
+      } finally {
+        delConfirmBtn.disabled = false;
+        delConfirmBtn.textContent = 'Kalıcı Sil';
+      }
+    });
+
+    // --- UGC & CSAE Report Modal ---
+    const rptModal = document.getElementById('modal-ugc-report');
+    const rptTargetLbl = document.getElementById('ugc-report-target-label');
+    const rptCat = document.getElementById('ugc-report-category');
+    const rptDetails = document.getElementById('ugc-report-details');
+    const rptAlsoBlock = document.getElementById('ugc-report-also-block');
+    const rptErr = document.getElementById('ugc-report-error');
+    const rptSubmitBtn = document.getElementById('btn-submit-ugc-report');
+
+    function openUgcReportModal(targetObj, ctxName) {
+      if (!targetObj || !targetObj.id) return;
+      pendingReportTarget = targetObj;
+      pendingReportContext = ctxName || 'app';
+      if (rptTargetLbl) rptTargetLbl.textContent = `${targetObj.name || 'Oyuncu'} (${targetObj.id})`;
+      if (rptCat) rptCat.value = 'hakaret';
+      if (rptDetails) rptDetails.value = '';
+      if (rptAlsoBlock) rptAlsoBlock.checked = true;
+      if (rptErr) { rptErr.textContent = ''; rptErr.classList.add('hidden'); }
+      if (rptModal) rptModal.classList.remove('hidden');
+    }
+
+    function closeUgcReportModal() {
+      if (rptModal) rptModal.classList.add('hidden');
+      pendingReportTarget = null;
+    }
+
+    document.getElementById('btn-pa-report')?.addEventListener('click', () => {
+      const t = (typeof activePlayerActionTarget !== 'undefined') ? activePlayerActionTarget : null;
+      document.getElementById('modal-player-action')?.classList.add('hidden');
+      if (t) openUgcReportModal(t, 'player_action');
+    });
+
+    document.getElementById('btn-inline-dm-report-friend')?.addEventListener('click', () => {
+      document.getElementById('inline-dm-more-menu')?.classList.add('hidden');
+      const t = (typeof activeDmTarget !== 'undefined') ? activeDmTarget : null;
+      if (t) openUgcReportModal(t, 'private_dm');
+    });
+
+    document.getElementById('btn-close-ugc-report')?.addEventListener('click', closeUgcReportModal);
+    document.getElementById('btn-cancel-ugc-report')?.addEventListener('click', closeUgcReportModal);
+    rptModal?.addEventListener('click', (e) => { if (e.target === rptModal) closeUgcReportModal(); });
+
+    rptSubmitBtn?.addEventListener('click', async () => {
+      if (!pendingReportTarget) return;
+      const token = getActiveSessionToken();
+      if (!token) {
+        if (rptErr) { rptErr.textContent = 'Şikayet göndermek için giriş yapmalısın.'; rptErr.classList.remove('hidden'); }
+        return;
+      }
+      const targetSnapshot = pendingReportTarget;
+      const shouldBlock = Boolean(rptAlsoBlock && rptAlsoBlock.checked);
+      rptSubmitBtn.disabled = true;
+      rptSubmitBtn.textContent = 'Gönderiliyor...';
+      if (rptErr) rptErr.classList.add('hidden');
+      try {
+        const resp = await fetch('/api/report', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            token,
+            targetId: targetSnapshot.id,
+            targetName: targetSnapshot.name || 'Oyuncu',
+            category: rptCat ? rptCat.value : 'diger',
+            details: rptDetails ? rptDetails.value.trim() : '',
+            context: pendingReportContext
+          })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (resp.ok && data.ok) {
+          closeUgcReportModal();
+          if (shouldBlock && typeof blockUser === 'function') {
+            try { blockUser(targetSnapshot); } catch {}
+          }
+          try { if (typeof showToast === 'function') showToast('🚩 Şikayetin alındı, moderasyon ekibine iletildi.', 'ok'); } catch {}
+        } else {
+          if (rptErr) { rptErr.textContent = (data && data.error) || 'Şikayet gönderilemedi.'; rptErr.classList.remove('hidden'); }
+        }
+      } catch {
+        if (rptErr) { rptErr.textContent = 'Sunucuya bağlanılamadı.'; rptErr.classList.remove('hidden'); }
+      } finally {
+        rptSubmitBtn.disabled = false;
+        rptSubmitBtn.textContent = 'Şikayeti Gönder';
+      }
+    });
+  })();
+  </script>
 </body>
 </html>
