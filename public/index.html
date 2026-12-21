@@ -8606,18 +8606,23 @@
     body.zy-tab-hidden *, body.zy-tab-hidden *::before, body.zy-tab-hidden *::after {
       animation-play-state: paused !important;
     }
-    /* Reduce heavy mobile GPU overdraw from large backdrop-filter blurs on touch devices */
+    /* V284: Eliminate heavy mobile WebView GPU blur overdraw & off-screen paint lag */
+    section.hidden {
+      content-visibility: hidden !important;
+    }
     @media (hover: none) and (pointer: coarse) {
       .zy-v228-sheet-backdrop,
+      .backdrop-blur,
+      .backdrop-blur-sm,
+      .backdrop-blur-md,
+      .backdrop-blur-lg,
       .backdrop-blur-xl,
-      .backdrop-blur-2xl,
-      .backdrop-blur-lg {
-        -webkit-backdrop-filter: blur(6px) !important;
-        backdrop-filter: blur(6px) !important;
+      .backdrop-blur-2xl {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
       }
-      .backdrop-blur-md {
-        -webkit-backdrop-filter: blur(4px) !important;
-        backdrop-filter: blur(4px) !important;
+      #screen-voice, #voice-seats-grid, #voice-chat-list {
+        will-change: auto !important;
       }
     }
   </style>
@@ -25739,7 +25744,8 @@
                   try { pub.setSubscribed(true); } catch {}
                 }
                 if (pub.track && pub.isSubscribed) {
-                  const k = pub.trackSid || rp.identity || '';
+                  const isMus = Boolean((pub && pub.trackName === 'room-music') || (window.LivekitClient && window.LivekitClient.Track && window.LivekitClient.Track.Source && pub && pub.source === window.LivekitClient.Track.Source.ScreenShareAudio));
+                  const k = (isMus ? 'music:' : '') + (pub.trackSid || rp.identity || '');
                   const existing = lkAudioEls.get(k);
                   const liveTracks = existing && existing.srcObject && typeof existing.srcObject.getAudioTracks === 'function'
                     ? existing.srcObject.getAudioTracks() : [];
@@ -26011,9 +26017,11 @@
             updateLiveKitBadge();
           });
           room.on(LK.RoomEvent.TrackUnsubscribed, (track, pub, participant) => {
-            const key = (pub && pub.trackSid) || (participant && participant.identity) || '';
-            const el = lkAudioEls.get(key);
-            if (el) { try { el.pause(); el.srcObject = null; el.remove(); } catch {} lkAudioEls.delete(key); }
+            const baseKey = (pub && pub.trackSid) || (participant && participant.identity) || '';
+            [baseKey, 'music:' + baseKey].forEach((k) => {
+              const el = lkAudioEls.get(k);
+              if (el) { try { el.pause(); el.srcObject = null; el.remove(); } catch {} lkAudioEls.delete(k); }
+            });
             try { track.detach().forEach(n => { try { n.pause(); n.srcObject = null; n.remove(); } catch {} }); } catch {}
           });
           if (LK.RoomEvent.TrackPublished) {
@@ -26465,7 +26473,7 @@
           micStream.getAudioTracks().forEach(t => { try { t.enabled = false; } catch {} });
         }
         scheduleAudioResumeBurst();
-        if (micAnimId) cancelAnimationFrame(micAnimId);
+        if (micAnimId) { clearTimeout(micAnimId); cancelAnimationFrame(micAnimId); micAnimId = null; }
         const bar = document.getElementById('mic-level-bar');
         if (bar) bar.style.width = '0%';
         try { if (window.ZyvoraVoiceSpeakers) window.ZyvoraVoiceSpeakers.setLocalSpeaking(false); } catch {}
@@ -26473,28 +26481,40 @@
       }
     }
 
+    let _micFreqBuf = null;
+    let _lastMicPct = -1;
     function updateMicLoop() {
       if (!micActive) return;
-      let pct = 0;
-      let speaking = false;
-      if (analyser) {
-        const data = new Uint8Array(analyser.frequencyBinCount); analyser.getByteFrequencyData(data);
-        const avg = data.reduce((a, b) => a + b, 0) / data.length;
-        pct = Math.min(100, Math.round((avg / 90) * 100));
-        speaking = avg > 8;
-        if (avg > 4) lastVoiceSpeechAt = Date.now();
-      } else if (lkConnected && lkRoom && lkRoom.localParticipant) {
-        const lvl = Number(lkRoom.localParticipant.audioLevel || 0);
-        pct = Math.min(100, Math.round(lvl * 140));
-        speaking = !!(lkRoom.localParticipant.isSpeaking || lvl > 0.05);
-        if (speaking) lastVoiceSpeechAt = Date.now();
+      if (!document.hidden) {
+        let pct = 0;
+        let speaking = false;
+        if (analyser) {
+          if (!_micFreqBuf || _micFreqBuf.length !== analyser.frequencyBinCount) {
+            _micFreqBuf = new Uint8Array(analyser.frequencyBinCount);
+          }
+          analyser.getByteFrequencyData(_micFreqBuf);
+          let sum = 0;
+          for (let i = 0; i < _micFreqBuf.length; i++) sum += _micFreqBuf[i];
+          const avg = sum / (_micFreqBuf.length || 1);
+          pct = Math.min(100, Math.round((avg / 90) * 100));
+          speaking = avg > 8;
+          if (avg > 4) lastVoiceSpeechAt = Date.now();
+        } else if (lkConnected && lkRoom && lkRoom.localParticipant) {
+          const lvl = Number(lkRoom.localParticipant.audioLevel || 0);
+          pct = Math.min(100, Math.round(lvl * 140));
+          speaking = !!(lkRoom.localParticipant.isSpeaking || lvl > 0.05);
+          if (speaking) lastVoiceSpeechAt = Date.now();
+        }
+        if (pct !== _lastMicPct) {
+          _lastMicPct = pct;
+          const bar = document.getElementById('mic-level-bar');
+          if (bar) bar.style.width = pct + '%';
+        }
+        const _fvb = document.getElementById('floating-voice-bubble');
+        if (_fvb && !_fvb.classList.contains('hidden')) _fvb.classList.toggle('is-speaking', speaking);
+        try { if (window.ZyvoraVoiceSpeakers) window.ZyvoraVoiceSpeakers.setLocalSpeaking(speaking); } catch {}
       }
-      const bar = document.getElementById('mic-level-bar');
-      if (bar) bar.style.width = pct + '%';
-      const _fvb = document.getElementById('floating-voice-bubble');
-      if (_fvb && !_fvb.classList.contains('hidden')) _fvb.classList.toggle('is-speaking', speaking);
-      try { if (window.ZyvoraVoiceSpeakers) window.ZyvoraVoiceSpeakers.setLocalSpeaking(speaking); } catch {}
-      micAnimId = requestAnimationFrame(updateMicLoop);
+      micAnimId = setTimeout(updateMicLoop, 120);
     }
     function updateMicSimLoop() {
       if (!micActive) return;
@@ -35552,14 +35572,88 @@
         updateRoomMusicAccessUI();
       }
 
+      let remoteMusicPendingPlay = false;
+      function getOrCreateRemoteMusicAudioEl() {
+        let el = document.getElementById('remote-room-music-audio');
+        if (!el) {
+          el = document.createElement('audio');
+          el.id = 'remote-room-music-audio';
+          el.setAttribute('playsinline', '');
+          el.setAttribute('autoplay', '');
+          el.preload = 'auto';
+          el.crossOrigin = 'anonymous';
+          el.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0.001;pointer-events:none;right:0;bottom:0;';
+          document.body.appendChild(el);
+        }
+        return el;
+      }
+      function stopNativeRemoteMusicAudio() {
+        remoteMusicPendingPlay = false;
+        const el = document.getElementById('remote-room-music-audio');
+        if (el) {
+          try { el.pause(); el.removeAttribute('src'); el.load(); } catch {}
+        }
+      }
+      (function bindRemoteMusicUnlockOnce() {
+        if (window.__zyRemoteMusicUnlockBound) return;
+        window.__zyRemoteMusicUnlockBound = true;
+        const tryUnlock = () => {
+          if (!remoteMusicPendingPlay || !remoteMusicActive || roomMusicLocalMuted || deafened) return;
+          const el = document.getElementById('remote-room-music-audio');
+          if (el && el.src && el.paused) {
+            el.muted = false;
+            el.play().then(() => { remoteMusicPendingPlay = false; }).catch(() => {});
+          }
+        };
+        ['pointerdown', 'touchstart', 'click'].forEach(ev => window.addEventListener(ev, tryUnlock, { passive: true }));
+      })();
+
       function applyIncomingRoomMusicState(msg) {
         if (!msg) return;
         if (msg.playing) {
           remoteMusicActive = true;
           remoteMusicSessionId = msg.sessionId || Date.now();
           showRoomMusicBanner(msg.trackName || 'Müzik Çalıyor', msg.djName || 'Yönetici');
+          if (msg.streamUrl) {
+            const apiBase = (typeof getVoiceApiBase === 'function' ? getVoiceApiBase() : '') || window.location.origin;
+            const fullUrl = msg.streamUrl.startsWith('http') ? msg.streamUrl : (apiBase.replace(/\/$/, '') + msg.streamUrl);
+            const el = getOrCreateRemoteMusicAudioEl();
+            const elapsed = msg.sentAt ? Math.max(0, (Date.now() - Number(msg.sentAt)) / 1000) : 0;
+            const targetSec = Math.max(0, Number(msg.offsetSec || 0) + elapsed);
+            const isSameSrc = (el.dataset.streamUrl === fullUrl);
+            el.volume = 0.85;
+            el.muted = Boolean(roomMusicLocalMuted || deafened);
+            if (!isSameSrc) {
+              el.dataset.streamUrl = fullUrl;
+              el.src = fullUrl;
+              const onMeta = () => {
+                el.removeEventListener('loadedmetadata', onMeta);
+                try {
+                  if (Number.isFinite(el.duration) && el.duration > 1 && targetSec < el.duration - 0.5) {
+                    el.currentTime = targetSec;
+                  }
+                } catch {}
+                if (!el.muted && remoteMusicActive) {
+                  el.play().then(() => { remoteMusicPendingPlay = false; }).catch(() => { remoteMusicPendingPlay = true; });
+                }
+              };
+              el.addEventListener('loadedmetadata', onMeta);
+              el.play().then(() => { remoteMusicPendingPlay = false; }).catch(() => { remoteMusicPendingPlay = true; });
+            } else {
+              // Only seek if drift exceeds 2.5s (prevents micro-stutters!)
+              try {
+                if (Number.isFinite(el.duration) && Math.abs((el.currentTime || 0) - targetSec) > 2.5 && targetSec < el.duration - 0.5) {
+                  el.currentTime = targetSec;
+                }
+              } catch {}
+              if (el.paused && !el.muted) {
+                el.play().then(() => { remoteMusicPendingPlay = false; }).catch(() => { remoteMusicPendingPlay = true; });
+              }
+            }
+          }
         } else {
           remoteMusicSessionId = msg.sessionId || Date.now();
+          stopNativeRemoteMusicAudio();
           stopAllRemoteMusicPlayback();
           hideRemoteMusicBanner();
         }
@@ -35745,6 +35839,30 @@
         renderRoomMusicPlaylist();
       }
 
+      async function uploadRoomMusicTrack(tr, roomCode, sessionId) {
+        if (!tr || !tr.file) return '';
+        if (tr.uploadedUrl && tr.uploadedRoom === roomCode) return tr.uploadedUrl;
+        try {
+          const apiBase = (typeof getVoiceApiBase === 'function' ? getVoiceApiBase() : '') || window.location.origin;
+          const upUrl = `${apiBase.replace(/\/$/, '')}/api/room-music/upload?room=${encodeURIComponent(roomCode)}&sessionId=${encodeURIComponent(sessionId)}`;
+          const resp = await fetch(upUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': tr.file.type || 'audio/mpeg' },
+            body: tr.file
+          });
+          if (!resp.ok) return '';
+          const data = await resp.json();
+          if (data && data.ok && data.streamUrl) {
+            tr.uploadedUrl = data.streamUrl;
+            tr.uploadedRoom = roomCode;
+            return data.streamUrl;
+          }
+        } catch (e) {
+          console.warn('[RoomMusic] Upload error:', e && e.message);
+        }
+        return '';
+      }
+
       function playRoomMusicAt(idx) {
         if (!isRoomMusicAuthorized()) {
           showToast('Müzik çalmak için oda sahibi veya oda yöneticisi olmalısın!', 'warn');
@@ -35761,14 +35879,36 @@
         const isSame = (idx === roomMusicIndex && audioEl.src === tr.url);
         roomMusicIndex = idx;
         if (!isSame) audioEl.src = tr.url;
-        ensureRoomMusicAudioGraph();
-        audioEl.play().then(() => {
-          roomMusicSessionId = Date.now();
+        // V284: Play directly via native <audio> without WebAudio graph overhead (zero DJ stutter!)
+        audioEl.volume = roomMusicLocalMuted ? 0 : Number(document.getElementById('room-music-volume')?.value || 0.7);
+        audioEl.muted = Boolean(roomMusicLocalMuted);
+        stopRoomMusicRelay();
+        audioEl.play().then(async () => {
+          const mySess = Date.now();
+          roomMusicSessionId = mySess;
           roomMusicIsPlaying = true;
-          startRoomMusicRelay();
           showRoomMusicBanner(tr.name, profile.name);
-          sendNet('music_state', { room: currentRoom, senderId: profile.id, playing: true, sessionId: roomMusicSessionId, trackName: tr.name, djName: profile.name });
           updateRoomMusicPlayerControlsUI();
+          const rc = currentRoom;
+          const streamUrl = await uploadRoomMusicTrack(tr, rc, mySess);
+          if (!roomMusicIsPlaying || roomMusicSessionId !== mySess || currentRoom !== rc) return;
+          if (streamUrl) {
+            sendNet('music_state', {
+              room: rc,
+              senderId: profile.id,
+              playing: true,
+              sessionId: mySess,
+              trackName: tr.name,
+              djName: profile.name,
+              streamUrl: streamUrl,
+              offsetSec: audioEl.currentTime || 0,
+              sentAt: Date.now()
+            });
+          } else {
+            // Fallback only if upload failed
+            sendNet('music_state', { room: rc, senderId: profile.id, playing: true, sessionId: mySess, trackName: tr.name, djName: profile.name });
+            startRoomMusicRelay();
+          }
         }).catch(() => {
           showToast('Şarkı oynatılamadı, lütfen tekrar dokun.', 'warn');
         });
@@ -35780,6 +35920,7 @@
         roomMusicIsPlaying = false;
         roomMusicSessionId = Date.now();
         stopRoomMusicRelay();
+        stopNativeRemoteMusicAudio();
         stopAllRemoteMusicPlayback();
         hideRemoteMusicBanner();
         if (currentRoom) sendNet('music_state', { room: currentRoom, senderId: profile.id, playing: false, sessionId: roomMusicSessionId });
@@ -35795,6 +35936,7 @@
         roomMusicIsPlaying = false;
         roomMusicSessionId = Date.now();
         stopRoomMusicRelay();
+        stopNativeRemoteMusicAudio();
         stopAllRemoteMusicPlayback();
         hideRemoteMusicBanner();
         if (currentRoom) {
@@ -35961,8 +36103,14 @@
         document.getElementById('btn-voice-music-mute-local')?.addEventListener('click', (e) => {
           roomMusicLocalMuted = !roomMusicLocalMuted;
           e.currentTarget.textContent = roomMusicLocalMuted ? '🔇' : '🔊';
-          if (roomMusicGainNode) {
-            roomMusicGainNode.gain.value = roomMusicLocalMuted ? 0 : Number(document.getElementById('room-music-volume')?.value || 0.7);
+          const volVal = Number(document.getElementById('room-music-volume')?.value || 0.7);
+          if (roomMusicGainNode) roomMusicGainNode.gain.value = roomMusicLocalMuted ? 0 : volVal;
+          const djEl = document.getElementById('room-music-audio');
+          if (djEl) { djEl.muted = Boolean(roomMusicLocalMuted); djEl.volume = roomMusicLocalMuted ? 0 : volVal; }
+          const remEl = document.getElementById('remote-room-music-audio');
+          if (remEl) {
+            remEl.muted = Boolean(roomMusicLocalMuted || deafened);
+            if (!remEl.muted && remoteMusicActive && remEl.src && remEl.paused) remEl.play().catch(() => {});
           }
           try {
             if (typeof lkAudioEls !== 'undefined' && lkAudioEls) {
@@ -35982,7 +36130,7 @@
           files.forEach(file => {
             const cleanName = (file.name || 'Şarkı').replace(/\.[^/.]+$/, '');
             const url = URL.createObjectURL(file);
-            const item = { id: 'trk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name: cleanName, url, duration: 0 };
+            const item = { id: 'trk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name: cleanName, url, file, uploadedUrl: '', uploadedRoom: '', duration: 0 };
             roomMusicPlaylist.push(item);
             added++;
             const probe = new Audio();
@@ -36026,6 +36174,10 @@
           const lbl = document.getElementById('room-music-vol-label');
           if (lbl) lbl.textContent = `${Math.round(v * 100)}%`;
           if (roomMusicGainNode && !roomMusicLocalMuted) roomMusicGainNode.gain.value = v;
+          const djEl = document.getElementById('room-music-audio');
+          if (djEl && !roomMusicLocalMuted) djEl.volume = v;
+          const remEl = document.getElementById('remote-room-music-audio');
+          if (remEl && !roomMusicLocalMuted) remEl.volume = v;
         });
 
         const audioEl = document.getElementById('room-music-audio');
@@ -36052,6 +36204,16 @@
           seekEl.addEventListener('input', () => {
             if (audioEl.duration > 0) {
               audioEl.currentTime = (Number(seekEl.value) / 100) * audioEl.duration;
+            }
+          });
+          seekEl.addEventListener('change', () => {
+            const tr = roomMusicPlaylist[roomMusicIndex];
+            if (roomMusicIsPlaying && tr && tr.uploadedUrl && currentRoom) {
+              sendNet('music_state', {
+                room: currentRoom, senderId: profile.id, playing: true, sessionId: roomMusicSessionId,
+                trackName: tr.name, djName: profile.name, streamUrl: tr.uploadedUrl,
+                offsetSec: audioEl.currentTime || 0, sentAt: Date.now()
+              });
             }
           });
         }
@@ -50897,6 +51059,9 @@ ${shareUrl}`;
   }
 
   function mountDustCanvas() {
+    // V284: Disabled full-screen particle canvas to eliminate mobile WebView lag & heating
+    syncRoomCodeSub();
+    return;
     const bgLayer = document.getElementById('voice-room-bg-layer');
     const screenVoice = document.getElementById('screen-voice');
     if (!bgLayer || !screenVoice) return;
@@ -51258,14 +51423,15 @@ ${shareUrl}`;
         }
       }
 
-      // Fast 120ms master sync loop: monitors local Web Audio RMS + LiveKit remoteParticipants + net expirations
+      // V284: Ultra-light 320ms dirty-checked speaker sync (zero idle DOM thrashing!)
+      var _lastSpkSig = '';
       setInterval(function () {
         try {
           if (document.hidden) return;
           var voiceScreen = document.getElementById('screen-voice');
           if (!voiceScreen || voiceScreen.classList.contains('hidden')) return;
 
-          // 1. Local mic RMS detection (works 100% on Android WebView + Chrome + LiveKit)
+          var prevLocal = localSpeaking;
           if (isMicOn()) {
             var localNow = readLocalAudioSpeaking();
             setLocalSpeakingState(localNow);
@@ -51273,7 +51439,7 @@ ${shareUrl}`;
             setLocalSpeakingState(false);
           }
 
-          // 2. LiveKit remoteParticipants backup sync
+          var changed = (localSpeaking !== prevLocal);
           if (typeof lkConnected !== 'undefined' && lkConnected && typeof lkRoom !== 'undefined' && lkRoom && lkRoom.remoteParticipants) {
             var polled = new Set();
             lkRoom.remoteParticipants.forEach(function (part) {
@@ -51282,18 +51448,17 @@ ${shareUrl}`;
                 if (pid) polled.add(pid);
               }
             });
-            var changed = polled.size !== lkRemoteIds.size;
-            if (!changed) {
-              polled.forEach(function (id) { if (!lkRemoteIds.has(id)) changed = true; });
-            }
-            if (changed) {
-              lkRemoteIds = polled;
-            }
+            if (polled.size !== lkRemoteIds.size) changed = true;
+            else polled.forEach(function (id) { if (!lkRemoteIds.has(id)) changed = true; });
+            if (changed) lkRemoteIds = polled;
           }
-
-          syncDOM();
+          var sig = (localSpeaking ? '1' : '0') + '|' + Array.from(lkRemoteIds).sort().join(',');
+          if (changed || sig !== _lastSpkSig) {
+            _lastSpkSig = sig;
+            syncDOM();
+          }
         } catch (e) {}
-      }, 120);
+      }, 320);
 
       window.ZyvoraVoiceSpeakers = {
         setRemoteSpeakers: function (ids) {
