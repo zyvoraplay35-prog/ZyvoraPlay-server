@@ -8112,7 +8112,7 @@
   .zy-card-uno    { background-image: var(--zy-art-uno-dama); }
   .zy-card-dama   { background-image: var(--zy-art-dama); }
   .zy-card-mafia  { background-image: var(--zy-art-mafia); }
-  .zy-card-theme  { background-image: url("/assets/zy_cache/zy_12fd827c1f07.webp"); }
+  .zy-card-domino365 { background-image: linear-gradient(155deg, rgba(6,78,59,0.72), rgba(2,44,34,0.88)), url("/lobby/domino365.webp"); border-color: rgba(52,211,153,0.48) !important; }
 
   .zy-v228-quick-tile {
     padding: 8px 4px;
@@ -8591,6 +8591,45 @@
       box-shadow: 0 2px 6px rgba(219, 39, 119, 0.55);
     }
   </style>
+
+  <!-- V283: ULTRA-SMOOTH MOBILE & WEBVIEW PERFORMANCE OPTIMIZATION -->
+  <style id="zy-v283-perf-css">
+    /* GPU-composited smooth scrolling & layout containment to prevent chat/seat reflow lag */
+    #vpanel-chat, #voice-chat-list, #voice-seats-grid, #screen-home, #screen-games, #screen-chat {
+      contain: layout style;
+      -webkit-overflow-scrolling: touch;
+    }
+    #voice-chat-list > div {
+      contain: layout style;
+    }
+    /* Freeze all background CSS animations when app/tab is hidden to save CPU & battery */
+    body.zy-tab-hidden *, body.zy-tab-hidden *::before, body.zy-tab-hidden *::after {
+      animation-play-state: paused !important;
+    }
+    /* Reduce heavy mobile GPU overdraw from large backdrop-filter blurs on touch devices */
+    @media (hover: none) and (pointer: coarse) {
+      .zy-v228-sheet-backdrop,
+      .backdrop-blur-xl,
+      .backdrop-blur-2xl,
+      .backdrop-blur-lg {
+        -webkit-backdrop-filter: blur(6px) !important;
+        backdrop-filter: blur(6px) !important;
+      }
+      .backdrop-blur-md {
+        -webkit-backdrop-filter: blur(4px) !important;
+        backdrop-filter: blur(4px) !important;
+      }
+    }
+  </style>
+  <script id="zy-v283-perf-js">
+    (function () {
+      try {
+        document.addEventListener('visibilitychange', function () {
+          document.body && document.body.classList.toggle('zy-tab-hidden', document.hidden);
+        }, { passive: true });
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- V269: Zyvora Play Yeni Açılış / Yükleme Ekranı (Anında Inline Logo + Yükleme Barı) -->
@@ -11027,9 +11066,9 @@
               <span class="zy-v228-game-name">MAFİA ARENA</span>
               <span class="zy-v228-game-sub">6–12 Kişi</span>
             </button>
-            <button id="btn-voice-open-theme" type="button" class="zy-v228-game-card zy-card-theme" onclick="document.getElementById('modal-voice-games-sheet')?.classList.add('hidden'); document.getElementById('btn-open-room-settings')?.click();">
-              <span class="zy-v228-game-name">ODA TEMASI</span>
-              <span class="zy-v228-game-sub">Royal Saray</span>
+            <button id="btn-voice-play-domino-365" type="button" class="zy-v228-game-card zy-card-domino365">
+              <span class="zy-v228-game-name">DOMİNO 365</span>
+              <span class="zy-v228-game-sub">Telefonlu • 365</span>
             </button>
           </div>
 
@@ -12168,7 +12207,7 @@
           <div id="settings-seat-style-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
         </div>
 
-        <div id="settings-room-bg-section" class="hidden rounded-2xl p-3 bg-[#0c0820]/95 border border-violet-400/35 space-y-3">
+        <div id="settings-room-bg-section" style="display:none !important;" class="hidden rounded-2xl p-3 bg-[#0c0820]/95 border border-violet-400/35 space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <p class="text-xs font-black text-violet-200">🖼️ Oda Arka Planı (14 Tema)</p>
             <div class="flex items-center gap-1.5">
@@ -22120,10 +22159,10 @@
         if (_canEditCosmetics) renderSettingsSeatStyleGrid(m.seatStyle || 'simple_clean', c);
       }
       if (_bgSec) {
-        _bgSec.classList.toggle('hidden', !_canEditCosmetics);
-        const _bgUploadLbl = document.querySelector('label[for="settings-room-bg-upload"]');
-        if (_bgUploadLbl) _bgUploadLbl.classList.toggle('hidden', !_isStaffForSeats);
-        if (_canEditCosmetics) {
+        // V283: Oda teması tamamen kaldırıldı
+        _bgSec.classList.add('hidden');
+        _bgSec.style.display = 'none';
+        if (false) {
           renderSettingsRoomBgGrid(m.roomBg || 'zyvora_default', c);
           syncRoomBgCropPreviewUI(c);
         }
@@ -23970,7 +24009,7 @@
         } else if (msg.type === 'music_chunk' && !isPacketFromMe(msg) && (msg._senderSid ? true : msg.senderId !== profile.id)) {
           const rNorm = normRoom(msg.room || '');
           if ((!rNorm || rNorm === normRoom(currentRoom)) && !isUserBlocked(msg.senderId) && !roomMusicLocalMuted && !deafened) {
-            if (typeof playIncomingRoomMusicChunk === 'function') playIncomingRoomMusicChunk(msg.data, msg.mime, msg.sessionId);
+            if (typeof playIncomingRoomMusicChunk === 'function') playIncomingRoomMusicChunk(msg.data, msg.mime, msg.sessionId, msg.seq);
           }
         } else if (msg.type === 'music_state' && !isPacketFromMe(msg) && (msg._senderSid ? true : msg.senderId !== profile.id)) {
           const rNorm = normRoom(msg.room || '');
@@ -25754,9 +25793,14 @@
       if (!track || !window.LivekitClient || track.kind !== window.LivekitClient.Track.Kind.Audio) return;
       if (participant && (participant.isLocal || (room && room.localParticipant && participant.identity === room.localParticipant.identity))) return;
       const pIdent = String((participant && participant.identity) || (pub && pub.trackSid) || '');
-      const key = (pub && pub.trackSid) || pIdent;
+      const isMusicTrack = Boolean(
+        (pub && pub.trackName === 'room-music') ||
+        (window.LivekitClient && window.LivekitClient.Track && window.LivekitClient.Track.Source && pub && pub.source === window.LivekitClient.Track.Source.ScreenShareAudio)
+      );
+      const key = (isMusicTrack ? 'music:' : '') + ((pub && pub.trackSid) || pIdent);
       Array.from(lkAudioEls.entries()).forEach(([k, prevEl]) => {
-        if (k === key || (pIdent && prevEl && prevEl.dataset && prevEl.dataset.lkParticipant === pIdent)) {
+        const sameKind = Boolean(prevEl && prevEl.dataset && prevEl.dataset.lkMusic === '1') === isMusicTrack;
+        if (k === key || (sameKind && pIdent && prevEl && prevEl.dataset && prevEl.dataset.lkParticipant === pIdent)) {
           try { prevEl.pause(); prevEl.srcObject = null; prevEl.remove(); } catch {}
           lkAudioEls.delete(k);
         }
@@ -25765,8 +25809,11 @@
       el.autoplay = true;
       el.playsInline = true;
       el.dataset.lkParticipant = pIdent;
-      el.volume = 1.0;
-      el.muted = Boolean(deafened || (pIdent && typeof isPeerDeafenedByMe === 'function' && isPeerDeafenedByMe(pIdent)));
+      el.dataset.lkMusic = isMusicTrack ? '1' : '0';
+      el.volume = isMusicTrack ? 0.88 : 1.0;
+      el.muted = isMusicTrack
+        ? Boolean(deafened || (typeof roomMusicLocalMuted !== 'undefined' && roomMusicLocalMuted))
+        : Boolean(deafened || (pIdent && typeof isPeerDeafenedByMe === 'function' && isPeerDeafenedByMe(pIdent)));
       el.setAttribute('playsinline', '');
       el.setAttribute('autoplay', '');
       el.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0.001;pointer-events:none;right:0;bottom:0;';
@@ -26196,7 +26243,8 @@
     async function syncLiveKitMicState(enabled) {
       if (lkConnected && lkRoom && lkRoom.localParticipant) {
         try {
-          const existingPubs = Array.from(lkRoom.localParticipant.audioTrackPublications.values());
+          const isMusicPub = (p) => Boolean(p && (p.trackName === 'room-music' || (window.LivekitClient && window.LivekitClient.Track && window.LivekitClient.Track.Source && p.source === window.LivekitClient.Track.Source.ScreenShareAudio)));
+          const existingPubs = Array.from(lkRoom.localParticipant.audioTrackPublications.values()).filter(p => !isMusicPub(p));
           if (enabled) {
             releaseFallbackMicTracks();
             let livePub = null;
@@ -34038,7 +34086,8 @@
         broadcastRoomGameActivity('nard', '101');
         showScreen('nard');
       });
-      document.getElementById('btn-voice-play-domino').addEventListener('click', () => {
+      function launchVoiceRoomDomino(modeStr) {
+        const mode = modeStr === '365' ? '365' : '101';
         document.getElementById('modal-voice-games-sheet')?.classList.add('hidden');
         const vr = normRoom(activeVoiceRoomCode || currentRoom);
         if (vr) {
@@ -34047,10 +34096,13 @@
           setRoomCode(vr, { silent: true, bypassPassword: true, keepVoiceAlive: true });
         }
         gameMode = 'online';
-        dominoState = createDominoState({ 1: 0, 2: 0 }, domRuleMode || '101');
-        broadcastRoomGameActivity('domino', domRuleMode || '101');
+        domRuleMode = mode;
+        dominoState = createDominoState({ 1: 0, 2: 0 }, mode);
+        broadcastRoomGameActivity('domino', mode);
         showScreen('domino');
-      });
+      }
+      document.getElementById('btn-voice-play-domino')?.addEventListener('click', () => launchVoiceRoomDomino('101'));
+      document.getElementById('btn-voice-play-domino-365')?.addEventListener('click', () => launchVoiceRoomDomino('365'));
       document.getElementById('btn-voice-play-uno')?.addEventListener('click', () => {
         document.getElementById('modal-voice-games-sheet')?.classList.add('hidden');
         const vr = normRoom(activeVoiceRoomCode || currentRoom || 'UNO-101');
@@ -35341,60 +35393,76 @@
         } catch {}
       };
 
-      async function playIncomingRoomMusicChunk(b64, mime, sessionId) {
+      let remoteMusicDecodeChain = Promise.resolve();
+      let remoteMusicLastSeq = -1;
+      function hasLiveKitRemoteMusicPlaying() {
+        try {
+          if (typeof lkAudioEls === 'undefined' || !lkAudioEls) return false;
+          for (const el of lkAudioEls.values()) {
+            if (el && el.dataset && el.dataset.lkMusic === '1' && el.srcObject) return true;
+          }
+        } catch {}
+        return false;
+      }
+      function playIncomingRoomMusicChunk(b64, mime, sessionId, seq) {
         if (!remoteMusicActive || roomMusicLocalMuted || deafened || !b64) return;
+        // V283: If LiveKit continuous stereo music track is already streaming, ignore legacy chunks!
+        if (hasLiveKitRemoteMusicPlaying()) return;
         if (sessionId && remoteMusicSessionId && sessionId !== remoteMusicSessionId) return;
         if (sessionId && !remoteMusicSessionId) remoteMusicSessionId = sessionId;
-        try {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return;
-          if (!remoteMusicCtx) {
-            try { remoteMusicCtx = new AC({ latencyHint: 'interactive' }); } catch { remoteMusicCtx = new AC(); }
-            remoteMusicGain = remoteMusicCtx.createGain();
-            remoteMusicGain.gain.value = 0.85;
-            remoteMusicGain.connect(remoteMusicCtx.destination);
-          }
-          if (remoteMusicCtx.state === 'suspended') {
-            await remoteMusicCtx.resume().catch(() => {});
-          }
-          if (!remoteMusicActive || roomMusicLocalMuted || deafened) return;
-          if (remoteMusicGain) {
-            remoteMusicGain.gain.setValueAtTime(0.85, remoteMusicCtx.currentTime);
-          }
-          const bin = atob(b64);
-          const bytes = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-          const audioBuf = await remoteMusicCtx.decodeAudioData(bytes.buffer.slice(0));
-          // Re-check after async decode so stopped music NEVER leaks a tail!
-          if (!remoteMusicActive || roomMusicLocalMuted || deafened) return;
+        if (typeof seq === 'number' && seq <= remoteMusicLastSeq) return;
+        if (typeof seq === 'number') remoteMusicLastSeq = seq;
+        // Strict ordered serial decode queue prevents out-of-order stuttering!
+        remoteMusicDecodeChain = remoteMusicDecodeChain.then(async () => {
+          if (!remoteMusicActive || roomMusicLocalMuted || deafened || hasLiveKitRemoteMusicPlaying()) return;
           if (sessionId && remoteMusicSessionId && sessionId !== remoteMusicSessionId) return;
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            if (!remoteMusicCtx) {
+              try { remoteMusicCtx = new AC({ latencyHint: 'playback' }); } catch { remoteMusicCtx = new AC(); }
+              remoteMusicGain = remoteMusicCtx.createGain();
+              remoteMusicGain.gain.value = 0.85;
+              remoteMusicGain.connect(remoteMusicCtx.destination);
+            }
+            if (remoteMusicCtx.state === 'suspended') {
+              await remoteMusicCtx.resume().catch(() => {});
+            }
+            if (!remoteMusicActive || roomMusicLocalMuted || deafened) return;
+            if (remoteMusicGain) remoteMusicGain.gain.setValueAtTime(0.85, remoteMusicCtx.currentTime);
+            const bin = atob(b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            const audioBuf = await remoteMusicCtx.decodeAudioData(bytes.buffer.slice(0));
+            if (!remoteMusicActive || roomMusicLocalMuted || deafened || hasLiveKitRemoteMusicPlaying()) return;
+            if (sessionId && remoteMusicSessionId && sessionId !== remoteMusicSessionId) return;
 
-          const src = remoteMusicCtx.createBufferSource();
-          src.buffer = audioBuf;
-          const env = remoteMusicCtx.createGain();
-          const now = remoteMusicCtx.currentTime;
-          const dur = audioBuf.duration || 0.42;
-          // Ultra-low-latency mobile & PC jitter buffer: cap max lag under 0.45s so sound is always live!
-          if (remoteMusicNextTime < now + 0.012 || remoteMusicNextTime > now + 0.48) {
-            remoteMusicNextTime = now + 0.022;
-          }
-          const startAt = remoteMusicNextTime;
-          const fade = Math.min(0.014, dur * 0.10);
-          env.gain.setValueAtTime(0.001, startAt);
-          env.gain.linearRampToValueAtTime(1.0, startAt + fade);
-          env.gain.setValueAtTime(1.0, Math.max(startAt + fade, startAt + dur - fade));
-          env.gain.linearRampToValueAtTime(0.001, startAt + dur);
-          src.connect(env);
-          env.connect(remoteMusicGain);
-          activeRemoteMusicNodes.add(src);
-          src.onended = () => {
-            activeRemoteMusicNodes.delete(src);
-            try { src.disconnect(); env.disconnect(); } catch {}
-          };
-          src.start(startAt);
-          // Tight 14ms crossfade keeps continuous zero-gap audio at minimal latency
-          remoteMusicNextTime = startAt + Math.max(0.12, dur - 0.014);
-        } catch {}
+            const src = remoteMusicCtx.createBufferSource();
+            src.buffer = audioBuf;
+            const env = remoteMusicCtx.createGain();
+            const now = remoteMusicCtx.currentTime;
+            const dur = audioBuf.duration || 1.2;
+            // Smooth 220ms jitter buffer eliminates mobile Wi-Fi/4G stutter & drift
+            if (remoteMusicNextTime < now + 0.04 || remoteMusicNextTime > now + 0.95) {
+              remoteMusicNextTime = now + 0.22;
+            }
+            const startAt = remoteMusicNextTime;
+            const fade = Math.min(0.025, dur * 0.06);
+            env.gain.setValueAtTime(0.001, startAt);
+            env.gain.linearRampToValueAtTime(1.0, startAt + fade);
+            env.gain.setValueAtTime(1.0, Math.max(startAt + fade, startAt + dur - fade));
+            env.gain.linearRampToValueAtTime(0.001, startAt + dur);
+            src.connect(env);
+            env.connect(remoteMusicGain);
+            activeRemoteMusicNodes.add(src);
+            src.onended = () => {
+              activeRemoteMusicNodes.delete(src);
+              try { src.disconnect(); env.disconnect(); } catch {}
+            };
+            src.start(startAt);
+            remoteMusicNextTime = startAt + Math.max(0.2, dur - fade);
+          } catch {}
+        }).catch(() => {});
       }
       window.playIncomingRoomMusicChunk = playIncomingRoomMusicChunk;
 
@@ -35519,8 +35587,23 @@
         return roomMusicStreamDest ? roomMusicStreamDest.stream : null;
       }
 
+      let lkPublishedMusicTrack = null;
+      let roomMusicChunkSeq = 0;
+
+      async function unpublishRoomMusicLiveKitTrack() {
+        try {
+          if (lkPublishedMusicTrack && typeof lkRoom !== 'undefined' && lkRoom && lkRoom.localParticipant) {
+            await lkRoom.localParticipant.unpublishTrack(lkPublishedMusicTrack, false).catch(() => {});
+          }
+        } catch {}
+        lkPublishedMusicTrack = null;
+      }
+
       function stopRoomMusicRelay() {
         roomMusicRelayActive = false;
+        roomMusicChunkSeq = 0;
+        remoteMusicLastSeq = -1;
+        unpublishRoomMusicLiveKitTrack();
         if (roomMusicRelayTimer) { clearTimeout(roomMusicRelayTimer); roomMusicRelayTimer = null; }
         roomMusicActiveRecorders.forEach((rec) => {
           try { if (rec && rec.state !== 'inactive') rec.stop(); } catch {}
@@ -35528,29 +35611,55 @@
         roomMusicActiveRecorders.clear();
       }
 
-      function startRoomMusicRelay() {
+      async function startRoomMusicRelay() {
         stopRoomMusicRelay();
         const stream = ensureRoomMusicAudioGraph();
-        if (!stream || typeof MediaRecorder === 'undefined') return;
+        if (!stream) return;
         roomMusicRelayActive = true;
         const mySess = roomMusicSessionId;
-        const mime = pickSupportedAudioMime();
 
-        // Overlapped Ping-Pong Chunking (zero gap between chunks!)
+        // V283 PRIMARY: Continuous zero-drift, zero-stutter WebRTC Stereo Music over LiveKit!
+        try {
+          if (typeof lkConnected !== 'undefined' && lkConnected && typeof lkRoom !== 'undefined' && lkRoom && lkRoom.state === 'connected' && lkRoom.localParticipant && window.LivekitClient) {
+            const rawTrack = stream.getAudioTracks()[0];
+            if (rawTrack && rawTrack.readyState === 'live') {
+              const LK = window.LivekitClient;
+              const musicTrack = (typeof LK.LocalAudioTrack === 'function')
+                ? new LK.LocalAudioTrack(rawTrack, undefined, false)
+                : rawTrack;
+              await lkRoom.localParticipant.publishTrack(musicTrack, {
+                name: 'room-music',
+                source: (LK.Track && LK.Track.Source) ? LK.Track.Source.ScreenShareAudio : undefined,
+                dtx: false,
+                red: true,
+                audioPreset: (LK.AudioPresets && LK.AudioPresets.musicHighQualityStereo) ? LK.AudioPresets.musicHighQualityStereo : undefined
+              });
+              lkPublishedMusicTrack = musicTrack;
+              return; // LiveKit handles continuous stereo playback with zero drift & zero stutter!
+            }
+          }
+        } catch (lkErr) {
+          console.warn('[RoomMusic] LiveKit publish fallback to chunk relay:', lkErr && lkErr.message);
+        }
+
+        // V283 FALLBACK (only when LiveKit is unavailable): Ordered 1200ms smooth Opus chunks
+        if (typeof MediaRecorder === 'undefined') return;
+        const mime = pickSupportedAudioMime();
         const launchChunk = () => {
           if (!roomMusicRelayActive || !roomMusicIsPlaying || mySess !== roomMusicSessionId || !currentRoom || !canPlayRoomMusicNow()) return;
           try {
-            const opts = mime ? { mimeType: mime, audioBitsPerSecond: 36000 } : { audioBitsPerSecond: 36000 };
+            const opts = mime ? { mimeType: mime, audioBitsPerSecond: 48000 } : { audioBitsPerSecond: 48000 };
             const rec = new MediaRecorder(stream, opts);
             roomMusicActiveRecorders.add(rec);
             const parts = [];
+            const mySeq = ++roomMusicChunkSeq;
             rec.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) parts.push(ev.data); };
             rec.onstop = async () => {
               roomMusicActiveRecorders.delete(rec);
               if (!roomMusicRelayActive || !roomMusicIsPlaying || mySess !== roomMusicSessionId || parts.length === 0 || !currentRoom) return;
               try {
                 const blob = new Blob(parts, { type: rec.mimeType || mime || 'audio/webm' });
-                if (blob.size > 120 && blob.size < 65000) {
+                if (blob.size > 150 && blob.size < 160000) {
                   const ab = await blob.arrayBuffer();
                   if (!roomMusicRelayActive || !roomMusicIsPlaying || mySess !== roomMusicSessionId) return;
                   const b64 = arrayBufferToBase64(ab);
@@ -35559,6 +35668,7 @@
                     senderId: profile.id,
                     senderName: profile.name,
                     sessionId: mySess,
+                    seq: mySeq,
                     mime: blob.type || 'audio/webm',
                     data: b64
                   });
@@ -35566,7 +35676,6 @@
               } catch {}
             };
             rec.start();
-            // Ultra-fast 400ms ping-pong chunking (3.4x lower latency on mobile & PC!)
             roomMusicRelayTimer = setTimeout(() => {
               if (roomMusicRelayActive && roomMusicIsPlaying && mySess === roomMusicSessionId && currentRoom && canPlayRoomMusicNow()) {
                 launchChunk();
@@ -35575,8 +35684,8 @@
                 if (rec && rec.state === 'recording') {
                   try { rec.stop(); } catch {}
                 }
-              }, 28);
-            }, 400);
+              }, 36);
+            }, 1200);
           } catch {}
         };
         launchChunk();
@@ -35793,7 +35902,7 @@
         document.getElementById('btn-voice-launch-games')?.addEventListener('click', openVoiceGamesSheet);
         document.getElementById('btn-close-voice-games-sheet')?.addEventListener('click', closeVoiceGamesSheet);
         document.getElementById('modal-voice-games-sheet')?.addEventListener('click', (e) => { if (e.target.id === 'modal-voice-games-sheet') closeVoiceGamesSheet(); });
-        ['btn-voice-play-nard', 'btn-voice-play-domino', 'btn-voice-play-mafia'].forEach(id => {
+        ['btn-voice-play-nard', 'btn-voice-play-domino', 'btn-voice-play-domino-365', 'btn-voice-play-uno', 'btn-voice-play-dama', 'btn-voice-play-mafia'].forEach(id => {
           document.getElementById(id)?.addEventListener('click', closeVoiceGamesSheet);
         });
         document.getElementById('btn-voice-listeners-bar')?.addEventListener('click', () => {
@@ -35855,6 +35964,15 @@
           if (roomMusicGainNode) {
             roomMusicGainNode.gain.value = roomMusicLocalMuted ? 0 : Number(document.getElementById('room-music-volume')?.value || 0.7);
           }
+          try {
+            if (typeof lkAudioEls !== 'undefined' && lkAudioEls) {
+              lkAudioEls.forEach((el) => {
+                if (el && el.dataset && el.dataset.lkMusic === '1') {
+                  el.muted = Boolean(roomMusicLocalMuted || deafened);
+                }
+              });
+            }
+          } catch {}
           showToast(roomMusicLocalMuted ? '🔇 Oda müziği sende susturuldu.' : '🔊 Oda müziği sesi açıldı.', 'info');
         });
         document.getElementById('room-music-file-input')?.addEventListener('change', (e) => {
@@ -37453,12 +37571,14 @@
       }
       renderVoiceLiveGameBanner();
     }
+    let _lastVoiceExitBarVisible = null;
     function updateVoiceGameExitBar() {
-      const bar = document.getElementById('voice-game-exit-bar');
-      if (!bar) return;
       const inGame = ['nard', 'domino', 'uno', 'dama', 'mafia'].includes(currentScreen);
-      const fromVoice = !!activeVoiceRoomCode;
-      bar.classList.toggle('hidden', !(inGame && fromVoice));
+      const shouldShow = Boolean(inGame && activeVoiceRoomCode);
+      if (_lastVoiceExitBarVisible === shouldShow) return;
+      _lastVoiceExitBarVisible = shouldShow;
+      const bar = document.getElementById('voice-game-exit-bar');
+      if (bar) bar.classList.toggle('hidden', !shouldShow);
     }
     function closeVoiceRoomLiveGame(returnToVoice = true) {
       const rc = normRoom(activeVoiceRoomCode || currentRoom);
@@ -37614,7 +37734,7 @@
         showScreen('nard');
       } else {
         domRuleMode = entry.ruleMode || '101';
-        if (!dominoState) dominoState = createDominoState({ 1: 0, 2: 0 }, domRuleMode);
+        if (!dominoState || dominoState.ruleMode !== domRuleMode) dominoState = createDominoState({ 1: 0, 2: 0 }, domRuleMode);
         showScreen('domino');
       }
     }
