@@ -5886,11 +5886,17 @@ const activeDamaStates = new Map();
       io.emit('online-directory', _dedupDir);
     });
     socket.on('presence_ping', (d) => {
+      if (!onlineUsers.has(socket.id)) return;
       socket.broadcast.emit('presence-ping', d || {});
     });
     socket.on('room_meta', (d) => {
       if (d && d.room) {
+        if (!onlineUsers.has(socket.id) && !isSocketStaffOrFounder(d)) return;
         const rc = normId(d.room);
+        const existingRm = roomMetas.get(rc);
+        if (existingRm && existingRm.meta && existingRm.meta.ownerId && !isTemporaryGameRoomServer(rc, d.meta)) {
+          if (!isSocketRoomPrivileged(rc, d)) return;
+        }
         if (isTemporaryGameRoomServer(rc, d.meta)) {
           // One-time / game rooms never persist into voice room directory, Discover, or Gift Ranking
           socket.to(rc).emit('room-meta', { type: 'room_meta', room: rc, meta: d.meta || {}, action: d.action || 'sync' });
@@ -5953,9 +5959,14 @@ const activeDamaStates = new Map();
         ts: Date.now()
       });
     };
+    let _lastRoomXpTs = 0;
     socket.on('room_xp', (d) => {
       if (!d || !d.room) return;
-      if (!onlineUsers.has(socket.id) && !isSocketStaffOrFounder(d)) return;
+      const isStaff = isSocketStaffOrFounder(d);
+      if (!isStaff && (!onlineUsers.has(socket.id) || !socketVerifiedIds.has(socket.id))) return;
+      const nowXp = Date.now();
+      if (!isStaff && (nowXp - _lastRoomXpTs < 500)) return;
+      _lastRoomXpTs = nowXp;
       const rc = normId(d.room);
       const rawAmt = Number(d.amount || 0);
       if (!Number.isFinite(rawAmt) || rawAmt < 0) return;
