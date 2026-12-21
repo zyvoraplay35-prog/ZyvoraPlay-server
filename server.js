@@ -3237,6 +3237,113 @@ async function handleAuthApi(pathname, req, res) {
     return sendJson(res, 200, { ok: true, email: rec.email, message: '✅ Şifren başarıyla güncellendi! Şimdi yeni şifrenle giriş yapabilirsin.' });
   }
 
+  // V288: Google Play self-service account deletion (in-app token OR web email+password)
+  if (pathname === '/api/auth/delete-account') {
+    const _rl = checkHttpRateLimit(req, 'auth_delete', 5, 600000);
+    if (!_rl.allowed) return sendJson(res, 429, { ok: false, error: 'Çok fazla deneme yapıldı. Lütfen birkaç dakika sonra tekrar deneyin.' });
+    const confirmFlag = body.confirm === true || String(body.confirmText || '').trim().toUpperCase() === 'SİL' || String(body.confirmText || '').trim().toUpperCase() === 'SIL';
+    if (!confirmFlag) {
+      return sendJson(res, 400, { ok: false, error: 'Hesap silme işlemini onaylamanız gerekiyor.' });
+    }
+    let entry = null;
+    const token = String(body.token || '').trim();
+    if (token) {
+      entry = await storeGetUserByToken(token);
+      if (!entry) return sendJson(res, 401, { ok: false, error: 'Oturum doğrulanamadı. Lütfen tekrar giriş yapın.' });
+    } else {
+      const rawEmail = String(body.email || '').trim().toLowerCase();
+      const pass = String(body.password || '');
+      if (!isValidGmail(rawEmail) || !pass) {
+        return sendJson(res, 400, { ok: false, error: 'Geçerli Gmail adresi ve şifre girin.' });
+      }
+      entry = await storeGetUserByEmail(rawEmail);
+      if (!entry || !verifyPassword(pass, entry.passwordHash)) {
+        return sendJson(res, 401, { ok: false, error: 'Gmail adresi veya şifre hatalı.' });
+      }
+    }
+    const targetId = formatAzPlayerId(entry && entry.profile && entry.profile.id);
+    if (!targetId) return sendJson(res, 400, { ok: false, error: 'Hesap kimliği bulunamadı.' });
+    const delRes = await permanentlyDeletePlayerAccountById(targetId);
+    if (!delRes || !delRes.ok) {
+      return sendJson(res, 400, { ok: false, error: (delRes && delRes.error) || 'Hesap silinemedi.' });
+    }
+    return sendJson(res, 200, { ok: true, message: 'Hesabınız ve ilişkili verileriniz kalıcı olarak silindi.' });
+  }
+
+  // V288: Google Play UGC & Child Safety (CSAE) in-app report endpoint
+  if (pathname === '/api/auth/report' || pathname === '/api/report') {
+    const _rl = checkHttpRateLimit(req, 'ugc_report', 10, 600000);
+    if (!_rl.allowed) return sendJson(res, 429, { ok: false, error: 'Çok fazla şikayet gönderildi. Lütfen biraz bekleyin.' });
+    const token = String(body.token || '').trim();
+    if (!token) return sendJson(res, 401, { ok: false, error: 'Şikayet göndermek için giriş yapmanız gerekir.' });
+    const reporter = await storeGetUserByToken(token);
+    if (!reporter || !reporter.profile) {
+      return sendJson(res, 401, { ok: false, error: 'Oturum doğrulanamadı.' });
+    }
+    const ALLOWED_CATS = {
+      hakaret: 'Hakaret / Küfür',
+      taciz: 'Taciz / Rahatsız Etme',
+      spam: 'Spam / Dolandırıcılık',
+      uygunsuz_icerik: 'Uygunsuz Profil veya Ses',
+      cocuk_guvenligi: 'Çocuk Güvenliği İhlali (CSAE)',
+      diger: 'Diğer Kural İhlali'
+    };
+    const catKey = String(body.category || 'diger').trim().toLowerCase();
+    const catLabel = ALLOWED_CATS[catKey] || ALLOWED_CATS.diger;
+    const targetId = formatAzPlayerId(body.targetId || '') || String(body.targetId || '').trim().slice(0, 40);
+    const targetName = String(body.targetName || 'Bilinmeyen Oyuncu').trim().slice(0, 60);
+    const details = String(body.details || '').trim().slice(0, 500);
+    const context = String(body.context || 'app').trim().slice(0, 40);
+    if (!targetId) return sendJson(res, 400, { ok: false, error: 'Şikayet edilecek oyuncu seçilmedi.' });
+
+    const reportRecord = {
+      id: 'RPT-' + Date.now().toString(36).toUpperCase() + '-' + Math.floor(100 + Math.random() * 900),
+      createdAt: Date.now(),
+      priority: catKey === 'cocuk_guvenligi' ? 'URGENT_CSAE' : 'NORMAL',
+      category: catKey,
+      categoryLabel: catLabel,
+      context,
+      reporterId: reporter.profile.id || '',
+      reporterName: reporter.profile.name || 'Oyuncu',
+      targetId,
+      targetName,
+      details
+    };
+    try {
+      const rptPath = path.join(__dirname, 'reports.json');
+      let list = [];
+      try {
+        if (fs.existsSync(rptPath)) {
+          const parsed = JSON.parse(fs.readFileSync(rptPath, 'utf8'));
+          if (Array.isArray(parsed)) list = parsed;
+        }
+      } catch {}
+      list.push(reportRecord);
+      if (list.length > 500) list = list.slice(-500);
+      fs.writeFileSync(rptPath, JSON.stringify(list, null, 2), 'utf8');
+    } catch (e) {
+      console.error('[Report] Save error:', e.message);
+    }
+    // Notify online staff in real time via support-msg channel
+    try {
+      if (globalIoRef) {
+        const prefix = catKey === 'cocuk_guvenligi' ? '🚨 [ACİL CSAE ŞİKAYET]' : '🚩 [ŞİKAYET]';
+        globalIoRef.emit('support-msg', {
+          ticket: {
+            id: reportRecord.id,
+            staffOnly: true,
+            fromId: reportRecord.reporterId,
+            fromName: reportRecord.reporterName,
+            subject: `${prefix} ${targetName} (${targetId})`,
+            text: `Kategori: ${catLabel} | Alan: ${context}${details ? ' | Açıklama: ' + details : ''}`,
+            ts: reportRecord.createdAt
+          }
+        });
+      }
+    } catch {}
+    return sendJson(res, 200, { ok: true, reportId: reportRecord.id, message: 'Şikayetiniz alındı ve moderasyon ekibine iletildi.' });
+  }
+
   if (pathname === '/api/auth/session') {
     const token = String(body.token || '').trim();
     if (!token) return sendJson(res, 401, { ok: false, error: 'Oturum bulunamadı.' });
@@ -4760,6 +4867,26 @@ if (express && SocketIOServer) {
     next();
   });
 
+  // V288: Google Play public legal & account deletion pages
+  const _legalRouteMap = {
+    '/privacy': 'privacy.html',
+    '/gizlilik': 'privacy.html',
+    '/terms': 'terms.html',
+    '/hizmet-sartlari': 'terms.html',
+    '/child-safety': 'child-safety.html',
+    '/cocuk-guvenligi': 'child-safety.html',
+    '/delete-account': 'delete-account.html',
+    '/hesap-sil': 'delete-account.html'
+  };
+  app.get(Object.keys(_legalRouteMap), (req, res) => {
+    const fname = _legalRouteMap[req.path];
+    const fpath = path.join(PUBLIC_DIR, fname);
+    if (!fs.existsSync(fpath)) return res.status(404).send('Sayfa bulunamadı.');
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+    return res.sendFile(fpath);
+  });
+
   app.get(['/', '/index.html'], (req, res, next) => {
     if (!_zyIndexRaw) return next();
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
@@ -4870,6 +4997,10 @@ if (express && SocketIOServer) {
 
   app.get('/api/tts', (req, res) => {
     handleTtsProxyApi(req.query.lang, req.query.text, res);
+  });
+
+  app.post('/api/report', (req, res) => {
+    handleAuthApi('/api/report', req, res).catch((e) => { console.error('[Report]', e.message); sendJson(res, 500, { ok: false, error: 'Şikayet gönderilemedi.' }); });
   });
 
   app.use('/api/auth', (req, res) => {
@@ -6346,6 +6477,24 @@ const activeDamaStates = new Map();
     if (parsedUrl.pathname === '/api/tts') {
       handleTtsProxyApi(parsedUrl.searchParams.get('lang'), parsedUrl.searchParams.get('text'), res);
       return;
+    }
+
+    if (parsedUrl.pathname === '/api/report') {
+      handleAuthApi('/api/report', req, res).catch((e) => { console.error('[Report]', e.message); sendJson(res, 500, { ok: false, error: 'Şikayet gönderilemedi.' }); });
+      return;
+    }
+    const _rawLegalMap = {
+      '/privacy': '/privacy.html',
+      '/gizlilik': '/privacy.html',
+      '/terms': '/terms.html',
+      '/hizmet-sartlari': '/terms.html',
+      '/child-safety': '/child-safety.html',
+      '/cocuk-guvenligi': '/child-safety.html',
+      '/delete-account': '/delete-account.html',
+      '/hesap-sil': '/delete-account.html'
+    };
+    if (_rawLegalMap[parsedUrl.pathname]) {
+      parsedUrl.pathname = _rawLegalMap[parsedUrl.pathname];
     }
 
     if (parsedUrl.pathname.startsWith('/api/auth/')) {
