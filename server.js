@@ -5626,7 +5626,10 @@ const activeDamaStates = new Map();
     });
     socket.on('chat', ({ room, sender, senderId, senderAvatar, text, vipLevel, nameColor, chatBubble, vipIcon, _senderId, _senderSid, _mid }) => socket.to(room).emit('chat-message', { room, sender, senderId, senderAvatar: senderAvatar || '', text, vipLevel: vipLevel || 0, nameColor: nameColor || '', chatBubble: chatBubble !== undefined ? chatBubble : undefined, vipIcon: vipIcon || '', _senderId: _senderId || senderId || '', _senderSid, _mid: _mid || '' }));
     socket.on('voice_chunk', (d) => { if (d && d.room) socket.to(d.room).emit('voice-chunk', d); });
-    socket.on('music_chunk', (d) => { if (d && d.room) socket.to(d.room).emit('music-chunk', d); });
+    socket.on('music_chunk', (d) => {
+      if (!d || !d.room || !d.data || String(d.data).length > 260000) return;
+      socket.to(d.room).emit('music-chunk', d);
+    });
     socket.on('music_state', (d) => { if (d && d.room) socket.to(d.room).emit('music-state', d); });
     // V265: Server-side authorization helpers (prevent spoofed staff/mod/youtube/xp exploits)
     const isSocketStaffOrFounder = (d) => {
