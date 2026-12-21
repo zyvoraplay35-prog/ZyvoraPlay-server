@@ -35614,9 +35614,9 @@
           remoteMusicActive = true;
           remoteMusicSessionId = msg.sessionId || Date.now();
           showRoomMusicBanner(msg.trackName || 'Müzik Çalıyor', msg.djName || 'Yönetici');
-          if (msg.streamUrl) {
+          if (msg.streamUrl && typeof msg.streamUrl === 'string' && msg.streamUrl.startsWith('/api/room-music/stream/')) {
             const apiBase = (typeof getVoiceApiBase === 'function' ? getVoiceApiBase() : '') || window.location.origin;
-            const fullUrl = msg.streamUrl.startsWith('http') ? msg.streamUrl : (apiBase.replace(/\/$/, '') + msg.streamUrl);
+            const fullUrl = apiBase.replace(/\/$/, '') + msg.streamUrl;
             const el = getOrCreateRemoteMusicAudioEl();
             const elapsed = msg.sentAt ? Math.max(0, (Date.now() - Number(msg.sentAt)) / 1000) : 0;
             const targetSec = Math.max(0, Number(msg.offsetSec || 0) + elapsed);
@@ -35850,7 +35850,13 @@
             headers: { 'Content-Type': tr.file.type || 'audio/mpeg' },
             body: tr.file
           });
-          if (!resp.ok) return '';
+          if (!resp.ok) {
+            try {
+              const errData = await resp.json();
+              if (errData && errData.error && typeof showToast === 'function') showToast('⚠️ ' + errData.error, 'warn');
+            } catch {}
+            return '';
+          }
           const data = await resp.json();
           if (data && data.ok && data.streamUrl) {
             tr.uploadedUrl = data.streamUrl;
