@@ -8862,6 +8862,13 @@
               <div class="zy-auth-tbox"><b>🛡️ Güvenli</b><span>Gmail Onaylı</span></div>
               <div class="zy-auth-tbox"><b>🎁 +10.000</b><span>Davet Altını</span></div>
             </div>
+            <div class="mt-3 pt-2.5 border-t border-white/10 text-center text-[10.5px] text-slate-400 leading-relaxed">
+              <a href="/privacy" data-legal-url="/privacy" class="text-amber-300/90 hover:text-amber-200 underline decoration-amber-300/40">Gizlilik Politikası</a>
+              <span class="mx-1.5 text-slate-600">•</span>
+              <a href="/terms" data-legal-url="/terms" class="text-amber-300/90 hover:text-amber-200 underline decoration-amber-300/40">Hizmet Şartları</a>
+              <span class="mx-1.5 text-slate-600">•</span>
+              <a href="/child-safety" data-legal-url="/child-safety" class="text-amber-300/90 hover:text-amber-200 underline decoration-amber-300/40">Çocuk Güvenliği (18+)</a>
+            </div>
           </form>
 
           <!-- ================= FORGOT PASSWORD STEP 1: ENTER GMAIL ================= -->
@@ -9027,6 +9034,19 @@
               <label for="auth-reg-refcode" class="zy-auth-ref-title">🎁 Davet Kodu (İsteğe Bağlı • 10.000 Altın Fırsatı)</label>
               <input id="auth-reg-refcode" type="text" maxlength="16" placeholder="VARSA ARKADAŞININ KODU (ÖRN: ZYV7K29)" class="zy-auth-ref-inp" />
               <div class="zy-auth-ref-note">Kayıt olup sesli odalarda 1 saat geçirince veya 5 farklı oyun oynayınca ikinize de 10.000 Altın!</div>
+            </div>
+
+            <!-- V289: 18+ & Yasal Politikalar Zorunlu Onay Tiki -->
+            <div class="my-3 p-3 rounded-2xl bg-white/[0.04] border border-amber-400/30">
+              <label for="auth-reg-legal-agree" class="flex items-start gap-2.5 cursor-pointer select-none">
+                <input id="auth-reg-legal-agree" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-amber-400 shrink-0 cursor-pointer" />
+                <span class="text-[11px] text-slate-200 leading-snug">
+                  <strong>18 yaşından büyüğüm</strong>;
+                  <a href="/privacy" data-legal-url="/privacy" class="text-amber-300 hover:text-amber-200 underline font-bold">Gizlilik Politikası</a>,
+                  <a href="/terms" data-legal-url="/terms" class="text-amber-300 hover:text-amber-200 underline font-bold">Hizmet Şartları</a> ve
+                  <a href="/child-safety" data-legal-url="/child-safety" class="text-amber-300 hover:text-amber-200 underline font-bold">Çocuk Güvenliği Politikası</a>'nı okudum ve kabul ediyorum.
+                </span>
+              </label>
             </div>
 
             <button id="btn-auth-reg-submit" type="submit" class="zy-auth-emerald-cta">✉️ Doğrulama Kodu Gönder ve Devam Et</button>
@@ -11727,11 +11747,11 @@
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-[10px] font-bold text-slate-400">Yasal &amp; Güvenlik</span>
                 <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
-                  <a href="/privacy" target="_blank" rel="noopener noreferrer" class="text-violet-300 hover:text-white underline decoration-violet-400/40">Gizlilik Politikası</a>
+                  <a href="/privacy" data-legal-url="/privacy" class="text-violet-300 hover:text-white underline decoration-violet-400/40">Gizlilik Politikası</a>
                   <span class="text-slate-600">•</span>
-                  <a href="/terms" target="_blank" rel="noopener noreferrer" class="text-violet-300 hover:text-white underline decoration-violet-400/40">Hizmet Şartları</a>
+                  <a href="/terms" data-legal-url="/terms" class="text-violet-300 hover:text-white underline decoration-violet-400/40">Hizmet Şartları</a>
                   <span class="text-slate-600">•</span>
-                  <a href="/child-safety" target="_blank" rel="noopener noreferrer" class="text-violet-300 hover:text-white underline decoration-violet-400/40">Çocuk Güvenliği</a>
+                  <a href="/child-safety" data-legal-url="/child-safety" class="text-violet-300 hover:text-white underline decoration-violet-400/40">Çocuk Güvenliği</a>
                 </div>
               </div>
               <div class="flex items-center justify-between gap-2">
@@ -32869,7 +32889,13 @@
 
         const gender = document.getElementById('auth-reg-gender')?.value || 'Erkek';
         const referralCode = (document.getElementById('auth-reg-refcode')?.value || '').trim().toUpperCase().slice(0, 16);
-        const payload = { email, password, name, avatar: regDraftAvatar || '🦁', avatarPhoto: regDraftPhoto || '', bio, city, gender, favGame, referralCode };
+        const legalAgreeEl = document.getElementById('auth-reg-legal-agree');
+        if (!legalAgreeEl || !legalAgreeEl.checked) {
+          setAuthModalError('Devam etmek için 18+ yaş ve yasal politikaları onay kutusunu işaretlemelisin.');
+          try { legalAgreeEl && legalAgreeEl.focus(); } catch {}
+          return;
+        }
+        const payload = { email, password, name, avatar: regDraftAvatar || '🦁', avatarPhoto: regDraftPhoto || '', bio, city, gender, favGame, referralCode, acceptedTerms: true };
         const btn = document.getElementById('btn-auth-reg-submit');
         if (btn) { btn.disabled = true; btn.textContent = '⏳ Doğrulama kodu gönderiliyor...'; }
         const res = await callAuthEndpoint('request-code', payload);
@@ -51830,6 +51856,26 @@ ${shareUrl}`;
 </script>
 
 
+  <!-- V290: In-App Legal Policy Reader Modal (Opens over Login/Register/Profile without losing form data) -->
+  <div id="modal-legal-reader" class="fixed inset-0 z-[135] hidden bg-black/85 flex items-center justify-center p-3 sm:p-4">
+    <div class="np-panel rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col border border-amber-400/45 shadow-2xl overflow-hidden bg-[#100b24]">
+      <div class="shrink-0 flex items-center justify-between gap-2 px-4 py-3 bg-[#171033] border-b border-white/10">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-base">📜</span>
+          <h3 id="legal-reader-title" class="text-sm font-black text-amber-200 truncate">Yasal Politika</h3>
+        </div>
+        <button id="btn-close-legal-reader-top" type="button" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black cursor-pointer shrink-0">✕ Kapat</button>
+      </div>
+      <div id="legal-reader-body" class="flex-1 overflow-y-auto px-4 py-4 text-xs sm:text-[13px] text-slate-200 leading-relaxed space-y-2.5 custom-scroll">
+        <p class="text-slate-400 text-center py-6">Yükleniyor...</p>
+      </div>
+      <div class="shrink-0 px-4 py-3 bg-[#171033] border-t border-white/10 flex items-center justify-between gap-2">
+        <a id="legal-reader-ext-link" href="/privacy" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-violet-300 hover:text-white underline">Tarayıcıda Aç ↗</a>
+        <button id="btn-close-legal-reader-bottom" type="button" class="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black cursor-pointer">← Geri Dön</button>
+      </div>
+    </div>
+  </div>
+
   <!-- V288: Self-Service Account Deletion Modal (Google Play Compliance) -->
   <div id="modal-delete-account" class="fixed inset-0 z-[120] hidden bg-black/80 flex items-center justify-center p-4">
     <div class="np-panel rounded-3xl max-w-sm w-full p-5 border border-rose-500/50 shadow-2xl space-y-3.5">
@@ -51875,6 +51921,25 @@ ${shareUrl}`;
         <label for="ugc-report-details" class="block text-[11px] font-bold text-slate-300">Kısa Açıklama (İsteğe Bağlı)</label>
         <textarea id="ugc-report-details" rows="3" maxlength="500" placeholder="Olayı kısaca yazabilirsin..." class="w-full px-3 py-2 rounded-xl bg-[#090617] border border-violet-500/40 text-white text-xs outline-none resize-none"></textarea>
       </div>
+      <!-- V291: Zorunlu Kanıt (Fotoğraf veya Maks. 60 sn Video) -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <label class="block text-[11px] font-extrabold text-amber-200">📎 Zorunlu Kanıt (Fotoğraf veya Maks. 1 dk Video) *</label>
+          <span id="ugc-evidence-badge" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">Hazır</span>
+        </div>
+        <input id="ugc-report-evidence-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,video/3gpp,image/*,video/*" class="hidden" />
+        <button id="btn-ugc-pick-evidence" type="button" class="w-full py-2.5 px-3 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-dashed border-amber-400/50 text-amber-100 text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer">
+          <span>📷 / 🎬</span><span id="ugc-pick-evidence-label">Fotoğraf veya Video Seç (Zorunlu)</span>
+        </button>
+        <div id="ugc-evidence-preview-wrap" class="hidden p-2 rounded-xl bg-[#090617] border border-white/15 space-y-2">
+          <img id="ugc-evidence-preview-img" src="" alt="Kanıt Önizleme" class="hidden w-full max-h-36 object-contain rounded-lg bg-black/50" />
+          <video id="ugc-evidence-preview-vid" controls playsinline muted class="hidden w-full max-h-36 rounded-lg bg-black"></video>
+          <div class="flex items-center justify-between gap-2 text-[10.5px]">
+            <span id="ugc-evidence-meta" class="text-slate-300 truncate"></span>
+            <button id="btn-ugc-clear-evidence" type="button" class="text-rose-300 hover:text-rose-200 font-bold shrink-0 cursor-pointer">Kaldır</button>
+          </div>
+        </div>
+      </div>
       <label class="flex items-center gap-2 text-[11px] text-rose-200 font-bold cursor-pointer">
         <input id="ugc-report-also-block" type="checkbox" checked class="w-4 h-4 rounded" />
         <span>Bu oyuncuyu aynı anda engelle</span>
@@ -51889,6 +51954,69 @@ ${shareUrl}`;
 
   <script>
   (function initZyvoraV288Compliance() {
+    // --- V290: In-App Legal Policy Reader (Never traps user in WebView or clears Register form) ---
+    const legalModal = document.getElementById('modal-legal-reader');
+    const legalTitle = document.getElementById('legal-reader-title');
+    const legalBody = document.getElementById('legal-reader-body');
+    const legalExt = document.getElementById('legal-reader-ext-link');
+    const LEGAL_TITLES = {
+      '/privacy': 'Gizlilik Politikası',
+      '/terms': 'Hizmet Şartları',
+      '/child-safety': 'Çocuk Güvenliği Standartları (CSAE)'
+    };
+
+    function closeLegalReader() {
+      if (legalModal) legalModal.classList.add('hidden');
+    }
+
+    async function openLegalReader(url) {
+      if (!legalModal || !legalBody) return;
+      if (legalTitle) legalTitle.textContent = LEGAL_TITLES[url] || 'Yasal Politika';
+      if (legalExt) legalExt.href = url;
+      legalBody.innerHTML = '<p class="text-slate-400 text-center py-6">Yükleniyor...</p>';
+      legalModal.classList.remove('hidden');
+      try {
+        const resp = await fetch(url, { cache: 'no-cache' });
+        const rawHtml = await resp.text();
+        const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+        const mainCard = doc.querySelector('main.card');
+        if (mainCard) {
+          // Remove redundant bottom back button inside the modal view
+          mainCard.querySelectorAll('.bottom-back-wrap').forEach(el => el.remove());
+          // Style headings & lists cleanly for dark modal
+          mainCard.querySelectorAll('h1').forEach(el => el.className = 'text-base font-black text-white mb-2');
+          mainCard.querySelectorAll('h2').forEach(el => el.className = 'text-sm font-extrabold text-amber-300 mt-4 mb-1.5');
+          mainCard.querySelectorAll('ul').forEach(el => el.className = 'list-disc pl-5 space-y-1 text-slate-200');
+          mainCard.querySelectorAll('p').forEach(el => el.className = 'text-slate-200 mb-2');
+          mainCard.querySelectorAll('.meta').forEach(el => el.className = 'flex flex-wrap gap-2 text-[11px] text-slate-300 bg-white/5 border border-white/10 rounded-xl p-2.5 mb-3');
+          mainCard.querySelectorAll('a[href="/privacy"], a[href="/terms"], a[href="/child-safety"]').forEach(a => {
+            a.setAttribute('data-legal-url', a.getAttribute('href'));
+            a.className = 'text-amber-300 underline font-bold';
+          });
+          legalBody.innerHTML = mainCard.innerHTML;
+          legalBody.scrollTop = 0;
+        } else {
+          legalBody.innerHTML = '<p class="text-rose-300">İçerik yüklenemedi. Aşağıdaki "Tarayıcıda Aç" bağlantısını kullanabilirsin.</p>';
+        }
+      } catch {
+        legalBody.innerHTML = '<p class="text-rose-300">Bağlantı hatası. Aşağıdaki "Tarayıcıda Aç" bağlantısını kullanabilirsin.</p>';
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const link = e.target && e.target.closest ? e.target.closest('a[data-legal-url]') : null;
+      if (!link) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const url = link.getAttribute('data-legal-url');
+      if (url) openLegalReader(url);
+    });
+
+    document.getElementById('btn-close-legal-reader-top')?.addEventListener('click', closeLegalReader);
+    document.getElementById('btn-close-legal-reader-bottom')?.addEventListener('click', closeLegalReader);
+    legalModal?.addEventListener('click', (e) => { if (e.target === legalModal) closeLegalReader(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && legalModal && !legalModal.classList.contains('hidden')) closeLegalReader(); });
+
     let pendingReportTarget = null;
     let pendingReportContext = 'app';
 
@@ -51967,7 +52095,7 @@ ${shareUrl}`;
       }
     });
 
-    // --- UGC & CSAE Report Modal ---
+    // --- UGC & CSAE Report Modal (V291: Mandatory Photo or <= 60s Video Evidence) ---
     const rptModal = document.getElementById('modal-ugc-report');
     const rptTargetLbl = document.getElementById('ugc-report-target-label');
     const rptCat = document.getElementById('ugc-report-category');
@@ -51975,11 +52103,164 @@ ${shareUrl}`;
     const rptAlsoBlock = document.getElementById('ugc-report-also-block');
     const rptErr = document.getElementById('ugc-report-error');
     const rptSubmitBtn = document.getElementById('btn-submit-ugc-report');
+    const evInput = document.getElementById('ugc-report-evidence-input');
+    const evPickBtn = document.getElementById('btn-ugc-pick-evidence');
+    const evPickLbl = document.getElementById('ugc-pick-evidence-label');
+    const evBadge = document.getElementById('ugc-evidence-badge');
+    const evPrevWrap = document.getElementById('ugc-evidence-preview-wrap');
+    const evPrevImg = document.getElementById('ugc-evidence-preview-img');
+    const evPrevVid = document.getElementById('ugc-evidence-preview-vid');
+    const evMetaLbl = document.getElementById('ugc-evidence-meta');
+    const evClearBtn = document.getElementById('btn-ugc-clear-evidence');
+
+    let pendingEvidence = null; // { blob, mime, kind, durationSec, name, objectUrl }
+
+    function clearPendingEvidence() {
+      if (pendingEvidence && pendingEvidence.objectUrl) {
+        try { URL.revokeObjectURL(pendingEvidence.objectUrl); } catch {}
+      }
+      pendingEvidence = null;
+      if (evInput) evInput.value = '';
+      if (evPrevWrap) evPrevWrap.classList.add('hidden');
+      if (evPrevImg) { evPrevImg.src = ''; evPrevImg.classList.add('hidden'); }
+      if (evPrevVid) { evPrevVid.pause(); evPrevVid.src = ''; evPrevVid.classList.add('hidden'); }
+      if (evBadge) evBadge.classList.add('hidden');
+      if (evPickLbl) evPickLbl.textContent = 'Fotoğraf veya Video Seç (Zorunlu)';
+    }
+
+    function compressImageEvidence(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          try {
+            const maxDim = 1440;
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (w > maxDim || h > maxDim) {
+              const scale = maxDim / Math.max(w, h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            c.toBlob((blob) => {
+              URL.revokeObjectURL(url);
+              if (blob) resolve({ blob, mime: 'image/jpeg' });
+              else resolve({ blob: file, mime: file.type || 'image/jpeg' });
+            }, 'image/jpeg', 0.82);
+          } catch {
+            URL.revokeObjectURL(url);
+            resolve({ blob: file, mime: file.type || 'image/jpeg' });
+          }
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Fotoğraf okunamadı.')); };
+        img.src = url;
+      });
+    }
+
+    function probeVideoDuration(file) {
+      return new Promise((resolve, reject) => {
+        const v = document.createElement('video');
+        v.preload = 'metadata';
+        const url = URL.createObjectURL(file);
+        const timer = setTimeout(() => {
+          URL.revokeObjectURL(url);
+          reject(new Error('Video süresi okunamadı. Lütfen MP4 veya WEBM bir video seçin.'));
+        }, 8000);
+        v.onloadedmetadata = () => {
+          clearTimeout(timer);
+          const dur = v.duration;
+          URL.revokeObjectURL(url);
+          if (!Number.isFinite(dur) || dur <= 0) {
+            reject(new Error('Video süresi doğrulanamadı.'));
+          } else {
+            resolve(dur);
+          }
+        };
+        v.onerror = () => {
+          clearTimeout(timer);
+          URL.revokeObjectURL(url);
+          reject(new Error('Video dosyası okunamadı.'));
+        };
+        v.src = url;
+      });
+    }
+
+    evPickBtn?.addEventListener('click', () => evInput?.click());
+    evClearBtn?.addEventListener('click', clearPendingEvidence);
+
+    evInput?.addEventListener('change', async () => {
+      if (rptErr) { rptErr.textContent = ''; rptErr.classList.add('hidden'); }
+      const file = evInput.files && evInput.files[0];
+      if (!file) return;
+      clearPendingEvidence();
+
+      const mime = String(file.type || '').toLowerCase();
+      const isImg = mime.startsWith('image/');
+      const isVid = mime.startsWith('video/');
+      if (!isImg && !isVid) {
+        if (rptErr) { rptErr.textContent = 'Yalnızca fotoğraf veya en fazla 1 dakikalık video yükleyebilirsin.'; rptErr.classList.remove('hidden'); }
+        return;
+      }
+
+      if (isImg) {
+        if (file.size > 15 * 1024 * 1024) {
+          if (rptErr) { rptErr.textContent = 'Fotoğraf boyutu çok büyük (maks. 15 MB).'; rptErr.classList.remove('hidden'); }
+          return;
+        }
+        try {
+          const comp = await compressImageEvidence(file);
+          const objUrl = URL.createObjectURL(comp.blob);
+          pendingEvidence = { blob: comp.blob, mime: comp.mime, kind: 'image', durationSec: 0, name: file.name || 'kanit.jpg', objectUrl: objUrl };
+          if (evPrevImg) { evPrevImg.src = objUrl; evPrevImg.classList.remove('hidden'); }
+          if (evMetaLbl) evMetaLbl.textContent = `📷 Fotoğraf • ${(comp.blob.size / 1024).toFixed(0)} KB`;
+          if (evBadge) { evBadge.textContent = '📷 Fotoğraf Hazır'; evBadge.classList.remove('hidden'); }
+          if (evPickLbl) evPickLbl.textContent = 'Kanıtı Değiştir';
+          if (evPrevWrap) evPrevWrap.classList.remove('hidden');
+        } catch (err) {
+          if (rptErr) { rptErr.textContent = err.message || 'Fotoğraf işlenemedi.'; rptErr.classList.remove('hidden'); }
+        }
+        return;
+      }
+
+      if (isVid) {
+        if (file.size > 25 * 1024 * 1024) {
+          if (rptErr) { rptErr.textContent = 'Video boyutu en fazla 25 MB olabilir.'; rptErr.classList.remove('hidden'); }
+          return;
+        }
+        if (evPickLbl) evPickLbl.textContent = '⏳ Video süresi kontrol ediliyor...';
+        try {
+          const dur = await probeVideoDuration(file);
+          if (dur > 60.5) {
+            if (evPickLbl) evPickLbl.textContent = 'Fotoğraf veya Video Seç (Zorunlu)';
+            if (rptErr) {
+              rptErr.textContent = `Video en fazla 1 dakika (60 saniye) olabilir! Seçtiğin video ${Math.ceil(dur)} saniye.`;
+              rptErr.classList.remove('hidden');
+            }
+            return;
+          }
+          const objUrl = URL.createObjectURL(file);
+          const safeMime = ['video/mp4', 'video/webm', 'video/quicktime', 'video/3gpp'].includes(mime) ? mime : 'video/mp4';
+          pendingEvidence = { blob: file, mime: safeMime, kind: 'video', durationSec: Math.round(dur * 10) / 10, name: file.name || 'kanit.mp4', objectUrl: objUrl };
+          if (evPrevVid) { evPrevVid.src = objUrl; evPrevVid.classList.remove('hidden'); }
+          if (evMetaLbl) evMetaLbl.textContent = `🎬 Video • ${Math.round(dur)} sn • ${(file.size / (1024 * 1024)).toFixed(1)} MB`;
+          if (evBadge) { evBadge.textContent = `🎬 ${Math.round(dur)} sn Video Hazır`; evBadge.classList.remove('hidden'); }
+          if (evPickLbl) evPickLbl.textContent = 'Kanıtı Değiştir';
+          if (evPrevWrap) evPrevWrap.classList.remove('hidden');
+        } catch (err) {
+          if (evPickLbl) evPickLbl.textContent = 'Fotoğraf veya Video Seç (Zorunlu)';
+          if (rptErr) { rptErr.textContent = err.message || 'Video doğrulanamadı.'; rptErr.classList.remove('hidden'); }
+        }
+      }
+    });
 
     function openUgcReportModal(targetObj, ctxName) {
       if (!targetObj || !targetObj.id) return;
       pendingReportTarget = targetObj;
       pendingReportContext = ctxName || 'app';
+      clearPendingEvidence();
       if (rptTargetLbl) rptTargetLbl.textContent = `${targetObj.name || 'Oyuncu'} (${targetObj.id})`;
       if (rptCat) rptCat.value = 'hakaret';
       if (rptDetails) rptDetails.value = '';
@@ -51989,6 +52270,7 @@ ${shareUrl}`;
     }
 
     function closeUgcReportModal() {
+      clearPendingEvidence();
       if (rptModal) rptModal.classList.add('hidden');
       pendingReportTarget = null;
     }
@@ -52016,12 +52298,40 @@ ${shareUrl}`;
         if (rptErr) { rptErr.textContent = 'Şikayet göndermek için giriş yapmalısın.'; rptErr.classList.remove('hidden'); }
         return;
       }
+      if (!pendingEvidence || !pendingEvidence.blob) {
+        if (rptErr) { rptErr.textContent = 'Şikayet oluşturmak için kanıt olarak fotoğraf veya en fazla 1 dakikalık video eklemelisin.'; rptErr.classList.remove('hidden'); }
+        return;
+      }
+      if (pendingEvidence.kind === 'video' && (!pendingEvidence.durationSec || pendingEvidence.durationSec > 60.5)) {
+        if (rptErr) { rptErr.textContent = 'Kanıt videosu en fazla 1 dakika (60 saniye) olabilir.'; rptErr.classList.remove('hidden'); }
+        return;
+      }
+
       const targetSnapshot = pendingReportTarget;
       const shouldBlock = Boolean(rptAlsoBlock && rptAlsoBlock.checked);
       rptSubmitBtn.disabled = true;
-      rptSubmitBtn.textContent = 'Gönderiliyor...';
+      rptSubmitBtn.textContent = 'Kanıt yükleniyor...';
       if (rptErr) rptErr.classList.add('hidden');
       try {
+        const upHeaders = {
+          'Content-Type': pendingEvidence.mime,
+          'x-zyvora-token': token
+        };
+        if (pendingEvidence.kind === 'video') {
+          upHeaders['x-evidence-duration'] = String(pendingEvidence.durationSec);
+        }
+        const upResp = await fetch('/api/report-evidence', {
+          method: 'POST',
+          headers: upHeaders,
+          body: pendingEvidence.blob
+        });
+        const upData = await upResp.json().catch(() => ({}));
+        if (!upResp.ok || !upData.ok || !upData.evidenceId) {
+          if (rptErr) { rptErr.textContent = (upData && upData.error) || 'Kanıt yüklenemedi.'; rptErr.classList.remove('hidden'); }
+          return;
+        }
+
+        rptSubmitBtn.textContent = 'Şikayet gönderiliyor...';
         const resp = await fetch('/api/report', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -52031,7 +52341,8 @@ ${shareUrl}`;
             targetName: targetSnapshot.name || 'Oyuncu',
             category: rptCat ? rptCat.value : 'diger',
             details: rptDetails ? rptDetails.value.trim() : '',
-            context: pendingReportContext
+            context: pendingReportContext,
+            evidenceId: upData.evidenceId
           })
         });
         const data = await resp.json().catch(() => ({}));
@@ -52040,7 +52351,7 @@ ${shareUrl}`;
           if (shouldBlock && typeof blockUser === 'function') {
             try { blockUser(targetSnapshot); } catch {}
           }
-          try { if (typeof showToast === 'function') showToast('🚩 Şikayetin alındı, moderasyon ekibine iletildi.', 'ok'); } catch {}
+          try { if (typeof showToast === 'function') showToast('🚩 Kanıtlı şikayetin alındı, moderasyon ekibine iletildi.', 'ok'); } catch {}
         } else {
           if (rptErr) { rptErr.textContent = (data && data.error) || 'Şikayet gönderilemedi.'; rptErr.classList.remove('hidden'); }
         }
