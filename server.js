@@ -844,7 +844,7 @@ async function permanentlyDeletePlayerAccountById(rawTargetId) {
 async function handleStaffToolsApi(req, res, pathname) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-zyvora-token, x-zyvora-staff-code');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-zyvora-token, x-zyvora-staff-code, x-evidence-duration, x-evidence-name');
   if (req.method === 'OPTIONS') { res.statusCode = 204; res.end(); return; }
 
   const cleanPath = String(pathname || '').replace(/\/+$/, '');
@@ -1691,7 +1691,7 @@ function pruneAndFormatModeration(mdb) {
 }
 
 async function handleStaffModerationApi(req, res) {
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-zyvora-token, x-zyvora-staff-code');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-zyvora-token, x-zyvora-staff-code, x-evidence-duration, x-evidence-name');
   if (req.method === 'OPTIONS') return sendJson(res, 200, { ok: true });
   const mdb = loadModerationDb();
   if (req.method === 'GET') {
@@ -2921,6 +2921,171 @@ async function handleTtsProxyApi(rawLang, rawText, res) {
   }
 }
 
+
+// V291: Mandatory UGC Report Evidence Store (Photo or max 60s Video)
+const REPORT_EVIDENCE_DIR = path.join(__dirname, 'report_evidence');
+const reportEvidenceRegistry = new Map(); // evidenceId -> { fileName, mime, kind, durationSec, reporterId, createdAt }
+const REPORT_EVIDENCE_MIME_MAP = {
+  'image/jpeg': { ext: 'jpg', kind: 'image', maxBytes: 8 * 1024 * 1024 },
+  'image/jpg': { ext: 'jpg', kind: 'image', maxBytes: 8 * 1024 * 1024 },
+  'image/png': { ext: 'png', kind: 'image', maxBytes: 8 * 1024 * 1024 },
+  'image/webp': { ext: 'webp', kind: 'image', maxBytes: 8 * 1024 * 1024 },
+  'image/gif': { ext: 'gif', kind: 'image', maxBytes: 8 * 1024 * 1024 },
+  'video/mp4': { ext: 'mp4', kind: 'video', maxBytes: 25 * 1024 * 1024 },
+  'video/webm': { ext: 'webm', kind: 'video', maxBytes: 25 * 1024 * 1024 },
+  'video/quicktime': { ext: 'mov', kind: 'video', maxBytes: 25 * 1024 * 1024 },
+  'video/3gpp': { ext: '3gp', kind: 'video', maxBytes: 25 * 1024 * 1024 }
+};
+const REPORT_EVIDENCE_EXT_MIME = {
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif',
+  mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', '3gp': 'video/3gpp'
+};
+
+function pruneReportEvidenceDisk() {
+  try {
+    if (!fs.existsSync(REPORT_EVIDENCE_DIR)) return;
+    const files = fs.readdirSync(REPORT_EVIDENCE_DIR)
+      .filter((f) => /^ev_[a-z0-9_]+\.(jpg|jpeg|png|webp|gif|mp4|webm|mov|3gp)$/i.test(f))
+      .map((f) => {
+        const full = path.join(REPORT_EVIDENCE_DIR, f);
+        let mtime = 0;
+        try { mtime = fs.statSync(full).mtimeMs; } catch {}
+        return { f, full, mtime };
+      })
+      .sort((a, b) => a.mtime - b.mtime);
+    while (files.length > 150) {
+      const oldest = files.shift();
+      try { fs.unlinkSync(oldest.full); } catch {}
+    }
+  } catch {}
+}
+
+async function handleReportEvidenceUpload(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  if (req.method === 'OPTIONS') { res.statusCode = 204; res.end(); return; }
+  if (req.method !== 'POST') return sendJson(res, 405, { ok: false, error: 'Method not allowed' });
+
+  const _rl = checkHttpRateLimit(req, 'ugc_evidence_up', 12, 600000);
+  if (!_rl.allowed) return sendJson(res, 429, { ok: false, error: 'Çok fazla kanıt yükleme denemesi. Lütfen biraz bekleyin.' });
+
+  const token = String(req.headers['x-zyvora-token'] || '').trim();
+  if (!token) return sendJson(res, 401, { ok: false, error: 'Kanıt yüklemek için giriş yapmanız gerekir.' });
+  const reporter = await storeGetUserByToken(token);
+  if (!reporter || !reporter.profile) return sendJson(res, 401, { ok: false, error: 'Oturum doğrulanamadı.' });
+
+  const rawCt = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+  const spec = REPORT_EVIDENCE_MIME_MAP[rawCt];
+  if (!spec) {
+    return sendJson(res, 400, { ok: false, error: 'Yalnızca fotoğraf (JPG, PNG, WEBP, GIF) veya video (MP4, WEBM, MOV) yüklenebilir.' });
+  }
+
+  let durationSec = 0;
+  if (spec.kind === 'video') {
+    durationSec = Number(req.headers['x-evidence-duration'] || 0);
+    if (!Number.isFinite(durationSec) || durationSec <= 0) {
+      return sendJson(res, 400, { ok: false, error: 'Video süresi doğrulanamadı. Lütfen geçerli bir video seçin.' });
+    }
+    if (durationSec > 60.5) {
+      return sendJson(res, 400, { ok: false, error: 'Kanıt videosu en fazla 1 dakika (60 saniye) olabilir.' });
+    }
+  }
+
+  const chunks = [];
+  let total = 0;
+  let aborted = false;
+  await new Promise((resolve) => {
+    req.on('data', (chunk) => {
+      if (aborted) return;
+      total += chunk.length;
+      if (total > spec.maxBytes) {
+        aborted = true;
+        sendJson(res, 413, { ok: false, error: spec.kind === 'video' ? 'Video boyutu en fazla 25 MB olabilir.' : 'Fotoğraf boyutu en fazla 8 MB olabilir.' });
+        try { req.destroy(); } catch {}
+        return resolve();
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => resolve());
+    req.on('error', () => { aborted = true; resolve(); });
+  });
+  if (aborted) return;
+  if (total < 128) return sendJson(res, 400, { ok: false, error: 'Geçersiz veya boş kanıt dosyası.' });
+
+  const buf = Buffer.concat(chunks, total);
+  try { fs.mkdirSync(REPORT_EVIDENCE_DIR, { recursive: true }); } catch {}
+  const evId = 'ev_' + Date.now().toString(36) + '_' + crypto.randomBytes(5).toString('hex');
+  const fileName = `${evId}.${spec.ext}`;
+  const fullPath = path.join(REPORT_EVIDENCE_DIR, fileName);
+  fs.writeFileSync(fullPath, buf);
+  pruneReportEvidenceDisk();
+
+  reportEvidenceRegistry.set(evId, {
+    id: evId,
+    fileName,
+    mime: rawCt,
+    kind: spec.kind,
+    sizeBytes: total,
+    durationSec: spec.kind === 'video' ? Math.round(durationSec * 10) / 10 : 0,
+    reporterId: formatAzPlayerId(reporter.profile.id) || String(reporter.profile.id || ''),
+    createdAt: Date.now()
+  });
+  if (reportEvidenceRegistry.size > 300) {
+    const firstK = reportEvidenceRegistry.keys().next().value;
+    if (firstK) reportEvidenceRegistry.delete(firstK);
+  }
+  return sendJson(res, 200, {
+    ok: true,
+    evidenceId: evId,
+    evidenceType: spec.kind,
+    durationSec: spec.kind === 'video' ? Math.round(durationSec * 10) / 10 : 0,
+    evidenceUrl: `/api/report-evidence/${fileName}`
+  });
+}
+
+function handleReportEvidenceServe(fileName, req, res) {
+  const safeName = String(fileName || '').trim();
+  if (!/^ev_[a-z0-9_]+\.(jpg|jpeg|png|webp|gif|mp4|webm|mov|3gp)$/i.test(safeName)) {
+    res.statusCode = 400;
+    res.end('Gecersiz kanit dosyasi.');
+    return;
+  }
+  const fullPath = path.join(REPORT_EVIDENCE_DIR, safeName);
+  if (!fs.existsSync(fullPath)) {
+    res.statusCode = 404;
+    res.end('Kanit dosyasi bulunamadi.');
+    return;
+  }
+  const ext = safeName.split('.').pop().toLowerCase();
+  const mime = REPORT_EVIDENCE_EXT_MIME[ext] || 'application/octet-stream';
+  const stat = fs.statSync(fullPath);
+  const total = stat.size;
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Content-Disposition', 'inline');
+  res.setHeader('Accept-Ranges', 'bytes');
+  res.setHeader('Cache-Control', 'private, max-age=3600');
+
+  const range = String(req.headers.range || '');
+  if (range && range.startsWith('bytes=')) {
+    const parts = range.replace(/bytes=/, '').split('-');
+    const start = parseInt(parts[0], 10);
+    const end = parts[1] ? parseInt(parts[1], 10) : Math.min(start + 2 * 1024 * 1024 - 1, total - 1);
+    if (Number.isNaN(start) || start < 0 || start >= total || end < start || end >= total) {
+      res.writeHead(416, { 'Content-Range': `bytes */${total}` });
+      res.end();
+      return;
+    }
+    res.writeHead(206, {
+      'Content-Range': `bytes ${start}-${end}/${total}`,
+      'Content-Length': (end - start) + 1,
+      'Content-Type': mime
+    });
+    fs.createReadStream(fullPath, { start, end }).pipe(res);
+    return;
+  }
+  res.writeHead(200, { 'Content-Length': total, 'Content-Type': mime });
+  fs.createReadStream(fullPath).pipe(res);
+}
+
 async function handleAuthApi(pathname, req, res) {
   if (req.method === 'OPTIONS') {
     return sendJson(res, 200, { ok: true });
@@ -2958,6 +3123,9 @@ async function handleAuthApi(pathname, req, res) {
   if (pathname === '/api/auth/request-code') {
     const _rl = checkHttpRateLimit(req, 'auth_req_code', 6, 600000);
     if (!_rl.allowed) return sendJson(res, 429, { ok: false, error: 'Çok fazla doğrulama kodu istendi. Lütfen birkaç dakika bekleyin.' });
+    if (body.acceptedTerms !== true) {
+      return sendJson(res, 400, { ok: false, error: 'Devam etmek için 18+ yaş, Gizlilik Politikası, Hizmet Şartları ve Çocuk Güvenliği Politikasını onaylamalısınız.' });
+    }
     const rawEmail = String(body.email || '').trim().toLowerCase();
     const pass = String(body.password || '');
     const displayName = String(body.name || '').trim().slice(0, 20);
@@ -3296,6 +3464,18 @@ async function handleAuthApi(pathname, req, res) {
     const context = String(body.context || 'app').trim().slice(0, 40);
     if (!targetId) return sendJson(res, 400, { ok: false, error: 'Şikayet edilecek oyuncu seçilmedi.' });
 
+    // V291: Mandatory evidence enforcement (photo or <= 60s video uploaded via /api/report-evidence)
+    const evidenceId = String(body.evidenceId || '').trim();
+    const evMeta = evidenceId ? reportEvidenceRegistry.get(evidenceId) : null;
+    const reporterKey = formatAzPlayerId(reporter.profile.id) || String(reporter.profile.id || '');
+    if (!evMeta || evMeta.reporterId !== reporterKey) {
+      return sendJson(res, 400, { ok: false, error: 'Şikayet oluşturmak için zorunlu kanıt (fotoğraf veya en fazla 1 dakikalık video) yüklemelisiniz.' });
+    }
+    if (evMeta.kind === 'video' && (!evMeta.durationSec || evMeta.durationSec > 60.5)) {
+      return sendJson(res, 400, { ok: false, error: 'Kanıt videosu en fazla 1 dakika (60 saniye) olabilir.' });
+    }
+    const evidenceUrl = `/api/report-evidence/${evMeta.fileName}`;
+
     const reportRecord = {
       id: 'RPT-' + Date.now().toString(36).toUpperCase() + '-' + Math.floor(100 + Math.random() * 900),
       createdAt: Date.now(),
@@ -3307,7 +3487,11 @@ async function handleAuthApi(pathname, req, res) {
       reporterName: reporter.profile.name || 'Oyuncu',
       targetId,
       targetName,
-      details
+      details,
+      evidenceId: evMeta.id,
+      evidenceType: evMeta.kind,
+      evidenceDurationSec: evMeta.durationSec || 0,
+      evidenceUrl
     };
     try {
       const rptPath = path.join(__dirname, 'reports.json');
@@ -3335,7 +3519,7 @@ async function handleAuthApi(pathname, req, res) {
             fromId: reportRecord.reporterId,
             fromName: reportRecord.reporterName,
             subject: `${prefix} ${targetName} (${targetId})`,
-            text: `Kategori: ${catLabel} | Alan: ${context}${details ? ' | Açıklama: ' + details : ''}`,
+            text: `Kategori: ${catLabel} | Alan: ${context} | Kanıt: ${evMeta.kind === 'video' ? 'Video (' + evMeta.durationSec + ' sn)' : 'Fotoğraf'} -> ${evidenceUrl}${details ? ' | Açıklama: ' + details : ''}`,
             ts: reportRecord.createdAt
           }
         });
@@ -4941,7 +5125,7 @@ if (express && SocketIOServer) {
     res.setHeader('X-Frame-Options', 'SAMEORIGIN');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(), geolocation=()');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-zyvora-token, x-zyvora-staff-code');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-zyvora-token, x-zyvora-staff-code, x-evidence-duration, x-evidence-name');
     next();
   });
 
@@ -4997,6 +5181,13 @@ if (express && SocketIOServer) {
 
   app.get('/api/tts', (req, res) => {
     handleTtsProxyApi(req.query.lang, req.query.text, res);
+  });
+
+  app.post('/api/report-evidence', (req, res) => {
+    handleReportEvidenceUpload(req, res).catch((e) => { console.error('[EvidenceUp]', e.message); sendJson(res, 500, { ok: false, error: 'Kanıt yüklenemedi.' }); });
+  });
+  app.get('/api/report-evidence/:file', (req, res) => {
+    handleReportEvidenceServe(req.params.file, req, res);
   });
 
   app.post('/api/report', (req, res) => {
@@ -6479,6 +6670,14 @@ const activeDamaStates = new Map();
       return;
     }
 
+    if (parsedUrl.pathname === '/api/report-evidence') {
+      handleReportEvidenceUpload(req, res).catch((e) => { console.error('[EvidenceUp]', e.message); sendJson(res, 500, { ok: false, error: 'Kanıt yüklenemedi.' }); });
+      return;
+    }
+    if (parsedUrl.pathname.startsWith('/api/report-evidence/')) {
+      handleReportEvidenceServe(parsedUrl.pathname.slice('/api/report-evidence/'.length), req, res);
+      return;
+    }
     if (parsedUrl.pathname === '/api/report') {
       handleAuthApi('/api/report', req, res).catch((e) => { console.error('[Report]', e.message); sendJson(res, 500, { ok: false, error: 'Şikayet gönderilemedi.' }); });
       return;
