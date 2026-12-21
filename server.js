@@ -4855,6 +4855,9 @@ if (express && SocketIOServer) {
     handleRoomsApi(req, res, p).catch(() => sendJson(res, 500, { ok: false, error: 'Sunucu hatası.' }));
   });
 
+  app.post('/api/room-music/upload', (req, res) => handleRoomMusicUploadHttp(req, res));
+  app.options('/api/room-music/upload', (req, res) => handleRoomMusicUploadHttp(req, res));
+  app.get('/api/room-music/stream/:room/:sid', (req, res) => handleRoomMusicStreamHttp(req, res, req.path));
   app.get('/api/yt-search', (req, res) => {
     handleYtSearchApi(String(req.query.q || '').trim(), res);
   });
@@ -4879,6 +4882,94 @@ if (express && SocketIOServer) {
   const mutedUsers = new Map();
   globalSocketIoRef = io;
   const roomMetas = new Map();
+  // V284: Direct HTTP Range-Streaming Room Music Store (Zero Drift / Zero Stutter)
+  const roomMusicFiles = new Map(); // key: `${room}:${sessionId}` -> { buf, mime, updatedAt }
+  const roomMusicStates = new Map(); // key: room -> { playing, sessionId, streamUrl, trackName, djName, senderId, offsetSec, sentAt }
+  const MAX_ROOM_MUSIC_BYTES = 16 * 1024 * 1024;
+  function handleRoomMusicUploadHttp(req, res) {
+    try {
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+      if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
+      const u = new URL(req.originalUrl || req.url, 'http://localhost');
+      const room = String(u.searchParams.get('room') || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32);
+      const sid = String(u.searchParams.get('sessionId') || Date.now()).replace(/[^0-9A-Za-z_-]/g, '').slice(0, 32);
+      if (!room || !sid) return sendJson(res, 400, { ok: false, error: 'Eksik oda veya oturum bilgisi.' });
+      const mime = String(req.headers['content-type'] || 'audio/mpeg').split(';')[0].trim() || 'audio/mpeg';
+      const chunks = [];
+      let total = 0;
+      let aborted = false;
+      req.on('data', (c) => {
+        if (aborted) return;
+        total += c.length;
+        if (total > MAX_ROOM_MUSIC_BYTES) {
+          aborted = true;
+          sendJson(res, 413, { ok: false, error: 'Şarkı dosyası en fazla 16 MB olabilir.' });
+          try { req.destroy(); } catch {}
+          return;
+        }
+        chunks.push(c);
+      });
+      req.on('end', () => {
+        if (aborted) return;
+        const buf = Buffer.concat(chunks);
+        if (!buf || buf.length < 128) return sendJson(res, 400, { ok: false, error: 'Boş ses dosyası.' });
+        // Evict previous track(s) for this same room so RAM stays lean
+        for (const k of Array.from(roomMusicFiles.keys())) {
+          if (k.startsWith(room + ':')) roomMusicFiles.delete(k);
+        }
+        const key = room + ':' + sid;
+        roomMusicFiles.set(key, { buf, mime, updatedAt: Date.now() });
+        while (roomMusicFiles.size > 16) {
+          const oldest = roomMusicFiles.keys().next().value;
+          if (!oldest) break;
+          roomMusicFiles.delete(oldest);
+        }
+        sendJson(res, 200, { ok: true, streamUrl: `/api/room-music/stream/${encodeURIComponent(room)}/${encodeURIComponent(sid)}`, size: buf.length });
+      });
+      req.on('error', () => { if (!aborted) sendJson(res, 500, { ok: false, error: 'Yükleme hatası.' }); });
+    } catch (e) {
+      sendJson(res, 500, { ok: false, error: 'Müzik yüklenemedi.' });
+    }
+  }
+  function handleRoomMusicStreamHttp(req, res, pathname) {
+    try {
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      const parts = String(pathname || '').split('/').filter(Boolean);
+      // /api/room-music/stream/:room/:sid
+      const room = decodeURIComponent(parts[3] || '').trim().toUpperCase();
+      const sid = decodeURIComponent(parts[4] || '').trim();
+      const item = roomMusicFiles.get(room + ':' + sid);
+      if (!item || !item.buf) { res.writeHead(404); res.end('Not found'); return; }
+      const total = item.buf.length;
+      const range = req.headers.range;
+      res.setHeader('Content-Type', item.mime || 'audio/mpeg');
+      res.setHeader('Accept-Ranges', 'bytes');
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      if (range) {
+        const m = /bytes=(\d*)-(\d*)/.exec(range);
+        const start = m && m[1] ? parseInt(m[1], 10) : 0;
+        const end = m && m[2] ? Math.min(parseInt(m[2], 10), total - 1) : total - 1;
+        if (start >= total || start > end) {
+          res.writeHead(416, { 'Content-Range': `bytes */${total}` });
+          res.end();
+          return;
+        }
+        const slice = item.buf.subarray(start, end + 1);
+        res.writeHead(206, {
+          'Content-Range': `bytes ${start}-${end}/${total}`,
+          'Content-Length': slice.length
+        });
+        res.end(slice);
+      } else {
+        res.writeHead(200, { 'Content-Length': total });
+        res.end(item.buf);
+      }
+    } catch {
+      try { res.writeHead(500); res.end(); } catch {}
+    }
+  }
 const supportTicketStates = new Map();
   Object.entries(serverRoomsDb.rooms || {}).forEach(([rc, entry]) => {
     if (entry && entry.meta) roomMetas.set(rc, entry);
@@ -5067,7 +5158,13 @@ const activeDamaStates = new Map();
           }
         }
       }
-      if (nextTargetRoom) socket.join(nextTargetRoom);
+      if (nextTargetRoom) {
+        socket.join(nextTargetRoom);
+        const activeMus = roomMusicStates.get(String(nextTargetRoom).trim().toUpperCase());
+        if (activeMus && activeMus.playing && activeMus.streamUrl) {
+          socket.emit('music-state', activeMus);
+        }
+      }
       if (user && user.id) {
         const cleanUid = formatAzPlayerId(user.id);
         user = { ...user, id: cleanUid, lastSeen: Date.now() };
@@ -5630,7 +5727,16 @@ const activeDamaStates = new Map();
       if (!d || !d.room || !d.data || String(d.data).length > 260000) return;
       socket.to(d.room).emit('music-chunk', d);
     });
-    socket.on('music_state', (d) => { if (d && d.room) socket.to(d.room).emit('music-state', d); });
+    socket.on('music_state', (d) => {
+      if (!d || !d.room) return;
+      const rKey = String(d.room).trim().toUpperCase();
+      if (d.playing && d.streamUrl) {
+        roomMusicStates.set(rKey, { ...d, room: rKey, sentAt: d.sentAt || Date.now() });
+      } else if (!d.playing) {
+        roomMusicStates.delete(rKey);
+      }
+      socket.to(d.room).emit('music-state', d);
+    });
     // V265: Server-side authorization helpers (prevent spoofed staff/mod/youtube/xp exploits)
     const isSocketStaffOrFounder = (d) => {
       try {
