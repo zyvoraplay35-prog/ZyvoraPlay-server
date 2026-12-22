@@ -3643,9 +3643,9 @@
     .vip-cb-gem-bl { left:-3px; }
     .vip-cb-gem-br { right:-3px; }
 
-    /* V143: Global & In-Game Mobile Anti-Lag GPU Compositing Optimization */
+    /* V143 / V292: Avoid contain:layout on full screens so fixed modals never clip */
     #screen-uno, #screen-dama, #screen-domino, #screen-mafia {
-      contain: layout style;
+      contain: style;
     }
     @media (max-width: 900px) {
       #screen-uno [class*="backdrop-blur"],
@@ -5735,6 +5735,11 @@
     .zy-msg-fab:hover { filter: brightness(1.08); }
     .zy-msg-fab:active { transform: scale(0.95); }
 
+    html.zy-dm-open-lock, body.zy-dm-open-lock {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+      height: 100% !important;
+    }
     .zy-msg-detail-panel {
       background: #0b081d;
       border: 1px solid rgba(139, 92, 246, 0.28);
@@ -5742,22 +5747,35 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      height: calc(100dvh - 124px);
+      max-height: 680px;
+      min-height: 460px;
+    }
+    #inline-dm-messages {
+      min-height: 0 !important;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
     }
     @media (max-width: 767px) {
       #screen-chat.zy-msg-v216 .zy-msg-detail-panel {
         display: none;
       }
       #screen-chat.zy-msg-v216.mobile-chat-open .zy-msg-detail-panel {
-        display: flex;
-        position: fixed;
-        inset: 0;
-        z-index: 74;
-        border-radius: 0;
-        border: none;
-        height: 100dvh;
-        max-height: 100dvh;
-        min-height: 100dvh;
-        background: #0b081d;
+        display: flex !important;
+        position: fixed !important;
+        top: var(--zy-vv-top, 0px) !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100vw !important;
+        height: var(--zy-vv-height, 100dvh) !important;
+        max-height: var(--zy-vv-height, 100dvh) !important;
+        min-height: 0 !important;
+        z-index: 95 !important;
+        border-radius: 0 !important;
+        border: none !important;
+        background: #0b081d !important;
+        overflow: hidden !important;
+        padding-top: env(safe-area-inset-top, 0px);
       }
     }
     .zy-msg-chat-header {
@@ -8595,8 +8613,11 @@
   <!-- V283: ULTRA-SMOOTH MOBILE & WEBVIEW PERFORMANCE OPTIMIZATION -->
   <style id="zy-v283-perf-css">
     /* GPU-composited smooth scrolling & layout containment to prevent chat/seat reflow lag */
-    #vpanel-chat, #voice-chat-list, #voice-seats-grid, #screen-home, #screen-games, #screen-chat {
+    #vpanel-chat, #voice-chat-list, #voice-seats-grid {
       contain: layout style;
+      -webkit-overflow-scrolling: touch;
+    }
+    #screen-home, #screen-games, #screen-chat {
       -webkit-overflow-scrolling: touch;
     }
     #voice-chat-list > div {
@@ -32443,7 +32464,23 @@
       document.body.classList.toggle('voice-mobile-immersive', name === 'voice');
       document.body.classList.toggle('uno-immersive', name === 'uno');
       document.body.classList.toggle('dama-immersive', name === 'dama');
-      try { if (name === 'uno') { if (typeof unoStartBgm === 'function') unoStartBgm(); } else { if (typeof unoStopBgm === 'function') unoStopBgm(); } } catch {}
+      try {
+        if (name === 'uno') {
+          if (typeof unoStartBgm === 'function') unoStartBgm();
+        } else {
+          if (typeof unoStopBgm === 'function') unoStopBgm();
+          if (typeof unoStopTimers === 'function') unoStopTimers();
+          document.getElementById('uno-color-modal')?.classList.add('hidden');
+        }
+        if (name !== 'dama') {
+          if (typeof damaBotTimer !== 'undefined' && damaBotTimer) clearTimeout(damaBotTimer);
+        }
+        if (name !== 'chat') {
+          document.getElementById('screen-chat')?.classList.remove('mobile-chat-open');
+          document.body.classList.remove('zy-dm-open-lock');
+          document.documentElement.classList.remove('zy-dm-open-lock');
+        }
+      } catch {}
       try { if (name === 'dama') { if (typeof damaStartBgm === 'function') damaStartBgm(); } else { if (typeof damaStopBgm === 'function') damaStopBgm(); } } catch {}
       // V70: Leaving a game room via sidebar (Profilim, Ana Sayfa, etc.) without minimizing auto-closes & deletes the game room!
       if (!window._minimizingGameToBubble) {
@@ -52362,6 +52399,53 @@ ${shareUrl}`;
         rptSubmitBtn.textContent = 'Şikayeti Gönder';
       }
     });
+  })();
+  </script>
+
+  <script>
+  (function initZyvoraV292DmViewportLock() {
+    const chatScreen = document.getElementById('screen-chat');
+    if (!chatScreen) return;
+
+    function syncDmViewportMetrics() {
+      const isOpen = chatScreen.classList.contains('mobile-chat-open') && !chatScreen.classList.contains('hidden') && window.innerWidth < 768;
+      document.body.classList.toggle('zy-dm-open-lock', isOpen);
+      document.documentElement.classList.toggle('zy-dm-open-lock', isOpen);
+      if (isOpen) {
+        const vv = window.visualViewport;
+        const h = vv ? Math.round(vv.height) : window.innerHeight;
+        const t = vv ? Math.round(vv.offsetTop) : 0;
+        document.documentElement.style.setProperty('--zy-vv-height', h + 'px');
+        document.documentElement.style.setProperty('--zy-vv-top', t + 'px');
+        const msgBox = document.getElementById('inline-dm-messages');
+        if (msgBox) {
+          requestAnimationFrame(() => { msgBox.scrollTop = msgBox.scrollHeight; });
+        }
+      } else {
+        document.documentElement.style.removeProperty('--zy-vv-height');
+        document.documentElement.style.removeProperty('--zy-vv-top');
+      }
+    }
+
+    const mo = new MutationObserver(syncDmViewportMetrics);
+    mo.observe(chatScreen, { attributes: true, attributeFilter: ['class'] });
+
+    window.addEventListener('resize', syncDmViewportMetrics, { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncDmViewportMetrics, { passive: true });
+      window.visualViewport.addEventListener('scroll', syncDmViewportMetrics, { passive: true });
+    }
+    const dmInput = document.getElementById('inline-dm-input');
+    if (dmInput) {
+      dmInput.addEventListener('focus', () => {
+        setTimeout(syncDmViewportMetrics, 120);
+        setTimeout(syncDmViewportMetrics, 320);
+      });
+      dmInput.addEventListener('blur', () => {
+        setTimeout(syncDmViewportMetrics, 120);
+      });
+    }
+    syncDmViewportMetrics();
   })();
   </script>
 </body>
