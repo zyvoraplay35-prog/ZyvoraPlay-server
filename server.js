@@ -2907,7 +2907,7 @@ async function handleTtsProxyApi(rawLang, rawText, res) {
       const oldestKey = ttsAudioCache.keys().next().value;
       if (oldestKey) ttsAudioCache.delete(oldestKey);
     }
-    ttsAudioCache.set(cacheKey, buf);
+    ttsAudioCache.set(cacheKey, buf); if (ttsAudioCache.size > 80) { const _k = ttsAudioCache.keys().next().value; if (_k) ttsAudioCache.delete(_k); }
     res.writeHead(200, {
       'Content-Type': 'audio/mpeg',
       'Content-Length': buf.length,
@@ -3042,11 +3042,35 @@ async function handleReportEvidenceUpload(req, res) {
   });
 }
 
-function handleReportEvidenceServe(fileName, req, res) {
+async function handleReportEvidenceServe(fileName, req, res) {
   const safeName = String(fileName || '').trim();
   if (!/^ev_[a-z0-9_]+\.(jpg|jpeg|png|webp|gif|mp4|webm|mov|3gp)$/i.test(safeName)) {
     res.statusCode = 400;
     res.end('Gecersiz kanit dosyasi.');
+    return;
+  }
+  // V293: Strict authorization — only verified Staff OR the reporter who uploaded this evidence
+  let authorized = false;
+  try {
+    const staffAuth = await verifyAuthorizedStaffHttp(req, null);
+    if (staffAuth && staffAuth.ok) authorized = true;
+  } catch {}
+  if (!authorized) {
+    let parsedUrlObj = null;
+    try { parsedUrlObj = new URL(req.url, `http://localhost:${PORT}`); } catch {}
+    const reqToken = String(req.headers['x-zyvora-token'] || (parsedUrlObj && parsedUrlObj.searchParams.get('token')) || '').trim();
+    if (reqToken) {
+      const u = await storeGetUserByToken(reqToken);
+      const uPid = u && u.profile ? (formatAzPlayerId(u.profile.id) || String(u.profile.id || '')) : '';
+      const evIdKey = safeName.split('.')[0];
+      const meta = reportEvidenceRegistry.get(evIdKey);
+      if (uPid && meta && meta.reporterId === uPid) authorized = true;
+    }
+  }
+  if (!authorized) {
+    res.statusCode = 403;
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.end(JSON.stringify({ ok: false, error: 'Bu kanıt dosyasına yalnızca yetkili moderatörler erişebilir.' }));
     return;
   }
   const fullPath = path.join(REPORT_EVIDENCE_DIR, safeName);
@@ -3508,6 +3532,23 @@ async function handleAuthApi(pathname, req, res) {
     } catch (e) {
       console.error('[Report] Save error:', e.message);
     }
+    try {
+      const sbCfg = getSupabaseConfig();
+      if (sbCfg && sbCfg.enabled && typeof sbRequest === 'function') {
+        sbRequest('zyvora_reports', 'POST', '', {
+          id: reportRecord.id,
+          created_at: new Date(reportRecord.createdAt).toISOString(),
+          priority: reportRecord.priority,
+          category: reportRecord.category,
+          context: reportRecord.context,
+          reporter_id: reportRecord.reporterId,
+          target_id: reportRecord.targetId,
+          details: reportRecord.details,
+          evidence_url: reportRecord.evidenceUrl,
+          evidence_type: reportRecord.evidenceType
+        }).catch(() => {});
+      }
+    } catch {}
     // Notify online staff in real time via support-msg channel
     try {
       if (globalIoRef) {
@@ -5172,6 +5213,8 @@ if (express && SocketIOServer) {
   app.options('/api/room-music/upload', (req, res) => handleRoomMusicUploadHttp(req, res));
   app.get('/api/room-music/stream/:room/:sid', (req, res) => handleRoomMusicStreamHttp(req, res, req.path));
   app.get('/api/yt-search', (req, res) => {
+    const _rl = checkHttpRateLimit(req, 'yt_search', 25, 60000);
+    if (!_rl.allowed) return sendJson(res, 429, { items: [], error: 'Çok fazla arama isteği. Lütfen biraz bekleyin.' });
     handleYtSearchApi(String(req.query.q || '').trim(), res);
   });
 
@@ -5180,6 +5223,8 @@ if (express && SocketIOServer) {
   });
 
   app.get('/api/tts', (req, res) => {
+    const _rl = checkHttpRateLimit(req, 'tts_proxy', 30, 60000);
+    if (!_rl.allowed) return sendJson(res, 429, { ok: false, error: 'Çok fazla TTS isteği.' });
     handleTtsProxyApi(req.query.lang, req.query.text, res);
   });
 
@@ -5187,7 +5232,7 @@ if (express && SocketIOServer) {
     handleReportEvidenceUpload(req, res).catch((e) => { console.error('[EvidenceUp]', e.message); sendJson(res, 500, { ok: false, error: 'Kanıt yüklenemedi.' }); });
   });
   app.get('/api/report-evidence/:file', (req, res) => {
-    handleReportEvidenceServe(req.params.file, req, res);
+    handleReportEvidenceServe(req.params.file, req, res).catch(() => { try { res.statusCode = 500; res.end('Hata'); } catch {} });
   });
 
   app.post('/api/report', (req, res) => {
@@ -6654,6 +6699,8 @@ const activeDamaStates = new Map();
       return;
     }
     if (parsedUrl.pathname === '/api/yt-search') {
+      const _rl = checkHttpRateLimit(req, 'yt_search', 25, 60000);
+      if (!_rl.allowed) { sendJson(res, 429, { items: [], error: 'Çok fazla arama isteği.' }); return; }
       const q = String(parsedUrl.searchParams.get('q') || '').trim();
       handleYtSearchApi(q, res);
       return;
@@ -6666,6 +6713,8 @@ const activeDamaStates = new Map();
     }
 
     if (parsedUrl.pathname === '/api/tts') {
+      const _rl = checkHttpRateLimit(req, 'tts_proxy', 30, 60000);
+      if (!_rl.allowed) { sendJson(res, 429, { ok: false, error: 'Çok fazla TTS isteği.' }); return; }
       handleTtsProxyApi(parsedUrl.searchParams.get('lang'), parsedUrl.searchParams.get('text'), res);
       return;
     }
@@ -6675,7 +6724,7 @@ const activeDamaStates = new Map();
       return;
     }
     if (parsedUrl.pathname.startsWith('/api/report-evidence/')) {
-      handleReportEvidenceServe(parsedUrl.pathname.slice('/api/report-evidence/'.length), req, res);
+      handleReportEvidenceServe(parsedUrl.pathname.slice('/api/report-evidence/'.length), req, res).catch(() => { try { res.statusCode = 500; res.end('Hata'); } catch {} });
       return;
     }
     if (parsedUrl.pathname === '/api/report') {
