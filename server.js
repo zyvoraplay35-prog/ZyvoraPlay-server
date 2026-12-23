@@ -3062,9 +3062,10 @@ async function handleReportEvidenceServe(fileName, req, res) {
     if (reqToken) {
       const u = await storeGetUserByToken(reqToken);
       const uPid = u && u.profile ? (formatAzPlayerId(u.profile.id) || String(u.profile.id || '')) : '';
+      const isAsst = Boolean(u && u.profile && u.profile.isAssistant);
       const evIdKey = safeName.split('.')[0];
       const meta = reportEvidenceRegistry.get(evIdKey);
-      if (uPid && meta && meta.reporterId === uPid) authorized = true;
+      if (isAsst || (uPid && meta && meta.reporterId === uPid)) authorized = true;
     }
   }
   if (!authorized) {
@@ -6473,12 +6474,42 @@ const activeDamaStates = new Map();
     });
     socket.on('support_msg', (d) => {
       if (!d || !d.ticket || !d.ticket.id || !onlineUsers.has(socket.id)) return;
-      const tk = d.ticket;
-      const fromKey = normId(tk.fromId || '');
+      const senderUser = onlineUsers.get(socket.id);
+      const senderPid = formatAzPlayerId((senderUser && (senderUser.id || senderUser.netId)) || '') || String((senderUser && senderUser.id) || '');
+      const tk = { ...d.ticket };
+      const fromKey = normId(tk.fromId || senderPid || '');
       if (!tk.staffOnly && fromKey) {
         const hasOpen = Array.from(supportTicketStates.values()).some(s => s && s.status !== 'closed' && s.fromKey === fromKey);
         if (hasOpen) return;
       }
+
+      // V294: Never trust client-supplied evidenceUrl; verify evidenceId strictly against server registry
+      delete tk.evidenceUrl;
+      delete tk.evidenceType;
+      delete tk.evidenceDurationSec;
+      const rawEvId = String(tk.evidenceId || '').trim();
+      if (rawEvId) {
+        const evMeta = reportEvidenceRegistry.get(rawEvId);
+        if (!evMeta || (senderPid && evMeta.reporterId !== senderPid) || (evMeta.kind === 'video' && (!evMeta.durationSec || evMeta.durationSec > 60.5))) {
+          socket.emit('support-error', { error: 'Kanıt dosyası doğrulanamadı. Lütfen fotoğraf veya en fazla 1 dakikalık video yükleyin.' });
+          return;
+        }
+        tk.evidenceId = evMeta.id;
+        tk.evidenceUrl = `/api/report-evidence/${evMeta.fileName}`;
+        tk.evidenceType = evMeta.kind;
+        tk.evidenceDurationSec = evMeta.durationSec || 0;
+      } else {
+        delete tk.evidenceId;
+      }
+
+      // V294: Mandatory evidence enforcement for Destek Merkezi "Oyuncu Şikayeti"
+      const txtStr = String(tk.text || '');
+      const isPlayerComplaint = tk.category === 'complaint' || /\[\s*(?:🛡️\s*)?Şikayet\s*\]/i.test(txtStr) || /oyuncu\s*şikayet/i.test(txtStr);
+      if (isPlayerComplaint && !tk.evidenceUrl) {
+        socket.emit('support-error', { error: 'Oyuncu şikayeti göndermek için fotoğraf veya en fazla 1 dakikalık video kanıtı zorunludur!' });
+        return;
+      }
+
       supportTicketStates.set(tk.id, {
         id: tk.id,
         fromKey,
@@ -6489,7 +6520,7 @@ const activeDamaStates = new Map();
         const firstKey = supportTicketStates.keys().next().value;
         if (firstKey) supportTicketStates.delete(firstKey);
       }
-      io.emit('support-msg', d);
+      io.emit('support-msg', { ...d, ticket: tk });
     });
     socket.on('support_reply', (d) => {
       if (!d || !d.ticketId || !d.reply || !onlineUsers.has(socket.id)) return;
