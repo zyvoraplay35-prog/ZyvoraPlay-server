@@ -11518,14 +11518,35 @@
           </div>
           <!-- Quick Topic Pills -->
           <div class="flex items-center gap-1.5 flex-wrap">
-            <button type="button" class="support-topic-pill px-2.5 py-1 rounded-full bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/45 text-[10px] font-bold text-sky-200 transition" onclick="const i=document.getElementById('support-msg-input'); if(i && !i.value.startsWith('[💎 Elmas/Ödeme]')) { i.value='[💎 Elmas/Ödeme] '+i.value; i.focus(); }">💎 Elmas / Ödeme</button>
-            <button type="button" class="support-topic-pill px-2.5 py-1 rounded-full bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-[10px] font-bold text-rose-200 transition" onclick="const i=document.getElementById('support-msg-input'); if(i && !i.value.startsWith('[🐞 Hata]')) { i.value='[🐞 Hata] '+i.value; i.focus(); }">🐞 Hata Bildir</button>
-            <button type="button" class="support-topic-pill px-2.5 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-[10px] font-bold text-amber-200 transition" onclick="const i=document.getElementById('support-msg-input'); if(i && !i.value.startsWith('[🛡️ Şikayet]')) { i.value='[🛡️ Şikayet] '+i.value; i.focus(); }">🛡️ Oyuncu Şikayeti</button>
-            <button type="button" class="support-topic-pill px-2.5 py-1 rounded-full bg-violet-500/20 hover:bg-violet-500/35 border border-violet-400/45 text-[10px] font-bold text-violet-200 transition" onclick="const i=document.getElementById('support-msg-input'); if(i && !i.value.startsWith('[💡 Öneri]')) { i.value='[💡 Öneri] '+i.value; i.focus(); }">💡 Öneri</button>
+            <button type="button" class="support-topic-pill px-2.5 py-1 rounded-full bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/45 text-[10px] font-bold text-sky-200 transition" onclick="const i=document.getElementById('support-msg-input'); if(i && !i.value.startsWith('[💎 Elmas/Ödeme]')) { i.value='[💎 Elmas/Ödeme] '+i.value; i.focus(); } if(window.__updateSupportEvidenceMode) window.__updateSupportEvidenceMode();">💎 Elmas / Ödeme</button>
+            <button type="button" class="support-topic-pill px-2.5 py-1 rounded-full bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-[10px] font-bold text-rose-200 transition" onclick="const i=document.getElementById('support-msg-input'); if(i && !i.value.startsWith('[🐞 Hata]')) { i.value='[🐞 Hata] '+i.value; i.focus(); } if(window.__updateSupportEvidenceMode) window.__updateSupportEvidenceMode();">🐞 Hata Bildir</button>
+            <button type="button" class="support-topic-pill px-2.5 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-[10px] font-bold text-amber-200 transition" onclick="const i=document.getElementById('support-msg-input'); if(i && !i.value.startsWith('[🛡️ Şikayet]')) { i.value='[🛡️ Şikayet] '+i.value; i.focus(); } if(window.__updateSupportEvidenceMode) window.__updateSupportEvidenceMode();">🛡️ Oyuncu Şikayeti</button>
+            <button type="button" class="support-topic-pill px-2.5 py-1 rounded-full bg-violet-500/20 hover:bg-violet-500/35 border border-violet-400/45 text-[10px] font-bold text-violet-200 transition" onclick="const i=document.getElementById('support-msg-input'); if(i && !i.value.startsWith('[💡 Öneri]')) { i.value='[💡 Öneri] '+i.value; i.focus(); } if(window.__updateSupportEvidenceMode) window.__updateSupportEvidenceMode();">💡 Öneri</button>
           </div>
           <div class="flex flex-col sm:flex-row gap-2">
             <input id="support-msg-input" type="text" maxlength="240" placeholder="Sorununu veya talebini detaylı yaz..." required class="flex-1 bg-[#140e30] border border-violet-500/40 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
             <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-sky-500 hover:brightness-110 text-white text-xs font-black transition shrink-0 shadow-[0_4px_18px_rgba(139,92,246,0.45)]">📩 Gönder</button>
+          </div>
+        
+          <!-- V294: Destek Merkezi Fotoğraf / Maks. 60 sn Video Kanıt Alanı -->
+          <div class="space-y-2 pt-1">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-[11px] font-bold text-slate-300">📎 Fotoğraf veya Video Ekle (Maks. 1 dk)</span>
+              <span id="support-evidence-req-badge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-400/35">İsteğe Bağlı</span>
+            </div>
+            <input id="support-evidence-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,video/3gpp,image/*,video/*" class="hidden" />
+            <button id="btn-support-pick-evidence" type="button" class="w-full py-2 px-3 rounded-xl bg-[#140e30] hover:bg-violet-500/20 border border-dashed border-sky-400/45 text-sky-100 text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer">
+              <span>📷 / 🎬</span><span id="support-pick-evidence-label">Fotoğraf veya Video Seç (En fazla 60 sn)</span>
+            </button>
+            <div id="support-evidence-preview-wrap" class="hidden p-2 rounded-xl bg-[#090617] border border-white/15 space-y-2">
+              <img id="support-evidence-preview-img" src="" alt="Destek Medya Önizleme" class="hidden w-full max-h-40 object-contain rounded-lg bg-black/50" />
+              <video id="support-evidence-preview-vid" controls playsinline muted class="hidden w-full max-h-40 rounded-lg bg-black"></video>
+              <div class="flex items-center justify-between gap-2 text-[10.5px]">
+                <span id="support-evidence-meta" class="text-slate-300 truncate"></span>
+                <button id="btn-support-clear-evidence" type="button" class="text-rose-300 hover:text-rose-200 font-bold shrink-0 cursor-pointer">Kaldır</button>
+              </div>
+            </div>
+            <p id="support-evidence-error" class="hidden text-[11px] font-bold text-rose-300"></p>
           </div>
         </form>
 
@@ -24277,6 +24298,7 @@
         socket.on('room-invite', (d) => handleIncomingNet({ type: 'room_invite', toId: profile.id, ...d }));
         socket.on('private-dm', (d) => handleIncomingNet({ type: 'private_dm', toId: profile.id, ...d }));
         socket.on('dm_read', (d) => handleIncomingNet({ type: 'dm_read', ...d }));
+        socket.on('support-error', (d) => { if (d && d.error && typeof showToast === 'function') showToast(d.error, 'warn'); });
         socket.on('support-msg', (d) => handleIncomingNet({ type: 'support_msg', ...d }));
         socket.on('support-reply', (d) => handleIncomingNet({ type: 'support_reply', ...d }));
         socket.on('support-close', (d) => handleIncomingNet({ type: 'support_close', ...d }));
@@ -31440,6 +31462,25 @@
             </div>
           </div>
           <p class="text-xs text-slate-100 bg-black/30 rounded-xl p-2.5 border border-white/5">${escapeHtml(tk.text)}</p>
+          ${(() => {
+            const rawEvUrl = String(tk.evidenceUrl || '');
+            if (!/^\/api\/report-evidence\/ev_[a-z0-9_]+\.(jpg|jpeg|png|webp|gif|mp4|webm|mov|3gp)$/i.test(rawEvUrl)) return '';
+            let _tkTok = '';
+            try {
+              const _s = (typeof getStoredAuthSession === 'function') ? getStoredAuthSession() : null;
+              _tkTok = (_s && _s.token) || '';
+              if (!_tkTok) {
+                const _r = localStorage.getItem('zyvora_auth_session_v1') || sessionStorage.getItem('zyvora_auth_session_v1');
+                if (_r) _tkTok = (JSON.parse(_r) || {}).token || '';
+              }
+            } catch {}
+            const authUrl = _tkTok ? `${rawEvUrl}?token=${encodeURIComponent(_tkTok)}` : rawEvUrl;
+            if (tk.evidenceType === 'video' || /\.(mp4|webm|mov|3gp)$/i.test(rawEvUrl)) {
+              const durTxt = tk.evidenceDurationSec ? ` (${Math.round(tk.evidenceDurationSec)} sn)` : '';
+              return `<div class="rounded-xl p-2 bg-black/40 border border-amber-400/30 space-y-1.5"><div class="text-[10px] font-bold text-amber-200">🎬 Kanıt Videosu${escapeHtml(durTxt)}</div><video controls playsinline preload="metadata" src="${authUrl}" class="w-full max-h-56 rounded-lg bg-black"></video></div>`;
+            }
+            return `<div class="rounded-xl p-2 bg-black/40 border border-sky-400/30 space-y-1.5"><div class="text-[10px] font-bold text-sky-200">📷 Kanıt Fotoğrafı</div><a href="${authUrl}" target="_blank" rel="noopener noreferrer"><img src="${authUrl}" alt="Kanıt" loading="lazy" class="w-full max-h-56 object-contain rounded-lg bg-black/50" /></a></div>`;
+          })()}
           ${repliesHtml}
           ${canReply ? `
             <form class="support-reply-form flex gap-2 pt-1" data-tid="${escapeHtml(tk.id)}">
@@ -33638,8 +33679,167 @@
       });
 
       const _supForm = document.getElementById('support-ticket-form');
-      if (_supForm) _supForm.addEventListener('submit', (e) => {
+      let _supPendingEvidence = null; // { blob, mime, kind, durationSec, objectUrl }
+      const _supEvInput = document.getElementById('support-evidence-input');
+      const _supEvPickBtn = document.getElementById('btn-support-pick-evidence');
+      const _supEvPickLbl = document.getElementById('support-pick-evidence-label');
+      const _supEvBadge = document.getElementById('support-evidence-req-badge');
+      const _supEvWrap = document.getElementById('support-evidence-preview-wrap');
+      const _supEvImg = document.getElementById('support-evidence-preview-img');
+      const _supEvVid = document.getElementById('support-evidence-preview-vid');
+      const _supEvMeta = document.getElementById('support-evidence-meta');
+      const _supEvClearBtn = document.getElementById('btn-support-clear-evidence');
+      const _supEvErr = document.getElementById('support-evidence-error');
+      const _supMsgInp = document.getElementById('support-msg-input');
+
+      function _isSupportComplaintText(txt) {
+        const s = String(txt || '');
+        return /\[\s*(?:🛡️\s*)?Şikayet\s*\]/i.test(s) || /oyuncu\s*şikayet/i.test(s);
+      }
+
+      function _clearSupportEvidence() {
+        if (_supPendingEvidence && _supPendingEvidence.objectUrl) {
+          try { URL.revokeObjectURL(_supPendingEvidence.objectUrl); } catch {}
+        }
+        _supPendingEvidence = null;
+        if (_supEvInput) _supEvInput.value = '';
+        if (_supEvWrap) _supEvWrap.classList.add('hidden');
+        if (_supEvImg) { _supEvImg.src = ''; _supEvImg.classList.add('hidden'); }
+        if (_supEvVid) { _supEvVid.pause(); _supEvVid.src = ''; _supEvVid.classList.add('hidden'); }
+        if (_supEvPickLbl) _supEvPickLbl.textContent = 'Fotoğraf veya Video Seç (En fazla 60 sn)';
+        window.__updateSupportEvidenceMode();
+      }
+
+      window.__updateSupportEvidenceMode = function() {
+        const isComp = _isSupportComplaintText(_supMsgInp?.value || '');
+        if (!_supEvBadge) return;
+        if (_supPendingEvidence) {
+          _supEvBadge.textContent = _supPendingEvidence.kind === 'video' ? `🎬 ${Math.round(_supPendingEvidence.durationSec)} sn Video Hazır` : '📷 Fotoğraf Hazır';
+          _supEvBadge.className = 'text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+        } else if (isComp) {
+          _supEvBadge.textContent = 'ZORUNLU: Fotoğraf / Maks. 60 sn Video';
+          _supEvBadge.className = 'text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/50';
+        } else {
+          _supEvBadge.textContent = 'İsteğe Bağlı';
+          _supEvBadge.className = 'text-[10px] font-black px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-400/35';
+        }
+      };
+
+      _supMsgInp?.addEventListener('input', window.__updateSupportEvidenceMode);
+      _supEvPickBtn?.addEventListener('click', () => _supEvInput?.click());
+      _supEvClearBtn?.addEventListener('click', _clearSupportEvidence);
+
+      function _supCompressPhoto(file) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          const url = URL.createObjectURL(file);
+          img.onload = () => {
+            try {
+              const maxDim = 1440;
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+              if (w > maxDim || h > maxDim) {
+                const sc = maxDim / Math.max(w, h);
+                w = Math.round(w * sc);
+                h = Math.round(h * sc);
+              }
+              const c = document.createElement('canvas');
+              c.width = w; c.height = h;
+              c.getContext('2d').drawImage(img, 0, 0, w, h);
+              c.toBlob((blob) => {
+                URL.revokeObjectURL(url);
+                resolve({ blob: blob || file, mime: blob ? 'image/jpeg' : (file.type || 'image/jpeg') });
+              }, 'image/jpeg', 0.82);
+            } catch {
+              URL.revokeObjectURL(url);
+              resolve({ blob: file, mime: file.type || 'image/jpeg' });
+            }
+          };
+          img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Fotoğraf okunamadı.')); };
+          img.src = url;
+        });
+      }
+
+      function _supProbeVideo(file) {
+        return new Promise((resolve, reject) => {
+          const v = document.createElement('video');
+          v.preload = 'metadata';
+          const url = URL.createObjectURL(file);
+          const tm = setTimeout(() => { URL.revokeObjectURL(url); reject(new Error('Video süresi okunamadı.')); }, 8000);
+          v.onloadedmetadata = () => {
+            clearTimeout(tm);
+            const dur = v.duration;
+            URL.revokeObjectURL(url);
+            if (!Number.isFinite(dur) || dur <= 0) reject(new Error('Video süresi doğrulanamadı.'));
+            else resolve(dur);
+          };
+          v.onerror = () => { clearTimeout(tm); URL.revokeObjectURL(url); reject(new Error('Video dosyası okunamadı.')); };
+          v.src = url;
+        });
+      }
+
+      _supEvInput?.addEventListener('change', async () => {
+        if (_supEvErr) { _supEvErr.textContent = ''; _supEvErr.classList.add('hidden'); }
+        const file = _supEvInput.files && _supEvInput.files[0];
+        if (!file) return;
+        _clearSupportEvidence();
+        const mime = String(file.type || '').toLowerCase();
+        const isImg = mime.startsWith('image/');
+        const isVid = mime.startsWith('video/');
+        if (!isImg && !isVid) {
+          if (_supEvErr) { _supEvErr.textContent = 'Yalnızca fotoğraf veya en fazla 1 dakikalık video yükleyebilirsin.'; _supEvErr.classList.remove('hidden'); }
+          return;
+        }
+        if (isImg) {
+          if (file.size > 15 * 1024 * 1024) {
+            if (_supEvErr) { _supEvErr.textContent = 'Fotoğraf boyutu en fazla 15 MB olabilir.'; _supEvErr.classList.remove('hidden'); }
+            return;
+          }
+          try {
+            const comp = await _supCompressPhoto(file);
+            const objUrl = URL.createObjectURL(comp.blob);
+            _supPendingEvidence = { blob: comp.blob, mime: comp.mime, kind: 'image', durationSec: 0, objectUrl: objUrl };
+            if (_supEvImg) { _supEvImg.src = objUrl; _supEvImg.classList.remove('hidden'); }
+            if (_supEvMeta) _supEvMeta.textContent = `📷 Fotoğraf • ${(comp.blob.size / 1024).toFixed(0)} KB`;
+            if (_supEvPickLbl) _supEvPickLbl.textContent = 'Medyayı Değiştir';
+            if (_supEvWrap) _supEvWrap.classList.remove('hidden');
+            window.__updateSupportEvidenceMode();
+          } catch (err) {
+            if (_supEvErr) { _supEvErr.textContent = err.message || 'Fotoğraf işlenemedi.'; _supEvErr.classList.remove('hidden'); }
+          }
+          return;
+        }
+        if (isVid) {
+          if (file.size > 25 * 1024 * 1024) {
+            if (_supEvErr) { _supEvErr.textContent = 'Video boyutu en fazla 25 MB olabilir.'; _supEvErr.classList.remove('hidden'); }
+            return;
+          }
+          if (_supEvPickLbl) _supEvPickLbl.textContent = '⏳ Video süresi kontrol ediliyor...';
+          try {
+            const dur = await _supProbeVideo(file);
+            if (dur > 60.5) {
+              if (_supEvPickLbl) _supEvPickLbl.textContent = 'Fotoğraf veya Video Seç (En fazla 60 sn)';
+              if (_supEvErr) { _supEvErr.textContent = `Video en fazla 1 dakika (60 saniye) olabilir! Seçtiğin video ${Math.ceil(dur)} saniye.`; _supEvErr.classList.remove('hidden'); }
+              return;
+            }
+            const objUrl = URL.createObjectURL(file);
+            const safeMime = ['video/mp4', 'video/webm', 'video/quicktime', 'video/3gpp'].includes(mime) ? mime : 'video/mp4';
+            _supPendingEvidence = { blob: file, mime: safeMime, kind: 'video', durationSec: Math.round(dur * 10) / 10, objectUrl: objUrl };
+            if (_supEvVid) { _supEvVid.src = objUrl; _supEvVid.classList.remove('hidden'); }
+            if (_supEvMeta) _supEvMeta.textContent = `🎬 Video • ${Math.round(dur)} sn • ${(file.size / (1024 * 1024)).toFixed(1)} MB`;
+            if (_supEvPickLbl) _supEvPickLbl.textContent = 'Medyayı Değiştir';
+            if (_supEvWrap) _supEvWrap.classList.remove('hidden');
+            window.__updateSupportEvidenceMode();
+          } catch (err) {
+            if (_supEvPickLbl) _supEvPickLbl.textContent = 'Fotoğraf veya Video Seç (En fazla 60 sn)';
+            if (_supEvErr) { _supEvErr.textContent = err.message || 'Video doğrulanamadı.'; _supEvErr.classList.remove('hidden'); }
+          }
+        }
+      });
+
+      if (_supForm) _supForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (_supEvErr) { _supEvErr.textContent = ''; _supEvErr.classList.add('hidden'); }
         if (!isStaffMode) {
           const existingOpen = supportTickets.find(t => t.status !== 'closed' && normRoom(t.fromId) === normRoom(profile.id));
           if (existingOpen) {
@@ -33650,21 +33850,81 @@
         const inp = document.getElementById('support-msg-input');
         const txt = (inp?.value || '').trim();
         if (!txt) return;
+
+        const isComplaint = _isSupportComplaintText(txt);
+        if (isComplaint && (!_supPendingEvidence || !_supPendingEvidence.blob)) {
+          const msg = '🛡️ Oyuncu şikayeti oluşturmak için fotoğraf veya en fazla 1 dakikalık (60 sn) video kanıtı eklemeniz zorunludur!';
+          if (_supEvErr) { _supEvErr.textContent = msg; _supEvErr.classList.remove('hidden'); }
+          showToast(msg, 'warn');
+          return;
+        }
+        if (_supPendingEvidence && _supPendingEvidence.kind === 'video' && (!_supPendingEvidence.durationSec || _supPendingEvidence.durationSec > 60.5)) {
+          const msg = 'Kanıt videosu en fazla 1 dakika (60 saniye) olabilir!';
+          if (_supEvErr) { _supEvErr.textContent = msg; _supEvErr.classList.remove('hidden'); }
+          showToast(msg, 'warn');
+          return;
+        }
+
+        const submitBtn = _supForm.querySelector('button[type="submit"]');
+        const origBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+        let uploadedEv = null;
+        if (_supPendingEvidence && _supPendingEvidence.blob) {
+          let tok = '';
+          try {
+            if (typeof getStoredAuthSession === 'function') tok = (getStoredAuthSession() || {}).token || '';
+            if (!tok) {
+              const raw = localStorage.getItem('zyvora_auth_session_v1') || sessionStorage.getItem('zyvora_auth_session_v1');
+              if (raw) tok = (JSON.parse(raw) || {}).token || '';
+            }
+          } catch {}
+          if (!tok) {
+            showToast('Medya yüklemek için aktif oturum gereklidir.', 'warn');
+            return;
+          }
+          if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = '⏳ Medya yükleniyor...'; }
+          try {
+            const hdrs = { 'Content-Type': _supPendingEvidence.mime, 'x-zyvora-token': tok };
+            if (_supPendingEvidence.kind === 'video') hdrs['x-evidence-duration'] = String(_supPendingEvidence.durationSec);
+            const upRes = await fetch('/api/report-evidence', { method: 'POST', headers: hdrs, body: _supPendingEvidence.blob });
+            const upJson = await upRes.json().catch(() => ({}));
+            if (!upRes.ok || !upJson.ok || !upJson.evidenceId) {
+              const errTxt = (upJson && upJson.error) || 'Kanıt dosyası yüklenemedi.';
+              if (_supEvErr) { _supEvErr.textContent = errTxt; _supEvErr.classList.remove('hidden'); }
+              showToast(errTxt, 'warn');
+              return;
+            }
+            uploadedEv = upJson;
+          } catch {
+            showToast('Sunucuya bağlanılamadı, medya yüklenemedi.', 'warn');
+            return;
+          } finally {
+            if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = origBtnHtml; }
+          }
+        }
+
         const ticket = {
           id: 'TK-' + Date.now() + '-' + Math.floor(Math.random() * 999),
           fromId: profile.id,
           fromName: profile.name,
           fromAvatar: profile.avatar,
           text: txt,
+          category: isComplaint ? 'complaint' : 'general',
           ts: Date.now(),
           staffOnly: isStaffMode,
-          replies: []
+          replies: [],
+          ...(uploadedEv ? {
+            evidenceId: uploadedEv.evidenceId,
+            evidenceUrl: uploadedEv.evidenceUrl,
+            evidenceType: uploadedEv.evidenceType,
+            evidenceDurationSec: uploadedEv.durationSec || 0
+          } : {})
         };
         supportTickets.push(ticket);
         if (supportTickets.length > 80) supportTickets = supportTickets.slice(-80);
         safeSave('nerd_support_tickets', supportTickets);
         sendNet('support_msg', { ticket });
         inp.value = '';
+        _clearSupportEvidence();
         renderSupportCenter();
         showToast(isStaffMode ? '🛡️ Yetkili destek kaydı eklendi.' : '🎧 Destek talebin yetkililere iletildi!', 'success');
       });
