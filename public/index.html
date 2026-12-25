@@ -8656,6 +8656,31 @@
       } catch (e) {}
     })();
   </script>
+  <style id="zy-v295-perf-css">
+    /* V295 Performance: prevent GPU/compositor stutter in voice rooms & games on mobile */
+    .hidden *, .hidden *::before, .hidden *::after {
+      animation-play-state: paused !important;
+    }
+    #screen-voice .mic-seat,
+    #screen-voice .voice-seat-card {
+      contain: style;
+    }
+    @media (max-width: 768px) {
+      #screen-voice .backdrop-blur-xl,
+      #screen-voice .backdrop-blur-lg,
+      #screen-voice .backdrop-blur-md,
+      #screen-uno .backdrop-blur-md,
+      #screen-dama .backdrop-blur-md,
+      #screen-mafia .backdrop-blur-md {
+        -webkit-backdrop-filter: blur(6px) !important;
+        backdrop-filter: blur(6px) !important;
+      }
+      #screen-voice .glass-card {
+        -webkit-backdrop-filter: blur(6px) !important;
+        backdrop-filter: blur(6px) !important;
+      }
+    }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- V269: Zyvora Play Yeni Açılış / Yükleme Ekranı (Anında Inline Logo + Yükleme Barı) -->
@@ -9738,7 +9763,7 @@
             <p class="text-xs text-emerald-100/85 mt-1 leading-snug">Tekli (2–4) veya 2v2 Takımlı mod, +2/+4 İtiraz, Yön, Atla ve UNO Yakala!</p>
           </div>
           <div class="mt-3.5 pt-2.5 border-t border-emerald-200/15 flex items-center justify-between w-full">
-            <span class="text-[11px] font-bold text-amber-200">Online &amp; Bot</span>
+            <span class="text-[11px] font-bold text-emerald-300">100% Online</span>
             <span class="px-3 py-1 rounded-xl bg-amber-400 text-slate-950 text-xs font-black flex items-center gap-1 group-hover:translate-x-0.5 transition">Oyna <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
           </div>
         </button>
@@ -9757,7 +9782,7 @@
             <p class="text-xs text-amber-100/85 mt-1 leading-snug">Zorunlu yeme, zincirleme atlama, uçan Dama (Şah) ve 100–5.000 Altın bahisli masalar!</p>
           </div>
           <div class="mt-3.5 pt-2.5 border-t border-amber-200/15 flex items-center justify-between w-full">
-            <span class="text-[11px] font-bold text-amber-200">Online &amp; Bot</span>
+            <span class="text-[11px] font-bold text-emerald-300">100% Online</span>
             <span class="px-3 py-1 rounded-xl bg-amber-400 text-slate-950 text-xs font-black flex items-center gap-1 group-hover:translate-x-0.5 transition">Oyna <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
           </div>
         </button>
@@ -9904,7 +9929,6 @@
           <div id="mafia-lobby-controls" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-1.5 w-[200px] sm:w-[230px] p-3 rounded-2xl bg-black/75 backdrop-blur-md border border-amber-400/45 shadow-2xl text-center">
             <p id="mafia-table-sub" class="text-[10px] font-bold text-amber-100/95 leading-snug">Giriş: 100 Altın • Yuvarlak Masa</p>
             <button id="btn-mafia-start-real" type="button" class="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 text-[11px] font-black shadow-lg">🎬 Oyunu Başlat</button>
-            <button id="btn-mafia-fill-bots" type="button" class="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 text-slate-950 text-[10px] font-black shadow-lg">🤖 Botlarla Doldur &amp; Başlat</button>
           </div>
 
           <!-- V170: 35s Defense Podium & Gitsin/Kalsın Final Vote Center Panel -->
@@ -10187,7 +10211,7 @@
               <img src="/lobby/dama.webp" alt="Dama" class="w-14 h-14 rounded-2xl object-cover border-2 border-amber-400/75 shadow-lg shrink-0" />
               <div>
                 <h3 class="text-sm sm:text-base font-black text-white flex items-center gap-1.5">♟️ VIP Dama Salonu <span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/45 text-amber-200 text-[10px]">8×8 Lüks</span></h3>
-                <p class="text-[11px] text-amber-100/80">Klasik Çapraz veya Türk Daması seç; arkadaşınla online oyna ya da Akıllı Botla başla.</p>
+                <p class="text-[11px] text-amber-100/80">Klasik Çapraz veya Türk Daması seç; gerçek oyuncularla 100% online oyna.</p>
               </div>
             </div>
             <div class="flex items-center gap-1.5 w-full sm:w-auto">
@@ -10241,7 +10265,6 @@
           <button id="btn-dama-quick-match" type="button" onclick="toggleLobbyQuickMatch('dama')" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 hover:brightness-110 text-white text-xs sm:text-sm font-black shadow-[0_0_24px_rgba(192,38,211,0.5)] border border-fuchsia-300/60 transition">⚡ Hızlı Eşleşme (Canlı Rakip Bul)</button>
           <div class="flex flex-wrap items-center gap-2">
             <button id="btn-dama-start-online" type="button" class="flex-1 py-2.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 text-slate-950 text-xs sm:text-sm font-black shadow-lg transition">▶️ Online Başlat (2 Oyuncu)</button>
-            <button id="btn-dama-start-bot" type="button" class="flex-1 py-2.5 px-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 hover:brightness-110 text-slate-950 text-xs sm:text-sm font-black shadow-lg transition">🤖 Akıllı Botla Başlat</button>
           </div>
         </div>
       </div>
@@ -10365,7 +10388,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-sm sm:text-base font-black text-white flex items-center gap-2">🃏 UNO Masa Kurulumu <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[10px]">Resmi 108 Kart</span></h3>
-            <p class="text-[11px] text-slate-300">2–4 kişi Tekli veya 4 kişi 2v2 Takımlı mod seç. Arkadaşların aynı oda koduyla katılabilir veya eksik yerleri botlarla doldurabilirsin.</p>
+            <p class="text-[11px] text-slate-300">2–4 kişi Tekli veya 4 kişi 2v2 Takımlı mod seç. Arkadaşların aynı oda koduyla katılabilir veya hızlı eşleşme ile canlı rakip bulabilirsin.</p>
           </div>
           <div class="flex items-center gap-1.5">
             <input id="uno-join-code-input" type="text" maxlength="16" placeholder="Oda kodu (Örn: UNO-55)" class="w-36 bg-slate-950 border border-amber-400/40 rounded-xl px-2.5 py-1.5 text-xs font-mono uppercase text-white" />
@@ -10420,7 +10443,6 @@
         <button id="btn-uno-quick-match" type="button" onclick="toggleLobbyQuickMatch('uno')" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 hover:brightness-110 text-white text-xs sm:text-sm font-black shadow-[0_0_24px_rgba(192,38,211,0.5)] border border-fuchsia-300/60 transition">⚡ Hızlı Eşleşme (Canlı Rakip Bul)</button>
         <div class="flex flex-wrap items-center gap-2">
           <button id="btn-uno-start-online" type="button" class="flex-1 py-2.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 text-slate-950 text-xs sm:text-sm font-black shadow transition">▶️ Online Başlat (En Az 2 Oyuncu)</button>
-          <button id="btn-uno-start-bots" type="button" class="flex-1 py-2.5 px-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 hover:brightness-110 text-slate-950 text-xs sm:text-sm font-black shadow transition">🤖 Eksikleri Botla Doldur &amp; Başlat</button>
         </div>
       </div>
 
@@ -14156,16 +14178,16 @@
               <select id="staff-entrance-select" class="w-full bg-[#090618] border border-fuchsia-400/40 rounded-xl px-2.5 py-2 text-xs font-bold text-white">
                 <option value="fire_lion">🔥 Alevli Aslan Kralı (1.25M Video + Ses)</option>
                 <option value="thunder_wolf">⚡ Şimşek Alfa Kurt (1.25M Video + Ses)</option>
-                <option value="lightning_hypercar">🏎️ Şimşek Süper Araba (625K Video + Ses)</option>
-                <option value="golden_hypercar_gala">🏎️ Altın Hiper Araba &amp; Saray Galası (300K Video + Ses)</option>
-                <option value="dragon_cup">🐉 Altın Ejderha &amp; Aslan Kupası (225K Video + Ses)</option>
-                <option value="imperial_gala">👑 İmparator Galası &amp; Aslan Tahtı (187.5K Video + Ses)</option>
-                <option value="golden_galaxy_jet">✈️ Altın Galaksi Jeti (157.5K Video + Ses)</option>
-                <option value="lion">🦁 Kral Aslan Tahtı (87.5K Video + Ses)</option>
-                <option value="wolf">🐺 Dolunay Alfa Bozkurt (50K Video + Ses)</option>
-                <option value="hypercar">🏎️ Altın Hiper Spor Araba (37.5K)</option>
-                <option value="galaxy_butterfly">🦋 Galaksi Kelebeği (22.5K Video + Ses)</option>
-                <option value="crystal_rose">💎 Kristal Elmas Gül (9K Video + Ses)</option>
+                <option value="lightning_hypercar">🏎️ Şimşek Süper Araba (1.25M Video + Ses)</option>
+                <option value="golden_hypercar_gala">🏎️ Altın Hiper Araba &amp; Saray Galası (600K Video + Ses)</option>
+                <option value="dragon_cup">🐉 Altın Ejderha &amp; Aslan Kupası (450K Video + Ses)</option>
+                <option value="imperial_gala">👑 İmparator Galası &amp; Aslan Tahtı (375K Video + Ses)</option>
+                <option value="golden_galaxy_jet">✈️ Altın Galaksi Jeti (315K Video + Ses)</option>
+                <option value="lion">🦁 Kral Aslan Tahtı (175K Video + Ses)</option>
+                <option value="wolf">🐺 Dolunay Alfa Bozkurt (100K Video + Ses)</option>
+                <option value="hypercar">🏎️ Altın Hiper Spor Araba (75K)</option>
+                <option value="galaxy_butterfly">🦋 Galaksi Kelebeği (45K Video + Ses)</option>
+                <option value="crystal_rose">💎 Kristal Elmas Gül (18K Video + Ses)</option>
               </select>
               <div class="flex gap-1.5">
                 <button type="button" id="btn-staff-give-entrance" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-fuchsia-600 to-violet-600 hover:brightness-110 text-white text-xs font-black transition cursor-pointer">✨ Efekt Ver</button>
@@ -16156,7 +16178,7 @@
         icon: '💎',
         name: 'Kristal Elmas Gül',
         tier: 'EFSANE • VİDEO + SES',
-        price: 9000,
+        price: 18000,
         desc: 'Parıldayan kristal elmas gül yaprakları ve ışık huzmeleriyle görkemli odaya giriş — orijinal video & ses.',
         accent: '#38bdf8',
         bgGrad: 'from-sky-950/90 via-[#15183e] to-[#09071a]',
@@ -16170,7 +16192,7 @@
         icon: '🦋',
         name: 'Galaksi Kelebeği',
         tier: 'EFSANE • VİDEO + SES',
-        price: 22500,
+        price: 45000,
         desc: 'Kozmik yıldız tozları saçarak süzülen neon Galaksi Kelebeği ile büyüleyici giriş — orijinal video & ses.',
         accent: '#e879f9',
         bgGrad: 'from-fuchsia-950/90 via-[#1e1042] to-[#09071a]',
@@ -16184,7 +16206,7 @@
         icon: '🏎️',
         name: 'Altın Hiper Spor Araba',
         tier: 'SÜPER VIP • DRİFT',
-        price: 37500,
+        price: 75000,
         desc: 'Mat siyah ve altın hiper spor araba; yanan farlar, hız çizgileri, drift dumanı ve egzoz kıvılcımlarıyla giriş.',
         accent: '#fbbf24',
         bgGrad: 'from-yellow-950/90 via-[#1f1606] to-[#0e0a1f]',
@@ -16195,7 +16217,7 @@
         icon: '🐺',
         name: 'Dolunay Alfa Bozkurt',
         tier: 'ÖZEL • VİDEO + SES',
-        price: 50000,
+        price: 100000,
         desc: 'Elektrik mavisi dolunayda şimşekli pençe yarıklarıyla beliren efsanevi Alfa Bozkurt ve gerçek uluma — sinematik video & ses.',
         accent: '#38bdf8',
         bgGrad: 'from-sky-950/90 via-[#0b1c36] to-[#0c0820]',
@@ -16209,7 +16231,7 @@
         icon: '🦁',
         name: 'Kral Aslan Tahtı',
         tier: 'İMPARATOR • VİDEO + SES',
-        price: 87500,
+        price: 175000,
         desc: 'Alevli imparator tacıyla inen, uçan obsidyen-altın tahtında kükreyen Kral Aslan ve altın yağmuru — sinematik video & ses.',
         accent: '#f59e0b',
         bgGrad: 'from-amber-950/90 via-[#241136] to-[#0b071e]',
@@ -16223,7 +16245,7 @@
         icon: '✈️',
         name: 'Altın Galaksi Jeti',
         tier: 'KRALİYET • VİDEO + SES',
-        price: 157500,
+        price: 315000,
         desc: 'Yıldızların arasından altın izler bırakarak süzülen süpersonik Altın Galaksi Jeti — orijinal video & ses.',
         accent: '#fbbf24',
         bgGrad: 'from-amber-950/90 via-[#111d42] to-[#08071a]',
@@ -16237,7 +16259,7 @@
         icon: '👑',
         name: 'İmparator Galası & Aslan Tahtı',
         tier: 'KRALİYET • VİDEO + SES',
-        price: 187500,
+        price: 375000,
         desc: 'Kırmızı halıdan yürüyen beyaz smokinli imparator, altın kupa ve kükreyen aslan-kaplan tahtı — orijinal animasyon & ses.',
         accent: '#fbbf24',
         bgGrad: 'from-amber-950/90 via-[#2a1506] to-[#0b071e]',
@@ -16251,7 +16273,7 @@
         icon: '🐉',
         name: 'Altın Ejderha & Aslan Kupası',
         tier: 'EFSANEVİ • VİDEO + SES',
-        price: 225000,
+        price: 450000,
         desc: 'Mücevherlerle dövülen altın kupa, kükreyen iki altın aslan ve göğe yükselen altın ejderha — orijinal animasyon & ses.',
         accent: '#f59e0b',
         bgGrad: 'from-yellow-950/90 via-[#241236] to-[#08061a]',
@@ -16265,7 +16287,7 @@
         icon: '🏎️',
         name: 'Altın Hiper Araba & Saray Galası',
         tier: 'ZİRVE VIP • VİDEO + SES',
-        price: 300000,
+        price: 600000,
         desc: 'Kıvılcımlar saçarak tüneli yaran altın hiper araba, havai fişekli saray merdivenlerinde görkemli giriş — orijinal animasyon & ses.',
         accent: '#fde047',
         bgGrad: 'from-amber-950/90 via-[#1f1338] to-[#070616]',
@@ -16279,7 +16301,7 @@
         icon: '🏎️',
         name: 'Şimşek Süper Araba',
         tier: 'İMPARATOR • VİDEO + SES',
-        price: 625000,
+        price: 1250000,
         desc: 'Mor şimşekler ve altın kıvılcımlar saçarak sahneye dalan Şimşek Süper Araba — orijinal video & ses.',
         accent: '#c084fc',
         bgGrad: 'from-purple-950/90 via-[#24123b] to-[#070616]',
@@ -27203,8 +27225,19 @@
       c.restore();
     }
 
+    let _nardLastDrawAt = 0;
     function renderNardFrame(now) {
       if (currentScreen !== 'nard' || !nardCanvas || !nardLayout) return;
+      if (document.hidden) {
+        nardLoopId = setTimeout(() => { nardLoopId = requestAnimationFrame(renderNardFrame); }, 350);
+        return;
+      }
+      const _nardBusy = Boolean(checkerAnim || (Array.isArray(diceAnims) && diceAnims.some(d => d && d.rolling)) || (nardState && nardState.selected !== null));
+      if (!_nardBusy && (now - _nardLastDrawAt) < 85) {
+        nardLoopId = requestAnimationFrame(renderNardFrame);
+        return;
+      }
+      _nardLastDrawAt = now;
       const w = nardLayout.w, h = nardLayout.h;
       if (!boardCache || boardCacheW !== w || boardCacheH !== h) buildBoardCache(w, h);
 
@@ -32183,6 +32216,7 @@
 
     // Live 1-second GMT+3 ticker & automatic 00:00 daily rollover
     setInterval(() => {
+      if (document.hidden) return;
       const { dateKey, clockStr, countdownStr } = getGmt3NowInfo();
       const prevDate = dailyQuestsState && dailyQuestsState.dateKey;
       if (prevDate && prevDate !== dateKey) {
@@ -33669,7 +33703,7 @@
 
       enforceBanScreen();
       updatePenaltyBanners();
-      setInterval(updatePenaltyBanners, 1000);
+      setInterval(() => { if (!document.hidden) updatePenaltyBanners(); }, 1000);
       document.getElementById('btn-staff-announce')?.addEventListener('click', () => {
         const inp = document.getElementById('staff-announce-input');
         const txt = (inp?.value || '').trim();
@@ -35358,8 +35392,8 @@
             resolvedOwnerName = (mp && mp.name) || (op && op.name) || '';
           }
         }
-        if (ownerNameEl) ownerNameEl.textContent = resolvedOwnerName || (m.ownerId ? `Oyuncu (${formatAzPlayerId(m.ownerId)})` : 'Resmi Bot Odası');
-        if (ownerIdEl) ownerIdEl.textContent = m.ownerId ? formatAzPlayerId(m.ownerId) : 'BOT';
+        if (ownerNameEl) ownerNameEl.textContent = resolvedOwnerName || (m.ownerId ? `Oyuncu (${formatAzPlayerId(m.ownerId)})` : 'Resmi Oda');
+        if (ownerIdEl) ownerIdEl.textContent = m.ownerId ? formatAzPlayerId(m.ownerId) : 'RESMİ';
 
         const adminSet = new Set((Array.isArray(m.admins) ? m.admins : []).map(a => formatAzPlayerId(a)).filter(Boolean));
         const memberSet = new Set((Array.isArray(m.members) ? m.members : []).map(x => formatAzPlayerId(x)).filter(Boolean));
@@ -35534,7 +35568,7 @@
       // Live Room Session Timer
       let roomEnteredAt = Date.now();
       setInterval(() => {
-        if (typeof currentScreen !== 'undefined' && currentScreen !== 'voice') return;
+        if (document.hidden || (typeof currentScreen !== 'undefined' && currentScreen !== 'voice')) return;
         const el = document.getElementById('voice-room-timer');
         if (!el) return;
         const sec = Math.max(0, Math.floor((Date.now() - roomEnteredAt) / 1000));
@@ -38143,7 +38177,7 @@
         e.stopPropagation();
         closeVoiceRoomLiveGame(true);
       });
-      setInterval(updateVoiceGameExitBar, 1500);
+      setInterval(() => { if (!document.hidden) updateVoiceGameExitBar(); }, 2000);
     });
     function recordRoomLiveGame(roomCode, gameType, ruleMode, playerId, playerName) {
       const rc = normRoom(roomCode);
@@ -38275,6 +38309,7 @@
 
     // Sync in-game Nərd mic button state periodically & keep live game banner fresh
     setInterval(() => {
+      if (document.hidden) return;
       const nMicBtn = document.getElementById('btn-nard-mic');
       const nMicLbl = document.getElementById('nard-mic-label');
       if (nMicBtn && typeof micActive !== 'undefined') {
@@ -38596,7 +38631,7 @@
         nightActions: { mafiaVotes: {}, donCheck: null, doctorSaves: {}, detectiveChecks: {}, detectiveKills: {}, serialKill: null },
         dayVotes: {}, // voterId -> targetId
         pendingHunterId: null,
-        lastReport: 'Oyuncular bekleniyor... En az 5 oyuncuyla (maks. 15) veya Botlarla Doldur diyerek başlayabilirsin.',
+        lastReport: 'Oyuncular bekleniyor... En az 5 gerçek oyuncuyla (maks. 15) başlayabilirsin.',
         winnerTeam: '', // citizen | mafia | serial
         winnerIds: [],
         payoutPerWinner: 0,
@@ -38831,33 +38866,11 @@
       return '';
     }
 
-    function startMafiaMatch(fillWithBots = false) {
+    function startMafiaMatch() {
       if (!mafiaState || !mafiaIsHost()) return;
-      if (fillWithBots) {
-        const botNames = ['Murad', 'Aysel', 'Kənan', 'Nigar', 'Elvin', 'Zəhra', 'Rəşad', 'Leyla', 'Tural', 'Səbinə', 'Orxan', 'Nərmin', 'Cavid', 'Fidan'];
-        const botAvatars = ['🐺', '🦊', '🦅', '🦁', '🐯', '🎭', '🎩', '🕶️', '🔥', '⚡', '👑', '🌟', '🎯', '♟️'];
-        const targetTotal = Math.max(5, Math.min(15, mafiaState.maxPlayers || 10));
-        let bIdx = 0;
-        while (mafiaState.players.length < targetTotal && bIdx < botNames.length) {
-          const bId = 'BOT-' + (bIdx + 1);
-          if (!mafiaState.players.some(p => p.id === bId)) {
-            mafiaState.players.push({
-              id: bId,
-              name: botNames[bIdx],
-              avatar: botAvatars[bIdx % botAvatars.length],
-              avatarPhoto: '',
-              isBot: true,
-              alive: true,
-              role: '',
-              paid: true
-            });
-            mafiaState.pot += MAFIA_ENTRY_FEE;
-          }
-          bIdx++;
-        }
-      }
+      mafiaState.players = (mafiaState.players || []).filter(p => p && !p.isBot);
       if (mafiaState.players.length < 5) {
-        showToast('🕵️ Başlamak için en az 5 oyuncu gerekli (veya Botlarla Doldur butonunu kullan).', 'warn');
+        showToast('🕵️ Başlamak için en az 5 gerçek oyuncu gerekli.', 'warn');
         return;
       }
       if (mafiaState.players.length > 15) {
@@ -39571,12 +39584,12 @@
           return;
         }
         if (mafiaState.phase !== 'gameover') {
-          // Seamless Bot Takeover in-place: game NEVER pauses or disbands!
-          if (leavingP && !leavingP.isBot) {
+          // Real-players-only: leaving player is eliminated cleanly (never replaced by a bot)
+          if (leavingP && leavingP.alive) {
             const origName = leavingP.name || msg.playerName || 'Oyuncu';
-            leavingP.isBot = true;
-            if (!/\(Bot\)$/i.test(leavingP.name || '')) leavingP.name = `${origName} (Bot)`;
-            mafiaPushChat('system', '🤖 Bot Devraldı', `${origName} oyundan ayrıldı — yerine Bot geçti, oyun kesintisiz devam ediyor!`);
+            leavingP.alive = false;
+            leavingP.disconnected = true;
+            mafiaPushChat('system', '🚪 Oyuncu Ayrıldı', `${origName} oyundan ayrıldı ve elendi.`);
           }
           // Deterministic Host Migration to next remaining real player if host left
           const currentHostValid = mafiaState.players.some(p => p.id === mafiaState.hostId && !p.isBot);
@@ -40057,7 +40070,7 @@
               <span>${needMore ? `🔍 Rakip aranıyor... (${mafiaState.players.length}/5 minimum oyuncu bekleniyor)` : `🔍 Yeni rakipler katılabilir (${mafiaState.players.length}/${mafiaState.maxPlayers}) — Oyun başlatılana kadar bekleniyor`}</span>
             </div>` : ''}
             <p class="text-violet-200/90">Aynı Odadasın (<strong>${escapeHtml(mafiaState.room)}</strong>) • <strong>${mafiaState.players.length} / ${mafiaState.maxPlayers}</strong> oyuncu • Havuz: <strong class="text-amber-300">🪙 ${mafiaState.pot.toLocaleString('tr-TR')} Altın</strong>.</p>
-            <p class="text-[11px] text-slate-300 mt-1">${mafiaIsHost() ? 'Diğer oyuncuların katılmasını bekleyebilir veya hazır olduğunda <strong>Oyunu Başlat</strong> / <strong>Botlarla Doldur</strong> butonuna basabilirsin.' : 'Oda sahibi oyunu başlatana kadar masada bekleniyor...'}</p>`;
+            <p class="text-[11px] text-slate-300 mt-1">${mafiaIsHost() ? 'Diğer oyuncuların katılmasını bekleyebilir, en az 5 gerçek oyuncu hazır olduğunda <strong>Oyunu Başlat</strong> butonuna basabilirsin.' : 'Oda sahibi oyunu başlatana kadar masada bekleniyor...'}</p>`;
         } else if (mafiaState.phase === 'intro') {
           if (aTitle) aTitle.textContent = '🎭 Sıralı Rol Tanıtımı';
           aBody.innerHTML = '<p class="text-amber-200 font-bold">Ekran ortasında roller sırayla tanıtılıyor (Mafya → Komiser → Doktor → Seri Katil → Avcı). Hazır ol, birazdan Gece 1 başlıyor!</p>';
@@ -40308,7 +40321,6 @@
     });
 
     document.getElementById('btn-mafia-start-real')?.addEventListener('click', () => startMafiaMatch(false));
-    document.getElementById('btn-mafia-fill-bots')?.addEventListener('click', () => startMafiaMatch(true));
     document.getElementById('btn-mafia-mic')?.addEventListener('click', () => { if (typeof toggleMic === 'function') toggleMic(); });
     document.getElementById('btn-mafia-back-voice')?.addEventListener('click', () => {
       if (activeVoiceRoomCode && normRoom(currentRoom) !== activeVoiceRoomCode) setRoomCode(activeVoiceRoomCode, { bypassPassword: true, keepVoiceAlive: true });
@@ -40476,10 +40488,10 @@
             const meInGame = snapState.players.find(p => p.id === myId);
             const nextHostId = wasHost ? otherRealPlayers[0].id : snapState.hostId;
             if (snapState.phase !== 'lobby' && snapState.phase !== 'gameover') {
-              if (meInGame && !meInGame.isBot) {
-                meInGame.isBot = true;
-                if (!/\(Bot\)$/i.test(meInGame.name || '')) meInGame.name = `${myName} (Bot)`;
-                mafiaPushChat('system', '🤖 Bot Devraldı', `${myName} oyundan ayrıldı — yerine Bot geçti, oyun kesintisiz devam ediyor!`);
+              if (meInGame && meInGame.alive) {
+                meInGame.alive = false;
+                meInGame.disconnected = true;
+                mafiaPushChat('system', '🚪 Oyuncu Ayrıldı', `${myName} oyundan ayrıldı ve elendi.`);
               }
               if (wasHost) snapState.hostId = nextHostId;
               snapState.stateSeq = Number(snapState.stateSeq || 0) + 1;
@@ -40543,7 +40555,7 @@
         try {
           const msg = (isPrivRoom && wasHost)
             ? '🚪 Özel Mafia odası kapatıldı.'
-            : (otherRealPlayers.length > 0 ? '🚪 Odadan çıktın — yerine Bot devam ediyor.' : '🚪 Mafia odasından çıkış yapıldı.');
+            : '🚪 Mafia odasından çıkış yapıldı.';
           showToast(msg, 'info');
         } catch {}
       }
@@ -41778,21 +41790,17 @@
       }
     }
 
-    function startUnoMatch(fillWithBots) {
+    function startUnoMatch() {
       const maxP = unoLobbyConfig.mode === 'team' ? 4 : Math.max(2, Math.min(4, unoLobbyConfig.maxPlayers || 4));
-      const realSeats = unoLobbyConfig.seats.filter(s => !s.isBot).slice(0, maxP);
-      if (!fillWithBots) {
-        if (unoLobbyConfig.mode === 'team' && realSeats.length < 4) {
-          showToast('🤝 2v2 Takımlı online mod için 4 oyuncu gerekir (veya "Botla Doldur & Başlat" kullan).', 'warn');
-          return;
-        }
-        if (realSeats.length < 2) {
-          showToast('🃏 Online UNO için en az 2 oyuncu gerekir (veya "Botla Doldur & Başlat" kullan).', 'warn');
-          return;
-        }
+      const realSeats = unoLobbyConfig.seats.filter(s => s && !s.isBot).slice(0, maxP);
+      if (unoLobbyConfig.mode === 'team' && realSeats.length < 4) {
+        showToast('🤝 2v2 Takımlı online mod için 4 gerçek oyuncu gerekir.', 'warn');
+        return;
       }
-      const botNames = ['Bakü Bot', 'Xəzər Bot', 'Şah Bot', 'Qartal Bot'];
-      const botAvatars = ['🦊', '🐺', '🦅', '🐯'];
+      if (realSeats.length < 2) {
+        showToast('🃏 Online UNO için en az 2 gerçek oyuncu gerekir.', 'warn');
+        return;
+      }
       const players = realSeats.map((s, idx) => ({
         id: s.id,
         name: s.name,
@@ -41805,23 +41813,6 @@
         unoVulnerable: false,
         lastCardText: ''
       }));
-      let bIdx = 0;
-      while (fillWithBots && players.length < maxP) {
-        const idx = players.length;
-        players.push({
-          id: 'UNO-BOT-' + (idx + 1),
-          name: botNames[bIdx % botNames.length],
-          avatar: botAvatars[bIdx % botAvatars.length],
-          isBot: true,
-          team: unoLobbyConfig.mode === 'team' ? (idx % 2 === 0 ? 'A' : 'B') : null,
-          hand: [],
-          score: (unoState && unoState.players[idx] && unoState.players[idx].score) || 0,
-          saidUno: false,
-          unoVulnerable: false,
-          lastCardText: ''
-        });
-        bIdx++;
-      }
 
       const stakeVal = cleanUnoStake(unoLobbyConfig.stake);
       const matchId = 'UNO-' + Date.now() + '-' + Math.floor(100 + Math.random() * 899);
@@ -42572,14 +42563,13 @@
         showToast(`🃏 ${val} UNO odasına bağlandın!`, 'success');
       });
       document.getElementById('btn-uno-start-online')?.addEventListener('click', () => startUnoMatch(false));
-      document.getElementById('btn-uno-start-bots')?.addEventListener('click', () => startUnoMatch(true));
       document.getElementById('btn-uno-draw-deck')?.addEventListener('click', () => unoDrawFromDeck(unoMySeatIdx()));
       document.getElementById('btn-uno-pass')?.addEventListener('click', () => unoPassAfterDraw(unoMySeatIdx()));
       document.getElementById('btn-uno-shout')?.addEventListener('click', () => unoPressShout(unoMySeatIdx()));
       document.getElementById('btn-uno-catch')?.addEventListener('click', () => unoCatchPenalty(unoMySeatIdx()));
       document.getElementById('btn-uno-accept-w4')?.addEventListener('click', () => unoResolveWild4(false));
       document.getElementById('btn-uno-challenge-w4')?.addEventListener('click', () => unoResolveWild4(true));
-      document.getElementById('btn-uno-next-hand')?.addEventListener('click', () => startUnoMatch(unoState && unoState.players.some(p => p.isBot)));
+      document.getElementById('btn-uno-next-hand')?.addEventListener('click', () => startUnoMatch(false));
       document.getElementById('btn-uno-back-setup')?.addEventListener('click', () => {
         document.getElementById('uno-win-modal')?.classList.add('hidden');
         document.getElementById('uno-table-stage')?.classList.add('hidden');
@@ -42735,7 +42725,7 @@
             <span class="w-9 h-9 rounded-xl bg-amber-500/25 border border-amber-300/60 flex items-center justify-center text-lg shrink-0">👑</span>
             <div class="min-w-0">
               <div class="text-[10px] font-extrabold text-amber-300/90 uppercase tracking-wider">Oda Sahibi</div>
-              <div id="rp-modal-owner-name" class="text-xs sm:text-sm font-black text-white truncate">Belirtilmemiş (Resmi Bot Odası)</div>
+              <div id="rp-modal-owner-name" class="text-xs sm:text-sm font-black text-white truncate">Belirtilmemiş (Resmi Oda)</div>
             </div>
           </div>
           <span id="rp-modal-owner-id" class="px-2 py-0.5 rounded-lg bg-black/45 border border-amber-400/35 text-amber-200 font-mono text-[10px] font-black shrink-0">—</span>
@@ -43329,21 +43319,19 @@
       }
     }
 
-    function startDamaMatch(vsBot) {
+    function startDamaMatch() {
       clearTimeout(damaBotTimer);
-      const realSeats = damaLobbyConfig.seats.filter(s => !s.isBot).slice(0, 2);
-      if (!vsBot && realSeats.length < 2) {
-        showToast('♟️ Online Dama için 2 oyuncu gerekir (veya "Akıllı Botla Başlat" kullan).', 'warn');
+      const realSeats = damaLobbyConfig.seats.filter(s => s && !s.isBot).slice(0, 2);
+      if (realSeats.length < 2) {
+        showToast('♟️ Online Dama için 2 gerçek oyuncu gerekir.', 'warn');
         return;
       }
       const stakeVal = cleanDamaStake(damaLobbyConfig.stake);
       const matchId = 'DAMA-' + Date.now() + '-' + Math.floor(100 + Math.random() * 899);
       if (!chargeDamaStakeOnce(matchId, stakeVal)) return;
 
-      const pW = realSeats[0] || { id: profile.id, name: profile.name || 'Oyuncu', avatar: profile.avatar || '🦁', isBot: false };
-      const pR = (!vsBot && realSeats[1])
-        ? realSeats[1]
-        : { id: 'DAMA-BOT', name: 'Şah Dama Bot', avatar: '🤖', isBot: true };
+      const pW = realSeats[0];
+      const pR = realSeats[1];
 
       damaLastAnimKey = '';
       damaState = {
@@ -43770,7 +43758,6 @@
         showToast(`♟️ ${val} Dama odasına bağlandın!`, 'success');
       });
       document.getElementById('btn-dama-start-online')?.addEventListener('click', () => startDamaMatch(false));
-      document.getElementById('btn-dama-start-bot')?.addEventListener('click', () => startDamaMatch(true));
       document.getElementById('btn-dama-resign')?.addEventListener('click', () => {
         if (!damaState || damaState.ended) return;
         const myCol = damaMyColor(damaState);
@@ -43778,8 +43765,7 @@
         finishDamaMatch(myCol === 'W' ? 'R' : 'W', `${damaState.players[myCol].name} teslim oldu.`);
       });
       document.getElementById('btn-dama-rematch')?.addEventListener('click', () => {
-        const vsBot = damaState && (damaState.players.R.isBot || damaState.players.W.isBot);
-        startDamaMatch(Boolean(vsBot));
+        startDamaMatch(false);
       });
       document.getElementById('btn-dama-win-lobby')?.addEventListener('click', () => {
         damaState = null;
@@ -45415,9 +45401,9 @@ ${shareUrl}`;
 
       setInterval(() => {
         try {
-          if (isAuthenticated && currentRoom) checkAndTriggerCpRoomEntrance();
+          if (!document.hidden && isAuthenticated && currentRoom) checkAndTriggerCpRoomEntrance();
         } catch {}
-      }, 2500);
+      }, 3500);
 
       setInterval(() => {
         try {
@@ -51392,7 +51378,7 @@ ${shareUrl}`;
     } catch {}
   }
 
-  setInterval(hydrateOfflineFriendPhotos, 4500);
+  setInterval(() => { if (!document.hidden) hydrateOfflineFriendPhotos(); }, 12000);
   setTimeout(hydrateOfflineFriendPhotos, 1200);
 })();
 </script>
@@ -51446,15 +51432,11 @@ ${shareUrl}`;
           }
         }
         let _dustLastFrame = 0;
-        window.addEventListener('resize', () => { if (!screenVoice.classList.contains('hidden')) resize(); }, { passive: true });
+        const _dustFrameGap = (window.innerWidth < 768) ? 70 : 50;
         function tick(now) {
           rafId = 0;
-          if (screenVoice.classList.contains('hidden')) return;
-          if (document.hidden || window._mgShellOpen) {
-            rafId = requestAnimationFrame(tick);
-            return;
-          }
-          if (now - _dustLastFrame < 42) {
+          if (screenVoice.classList.contains('hidden') || document.hidden || window._mgShellOpen) return;
+          if (now - _dustLastFrame < _dustFrameGap) {
             rafId = requestAnimationFrame(tick);
             return;
           }
@@ -51483,6 +51465,10 @@ ${shareUrl}`;
           } else if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
         }
         new MutationObserver(syncVisibility).observe(screenVoice, { attributes: true, attributeFilter: ['class'] });
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } }
+          else { syncVisibility(); }
+        });
         const titleEl = document.getElementById('voice-room-title');
         if (titleEl) new MutationObserver(syncRoomCodeSub).observe(titleEl, { childList: true, characterData: true, subtree: true });
         window.addEventListener('resize', () => { if (!screenVoice.classList.contains('hidden')) resize(); }, { passive: true });
