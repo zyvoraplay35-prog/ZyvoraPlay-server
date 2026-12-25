@@ -4786,7 +4786,7 @@ async function handleSfxProxyApi(filename, res) {
     res.writeHead(code, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' });
     res.end(msg);
   };
-  const upstreamUrl = SFX_SOURCE_MAP[filename];
+  const upstreamUrl = Object.prototype.hasOwnProperty.call(SFX_SOURCE_MAP, filename) ? SFX_SOURCE_MAP[filename] : '';
   if (!filename || !upstreamUrl) {
     return sendErr(400, 'Invalid audio file');
   }
@@ -5220,6 +5220,8 @@ if (express && SocketIOServer) {
   });
 
   app.get('/api/sfx-proxy', (req, res) => {
+    const _rl = checkHttpRateLimit(req, 'sfx_proxy', 60, 60000);
+    if (!_rl.allowed) return sendJson(res, 429, { ok: false, error: 'Çok fazla ses efekti isteği.' });
     handleSfxProxyApi(String(req.query.file || '').trim(), res);
   });
 
