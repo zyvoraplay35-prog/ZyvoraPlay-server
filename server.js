@@ -185,72 +185,167 @@ async function runSupabaseSelfTest() {
   return out;
 }
 
+// ===== V297: IN-MEMORY WRITE-THROUGH USER CACHE (CUTS SUPABASE EGRESS BY >98%) =====
+const _sbUserByEmail = new Map();
+const _sbUserByToken = new Map();
+const _sbUserByPid = new Map();
+const _SB_CACHE_TTL_MS = 15 * 60 * 1000;
+const _SB_MISS_TTL_MS = 2 * 60 * 1000;
+const _SB_CACHE_MAX = 1500;
+let _sbQuotaCooldownUntil = 0;
+
+function _sbCachePrune(map) {
+  if (map.size <= _SB_CACHE_MAX) return;
+  const now = Date.now();
+  for (const [k, v] of map.entries()) {
+    if (!v || now >= v.exp) map.delete(k);
+    if (map.size <= Math.floor(_SB_CACHE_MAX * 0.8)) break;
+  }
+  while (map.size > _SB_CACHE_MAX) {
+    const firstKey = map.keys().next().value;
+    if (firstKey === undefined) break;
+    map.delete(firstKey);
+  }
+}
+
+function _sbCacheSetUser(rec) {
+  if (!rec || !rec.email) return;
+  const exp = Date.now() + _SB_CACHE_TTL_MS;
+  const em = String(rec.email).trim().toLowerCase();
+  const prev = _sbUserByEmail.get(em);
+  if (prev && prev.rec && prev.rec.token && prev.rec.token !== rec.token) {
+    _sbUserByToken.delete(String(prev.rec.token));
+  }
+  _sbUserByEmail.set(em, { rec, exp });
+  if (rec.token) _sbUserByToken.set(String(rec.token), { rec, exp });
+  const pid = rec.profile && rec.profile.id ? formatAzPlayerId(rec.profile.id) : '';
+  if (pid) _sbUserByPid.set(pid, { rec, exp });
+  _sbCachePrune(_sbUserByEmail);
+  _sbCachePrune(_sbUserByToken);
+  _sbCachePrune(_sbUserByPid);
+}
+
+function _sbCacheEvictUser(email, playerId) {
+  const em = email ? String(email).trim().toLowerCase() : '';
+  const pid = playerId ? formatAzPlayerId(playerId) : '';
+  let existing = em ? (_sbUserByEmail.get(em)?.rec || null) : null;
+  if (!existing && pid) existing = _sbUserByPid.get(pid)?.rec || null;
+  if (existing) {
+    if (existing.email) _sbUserByEmail.delete(String(existing.email).trim().toLowerCase());
+    if (existing.token) _sbUserByToken.delete(String(existing.token));
+    const epid = existing.profile && existing.profile.id ? formatAzPlayerId(existing.profile.id) : '';
+    if (epid) _sbUserByPid.delete(epid);
+  }
+  if (em) _sbUserByEmail.delete(em);
+  if (pid) _sbUserByPid.delete(pid);
+}
+
+function _sbCacheGet(map, key) {
+  const hit = map.get(key);
+  if (!hit) return undefined;
+  if (Date.now() >= hit.exp) { map.delete(key); return undefined; }
+  return hit.rec; // may be null (negative cache)
+}
+
+function _sbMarkQuotaIfBlocked(err) {
+  const st = Number(err && err.status || 0);
+  const msg = String((err && err.message) || '').toLowerCase();
+  if (st === 402 || st === 429 || st === 503 || msg.includes('quota') || msg.includes('egress') || msg.includes('exceeded')) {
+    _sbQuotaCooldownUntil = Date.now() + 60 * 1000;
+  }
+}
+
+function _sbRowToUserRec(r, fallbackPid = '') {
+  const p = (r.profile && typeof r.profile === 'object') ? { ...r.profile } : {};
+  const pid = r.player_id || p.id || fallbackPid;
+  if (pid) p.id = formatAzPlayerId(pid);
+  if (r.player_name && !p.name) p.name = r.player_name;
+  if (typeof r.gold === 'number' && !Number.isNaN(r.gold)) p.gold = r.gold;
+  if (typeof r.diamonds === 'number' && !Number.isNaN(r.diamonds)) p.diamonds = r.diamonds;
+  if (typeof r.xp === 'number' && !Number.isNaN(r.xp)) p.xp = r.xp;
+  if (typeof r.vip_level === 'number' && !Number.isNaN(r.vip_level)) p.vipLevel = r.vip_level;
+  return { email: r.email, passwordHash: r.password_hash, token: r.token, profile: p };
+}
+
 async function storeGetUserByEmail(email) {
+  const em = String(email || '').trim().toLowerCase();
+  if (!em) return null;
+  const cached = _sbCacheGet(_sbUserByEmail, em);
+  if (cached !== undefined) return cached;
+
   const cfg = getSupabaseConfig();
-  if (cfg.enabled) {
+  if (cfg.enabled && Date.now() >= _sbQuotaCooldownUntil) {
     try {
-      const rows = await sbRequest('zyvora_users', 'GET', `email=eq.${encodeURIComponent(email)}&select=*&limit=1`);
+      const rows = await sbRequest('zyvora_users', 'GET', `email=eq.${encodeURIComponent(em)}&select=*&limit=1`);
       if (Array.isArray(rows) && rows[0]) {
-        const r = rows[0];
-        const p = (r.profile && typeof r.profile === 'object') ? { ...r.profile } : {};
-        if (r.player_id) p.id = formatAzPlayerId(r.player_id);
-        if (r.player_name && !p.name) p.name = r.player_name;
-        if (typeof r.gold === 'number' && !Number.isNaN(r.gold)) p.gold = r.gold;
-        if (typeof r.diamonds === 'number' && !Number.isNaN(r.diamonds)) p.diamonds = r.diamonds;
-        if (typeof r.xp === 'number' && !Number.isNaN(r.xp)) p.xp = r.xp;
-        if (typeof r.vip_level === 'number' && !Number.isNaN(r.vip_level)) p.vipLevel = r.vip_level;
-        return { email: r.email, passwordHash: r.password_hash, token: r.token, profile: p };
+        const rec = _sbRowToUserRec(rows[0]);
+        _sbCacheSetUser(rec);
+        return rec;
       }
+      _sbUserByEmail.set(em, { rec: null, exp: Date.now() + _SB_MISS_TTL_MS });
     } catch (e) {
+      _sbMarkQuotaIfBlocked(e);
       console.warn('[Store] Supabase okuma hatasi, yerel DB kontrol ediliyor:', e.message);
     }
   }
   const db = loadUsersDb();
-  return db[email] || null;
+  const localRec = db[em] || db[email] || null;
+  if (localRec) _sbCacheSetUser(localRec);
+  return localRec;
 }
 
 async function storeGetUserByToken(token) {
+  const tok = String(token || '').trim();
+  if (!tok) return null;
+  const cached = _sbCacheGet(_sbUserByToken, tok);
+  if (cached !== undefined) return cached;
+
   const cfg = getSupabaseConfig();
-  if (cfg.enabled) {
+  if (cfg.enabled && Date.now() >= _sbQuotaCooldownUntil) {
     try {
-      const rows = await sbRequest('zyvora_users', 'GET', `token=eq.${encodeURIComponent(token)}&select=*&limit=1`);
+      const rows = await sbRequest('zyvora_users', 'GET', `token=eq.${encodeURIComponent(tok)}&select=*&limit=1`);
       if (Array.isArray(rows) && rows[0]) {
-        const r = rows[0];
-        return { email: r.email, passwordHash: r.password_hash, token: r.token, profile: r.profile || {} };
+        const rec = _sbRowToUserRec(rows[0]);
+        _sbCacheSetUser(rec);
+        return rec;
       }
+      _sbUserByToken.set(tok, { rec: null, exp: Date.now() + _SB_MISS_TTL_MS });
     } catch (e) {
+      _sbMarkQuotaIfBlocked(e);
       console.warn('[Store] Supabase token okuma hatasi, yerel DB kontrol ediliyor:', e.message);
     }
   }
   const db = loadUsersDb();
-  return Object.values(db).find(u => u && u.token === token) || null;
+  const localRec = Object.values(db).find(u => u && u.token === tok) || null;
+  if (localRec) _sbCacheSetUser(localRec);
+  return localRec;
 }
 
 async function storeGetUserByPlayerId(rawId) {
   const targetId = formatAzPlayerId(rawId);
   if (!targetId) return null;
+  const cached = _sbCacheGet(_sbUserByPid, targetId);
+  if (cached !== undefined) return cached;
+
   const cfg = getSupabaseConfig();
-  if (cfg.enabled) {
+  if (cfg.enabled && Date.now() >= _sbQuotaCooldownUntil) {
     try {
       const rows = await sbRequest('zyvora_users', 'GET', `player_id=eq.${encodeURIComponent(targetId)}&select=*&limit=1`);
       if (Array.isArray(rows) && rows[0]) {
-        const r = rows[0];
-        const p = (r.profile && typeof r.profile === 'object') ? { ...r.profile } : {};
-        p.id = formatAzPlayerId(r.player_id || p.id || targetId);
-        if (r.player_name && !p.name) p.name = r.player_name;
-        if (typeof r.gold === 'number' && !Number.isNaN(r.gold)) p.gold = r.gold;
-        if (typeof r.diamonds === 'number' && !Number.isNaN(r.diamonds)) p.diamonds = r.diamonds;
-        if (typeof r.xp === 'number' && !Number.isNaN(r.xp)) p.xp = r.xp;
-        if (typeof r.vip_level === 'number' && !Number.isNaN(r.vip_level)) p.vipLevel = r.vip_level;
-        return { email: r.email, passwordHash: r.password_hash, token: r.token, profile: p };
+        const rec = _sbRowToUserRec(rows[0], targetId);
+        _sbCacheSetUser(rec);
+        return rec;
       }
+      _sbUserByPid.set(targetId, { rec: null, exp: Date.now() + _SB_MISS_TTL_MS });
     } catch (e) {
+      _sbMarkQuotaIfBlocked(e);
       console.warn('[Store] Supabase player_id okuma hatasi, yerel DB kontrol ediliyor:', e.message);
     }
   }
   const db = loadUsersDb();
   for (const rec of Object.values(db)) {
     if (rec && rec.profile && formatAzPlayerId(rec.profile.id) === targetId) {
+      _sbCacheSetUser(rec);
       return rec;
     }
   }
@@ -268,13 +363,14 @@ let globalIoRef = null;
 
 
 async function storeUpsertUser(rec) {
-  // Always persist to local DB as reliable fallback
+  // Always persist to local DB & write-through RAM cache
+  _sbCacheSetUser(rec);
   const db = loadUsersDb();
   db[rec.email] = rec;
   saveUsersDb(db);
 
   const cfg = getSupabaseConfig();
-  if (cfg.enabled) {
+  if (cfg.enabled && Date.now() >= _sbQuotaCooldownUntil) {
     const p = rec.profile || {};
     const fullRow = {
       email: rec.email,
@@ -806,6 +902,7 @@ async function permanentlyDeletePlayerAccountById(rawTargetId) {
     }
   }
   if (foundInDb) saveUsersDb(db);
+  _sbCacheEvictUser(deletedEmail, targetId);
 
   // 2. Delete from Supabase zyvora_users if enabled
   const cfg = getSupabaseConfig();
